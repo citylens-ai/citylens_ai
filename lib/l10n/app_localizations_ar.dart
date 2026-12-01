@@ -1,0 +1,288 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'CityLens AI';
+
+  @override
+  String get languageNameNative => 'العربية';
+
+  @override
+  String get demoNoBackend => 'عرض تجريبي فقط – لا يوجد خادم بعد';
+
+  @override
+  String get logo => 'الشعار';
+
+  @override
+  String get languageLabel => 'اللغة:';
+
+  @override
+  String get phoneLabel => 'رقم الهاتف:';
+
+  @override
+  String get phoneHint => '05X-XXXXXXX';
+
+  @override
+  String get sendCode => 'أرسل لي رمزًا';
+
+  @override
+  String get otpLabel => 'رمز لمرة واحدة:';
+
+  @override
+  String get otpHint => '– – – – – –';
+
+  @override
+  String get login => 'دخول';
+
+  @override
+  String get loginHomeHint => 'الشاشة الرئيسية تُحدَّد حسب دور الحساب';
+
+  @override
+  String get demoEnterAs => 'عرض تجريبي: الدخول بصفة';
+
+  @override
+  String get roleResident => 'ساكن';
+
+  @override
+  String get roleCrew => 'طاقم';
+
+  @override
+  String get roleManager => 'مدير';
+
+  @override
+  String get menuLanguage => 'اللغة';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get typePothole => 'حفرة في الشارع';
+
+  @override
+  String get typeBrokenLight => 'عمود إنارة معطّل';
+
+  @override
+  String get typeWaste => 'نفايات';
+
+  @override
+  String get typeBrokenSidewalk => 'رصيف مكسور';
+
+  @override
+  String get typeOther => 'أخرى';
+
+  @override
+  String get statusReceived => 'تم الاستلام';
+
+  @override
+  String get statusPlanned => 'مُجدوَل';
+
+  @override
+  String get statusFixed => 'تم الإصلاح';
+
+  @override
+  String get typeLabel => 'النوع';
+
+  @override
+  String get severityLabel => 'الخطورة';
+
+  @override
+  String get statusLabel => 'الحالة';
+
+  @override
+  String severityValue(int level) {
+    return 'الخطورة $level';
+  }
+
+  @override
+  String reportersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مُبلِّغ',
+      many: '$count مُبلِّغًا',
+      few: '$count مُبلِّغين',
+      two: 'مُبلِّغان',
+      one: 'مُبلِّغ واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get map => 'خريطة';
+
+  @override
+  String get dailyRouteTitle => 'مسار اليوم';
+
+  @override
+  String routeSummary(int tasks, int km, String duration) {
+    return '$tasks مهام · $km كم · $duration ساعات';
+  }
+
+  @override
+  String get startDrive => 'ابدأ القيادة';
+
+  @override
+  String get driveModeTitle => 'وضع القيادة';
+
+  @override
+  String get driveActive => 'نشط';
+
+  @override
+  String captureEvery(int meters) {
+    return 'يلتقط صورة كل $meters متر';
+  }
+
+  @override
+  String driveCounters(int captured, int detected) {
+    return 'التُقطت: $captured · اكتُشفت: $detected';
+  }
+
+  @override
+  String get captureNow => 'صوّر\nالآن';
+
+  @override
+  String get photoCaptured => 'تم التقاط صورة (عرض تجريبي)';
+
+  @override
+  String get endDrive => 'إنهاء القيادة';
+
+  @override
+  String get detectionsReviewTitle => 'الأعطال المكتشفة';
+
+  @override
+  String detectionCounter(int current, int total) {
+    return '$current من $total';
+  }
+
+  @override
+  String get detectionPhoto => 'صورة الاكتشاف\n(مموّهة)';
+
+  @override
+  String get approve => 'موافقة';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get detectionApproved => 'تمت الموافقة وفُتح عطل جديد (عرض تجريبي)';
+
+  @override
+  String get detectionRejected => 'تم رفض الاكتشاف (عرض تجريبي)';
+
+  @override
+  String get nextDetection => 'الاكتشاف التالي';
+
+  @override
+  String get finishAndReturn => 'إنهاء والعودة إلى المسار';
+
+  @override
+  String get taskDetailsTitle => 'تفاصيل المهمة';
+
+  @override
+  String get issuePhotos => 'صور العطل';
+
+  @override
+  String openedDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'فُتح قبل $days يوم',
+      many: 'فُتح قبل $days يومًا',
+      few: 'فُتح قبل $days أيام',
+      two: 'فُتح قبل يومين',
+      one: 'فُتح قبل يوم',
+      zero: 'فُتح اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navigateToTask => 'الملاحة إلى المهمة';
+
+  @override
+  String get takeAfterPhoto => 'التقط صورة \"بعد\"';
+
+  @override
+  String get closeTask => 'أغلق المهمة';
+
+  @override
+  String get taskClosed => 'تم إغلاق المهمة (عرض تجريبي)';
+
+  @override
+  String get cantHandleNow => 'لا يمكن المعالجة الآن';
+
+  @override
+  String get newReportTitle => 'بلاغ جديد';
+
+  @override
+  String get cameraPreview => 'معاينة الكاميرا\nثم الصورة الملتقطة';
+
+  @override
+  String get descriptionLabel => 'الوصف';
+
+  @override
+  String get editDescription => 'تعديل الوصف';
+
+  @override
+  String get locationDetected => 'تم تحديد الموقع';
+
+  @override
+  String get changeLocation => 'تغيير';
+
+  @override
+  String get sendReport => 'أرسل البلاغ';
+
+  @override
+  String get reportSent => 'تم إرسال البلاغ (عرض تجريبي)';
+
+  @override
+  String get myReportsTitle => 'بلاغاتي';
+
+  @override
+  String get dashboardTitle => 'لوحة التحكم';
+
+  @override
+  String get issuesMap => 'خريطة الأعطال';
+
+  @override
+  String get metricResponseDays => 'أيام الاستجابة';
+
+  @override
+  String get metricOpen => 'مفتوحة';
+
+  @override
+  String get metricApproved => 'تمت الموافقة';
+
+  @override
+  String dateRange(String from, String to) {
+    return 'المدى: $from حتى $to';
+  }
+
+  @override
+  String get repeatedPlaces => 'أماكن متكرّرة:';
+
+  @override
+  String repeatedPlaceLine(String place, String type, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة',
+      many: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتان',
+      one: 'مرة واحدة',
+    );
+    return '$place · $type · $_temp0';
+  }
+
+  @override
+  String get markUrgent => 'ضع علامة عاجل على عطل';
+}

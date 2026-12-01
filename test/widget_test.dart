@@ -1,0 +1,145 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:citylens_ai/app.dart';
+import 'package:citylens_ai/locale_controller.dart';
+
+/// Starts the app on a phone-size screen with text scaled to [textScale].
+Future<void> startApp(WidgetTester tester, {double textScale = 1.0}) async {
+  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.devicePixelRatio = 3.0;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+  await tester.pumpWidget(const CityLensApp());
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapText(WidgetTester tester, String text) async {
+  // ListView builds only what is on screen, so scroll until the text exists.
+  if (find.text(text).evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      find.text(text),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await tester.ensureVisible(find.text(text).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(text).first);
+  await tester.pumpAndSettle();
+}
+
+/// Taps the AppBar back arrow (material_ui's BackButton).
+Future<void> goBack(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton));
+  await tester.pumpAndSettle();
+}
+
+/// Visits every screen. Any layout overflow fails the test.
+Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
+  // Crew: S-2 -> S-5 -> back -> S-3 -> S-4 -> S-2
+  await tapText(tester, t['crew']!);
+  expect(find.text(t['dailyRoute']!), findsWidgets);
+  await tester.tap(find.byType(ListTile).at(1)); // first task card
+  await tester.pumpAndSettle();
+  expect(find.text(t['taskDetails']!), findsOneWidget);
+  await goBack(tester);
+  await tapText(tester, t['startDrive']!);
+  await tapText(tester, t['endDrive']!);
+  expect(find.text(t['oneOfThree']!), findsOneWidget);
+  await tapText(tester, t['next']!);
+  expect(find.text(t['twoOfThree']!), findsOneWidget);
+  await tapText(tester, t['finish']!);
+  expect(find.text(t['startDrive']!), findsOneWidget);
+
+  // Log out through the Drawer.
+  await tester.tap(find.byIcon(Icons.menu));
+  await tester.pumpAndSettle();
+  await tapText(tester, t['logout']!);
+
+  // Resident: S-6 -> S-7
+  await tapText(tester, t['resident']!);
+  await tapText(tester, t['sendReport']!);
+  expect(find.text(t['myReports']!), findsWidgets);
+  await tapText(tester, t['newReport']!); // "+ New report" returns to S-6
+  // Wait until the "report sent" SnackBar closes (it lasts 4 seconds).
+  await tester.pump(const Duration(seconds: 5));
+  await tester.pumpAndSettle();
+
+  // Manager: S-8
+  await tester.tap(find.byIcon(Icons.menu));
+  await tester.pumpAndSettle();
+  await tapText(tester, t['logout']!);
+  await tapText(tester, t['manager']!);
+  expect(find.text(t['dashboard']!), findsOneWidget);
+}
+
+const hebrew = {
+  'crew': 'צוות',
+  'resident': 'תושב',
+  'manager': 'מנהל',
+  'dailyRoute': 'מסלול היום',
+  'taskDetails': 'פרטי משימה',
+  'startDrive': 'התחל נסיעה',
+  'endDrive': 'סיום נסיעה',
+  'oneOfThree': '1 מתוך 3',
+  'twoOfThree': '2 מתוך 3',
+  'next': 'הממצא הבא',
+  'finish': 'סיום וחזרה למסלול',
+  'logout': 'התנתקות',
+  'sendReport': 'שלח דיווח',
+  'myReports': 'הדיווחים שלי',
+  'newReport': 'דיווח חדש',
+  'dashboard': 'לוח בקרה',
+};
+
+const arabic = {
+  'crew': 'طاقم',
+  'resident': 'ساكن',
+  'manager': 'مدير',
+  'dailyRoute': 'مسار اليوم',
+  'taskDetails': 'تفاصيل المهمة',
+  'startDrive': 'ابدأ القيادة',
+  'endDrive': 'إنهاء القيادة',
+  'oneOfThree': '1 من 3',
+  'twoOfThree': '2 من 3',
+  'next': 'الاكتشاف التالي',
+  'finish': 'إنهاء والعودة إلى المسار',
+  'logout': 'تسجيل الخروج',
+  'sendReport': 'أرسل البلاغ',
+  'myReports': 'بلاغاتي',
+  'newReport': 'بلاغ جديد',
+  'dashboard': 'لوحة التحكم',
+};
+
+void main() {
+  setUp(() => setAppLanguage('he'));
+
+  testWidgets('App starts on the login screen, right-to-left', (tester) async {
+    await startApp(tester);
+    expect(find.text('CityLens AI'), findsWidgets);
+    expect(find.text('שלח לי קוד'), findsOneWidget);
+    final direction = Directionality.of(tester.element(find.text('כניסה')));
+    expect(direction, TextDirection.rtl);
+  });
+
+  testWidgets('Language toggle switches all texts at once', (tester) async {
+    await startApp(tester);
+    await tapText(tester, 'العربية');
+    expect(find.text('أرسل لي رمزًا'), findsOneWidget);
+    expect(find.text('שלח לי קוד'), findsNothing);
+  });
+
+  testWidgets('All screens in Hebrew at 130% text', (tester) async {
+    await startApp(tester, textScale: 1.3);
+    await visitAllScreens(tester, hebrew);
+  });
+
+  testWidgets('All screens in Arabic at 130% text', (tester) async {
+    await startApp(tester, textScale: 1.3);
+    await tapText(tester, 'العربية');
+    await visitAllScreens(tester, arabic);
+  });
+}

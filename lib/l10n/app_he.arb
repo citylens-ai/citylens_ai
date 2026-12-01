@@ -1,0 +1,140 @@
+{
+  "@@locale": "he",
+
+  "appName": "CityLens AI",
+  "languageNameNative": "עברית",
+  "@languageNameNative": {
+    "description": "Name of this language, written in this language. Shown on the language toggle."
+  },
+  "demoNoBackend": "הדגמה בלבד – אין עדיין שרת",
+  "@demoNoBackend": {
+    "description": "SnackBar shown by buttons that will need a backend later."
+  },
+
+  "logo": "לוגו",
+  "languageLabel": "שפה:",
+  "phoneLabel": "מספר טלפון:",
+  "phoneHint": "05X-XXXXXXX",
+  "sendCode": "שלח לי קוד",
+  "otpLabel": "קוד חד-פעמי:",
+  "otpHint": "– – – – – –",
+  "login": "כניסה",
+  "loginHomeHint": "מסך הבית נקבע לפי תפקיד החשבון",
+  "demoEnterAs": "הדגמה: כניסה בתור",
+  "roleResident": "תושב",
+  "roleCrew": "צוות",
+  "roleManager": "מנהל",
+
+  "menuLanguage": "שפה",
+  "logout": "התנתקות",
+
+  "typePothole": "בור בכביש",
+  "typeBrokenLight": "פנס שבור",
+  "typeWaste": "פסולת",
+  "typeBrokenSidewalk": "מדרכה שבורה",
+  "typeOther": "אחר",
+  "statusReceived": "התקבל",
+  "statusPlanned": "מתוכנן",
+  "statusFixed": "תוקן",
+  "typeLabel": "סוג",
+  "severityLabel": "חומרה",
+  "statusLabel": "סטטוס",
+  "severityValue": "חומרה {level}",
+  "@severityValue": {
+    "placeholders": { "level": { "type": "int" } }
+  },
+  "reportersCount": "{count, plural, =1{מדווח אחד} other{{count} מדווחים}}",
+  "@reportersCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "map": "מפה",
+
+  "dailyRouteTitle": "מסלול היום",
+  "routeSummary": "{tasks} משימות · {km} ק\"מ · {duration} שעות",
+  "@routeSummary": {
+    "placeholders": {
+      "tasks": { "type": "int" },
+      "km": { "type": "int" },
+      "duration": { "type": "String" }
+    }
+  },
+  "startDrive": "התחל נסיעה",
+
+  "driveModeTitle": "מצב נסיעה",
+  "driveActive": "פעיל",
+  "captureEvery": "מצלם כל {meters} מטר",
+  "@captureEvery": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "driveCounters": "צולמו: {captured} · זוהו: {detected}",
+  "@driveCounters": {
+    "placeholders": {
+      "captured": { "type": "int" },
+      "detected": { "type": "int" }
+    }
+  },
+  "captureNow": "צלם\nעכשיו",
+  "photoCaptured": "תמונה צולמה (הדגמה)",
+  "endDrive": "סיום נסיעה",
+
+  "detectionsReviewTitle": "תקלות שזוהו",
+  "detectionCounter": "{current} מתוך {total}",
+  "@detectionCounter": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "detectionPhoto": "תמונת הממצא\n(מטושטשת)",
+  "approve": "אישור",
+  "reject": "דחייה",
+  "detectionApproved": "הממצא אושר ונפתחה תקלה (הדגמה)",
+  "detectionRejected": "הממצא נדחה (הדגמה)",
+  "nextDetection": "הממצא הבא",
+  "finishAndReturn": "סיום וחזרה למסלול",
+
+  "taskDetailsTitle": "פרטי משימה",
+  "issuePhotos": "תמונות התקלה",
+  "openedDaysAgo": "{days, plural, =0{נפתח היום} =1{נפתח לפני יום} =2{נפתח לפני יומיים} other{נפתח לפני {days} ימים}}",
+  "@openedDaysAgo": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "navigateToTask": "נווט למשימה",
+  "takeAfterPhoto": "צלם תמונת \"אחרי\"",
+  "closeTask": "סגור משימה",
+  "taskClosed": "המשימה נסגרה (הדגמה)",
+  "cantHandleNow": "לא ניתן לטפל כעת",
+
+  "newReportTitle": "דיווח חדש",
+  "cameraPreview": "תצוגת מצלמה\nואחר כך התמונה שצולמה",
+  "descriptionLabel": "תיאור",
+  "editDescription": "ערוך תיאור",
+  "locationDetected": "המיקום זוהה",
+  "changeLocation": "שינוי",
+  "sendReport": "שלח דיווח",
+  "reportSent": "הדיווח נשלח (הדגמה)",
+  "myReportsTitle": "הדיווחים שלי",
+
+  "dashboardTitle": "לוח בקרה",
+  "issuesMap": "מפת תקלות",
+  "metricResponseDays": "ימי תגובה",
+  "metricOpen": "פתוחות",
+  "metricApproved": "אושרו",
+  "dateRange": "טווח: {from} עד {to}",
+  "@dateRange": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "repeatedPlaces": "מקומות חוזרים:",
+  "repeatedPlaceLine": "{place} · {type} · {count, plural, =1{פעם אחת} =2{פעמיים} other{{count} פעמים}}",
+  "@repeatedPlaceLine": {
+    "placeholders": {
+      "place": { "type": "String" },
+      "type": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "markUrgent": "סמן תקלה כדחופה"
+}

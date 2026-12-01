@@ -1,0 +1,281 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hebrew (`he`).
+class AppLocalizationsHe extends AppLocalizations {
+  AppLocalizationsHe([String locale = 'he']) : super(locale);
+
+  @override
+  String get appName => 'CityLens AI';
+
+  @override
+  String get languageNameNative => 'עברית';
+
+  @override
+  String get demoNoBackend => 'הדגמה בלבד – אין עדיין שרת';
+
+  @override
+  String get logo => 'לוגו';
+
+  @override
+  String get languageLabel => 'שפה:';
+
+  @override
+  String get phoneLabel => 'מספר טלפון:';
+
+  @override
+  String get phoneHint => '05X-XXXXXXX';
+
+  @override
+  String get sendCode => 'שלח לי קוד';
+
+  @override
+  String get otpLabel => 'קוד חד-פעמי:';
+
+  @override
+  String get otpHint => '– – – – – –';
+
+  @override
+  String get login => 'כניסה';
+
+  @override
+  String get loginHomeHint => 'מסך הבית נקבע לפי תפקיד החשבון';
+
+  @override
+  String get demoEnterAs => 'הדגמה: כניסה בתור';
+
+  @override
+  String get roleResident => 'תושב';
+
+  @override
+  String get roleCrew => 'צוות';
+
+  @override
+  String get roleManager => 'מנהל';
+
+  @override
+  String get menuLanguage => 'שפה';
+
+  @override
+  String get logout => 'התנתקות';
+
+  @override
+  String get typePothole => 'בור בכביש';
+
+  @override
+  String get typeBrokenLight => 'פנס שבור';
+
+  @override
+  String get typeWaste => 'פסולת';
+
+  @override
+  String get typeBrokenSidewalk => 'מדרכה שבורה';
+
+  @override
+  String get typeOther => 'אחר';
+
+  @override
+  String get statusReceived => 'התקבל';
+
+  @override
+  String get statusPlanned => 'מתוכנן';
+
+  @override
+  String get statusFixed => 'תוקן';
+
+  @override
+  String get typeLabel => 'סוג';
+
+  @override
+  String get severityLabel => 'חומרה';
+
+  @override
+  String get statusLabel => 'סטטוס';
+
+  @override
+  String severityValue(int level) {
+    return 'חומרה $level';
+  }
+
+  @override
+  String reportersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מדווחים',
+      one: 'מדווח אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get map => 'מפה';
+
+  @override
+  String get dailyRouteTitle => 'מסלול היום';
+
+  @override
+  String routeSummary(int tasks, int km, String duration) {
+    return '$tasks משימות · $km ק\"מ · $duration שעות';
+  }
+
+  @override
+  String get startDrive => 'התחל נסיעה';
+
+  @override
+  String get driveModeTitle => 'מצב נסיעה';
+
+  @override
+  String get driveActive => 'פעיל';
+
+  @override
+  String captureEvery(int meters) {
+    return 'מצלם כל $meters מטר';
+  }
+
+  @override
+  String driveCounters(int captured, int detected) {
+    return 'צולמו: $captured · זוהו: $detected';
+  }
+
+  @override
+  String get captureNow => 'צלם\nעכשיו';
+
+  @override
+  String get photoCaptured => 'תמונה צולמה (הדגמה)';
+
+  @override
+  String get endDrive => 'סיום נסיעה';
+
+  @override
+  String get detectionsReviewTitle => 'תקלות שזוהו';
+
+  @override
+  String detectionCounter(int current, int total) {
+    return '$current מתוך $total';
+  }
+
+  @override
+  String get detectionPhoto => 'תמונת הממצא\n(מטושטשת)';
+
+  @override
+  String get approve => 'אישור';
+
+  @override
+  String get reject => 'דחייה';
+
+  @override
+  String get detectionApproved => 'הממצא אושר ונפתחה תקלה (הדגמה)';
+
+  @override
+  String get detectionRejected => 'הממצא נדחה (הדגמה)';
+
+  @override
+  String get nextDetection => 'הממצא הבא';
+
+  @override
+  String get finishAndReturn => 'סיום וחזרה למסלול';
+
+  @override
+  String get taskDetailsTitle => 'פרטי משימה';
+
+  @override
+  String get issuePhotos => 'תמונות התקלה';
+
+  @override
+  String openedDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'נפתח לפני $days ימים',
+      two: 'נפתח לפני יומיים',
+      one: 'נפתח לפני יום',
+      zero: 'נפתח היום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navigateToTask => 'נווט למשימה';
+
+  @override
+  String get takeAfterPhoto => 'צלם תמונת \"אחרי\"';
+
+  @override
+  String get closeTask => 'סגור משימה';
+
+  @override
+  String get taskClosed => 'המשימה נסגרה (הדגמה)';
+
+  @override
+  String get cantHandleNow => 'לא ניתן לטפל כעת';
+
+  @override
+  String get newReportTitle => 'דיווח חדש';
+
+  @override
+  String get cameraPreview => 'תצוגת מצלמה\nואחר כך התמונה שצולמה';
+
+  @override
+  String get descriptionLabel => 'תיאור';
+
+  @override
+  String get editDescription => 'ערוך תיאור';
+
+  @override
+  String get locationDetected => 'המיקום זוהה';
+
+  @override
+  String get changeLocation => 'שינוי';
+
+  @override
+  String get sendReport => 'שלח דיווח';
+
+  @override
+  String get reportSent => 'הדיווח נשלח (הדגמה)';
+
+  @override
+  String get myReportsTitle => 'הדיווחים שלי';
+
+  @override
+  String get dashboardTitle => 'לוח בקרה';
+
+  @override
+  String get issuesMap => 'מפת תקלות';
+
+  @override
+  String get metricResponseDays => 'ימי תגובה';
+
+  @override
+  String get metricOpen => 'פתוחות';
+
+  @override
+  String get metricApproved => 'אושרו';
+
+  @override
+  String dateRange(String from, String to) {
+    return 'טווח: $from עד $to';
+  }
+
+  @override
+  String get repeatedPlaces => 'מקומות חוזרים:';
+
+  @override
+  String repeatedPlaceLine(String place, String type, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פעמים',
+      two: 'פעמיים',
+      one: 'פעם אחת',
+    );
+    return '$place · $type · $_temp0';
+  }
+
+  @override
+  String get markUrgent => 'סמן תקלה כדחופה';
+}

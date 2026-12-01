@@ -1,0 +1,596 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_he.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('he'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In he, this message translates to:
+  /// **'CityLens AI'**
+  String get appName;
+
+  /// Name of this language, written in this language. Shown on the language toggle.
+  ///
+  /// In he, this message translates to:
+  /// **'עברית'**
+  String get languageNameNative;
+
+  /// SnackBar shown by buttons that will need a backend later.
+  ///
+  /// In he, this message translates to:
+  /// **'הדגמה בלבד – אין עדיין שרת'**
+  String get demoNoBackend;
+
+  /// No description provided for @logo.
+  ///
+  /// In he, this message translates to:
+  /// **'לוגו'**
+  String get logo;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'שפה:'**
+  String get languageLabel;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'מספר טלפון:'**
+  String get phoneLabel;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In he, this message translates to:
+  /// **'05X-XXXXXXX'**
+  String get phoneHint;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In he, this message translates to:
+  /// **'שלח לי קוד'**
+  String get sendCode;
+
+  /// No description provided for @otpLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'קוד חד-פעמי:'**
+  String get otpLabel;
+
+  /// No description provided for @otpHint.
+  ///
+  /// In he, this message translates to:
+  /// **'– – – – – –'**
+  String get otpHint;
+
+  /// No description provided for @login.
+  ///
+  /// In he, this message translates to:
+  /// **'כניסה'**
+  String get login;
+
+  /// No description provided for @loginHomeHint.
+  ///
+  /// In he, this message translates to:
+  /// **'מסך הבית נקבע לפי תפקיד החשבון'**
+  String get loginHomeHint;
+
+  /// No description provided for @demoEnterAs.
+  ///
+  /// In he, this message translates to:
+  /// **'הדגמה: כניסה בתור'**
+  String get demoEnterAs;
+
+  /// No description provided for @roleResident.
+  ///
+  /// In he, this message translates to:
+  /// **'תושב'**
+  String get roleResident;
+
+  /// No description provided for @roleCrew.
+  ///
+  /// In he, this message translates to:
+  /// **'צוות'**
+  String get roleCrew;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In he, this message translates to:
+  /// **'מנהל'**
+  String get roleManager;
+
+  /// No description provided for @menuLanguage.
+  ///
+  /// In he, this message translates to:
+  /// **'שפה'**
+  String get menuLanguage;
+
+  /// No description provided for @logout.
+  ///
+  /// In he, this message translates to:
+  /// **'התנתקות'**
+  String get logout;
+
+  /// No description provided for @typePothole.
+  ///
+  /// In he, this message translates to:
+  /// **'בור בכביש'**
+  String get typePothole;
+
+  /// No description provided for @typeBrokenLight.
+  ///
+  /// In he, this message translates to:
+  /// **'פנס שבור'**
+  String get typeBrokenLight;
+
+  /// No description provided for @typeWaste.
+  ///
+  /// In he, this message translates to:
+  /// **'פסולת'**
+  String get typeWaste;
+
+  /// No description provided for @typeBrokenSidewalk.
+  ///
+  /// In he, this message translates to:
+  /// **'מדרכה שבורה'**
+  String get typeBrokenSidewalk;
+
+  /// No description provided for @typeOther.
+  ///
+  /// In he, this message translates to:
+  /// **'אחר'**
+  String get typeOther;
+
+  /// No description provided for @statusReceived.
+  ///
+  /// In he, this message translates to:
+  /// **'התקבל'**
+  String get statusReceived;
+
+  /// No description provided for @statusPlanned.
+  ///
+  /// In he, this message translates to:
+  /// **'מתוכנן'**
+  String get statusPlanned;
+
+  /// No description provided for @statusFixed.
+  ///
+  /// In he, this message translates to:
+  /// **'תוקן'**
+  String get statusFixed;
+
+  /// No description provided for @typeLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'סוג'**
+  String get typeLabel;
+
+  /// No description provided for @severityLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'חומרה'**
+  String get severityLabel;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'סטטוס'**
+  String get statusLabel;
+
+  /// No description provided for @severityValue.
+  ///
+  /// In he, this message translates to:
+  /// **'חומרה {level}'**
+  String severityValue(int level);
+
+  /// No description provided for @reportersCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{מדווח אחד} other{{count} מדווחים}}'**
+  String reportersCount(int count);
+
+  /// No description provided for @map.
+  ///
+  /// In he, this message translates to:
+  /// **'מפה'**
+  String get map;
+
+  /// No description provided for @dailyRouteTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מסלול היום'**
+  String get dailyRouteTitle;
+
+  /// No description provided for @routeSummary.
+  ///
+  /// In he, this message translates to:
+  /// **'{tasks} משימות · {km} ק\"מ · {duration} שעות'**
+  String routeSummary(int tasks, int km, String duration);
+
+  /// No description provided for @startDrive.
+  ///
+  /// In he, this message translates to:
+  /// **'התחל נסיעה'**
+  String get startDrive;
+
+  /// No description provided for @driveModeTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מצב נסיעה'**
+  String get driveModeTitle;
+
+  /// No description provided for @driveActive.
+  ///
+  /// In he, this message translates to:
+  /// **'פעיל'**
+  String get driveActive;
+
+  /// No description provided for @captureEvery.
+  ///
+  /// In he, this message translates to:
+  /// **'מצלם כל {meters} מטר'**
+  String captureEvery(int meters);
+
+  /// No description provided for @driveCounters.
+  ///
+  /// In he, this message translates to:
+  /// **'צולמו: {captured} · זוהו: {detected}'**
+  String driveCounters(int captured, int detected);
+
+  /// No description provided for @captureNow.
+  ///
+  /// In he, this message translates to:
+  /// **'צלם\nעכשיו'**
+  String get captureNow;
+
+  /// No description provided for @photoCaptured.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה צולמה (הדגמה)'**
+  String get photoCaptured;
+
+  /// No description provided for @endDrive.
+  ///
+  /// In he, this message translates to:
+  /// **'סיום נסיעה'**
+  String get endDrive;
+
+  /// No description provided for @detectionsReviewTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'תקלות שזוהו'**
+  String get detectionsReviewTitle;
+
+  /// No description provided for @detectionCounter.
+  ///
+  /// In he, this message translates to:
+  /// **'{current} מתוך {total}'**
+  String detectionCounter(int current, int total);
+
+  /// No description provided for @detectionPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת הממצא\n(מטושטשת)'**
+  String get detectionPhoto;
+
+  /// No description provided for @approve.
+  ///
+  /// In he, this message translates to:
+  /// **'אישור'**
+  String get approve;
+
+  /// No description provided for @reject.
+  ///
+  /// In he, this message translates to:
+  /// **'דחייה'**
+  String get reject;
+
+  /// No description provided for @detectionApproved.
+  ///
+  /// In he, this message translates to:
+  /// **'הממצא אושר ונפתחה תקלה (הדגמה)'**
+  String get detectionApproved;
+
+  /// No description provided for @detectionRejected.
+  ///
+  /// In he, this message translates to:
+  /// **'הממצא נדחה (הדגמה)'**
+  String get detectionRejected;
+
+  /// No description provided for @nextDetection.
+  ///
+  /// In he, this message translates to:
+  /// **'הממצא הבא'**
+  String get nextDetection;
+
+  /// No description provided for @finishAndReturn.
+  ///
+  /// In he, this message translates to:
+  /// **'סיום וחזרה למסלול'**
+  String get finishAndReturn;
+
+  /// No description provided for @taskDetailsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי משימה'**
+  String get taskDetailsTitle;
+
+  /// No description provided for @issuePhotos.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונות התקלה'**
+  String get issuePhotos;
+
+  /// No description provided for @openedDaysAgo.
+  ///
+  /// In he, this message translates to:
+  /// **'{days, plural, =0{נפתח היום} =1{נפתח לפני יום} =2{נפתח לפני יומיים} other{נפתח לפני {days} ימים}}'**
+  String openedDaysAgo(int days);
+
+  /// No description provided for @navigateToTask.
+  ///
+  /// In he, this message translates to:
+  /// **'נווט למשימה'**
+  String get navigateToTask;
+
+  /// No description provided for @takeAfterPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'צלם תמונת \"אחרי\"'**
+  String get takeAfterPhoto;
+
+  /// No description provided for @closeTask.
+  ///
+  /// In he, this message translates to:
+  /// **'סגור משימה'**
+  String get closeTask;
+
+  /// No description provided for @taskClosed.
+  ///
+  /// In he, this message translates to:
+  /// **'המשימה נסגרה (הדגמה)'**
+  String get taskClosed;
+
+  /// No description provided for @cantHandleNow.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטפל כעת'**
+  String get cantHandleNow;
+
+  /// No description provided for @newReportTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח חדש'**
+  String get newReportTitle;
+
+  /// No description provided for @cameraPreview.
+  ///
+  /// In he, this message translates to:
+  /// **'תצוגת מצלמה\nואחר כך התמונה שצולמה'**
+  String get cameraPreview;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'תיאור'**
+  String get descriptionLabel;
+
+  /// No description provided for @editDescription.
+  ///
+  /// In he, this message translates to:
+  /// **'ערוך תיאור'**
+  String get editDescription;
+
+  /// No description provided for @locationDetected.
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום זוהה'**
+  String get locationDetected;
+
+  /// No description provided for @changeLocation.
+  ///
+  /// In he, this message translates to:
+  /// **'שינוי'**
+  String get changeLocation;
+
+  /// No description provided for @sendReport.
+  ///
+  /// In he, this message translates to:
+  /// **'שלח דיווח'**
+  String get sendReport;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In he, this message translates to:
+  /// **'הדיווח נשלח (הדגמה)'**
+  String get reportSent;
+
+  /// No description provided for @myReportsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הדיווחים שלי'**
+  String get myReportsTitle;
+
+  /// No description provided for @dashboardTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'לוח בקרה'**
+  String get dashboardTitle;
+
+  /// No description provided for @issuesMap.
+  ///
+  /// In he, this message translates to:
+  /// **'מפת תקלות'**
+  String get issuesMap;
+
+  /// No description provided for @metricResponseDays.
+  ///
+  /// In he, this message translates to:
+  /// **'ימי תגובה'**
+  String get metricResponseDays;
+
+  /// No description provided for @metricOpen.
+  ///
+  /// In he, this message translates to:
+  /// **'פתוחות'**
+  String get metricOpen;
+
+  /// No description provided for @metricApproved.
+  ///
+  /// In he, this message translates to:
+  /// **'אושרו'**
+  String get metricApproved;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In he, this message translates to:
+  /// **'טווח: {from} עד {to}'**
+  String dateRange(String from, String to);
+
+  /// No description provided for @repeatedPlaces.
+  ///
+  /// In he, this message translates to:
+  /// **'מקומות חוזרים:'**
+  String get repeatedPlaces;
+
+  /// No description provided for @repeatedPlaceLine.
+  ///
+  /// In he, this message translates to:
+  /// **'{place} · {type} · {count, plural, =1{פעם אחת} =2{פעמיים} other{{count} פעמים}}'**
+  String repeatedPlaceLine(String place, String type, int count);
+
+  /// No description provided for @markUrgent.
+  ///
+  /// In he, this message translates to:
+  /// **'סמן תקלה כדחופה'**
+  String get markUrgent;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'he'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'he':
+      return AppLocalizationsHe();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
