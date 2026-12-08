@@ -5,9 +5,11 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/user_role.dart';
 import '../routes.dart';
-import 'language_toggle.dart';
+import '../theme.dart';
+import 'app_logo.dart';
 
-/// Side menu for the home screens: role screens, language switch, log out.
+/// Side menu for the home screens: role screens and log out.
+/// The language menu is in the AppBar, not here.
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
@@ -39,41 +41,78 @@ class AppDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
 
     return Drawer(
-      child: SafeArea(
-        child: ListView(
+      child: ListView(
+        // The header paints behind the status bar itself.
+        padding: EdgeInsets.zero,
+        children: [
+          const _DrawerHeader(),
+          const SizedBox(height: 8),
+          for (final (icon, title, route) in _itemsFor(demoRole, l10n))
+            ListTile(
+              leading: Icon(icon),
+              title: Text(title),
+              onTap: () => _openSection(context, route),
+            ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: Text(l10n.logout),
+            // Remove every screen so Back cannot return into the app.
+            onTap: () => Navigator.pushNamedAndRemoveUntil(
+              context,
+              AppRoutes.login,
+              (_) => false,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Gradient header: small logo, app name and the current role as a chip.
+class _DrawerHeader extends StatelessWidget {
+  const _DrawerHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final onBrand = theme.colorScheme.onPrimary;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: context.appColors.brandGradient),
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          16,
+          MediaQuery.paddingOf(context).top + 16,
+          16,
+          16,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ListTile(
-              title: Text(l10n.appName, style: textTheme.titleLarge),
-              subtitle: Text(demoRole.label(l10n)),
+            const AppLogo(size: 56),
+            const SizedBox(height: 12),
+            Text(
+              l10n.appName,
+              style: theme.textTheme.titleLarge?.copyWith(color: onBrand),
             ),
-            const Divider(),
-            for (final (icon, title, route) in _itemsFor(demoRole, l10n))
-              ListTile(
-                leading: Icon(icon),
-                title: Text(title),
-                onTap: () => _openSection(context, route),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: ShapeDecoration(
+                color: onBrand.withValues(alpha: 0.18),
+                shape: const StadiumBorder(),
               ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.language),
-              title: Text(l10n.menuLanguage),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: LanguageToggle(),
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.logout),
-              title: Text(l10n.logout),
-              // Remove every screen so Back cannot return into the app.
-              onTap: () => Navigator.pushNamedAndRemoveUntil(
-                context,
-                AppRoutes.login,
-                (_) => false,
+              child: Text(
+                demoRole.label(l10n),
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: onBrand,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],

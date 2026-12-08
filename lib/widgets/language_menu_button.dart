@@ -1,0 +1,68 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import '../locale_controller.dart';
+
+/// Compact language switch: shows the current language and opens a small
+/// dropdown menu with all app languages. Used on S-1 and in AppBar actions.
+///
+/// MenuAnchor is a Material widget that "anchors" a menu to its child:
+/// [builder] draws the button, [menuChildren] are the items, and the
+/// [MenuController] opens and closes the menu.
+class LanguageMenuButton extends StatelessWidget {
+  const LanguageMenuButton({super.key});
+
+  /// Hebrew first: it is the default app language.
+  static const _languageCodes = ['he', 'ar', 'en'];
+
+  /// Each language name is written in its own language,
+  /// so we read it from that language's .arb file.
+  static String _nativeName(String code) =>
+      lookupAppLocalizations(Locale(code)).languageNameNative;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = Localizations.localeOf(context).languageCode;
+    // Same color as the icons around it (white in a gradient AppBar).
+    final foreground = IconTheme.of(context).color;
+
+    return MenuAnchor(
+      menuChildren: [
+        for (final code in _languageCodes)
+          MenuItemButton(
+            onPressed: () => setAppLanguage(code),
+            // A fixed-width slot keeps all names aligned, with or without
+            // the check mark.
+            leadingIcon: SizedBox(
+              width: 24,
+              child: code == current ? const Icon(Icons.check) : null,
+            ),
+            child: Semantics(
+              selected: code == current,
+              child: Text(_nativeName(code)),
+            ),
+          ),
+      ],
+      builder: (context, controller, _) => Tooltip(
+        message: AppLocalizations.of(context).menuLanguage,
+        child: TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: foreground,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+          ),
+          onPressed: () =>
+              controller.isOpen ? controller.close() : controller.open(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.language),
+              const SizedBox(width: 6),
+              Text(_nativeName(current)),
+              const Icon(Icons.arrow_drop_down),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

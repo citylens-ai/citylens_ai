@@ -11,8 +11,17 @@
     "description": "SnackBar shown by buttons that will need a backend later."
   },
 
-  "logo": "לוגו",
-  "languageLabel": "שפה:",
+  "appLogoLabel": "הלוגו של CityLens AI",
+  "@appLogoLabel": {
+    "description": "Screen-reader label of the app logo."
+  },
+  "loginTagline": "עין חכמה לתחזוקת היישוב",
+  "demoBadge": "הדגמה",
+  "@demoBadge": {
+    "description": "Tag on the temporary demo role buttons on S-1."
+  },
+  "aiSuggestion": "הצעת AI",
+  "aiDetection": "זיהוי AI",
   "phoneLabel": "מספר טלפון:",
   "phoneHint": "05X-XXXXXXX",
   "sendCode": "שלח לי קוד",
@@ -20,7 +29,7 @@
   "otpHint": "– – – – – –",
   "login": "כניסה",
   "loginHomeHint": "מסך הבית נקבע לפי תפקיד החשבון",
-  "demoEnterAs": "הדגמה: כניסה בתור",
+  "demoEnterAs": "כניסה בתור",
   "roleResident": "תושב",
   "roleCrew": "צוות",
   "roleManager": "מנהל",
@@ -76,6 +85,11 @@
   "captureNow": "צלם\nעכשיו",
   "photoCaptured": "תמונה צולמה (הדגמה)",
   "endDrive": "סיום נסיעה",
+  "endDriveTitle": "לסיים את הנסיעה?",
+  "@endDriveTitle": {
+    "description": "S-3: confirmation dialog before ending the drive (button, back arrow, back gesture)."
+  },
+  "endDriveMessage": "הצילום האוטומטי ייעצר ותעבור לבדיקת הממצאים.",
 
   "detectionsReviewTitle": "תקלות שזוהו",
   "detectionCounter": "{current} מתוך {total}",
@@ -114,6 +128,31 @@
   "sendReport": "שלח דיווח",
   "reportSent": "הדיווח נשלח (הדגמה)",
   "myReportsTitle": "הדיווחים שלי",
+  "reportActionsTooltip": "פעולות על הדיווח",
+  "editAction": "עריכה",
+  "deleteAction": "מחיקה",
+  "deleteReportTitle": "למחוק את הדיווח?",
+  "deleteReportMessage": "הדיווח יוסר מהרשימה שלך.",
+  "cancel": "ביטול",
+  "@cancel": {
+    "description": "Generic cancel button (dialogs)."
+  },
+  "undo": "שחזר",
+  "@undo": {
+    "description": "SnackBar action that restores a deleted item."
+  },
+  "reportDeleted": "הדיווח נמחק",
+  "changesSaved": "השינויים נשמרו",
+  "reportLockedTooltip": "אי אפשר לשנות: הצוות כבר מטפל בדיווח",
+  "@reportLockedTooltip": {
+    "description": "S-7: why a planned/fixed report cannot be edited or deleted."
+  },
+  "editReportTitle": "עריכת דיווח",
+  "saveChanges": "שמור שינויים",
+  "fixedFieldsHint": "את התמונה והמיקום אי אפשר לשנות. כדי לתקן אותם, מחקו את הדיווח ושלחו דיווח חדש.",
+  "@fixedFieldsHint": {
+    "description": "Edit mode of S-6: photo and location are read-only."
+  },
 
   "dashboardTitle": "לוח בקרה",
   "issuesMap": "מפת תקלות",

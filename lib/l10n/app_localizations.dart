@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
 import 'app_localizations_he.dart';
 
 // ignore_for_file: type=lint
@@ -95,6 +96,7 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
+    Locale('en'),
     Locale('he'),
   ];
 
@@ -116,17 +118,35 @@ abstract class AppLocalizations {
   /// **'הדגמה בלבד – אין עדיין שרת'**
   String get demoNoBackend;
 
-  /// No description provided for @logo.
+  /// Screen-reader label of the app logo.
   ///
   /// In he, this message translates to:
-  /// **'לוגו'**
-  String get logo;
+  /// **'הלוגו של CityLens AI'**
+  String get appLogoLabel;
 
-  /// No description provided for @languageLabel.
+  /// No description provided for @loginTagline.
   ///
   /// In he, this message translates to:
-  /// **'שפה:'**
-  String get languageLabel;
+  /// **'עין חכמה לתחזוקת היישוב'**
+  String get loginTagline;
+
+  /// Tag on the temporary demo role buttons on S-1.
+  ///
+  /// In he, this message translates to:
+  /// **'הדגמה'**
+  String get demoBadge;
+
+  /// No description provided for @aiSuggestion.
+  ///
+  /// In he, this message translates to:
+  /// **'הצעת AI'**
+  String get aiSuggestion;
+
+  /// No description provided for @aiDetection.
+  ///
+  /// In he, this message translates to:
+  /// **'זיהוי AI'**
+  String get aiDetection;
 
   /// No description provided for @phoneLabel.
   ///
@@ -173,7 +193,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoEnterAs.
   ///
   /// In he, this message translates to:
-  /// **'הדגמה: כניסה בתור'**
+  /// **'כניסה בתור'**
   String get demoEnterAs;
 
   /// No description provided for @roleResident.
@@ -350,6 +370,18 @@ abstract class AppLocalizations {
   /// **'סיום נסיעה'**
   String get endDrive;
 
+  /// S-3: confirmation dialog before ending the drive (button, back arrow, back gesture).
+  ///
+  /// In he, this message translates to:
+  /// **'לסיים את הנסיעה?'**
+  String get endDriveTitle;
+
+  /// No description provided for @endDriveMessage.
+  ///
+  /// In he, this message translates to:
+  /// **'הצילום האוטומטי ייעצר ותעבור לבדיקת הממצאים.'**
+  String get endDriveMessage;
+
   /// No description provided for @detectionsReviewTitle.
   ///
   /// In he, this message translates to:
@@ -506,6 +538,84 @@ abstract class AppLocalizations {
   /// **'הדיווחים שלי'**
   String get myReportsTitle;
 
+  /// No description provided for @reportActionsTooltip.
+  ///
+  /// In he, this message translates to:
+  /// **'פעולות על הדיווח'**
+  String get reportActionsTooltip;
+
+  /// No description provided for @editAction.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכה'**
+  String get editAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה'**
+  String get deleteAction;
+
+  /// No description provided for @deleteReportTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את הדיווח?'**
+  String get deleteReportTitle;
+
+  /// No description provided for @deleteReportMessage.
+  ///
+  /// In he, this message translates to:
+  /// **'הדיווח יוסר מהרשימה שלך.'**
+  String get deleteReportMessage;
+
+  /// Generic cancel button (dialogs).
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול'**
+  String get cancel;
+
+  /// SnackBar action that restores a deleted item.
+  ///
+  /// In he, this message translates to:
+  /// **'שחזר'**
+  String get undo;
+
+  /// No description provided for @reportDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'הדיווח נמחק'**
+  String get reportDeleted;
+
+  /// No description provided for @changesSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'השינויים נשמרו'**
+  String get changesSaved;
+
+  /// S-7: why a planned/fixed report cannot be edited or deleted.
+  ///
+  /// In he, this message translates to:
+  /// **'אי אפשר לשנות: הצוות כבר מטפל בדיווח'**
+  String get reportLockedTooltip;
+
+  /// No description provided for @editReportTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת דיווח'**
+  String get editReportTitle;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In he, this message translates to:
+  /// **'שמור שינויים'**
+  String get saveChanges;
+
+  /// Edit mode of S-6: photo and location are read-only.
+  ///
+  /// In he, this message translates to:
+  /// **'את התמונה והמיקום אי אפשר לשנות. כדי לתקן אותם, מחקו את הדיווח ושלחו דיווח חדש.'**
+  String get fixedFieldsHint;
+
   /// No description provided for @dashboardTitle.
   ///
   /// In he, this message translates to:
@@ -572,7 +682,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['ar', 'he'].contains(locale.languageCode);
+      <String>['ar', 'en', 'he'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -583,6 +693,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'ar':
       return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
     case 'he':
       return AppLocalizationsHe();
   }

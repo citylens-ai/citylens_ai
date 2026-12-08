@@ -30,3 +30,11 @@ extension UserRoleLabel on UserRole {
     UserRole.manager => l10n.roleManager,
   };
 }
+
+/// Wraps [text] in Unicode "first strong isolate" marks (FSI ... PDI).
+///
+/// Use it for data whose language can differ from the UI language, such as
+/// Hebrew place names inside an English sentence. Without it, the bidi
+/// algorithm can glue nearby numbers to the wrong run
+/// ("14 · PLACE reporters" instead of "PLACE · 14 reporters").
+String bidiIsolate(String text) => '\u2068$text\u2069';

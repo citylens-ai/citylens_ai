@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/locale_controller.dart';
+import 'package:citylens_ai/widgets/language_menu_button.dart';
+import 'package:citylens_ai/widgets/task_card.dart';
 
 /// Starts the app on a phone-size screen with text scaled to [textScale].
 Future<void> startApp(WidgetTester tester, {double textScale = 1.0}) async {
@@ -31,6 +33,14 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+/// Opens the language menu and picks the language called [nativeName].
+Future<void> chooseLanguage(WidgetTester tester, String nativeName) async {
+  await tester.tap(find.byType(LanguageMenuButton).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(nativeName).last);
+  await tester.pumpAndSettle();
+}
+
 /// Taps the AppBar back arrow (material_ui's BackButton).
 Future<void> goBack(WidgetTester tester) async {
   await tester.tap(find.byType(BackButton));
@@ -42,12 +52,15 @@ Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
   // Crew: S-2 -> S-5 -> back -> S-3 -> S-4 -> S-2
   await tapText(tester, t['crew']!);
   expect(find.text(t['dailyRoute']!), findsWidgets);
-  await tester.tap(find.byType(ListTile).at(1)); // first task card
+  await tester.tap(find.byType(TaskCard).first);
   await tester.pumpAndSettle();
   expect(find.text(t['taskDetails']!), findsOneWidget);
   await goBack(tester);
   await tapText(tester, t['startDrive']!);
   await tapText(tester, t['endDrive']!);
+  // Confirmation dialog: its "End drive" button is the last match.
+  await tester.tap(find.text(t['endDrive']!).last);
+  await tester.pumpAndSettle();
   expect(find.text(t['oneOfThree']!), findsOneWidget);
   await tapText(tester, t['next']!);
   expect(find.text(t['twoOfThree']!), findsOneWidget);
@@ -114,6 +127,41 @@ const arabic = {
   'dashboard': 'لوحة التحكم',
 };
 
+const english = {
+  'crew': 'Crew',
+  'resident': 'Resident',
+  'manager': 'Manager',
+  'dailyRoute': "Today's route",
+  'taskDetails': 'Task details',
+  'startDrive': 'Start drive',
+  'endDrive': 'End drive',
+  'oneOfThree': '1 of 3',
+  'twoOfThree': '2 of 3',
+  'next': 'Next detection',
+  'finish': 'Finish and return to route',
+  'logout': 'Log out',
+  'sendReport': 'Send report',
+  'myReports': 'My reports',
+  'newReport': 'New report',
+  'dashboard': 'Dashboard',
+};
+
+/// Logs in as resident (Hebrew) and opens S-7 My reports.
+Future<void> openMyReports(WidgetTester tester) async {
+  await startApp(tester);
+  await tapText(tester, 'תושב');
+  await tapText(tester, 'הדיווחים שלי');
+}
+
+/// The enabled state of the button that shows [label] (any button type).
+bool isButtonEnabled(WidgetTester tester, String label) {
+  final button = find.ancestor(
+    of: find.text(label),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  );
+  return tester.widget<ButtonStyleButton>(button.first).enabled;
+}
+
 void main() {
   setUp(() => setAppLanguage('he'));
 
@@ -125,9 +173,9 @@ void main() {
     expect(direction, TextDirection.rtl);
   });
 
-  testWidgets('Language toggle switches all texts at once', (tester) async {
+  testWidgets('Language menu switches all texts at once', (tester) async {
     await startApp(tester);
-    await tapText(tester, 'العربية');
+    await chooseLanguage(tester, 'العربية');
     expect(find.text('أرسل لي رمزًا'), findsOneWidget);
     expect(find.text('שלח לי קוד'), findsNothing);
   });
@@ -139,7 +187,86 @@ void main() {
 
   testWidgets('All screens in Arabic at 130% text', (tester) async {
     await startApp(tester, textScale: 1.3);
-    await tapText(tester, 'العربية');
+    await chooseLanguage(tester, 'العربية');
     await visitAllScreens(tester, arabic);
+  });
+
+  testWidgets('English is left-to-right', (tester) async {
+    await startApp(tester);
+    await chooseLanguage(tester, 'English');
+    expect(find.text('Send me a code'), findsOneWidget);
+    final direction = Directionality.of(tester.element(find.text('Log in')));
+    expect(direction, TextDirection.ltr);
+  });
+
+  testWidgets('All screens in English at 130% text', (tester) async {
+    await startApp(tester, textScale: 1.3);
+    await chooseLanguage(tester, 'English');
+    await visitAllScreens(tester, english);
+  });
+
+  testWidgets('Delete a received report, then Undo brings it back', (
+    tester,
+  ) async {
+    await openMyReports(tester);
+    // r3 "waste" is the only report with status "received".
+    expect(find.text('פסולת'), findsOneWidget);
+    expect(find.byIcon(Icons.more_vert), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'מחיקה'); // menu item
+    expect(find.text('למחוק את הדיווח?'), findsOneWidget);
+    await tapText(tester, 'מחיקה'); // confirm button in the dialog
+    expect(find.text('פסולת'), findsNothing);
+    expect(find.text('הדיווח נמחק'), findsOneWidget);
+
+    await tester.tap(find.text('שחזר'));
+    await tester.pumpAndSettle();
+    expect(find.text('פסולת'), findsOneWidget);
+  });
+
+  testWidgets('Edit a received report: Save only after a change', (
+    tester,
+  ) async {
+    await openMyReports(tester);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'עריכה');
+
+    expect(find.text('עריכת דיווח'), findsOneWidget);
+    // Nothing changed yet -> Save is disabled.
+    expect(isButtonEnabled(tester, 'שמור שינויים'), isFalse);
+    // Only spaces added -> still "no change" (trimmed).
+    await tester.enterText(find.byType(TextField), 'שקיות זבל ליד הפח הירוק  ');
+    await tester.pump();
+    expect(isButtonEnabled(tester, 'שמור שינויים'), isFalse);
+
+    await tester.enterText(find.byType(TextField), 'שקיות זבל ופסולת בניין');
+    await tester.pump();
+    expect(isButtonEnabled(tester, 'שמור שינויים'), isTrue);
+
+    await tapText(tester, 'שמור שינויים');
+    expect(find.text('הדיווחים שלי'), findsWidgets);
+    expect(find.textContaining('פסולת בניין'), findsOneWidget);
+    expect(find.text('השינויים נשמרו'), findsOneWidget);
+  });
+
+  testWidgets('End drive asks first: Cancel stays on S-3', (tester) async {
+    await startApp(tester);
+    await tapText(tester, 'צוות');
+    await tapText(tester, 'התחל נסיעה');
+
+    await tapText(tester, 'סיום נסיעה');
+    expect(find.text('לסיים את הנסיעה?'), findsOneWidget);
+    await tapText(tester, 'ביטול');
+    expect(find.text('מצב נסיעה'), findsOneWidget); // still on S-3
+
+    // The AppBar back arrow asks too.
+    await goBack(tester);
+    expect(find.text('לסיים את הנסיעה?'), findsOneWidget);
+    await tapText(tester, 'ביטול');
+    expect(find.text('מצב נסיעה'), findsOneWidget);
   });
 }

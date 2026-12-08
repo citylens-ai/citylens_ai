@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/issue.dart';
+import '../theme.dart';
 
-/// Small colored chip that shows an issue status: received / planned / fixed.
+/// Pill that shows an issue status: received (blue), planned (amber),
+/// fixed (green). Light background, strong text, colored dot and border.
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.status});
 
@@ -12,28 +14,36 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-
-    final (background, foreground) = switch (status) {
-      IssueStatus.received => (
-        colors.secondaryContainer,
-        colors.onSecondaryContainer,
-      ),
-      IssueStatus.planned => (
-        colors.tertiaryContainer,
-        colors.onTertiaryContainer,
-      ),
-      IssueStatus.fixed => (colors.primaryContainer, colors.onPrimaryContainer),
+    final appColors = context.appColors;
+    final colors = switch (status) {
+      IssueStatus.received => appColors.statusReceived,
+      IssueStatus.planned => appColors.statusPlanned,
+      IssueStatus.fixed => appColors.statusFixed,
     };
 
-    return Chip(
-      label: Text(status.label(l10n)),
-      backgroundColor: background,
-      labelStyle: Theme.of(
-        context,
-      ).textTheme.labelLarge?.copyWith(color: foreground),
-      side: BorderSide.none,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: ShapeDecoration(
+        color: colors.background,
+        shape: StadiumBorder(side: BorderSide(color: colors.accent)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.circle, size: 10, color: colors.accent),
+          const SizedBox(width: 6),
+          // Flexible: long labels wrap instead of overflowing at 130%.
+          Flexible(
+            child: Text(
+              status.label(AppLocalizations.of(context)),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: colors.foreground,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -19,10 +19,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get demoNoBackend => 'عرض تجريبي فقط – لا يوجد خادم بعد';
 
   @override
-  String get logo => 'الشعار';
+  String get appLogoLabel => 'شعار CityLens AI';
 
   @override
-  String get languageLabel => 'اللغة:';
+  String get loginTagline => 'عين ذكية لصيانة البلدة';
+
+  @override
+  String get demoBadge => 'تجريبي';
+
+  @override
+  String get aiSuggestion => 'اقتراح الذكاء الاصطناعي';
+
+  @override
+  String get aiDetection => 'اكتشاف الذكاء الاصطناعي';
 
   @override
   String get phoneLabel => 'رقم الهاتف:';
@@ -46,7 +55,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginHomeHint => 'الشاشة الرئيسية تُحدَّد حسب دور الحساب';
 
   @override
-  String get demoEnterAs => 'عرض تجريبي: الدخول بصفة';
+  String get demoEnterAs => 'الدخول بصفة';
 
   @override
   String get roleResident => 'ساكن';
@@ -155,6 +164,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get endDrive => 'إنهاء القيادة';
 
   @override
+  String get endDriveTitle => 'إنهاء القيادة؟';
+
+  @override
+  String get endDriveMessage =>
+      'سيتوقف التصوير التلقائي وتنتقل إلى مراجعة الاكتشافات.';
+
+  @override
   String get detectionsReviewTitle => 'الأعطال المكتشفة';
 
   @override
@@ -245,6 +261,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get myReportsTitle => 'بلاغاتي';
+
+  @override
+  String get reportActionsTooltip => 'إجراءات البلاغ';
+
+  @override
+  String get editAction => 'تعديل';
+
+  @override
+  String get deleteAction => 'حذف';
+
+  @override
+  String get deleteReportTitle => 'حذف البلاغ؟';
+
+  @override
+  String get deleteReportMessage => 'سيُحذف البلاغ من قائمتك.';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get reportDeleted => 'تم حذف البلاغ';
+
+  @override
+  String get changesSaved => 'تم حفظ التغييرات';
+
+  @override
+  String get reportLockedTooltip =>
+      'لا يمكن التعديل: الطاقم يعالج البلاغ بالفعل';
+
+  @override
+  String get editReportTitle => 'تعديل البلاغ';
+
+  @override
+  String get saveChanges => 'احفظ التغييرات';
+
+  @override
+  String get fixedFieldsHint =>
+      'لا يمكن تغيير الصورة والموقع. لتصحيحهما، احذف البلاغ وأرسل بلاغًا جديدًا.';
 
   @override
   String get dashboardTitle => 'لوحة التحكم';

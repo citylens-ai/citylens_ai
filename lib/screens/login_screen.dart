@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/mock_data.dart';
@@ -5,11 +6,14 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/user_role.dart';
 import '../routes.dart';
+import '../theme.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/demo_snack_bar.dart';
-import '../widgets/language_toggle.dart';
-import '../widgets/placeholder_box.dart';
+import '../widgets/language_menu_button.dart';
 
-/// S-1: login with phone + one-time code, and language choice.
+/// S-1: login with phone + one-time code, and language choice (top corner).
+/// Top: brand gradient with the logo. Bottom: a white rounded sheet
+/// with the form.
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
@@ -29,77 +33,43 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
+    // AnnotatedRegion tells the system to use light status-bar icons here,
+    // because there is no AppBar and the gradient is dark.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        // White below the form sheet, down to the bottom of the screen.
+        backgroundColor: colorScheme.surface,
+        body: Stack(
           children: [
-            PlaceholderBox(
-              label: l10n.logo,
-              icon: Icons.location_city,
-              minHeight: 120,
+            ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: context.appColors.brandGradient,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _BrandHeader(),
+                      _LoginForm(onEnter: (role) => _enterAs(context, role)),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.appName,
-              textAlign: TextAlign.center,
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+            // Solid strip behind the status bar: scrolled content passes
+            // under it instead of under the clock and battery icons.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: MediaQuery.paddingOf(context).top,
+              child: ColoredBox(color: colorScheme.primary),
             ),
-            const SizedBox(height: 24),
-            Text(l10n.languageLabel, style: textTheme.bodyLarge),
-            const SizedBox(height: 8),
-            const SizedBox(width: double.infinity, child: LanguageToggle()),
-            const SizedBox(height: 24),
-            Text(l10n.phoneLabel, style: textTheme.bodyLarge),
-            const SizedBox(height: 8),
-            TextField(
-              keyboardType: TextInputType.phone,
-              // Phone numbers are always written left-to-right.
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(hintText: l10n.phoneHint),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () => showDemoSnackBar(context, l10n.demoNoBackend),
-              child: Text(l10n.sendCode),
-            ),
-            const SizedBox(height: 24),
-            Text(l10n.otpLabel, style: textTheme.bodyLarge),
-            const SizedBox(height: 8),
-            TextField(
-              keyboardType: TextInputType.number,
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.center,
-              maxLength: 6,
-              decoration: InputDecoration(
-                hintText: l10n.otpHint,
-                counterText: '',
-              ),
-            ),
-            const SizedBox(height: 12),
-            // No real auth yet: every new account is a resident (PRD).
-            ElevatedButton(
-              onPressed: () => _enterAs(context, UserRole.resident),
-              child: Text(l10n.login),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.loginHomeHint,
-              textAlign: TextAlign.center,
-              style: textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 24),
-            // TEMPORARY (prototype only): enter as any role without login.
-            // TODO: Remove this section when Firebase phone auth is ready (M2).
-            // The role must come from the account, never from user choice.
-            _DemoRoleButtons(onRoleSelected: (role) => _enterAs(context, role)),
           ],
         ),
       ),
@@ -107,7 +77,159 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-/// TEMPORARY: "Demo: enter as" Resident / Crew / Manager.
+/// Language button, logo, app name and tagline on the brand gradient.
+/// Everything here scrolls together with the form.
+class _BrandHeader extends StatelessWidget {
+  const _BrandHeader();
+
+  static const double _logoSize = 96;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final onBrand = theme.colorScheme.onPrimary;
+
+    return Padding(
+      // Leave room for the status bar (no AppBar on this screen).
+      padding: EdgeInsets.fromLTRB(
+        16,
+        MediaQuery.paddingOf(context).top + 4,
+        16,
+        24,
+      ),
+      child: Column(
+        children: [
+          // No AppBar on S-1: the language menu sits in the top corner at the
+          // physical right (Alignment.topRight, not the "start" side), and
+          // scrolls with the header. IconTheme makes it white on the gradient.
+          Align(
+            alignment: Alignment.topRight,
+            child: IconTheme(
+              data: IconThemeData(color: onBrand),
+              child: const LanguageMenuButton(),
+            ),
+          ),
+          // A soft shadow and a thin white ring lift the logo off the
+          // gradient (the logo has the same colors).
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(_logoSize * 0.225),
+              border: Border.all(color: onBrand.withValues(alpha: 0.35)),
+              boxShadow: [
+                BoxShadow(
+                  color: theme.colorScheme.shadow.withValues(alpha: 0.15),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const AppLogo(size: _logoSize),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.appName,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: onBrand,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.loginTagline,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(color: onBrand),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The white sheet with the phone / code fields and the demo buttons.
+class _LoginForm extends StatelessWidget {
+  const _LoginForm({required this.onEnter});
+
+  final ValueChanged<UserRole> onEnter;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+
+    return Container(
+      // Bottom: keep the last buttons above the system navigation bar.
+      padding: EdgeInsets.fromLTRB(
+        24,
+        28,
+        24,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.phoneLabel, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          TextField(
+            keyboardType: TextInputType.phone,
+            // Phone numbers are always written left-to-right.
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(
+              hintText: l10n.phoneHint,
+              prefixIcon: const Icon(Icons.phone_outlined),
+            ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => showDemoSnackBar(context, l10n.demoNoBackend),
+            child: Text(l10n.sendCode),
+          ),
+          const SizedBox(height: 24),
+          Text(l10n.otpLabel, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          TextField(
+            keyboardType: TextInputType.number,
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.center,
+            maxLength: 6,
+            decoration: InputDecoration(
+              hintText: l10n.otpHint,
+              counterText: '',
+            ),
+          ),
+          const SizedBox(height: 12),
+          // No real auth yet: every new account is a resident (PRD).
+          ElevatedButton(
+            onPressed: () => onEnter(UserRole.resident),
+            child: Text(l10n.login),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.loginHomeHint,
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 24),
+          // TEMPORARY (prototype only): enter as any role without login.
+          // TODO: Remove this section when real login is ready (M2).
+          // The role must come from the account, never from user choice.
+          _DemoRoleButtons(onRoleSelected: onEnter),
+        ],
+      ),
+    );
+  }
+}
+
+/// TEMPORARY: "Demo: enter as" Resident / Crew / Manager,
+/// in an amber-framed card with a "Demo" tag so nobody mistakes it for login.
 class _DemoRoleButtons extends StatelessWidget {
   const _DemoRoleButtons({required this.onRoleSelected});
 
@@ -116,15 +238,51 @@ class _DemoRoleButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final appColors = context.appColors;
 
     return Card(
+      color: appColors.aiBadge,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: appColors.amber, width: 1.5),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.demoEnterAs, textAlign: TextAlign.center),
-            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 2,
+                  ),
+                  decoration: ShapeDecoration(
+                    color: appColors.navy,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(
+                    l10n.demoBadge,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: appColors.onNavy,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  l10n.demoEnterAs,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: appColors.onAiBadge,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             Row(
               children: [
                 for (final role in UserRole.values)
@@ -132,8 +290,15 @@ class _DemoRoleButtons extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: theme.colorScheme.surface,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
                         onPressed: () => onRoleSelected(role),
-                        child: Text(role.label(l10n)),
+                        child: Text(
+                          role.label(l10n),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ),
                   ),

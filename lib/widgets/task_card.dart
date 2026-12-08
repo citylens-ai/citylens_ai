@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/issue.dart';
+import 'issue_type_icon.dart';
 import 'severity_label.dart';
 
 /// One numbered stop in the daily route list (S-2).
+/// The number badge is neutral brand teal: only the severity pill carries
+/// the severity color.
 class TaskCard extends StatelessWidget {
   const TaskCard({
     super.key,
@@ -21,26 +24,46 @@ class TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
 
     return Card(
       child: ListTile(
         onTap: onTap,
-        leading: CircleAvatar(child: Text('$number')),
+        leading: CircleAvatar(
+          backgroundColor: theme.colorScheme.primary,
+          foregroundColor: theme.colorScheme.onPrimary,
+          child: Text(
+            '$number',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
         // Wrap (not Row) so long text moves to the next line at 130% scale.
         title: Wrap(
-          spacing: 8,
+          spacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              issue.type.label(l10n),
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            SeverityLabel(severity: issue.severity),
+            Icon(issue.type.icon, color: theme.colorScheme.primary),
+            Text(issue.type.label(l10n), style: theme.textTheme.titleMedium),
           ],
         ),
-        subtitle: Text(
-          '${issue.place} · ${l10n.reportersCount(issue.reportersCount)}',
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SeverityLabel(severity: issue.severity),
+              Text(
+                '${bidiIsolate(issue.place)} · '
+                '${l10n.reportersCount(issue.reportersCount)}',
+              ),
+            ],
+          ),
+        ),
+        trailing: Icon(
+          Icons.chevron_right,
+          color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
     );

@@ -19,10 +19,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get demoNoBackend => 'הדגמה בלבד – אין עדיין שרת';
 
   @override
-  String get logo => 'לוגו';
+  String get appLogoLabel => 'הלוגו של CityLens AI';
 
   @override
-  String get languageLabel => 'שפה:';
+  String get loginTagline => 'עין חכמה לתחזוקת היישוב';
+
+  @override
+  String get demoBadge => 'הדגמה';
+
+  @override
+  String get aiSuggestion => 'הצעת AI';
+
+  @override
+  String get aiDetection => 'זיהוי AI';
 
   @override
   String get phoneLabel => 'מספר טלפון:';
@@ -46,7 +55,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get loginHomeHint => 'מסך הבית נקבע לפי תפקיד החשבון';
 
   @override
-  String get demoEnterAs => 'הדגמה: כניסה בתור';
+  String get demoEnterAs => 'כניסה בתור';
 
   @override
   String get roleResident => 'תושב';
@@ -152,6 +161,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get endDrive => 'סיום נסיעה';
 
   @override
+  String get endDriveTitle => 'לסיים את הנסיעה?';
+
+  @override
+  String get endDriveMessage => 'הצילום האוטומטי ייעצר ותעבור לבדיקת הממצאים.';
+
+  @override
   String get detectionsReviewTitle => 'תקלות שזוהו';
 
   @override
@@ -240,6 +255,46 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get myReportsTitle => 'הדיווחים שלי';
+
+  @override
+  String get reportActionsTooltip => 'פעולות על הדיווח';
+
+  @override
+  String get editAction => 'עריכה';
+
+  @override
+  String get deleteAction => 'מחיקה';
+
+  @override
+  String get deleteReportTitle => 'למחוק את הדיווח?';
+
+  @override
+  String get deleteReportMessage => 'הדיווח יוסר מהרשימה שלך.';
+
+  @override
+  String get cancel => 'ביטול';
+
+  @override
+  String get undo => 'שחזר';
+
+  @override
+  String get reportDeleted => 'הדיווח נמחק';
+
+  @override
+  String get changesSaved => 'השינויים נשמרו';
+
+  @override
+  String get reportLockedTooltip => 'אי אפשר לשנות: הצוות כבר מטפל בדיווח';
+
+  @override
+  String get editReportTitle => 'עריכת דיווח';
+
+  @override
+  String get saveChanges => 'שמור שינויים';
+
+  @override
+  String get fixedFieldsHint =>
+      'את התמונה והמיקום אי אפשר לשנות. כדי לתקן אותם, מחקו את הדיווח ושלחו דיווח חדש.';
 
   @override
   String get dashboardTitle => 'לוח בקרה';

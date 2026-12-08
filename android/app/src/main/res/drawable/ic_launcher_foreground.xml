@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adaptive icon foreground: the CityLens AI logo (assets/branding/app_icon.svg)
+  without its background square. Solid colors only (no gradients), so it works
+  on every Android version.
+
+  Fit: the drawing's bounding box (incl. strokes) is x 240..784, y 148..892 in
+  SVG units, center (512, 520). The farthest points from that center are the pin
+  tip and the top of the pin head: 372 units. Scale 0.086 maps that to 32 dp,
+  so everything stays inside the 66 dp safe-zone CIRCLE (radius 33 dp) that
+  round launcher masks keep. Translate moves (512, 520) to the center (54, 54).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.086"
+        android:scaleY="0.086"
+        android:translateX="9.968"
+        android:translateY="9.28">
+        <!-- White map pin -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="24"
+            android:strokeLineJoin="round"
+            android:pathData="M512,880 L297.4,566.9 A260,260 0 1,1 726.6,566.9 Z" />
+        <!-- Camera lens (solid middle of the SVG radial gradient) -->
+        <path
+            android:fillColor="#104662"
+            android:pathData="M362,420 a150,150 0 1,0 300,0 a150,150 0 1,0 -300,0 Z" />
+        <!-- Cyan lens ring -->
+        <path
+            android:strokeColor="#22D3EE"
+            android:strokeWidth="20"
+            android:pathData="M414,420 a98,98 0 1,0 196,0 a98,98 0 1,0 -196,0 Z" />
+        <!-- Pupil -->
+        <path
+            android:fillColor="#0B2E4F"
+            android:pathData="M460,420 a52,52 0 1,0 104,0 a52,52 0 1,0 -104,0 Z" />
+        <!-- Highlight -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha="0.9"
+            android:pathData="M461,386 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0 Z" />
+        <!-- Amber AI-detection corners -->
+        <path
+            android:strokeColor="#F59E0B"
+            android:strokeWidth="26"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M318,302 V246 H374 M650,246 H706 V302 M706,538 V594 H650 M374,594 H318 V538" />
+    </group>
+</vector>
