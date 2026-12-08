@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/locale_controller.dart';
+import 'package:citylens_ai/models/report.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
 import 'package:citylens_ai/widgets/task_card.dart';
 
@@ -242,6 +243,15 @@ void main() {
     await tester.enterText(find.byType(TextField), 'שקיות זבל ליד הפח הירוק  ');
     await tester.pump();
     expect(isButtonEnabled(tester, 'שמור שינויים'), isFalse);
+
+    // The description is limited to 120 characters (PRD FR-5, FR-31).
+    expect(Report.maxDescriptionLength, 120);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.maxLength, Report.maxDescriptionLength);
+    await tester.enterText(find.byType(TextField), 'א' * 150);
+    await tester.pump();
+    expect(field.controller!.text.length, Report.maxDescriptionLength);
+    expect(find.text('120/120'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'שקיות זבל ופסולת בניין');
     await tester.pump();

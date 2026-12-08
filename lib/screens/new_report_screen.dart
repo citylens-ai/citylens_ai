@@ -31,9 +31,6 @@ class NewReportScreen extends StatefulWidget {
 }
 
 class _NewReportScreenState extends State<NewReportScreen> {
-  /// Max length of the description in edit mode.
-  static const int _maxDescriptionLength = 200;
-
   /// The report being edited, or null for a new report.
   Report? _original;
   late IssueType _type;
@@ -148,7 +145,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
                   if (_isEditMode)
                     TextField(
                       controller: _descriptionController,
-                      maxLength: _maxDescriptionLength,
+                      maxLength: Report.maxDescriptionLength,
                       minLines: 1,
                       maxLines: 4,
                       textInputAction: TextInputAction.done,
