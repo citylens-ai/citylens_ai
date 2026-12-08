@@ -8,18 +8,21 @@ Both students work on all parts (app, backend, AI). The work split written in th
 The user (Ali) is a software engineering student and is new to Flutter and Dart.
 Act as a senior mentor: explain what the code does and why, not only what to type.
 
-The full requirements are in the PRD (v1.1, 23.11.2026). It is outside this repo:
+The full requirements are in the PRD, a living document in this repo: `docs/PRD.md`
+(v1.2, 8.12.2026, Hebrew). `docs/CityLens AI - PRD v1.2.pdf` is the submitted copy.
+Older versions (v1.1, 23.11.2026) are outside the repo:
 `C:\Users\win 11\OneDrive\Desktop\AI פיתוח אפליקציות מובייל חכמות עם\CityLens AI\`
+See "Keeping the PRD up to date" below before any change to requirements or behavior.
 
 ## The product in short
 The village maintenance crew becomes a "moving sensor":
 - A phone in the crew vehicle takes one photo every 50 m (drive mode) and has a large "Capture now" button.
 - A multimodal AI model classifies each (blurred) photo: issue type, severity 1-5, confidence 0-1,
-  and a short description in Hebrew and Arabic. Returns fixed JSON.
+  and a short description in Hebrew and Arabic (optional English). Returns fixed JSON.
 - Residents report an issue with one photo; the AI suggests type, severity and description.
 - A new report/detection of the same type within 30 m of an open issue is merged into that issue.
 - Each open issue gets a priority score; the top 15 form the crew's daily route.
-  Stop order comes from Google Routes API (not from an LLM).
+  Stop order is computed on the device (nearest neighbour + 2-opt, not an LLM).
 - Faces and license plates are blurred on the device before saving or sending a photo.
 
 Issue types (closed list): pothole, broken_light, waste, broken_sidewalk, other.
@@ -38,44 +41,69 @@ Issues marked urgent by the manager always come first.
 S-1 is login and language choice. Role comes from the account, never from user choice.
 The login method is changing (phone SMS needs a paid plan) - see "Team decisions" below.
 
-## Team decisions (1.12.2026) - these override PRD v1.1
-The PRD is a living document. v1.1 is a first version; a v1.2 will record these changes.
-- App languages: Hebrew, Arabic AND English. he/ar are RTL, en is LTR.
+## Team decisions (recorded in PRD v1.2, 8.12.2026)
+These decisions changed PRD v1.1 and are now part of `docs/PRD.md` v1.2.
+New decisions go into the PRD as well (see "Keeping the PRD up to date").
+- App languages: Hebrew (default), Arabic AND English. he/ar are RTL, en is LTR (FR-2).
   Translation files: app_he.arb, app_ar.arb, app_en.arb.
-- (8.12.2026) The AI output will also include an optional `descriptionEn` (English UI falls
-  back to `descriptionHe` when it is missing). To be recorded in PRD v1.2.
-- (8.12.2026) Residents can EDIT and DELETE their own reports on S-7, only while the
-  status is "received" (planned/fixed = locked). Editable: issue type and description only;
-  photo and location are fixed (the 30 m merge depends on the location) - to fix them,
-  delete and send a new report. Delete asks for confirmation and offers Undo.
+- The AI output also includes an optional `descriptionEn` (English UI falls
+  back to `descriptionHe` when it is missing).
+- FR-31: Residents can EDIT and DELETE their own reports on S-7, only while the
+  status is "received" (planned/fixed = locked). Editable: issue type and description
+  (max 120 characters, like FR-5) only; photo and location are fixed (the 30 m merge
+  depends on the location) - to fix them, delete and send a new report.
+  Delete asks for confirmation and offers Undo for 5 seconds.
   In the backend, edit/delete must update the merged issue in a Firestore transaction,
   and security rules allow it only for the owner while status == received.
-  To be recorded in PRD v1.2.
+- FR-32: Ending a drive (S-3) needs a confirmation: the "End drive" button, the back
+  arrow and the system back gesture all open a confirm dialog.
 - NO PAYMENT: the project stays on the free Firebase Spark plan. No billing account.
   Do not add anything that requires Blaze or a Google Cloud billing account:
-  - Phone/SMS auth (needs Blaze) -> replaced by a free method (Google Sign-In and/or
-    email + password; final choice pending).
-  - Cloud Storage for Firebase (needs Blaze) -> photos stored another way
-    (e.g. compressed image in Firestore; final choice pending).
+  - Phone/SMS auth (needs Blaze) -> a free method. STILL OPEN (PRD open question 10):
+    Google Sign-In, email + password, or both. Must be decided before login in M2.
+  - Cloud Storage for Firebase (needs Blaze) -> photos are stored in Cloud Firestore:
+    one document per photo in a `photos` collection, as a Bytes field (not Base64),
+    blurred, resized to max 1280 px on the long side, JPEG, target <= 300 KB and always
+    < 900 KB (1 MiB document limit). Issues/reports keep only the photo id (PRD section 11).
   - Cloud Functions (needs Blaze) -> no server code; logic such as merging runs
-    in the app with Firestore transactions.
-  - Google Maps SDK / Routes API (need billing) -> flutter_map + OpenStreetMap,
-    stop order computed on the device, navigation by opening Waze/Google Maps with url_launcher.
+    in the app with Firestore transactions; permissions are enforced in Firestore
+    security rules (NFR-5).
+  - Google Maps SDK / Routes API (need billing) -> flutter_map + OpenStreetMap.
+    Stop order is computed on the device: nearest neighbour, then 2-opt, urgent issues
+    first; distance = air distance x 1.3, ETA at 25 km/h + 15 min per stop (PRD section 11).
+    Navigation opens Waze/Google Maps with url_launcher (FR-14).
   - AI -> Firebase AI Logic with the Gemini Developer API free tier (works on Spark and
-    keeps the API key out of the app).
+    keeps the API key out of the app). Which Gemini model is still open (question 1).
   - Push notifications on status change need a server -> status updates live in the app
-    through Firestore listeners (PRD US-3 fallback).
+    through Firestore listeners (FR-8).
 - The extra platform folders (linux, macos, web, windows) are kept on purpose. Do not delete them.
   Target platforms for the product are still Android and iOS.
 - TODO (M6, iOS build): replace the default iOS app icon with the CityLens logo
   (assets/branding/app_icon.svg). The Android adaptive icon is already done.
 
-## Tech stack (original PRD v1.1, see decisions above)
+## Keeping the PRD up to date (mandatory)
+`docs/PRD.md` is the living PRD (currently v1.2, Hebrew).
+- Every change to requirements, team decisions, screens or app behavior must update
+  `docs/PRD.md` IN THE SAME COMMIT as the code change.
+- Write the PRD text in Hebrew only. No Arabic characters anywhere in the PRD
+  (not even example UI strings).
+- Add each change as a short line under "שינויים שטרם פורסמו" in section 1, and mark
+  changed or new items in the relevant sections with "(עודכן ב-1.x)" / "(חדש ב-1.x)",
+  where x is the next version number (the next one is 1.3).
+- Keep FR/US/NFR/R IDs stable. Never renumber; new items get the next free number.
+- Do not regenerate the PDF. It is built separately before each submission.
+- If a code change contradicts the PRD, stop and ask before choosing which one is right.
+
+## Tech stack (PRD v1.2, all on the free plan)
 - Flutter / Dart, Android (8.0+) and iOS (15+) from one codebase.
-- Firebase: Authentication (phone OTP), Cloud Firestore, Storage, Cloud Messaging.
-- Multimodal AI model through a REST API, called via a backend proxy.
-- Google Maps (map display) and Google Routes API (stop order, distance, ETA).
+- Firebase Authentication (free login method, still open), Cloud Firestore (data AND
+  compressed photos), Firebase App Check.
+- AI: Firebase AI Logic with the Gemini Developer API (no API key in the app).
+- Maps: flutter_map + OpenStreetMap (with attribution). Stop order computed on the device.
+  Navigation through url_launcher (Waze / Google Maps).
 - On-device face / text detection for blurring.
+- Removed in v1.2 (need billing): Firebase Storage, Cloud Functions, Cloud Messaging,
+  Google Maps SDK, Google Routes API.
 
 Main data entities: User, Report, Issue, Photo, DriveSession, Detection, DailyRoute, RouteStop, Notification.
 
