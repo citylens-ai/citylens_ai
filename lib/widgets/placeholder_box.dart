@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Grey box that stands in for a map, camera preview or photo in the prototype.
+import '../theme.dart';
+
+/// Soft teal box that stands in for a map, camera preview or photo in the prototype.
 class PlaceholderBox extends StatelessWidget {
   const PlaceholderBox({
     super.key,
@@ -21,7 +23,7 @@ class PlaceholderBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
@@ -29,21 +31,19 @@ class PlaceholderBox extends StatelessWidget {
       alignment: Alignment.center,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outlineVariant),
+        color: colors.tealTint,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.onTealTint.withValues(alpha: 0.2)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 40, color: colors.onSurfaceVariant),
+          Icon(icon, size: 40, color: colors.onTealTint),
           const SizedBox(height: 8),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: textTheme.bodyLarge?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
+            style: textTheme.bodyLarge?.copyWith(color: colors.onTealTint),
           ),
           if (child != null) ...[const SizedBox(height: 8), child!],
         ],
