@@ -24,7 +24,12 @@ class GradientAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: title,
       actions: actions,
       backgroundColor: Colors.transparent,
-      flexibleSpace: DecoratedBox(
+      // A Container without a child expands to fill the AppBar
+      // (a bare DecoratedBox would shrink to zero size and paint nothing).
+      flexibleSpace: Container(
+        // New key when RTL/LTR changes: forces a fresh paint, so the
+        // gradient flips at once after a live language switch.
+        key: ValueKey(Directionality.of(context)),
         decoration: BoxDecoration(gradient: context.appColors.brandGradient),
       ),
     );

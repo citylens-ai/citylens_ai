@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/mock_data.dart';
 import '../l10n/app_localizations.dart';
 import '../routes.dart';
+import '../theme.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/gradient_app_bar.dart';
 import '../widgets/language_menu_button.dart';
 import '../widgets/placeholder_box.dart';
 import '../widgets/task_card.dart';
@@ -15,10 +17,12 @@ class DailyRouteScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final appColors = context.appColors;
     const issues = mockRouteIssues;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(l10n.dailyRouteTitle),
         actions: const [LanguageMenuButton()],
       ),
@@ -29,30 +33,45 @@ class DailyRouteScreen extends StatelessWidget {
           PlaceholderBox(
             label: l10n.map,
             icon: Icons.map,
-            // Numbered stops, like on the real map.
+            // Numbered stops in the severity color, like on the real map.
             child: Wrap(
               spacing: 6,
               runSpacing: 6,
               alignment: WrapAlignment.center,
               children: [
-                for (var i = 1; i <= issues.length; i++)
-                  CircleAvatar(radius: 16, child: Text('$i')),
+                for (final (index, issue) in issues.indexed)
+                  CircleAvatar(
+                    radius: 16,
+                    backgroundColor: appColors.severityColor(issue.severity),
+                    foregroundColor: appColors.onSeverityColor(issue.severity),
+                    child: Text('${index + 1}'),
+                  ),
               ],
             ),
           ),
           const SizedBox(height: 12),
+          // Highlighted route summary.
           Card(
+            color: appColors.tealTint,
             child: ListTile(
-              leading: const Icon(Icons.route),
+              leading: CircleAvatar(
+                backgroundColor: theme.colorScheme.primary,
+                foregroundColor: theme.colorScheme.onPrimary,
+                child: const Icon(Icons.route),
+              ),
               title: Text(
                 l10n.routeSummary(
                   issues.length,
                   mockRouteKm,
                   mockRouteDuration,
                 ),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: appColors.onTealTint,
+                ),
               ),
             ),
           ),
+          const SizedBox(height: 4),
           for (final (index, issue) in issues.indexed)
             TaskCard(
               number: index + 1,

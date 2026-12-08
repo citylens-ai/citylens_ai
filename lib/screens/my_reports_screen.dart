@@ -5,7 +5,10 @@ import '../data/mock_data.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../routes.dart';
+import '../theme.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/gradient_app_bar.dart';
+import '../widgets/issue_type_icon.dart';
 import '../widgets/language_menu_button.dart';
 import '../widgets/status_chip.dart';
 
@@ -28,9 +31,11 @@ class MyReportsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final appColors = context.appColors;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(l10n.myReportsTitle),
         actions: const [LanguageMenuButton()],
       ),
@@ -41,13 +46,38 @@ class MyReportsScreen extends StatelessWidget {
           for (final report in mockMyReports)
             Card(
               child: ListTile(
-                title: Text(
-                  '${report.type.label(l10n)} · '
-                  '${_dateFormat.format(report.date)}',
+                leading: CircleAvatar(
+                  backgroundColor: appColors.tealTint,
+                  foregroundColor: appColors.onTealTint,
+                  child: Icon(report.type.icon),
                 ),
-                subtitle: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: StatusChip(status: report.status),
+                title: Text(
+                  report.type.label(l10n),
+                  style: theme.textTheme.titleMedium,
+                ),
+                // Wrap: the chip moves under the date at 130% text.
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: 18,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(_dateFormat.format(report.date)),
+                        ],
+                      ),
+                      StatusChip(status: report.status),
+                    ],
+                  ),
                 ),
               ),
             ),

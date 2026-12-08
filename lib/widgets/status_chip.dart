@@ -32,11 +32,14 @@ class StatusChip extends StatelessWidget {
         children: [
           Icon(Icons.circle, size: 10, color: colors.accent),
           const SizedBox(width: 6),
-          Text(
-            status.label(AppLocalizations.of(context)),
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: colors.foreground,
-              fontWeight: FontWeight.w700,
+          // Flexible: long labels wrap instead of overflowing at 130%.
+          Flexible(
+            child: Text(
+              status.label(AppLocalizations.of(context)),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: colors.foreground,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

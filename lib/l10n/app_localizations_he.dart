@@ -22,7 +22,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get appLogoLabel => 'הלוגו של CityLens AI';
 
   @override
-  String get languageLabel => 'שפה:';
+  String get loginTagline => 'עין חכמה לתחזוקת היישוב';
+
+  @override
+  String get demoBadge => 'הדגמה';
+
+  @override
+  String get aiSuggestion => 'הצעת AI';
+
+  @override
+  String get aiDetection => 'זיהוי AI';
 
   @override
   String get phoneLabel => 'מספר טלפון:';
@@ -46,7 +55,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get loginHomeHint => 'מסך הבית נקבע לפי תפקיד החשבון';
 
   @override
-  String get demoEnterAs => 'הדגמה: כניסה בתור';
+  String get demoEnterAs => 'כניסה בתור';
 
   @override
   String get roleResident => 'תושב';

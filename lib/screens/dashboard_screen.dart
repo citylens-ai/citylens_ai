@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../data/mock_data.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
+import '../theme.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/demo_snack_bar.dart';
+import '../widgets/gradient_app_bar.dart';
 import '../widgets/language_menu_button.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/placeholder_box.dart';
@@ -20,10 +22,12 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final appColors = context.appColors;
     void showDemo() => showDemoSnackBar(context, l10n.demoNoBackend);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(l10n.dashboardTitle),
         actions: const [LanguageMenuButton()],
       ),
@@ -36,14 +40,18 @@ class DashboardScreen extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final label in [
-                l10n.typeLabel,
-                l10n.severityLabel,
-                l10n.statusLabel,
+              // Pill chips (shape from chipTheme).
+              for (final (icon, label) in [
+                (Icons.category_outlined, l10n.typeLabel),
+                (Icons.warning_amber, l10n.severityLabel),
+                (Icons.flag_outlined, l10n.statusLabel),
               ])
                 ActionChip(
-                  avatar: const Icon(Icons.arrow_drop_down),
-                  label: Text(label),
+                  avatar: Icon(icon),
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [Text(label), const Icon(Icons.arrow_drop_down)],
+                  ),
                   onPressed: showDemo,
                 ),
             ],
@@ -58,6 +66,8 @@ class DashboardScreen extends StatelessWidget {
                 child: MetricCard(
                   value: mockAvgResponseDays.toStringAsFixed(1),
                   label: l10n.metricResponseDays,
+                  icon: Icons.timer_outlined,
+                  accentColor: theme.colorScheme.primary,
                 ),
               ),
               const SizedBox(width: 8),
@@ -65,6 +75,8 @@ class DashboardScreen extends StatelessWidget {
                 child: MetricCard(
                   value: '$mockOpenIssues',
                   label: l10n.metricOpen,
+                  icon: Icons.error_outline,
+                  accentColor: appColors.statusPlanned.accent,
                 ),
               ),
               const SizedBox(width: 8),
@@ -72,6 +84,8 @@ class DashboardScreen extends StatelessWidget {
                 child: MetricCard(
                   value: '$mockApprovedPercent%',
                   label: l10n.metricApproved,
+                  icon: Icons.verified_outlined,
+                  accentColor: appColors.success,
                 ),
               ),
             ],
@@ -95,7 +109,7 @@ class DashboardScreen extends StatelessWidget {
               title: Text(l10n.repeatedPlaces),
               subtitle: Text(
                 l10n.repeatedPlaceLine(
-                  mockRepeatedPlace,
+                  bidiIsolate(mockRepeatedPlace),
                   mockRepeatedType.label(l10n),
                   mockRepeatedCount,
                 ),
@@ -107,7 +121,13 @@ class DashboardScreen extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
+          // Urgent = amber (attention color).
           child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: appColors.onAiBadge,
+              backgroundColor: appColors.aiBadge,
+              side: BorderSide(color: appColors.amber, width: 1.5),
+            ),
             onPressed: showDemo,
             icon: const Icon(Icons.priority_high),
             label: Text(l10n.markUrgent),

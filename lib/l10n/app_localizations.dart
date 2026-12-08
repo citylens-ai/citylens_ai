@@ -124,11 +124,29 @@ abstract class AppLocalizations {
   /// **'הלוגו של CityLens AI'**
   String get appLogoLabel;
 
-  /// No description provided for @languageLabel.
+  /// No description provided for @loginTagline.
   ///
   /// In he, this message translates to:
-  /// **'שפה:'**
-  String get languageLabel;
+  /// **'עין חכמה לתחזוקת היישוב'**
+  String get loginTagline;
+
+  /// Tag on the temporary demo role buttons on S-1.
+  ///
+  /// In he, this message translates to:
+  /// **'הדגמה'**
+  String get demoBadge;
+
+  /// No description provided for @aiSuggestion.
+  ///
+  /// In he, this message translates to:
+  /// **'הצעת AI'**
+  String get aiSuggestion;
+
+  /// No description provided for @aiDetection.
+  ///
+  /// In he, this message translates to:
+  /// **'זיהוי AI'**
+  String get aiDetection;
 
   /// No description provided for @phoneLabel.
   ///
@@ -175,7 +193,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoEnterAs.
   ///
   /// In he, this message translates to:
-  /// **'הדגמה: כניסה בתור'**
+  /// **'כניסה בתור'**
   String get demoEnterAs;
 
   /// No description provided for @roleResident.

@@ -15,7 +15,13 @@
   "@appLogoLabel": {
     "description": "Screen-reader label of the app logo."
   },
-  "languageLabel": "שפה:",
+  "loginTagline": "עין חכמה לתחזוקת היישוב",
+  "demoBadge": "הדגמה",
+  "@demoBadge": {
+    "description": "Tag on the temporary demo role buttons on S-1."
+  },
+  "aiSuggestion": "הצעת AI",
+  "aiDetection": "זיהוי AI",
   "phoneLabel": "מספר טלפון:",
   "phoneHint": "05X-XXXXXXX",
   "sendCode": "שלח לי קוד",
@@ -23,7 +29,7 @@
   "otpHint": "– – – – – –",
   "login": "כניסה",
   "loginHomeHint": "מסך הבית נקבע לפי תפקיד החשבון",
-  "demoEnterAs": "הדגמה: כניסה בתור",
+  "demoEnterAs": "כניסה בתור",
   "roleResident": "תושב",
   "roleCrew": "צוות",
   "roleManager": "מנהל",
