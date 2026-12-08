@@ -10,6 +10,10 @@ class Report {
     required this.description,
   });
 
+  /// Max length of a report description (PRD FR-5 and FR-31).
+  /// Use this constant everywhere the limit matters (UI, validation, AI prompt).
+  static const int maxDescriptionLength = 120;
+
   final String id;
   final IssueType type;
   final DateTime date;
