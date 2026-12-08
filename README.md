@@ -10,7 +10,7 @@ saved or sent.
 
 ## Team
 
-- Adham Safadi
+- Adham Safadi kinneret
 - Ali Tlawi
 
 Course: "Smart Mobile App Development with AI", Kinneret College,
