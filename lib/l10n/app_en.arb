@@ -5,7 +5,7 @@
   "languageNameNative": "English",
   "demoNoBackend": "Demo only – no server yet",
 
-  "logo": "Logo",
+  "appLogoLabel": "CityLens AI logo",
   "languageLabel": "Language:",
   "phoneLabel": "Phone number:",
   "phoneHint": "05X-XXXXXXX",

@@ -19,7 +19,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get demoNoBackend => 'عرض تجريبي فقط – لا يوجد خادم بعد';
 
   @override
-  String get logo => 'الشعار';
+  String get appLogoLabel => 'شعار CityLens AI';
 
   @override
   String get languageLabel => 'اللغة:';

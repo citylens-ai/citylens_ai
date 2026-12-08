@@ -11,7 +11,10 @@
     "description": "SnackBar shown by buttons that will need a backend later."
   },
 
-  "logo": "לוגו",
+  "appLogoLabel": "הלוגו של CityLens AI",
+  "@appLogoLabel": {
+    "description": "Screen-reader label of the app logo."
+  },
   "languageLabel": "שפה:",
   "phoneLabel": "מספר טלפון:",
   "phoneHint": "05X-XXXXXXX",

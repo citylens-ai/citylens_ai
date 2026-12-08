@@ -5,7 +5,7 @@
   "languageNameNative": "العربية",
   "demoNoBackend": "عرض تجريبي فقط – لا يوجد خادم بعد",
 
-  "logo": "الشعار",
+  "appLogoLabel": "شعار CityLens AI",
   "languageLabel": "اللغة:",
   "phoneLabel": "رقم الهاتف:",
   "phoneHint": "05X-XXXXXXX",

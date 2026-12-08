@@ -118,11 +118,11 @@ abstract class AppLocalizations {
   /// **'הדגמה בלבד – אין עדיין שרת'**
   String get demoNoBackend;
 
-  /// No description provided for @logo.
+  /// Screen-reader label of the app logo.
   ///
   /// In he, this message translates to:
-  /// **'לוגו'**
-  String get logo;
+  /// **'הלוגו של CityLens AI'**
+  String get appLogoLabel;
 
   /// No description provided for @languageLabel.
   ///

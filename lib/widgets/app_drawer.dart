@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/user_role.dart';
 import '../routes.dart';
+import 'app_logo.dart';
 
 /// Side menu for the home screens: role screens and log out.
 /// The language menu is in the AppBar, not here.
@@ -46,6 +47,7 @@ class AppDrawer extends StatelessWidget {
         child: ListView(
           children: [
             ListTile(
+              leading: const AppLogo(size: 40),
               title: Text(l10n.appName, style: textTheme.titleLarge),
               subtitle: Text(demoRole.label(l10n)),
             ),

@@ -5,9 +5,9 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/user_role.dart';
 import '../routes.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/demo_snack_bar.dart';
 import '../widgets/language_menu_button.dart';
-import '../widgets/placeholder_box.dart';
 
 /// S-1: login with phone + one-time code, and language choice (top corner).
 class LoginScreen extends StatelessWidget {
@@ -40,11 +40,7 @@ class LoginScreen extends StatelessWidget {
               // Extra top space so the language button does not cover the logo.
               padding: const EdgeInsets.fromLTRB(24, 64, 24, 24),
               children: [
-                PlaceholderBox(
-                  label: l10n.logo,
-                  icon: Icons.location_city,
-                  minHeight: 120,
-                ),
+                const Center(child: AppLogo(size: 120)),
                 const SizedBox(height: 16),
                 Text(
                   l10n.appName,

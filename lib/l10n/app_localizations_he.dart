@@ -19,7 +19,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get demoNoBackend => 'הדגמה בלבד – אין עדיין שרת';
 
   @override
-  String get logo => 'לוגו';
+  String get appLogoLabel => 'הלוגו של CityLens AI';
 
   @override
   String get languageLabel => 'שפה:';
