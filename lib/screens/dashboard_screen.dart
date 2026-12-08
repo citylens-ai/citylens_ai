@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/demo_snack_bar.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/placeholder_box.dart';
 
@@ -22,7 +23,10 @@ class DashboardScreen extends StatelessWidget {
     void showDemo() => showDemoSnackBar(context, l10n.demoNoBackend);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.dashboardTitle)),
+      appBar: AppBar(
+        title: Text(l10n.dashboardTitle),
+        actions: const [LanguageMenuButton()],
+      ),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),

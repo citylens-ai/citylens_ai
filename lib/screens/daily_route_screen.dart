@@ -4,6 +4,7 @@ import '../data/mock_data.dart';
 import '../l10n/app_localizations.dart';
 import '../routes.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/placeholder_box.dart';
 import '../widgets/task_card.dart';
 
@@ -17,7 +18,10 @@ class DailyRouteScreen extends StatelessWidget {
     const issues = mockRouteIssues;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.dailyRouteTitle)),
+      appBar: AppBar(
+        title: Text(l10n.dailyRouteTitle),
+        actions: const [LanguageMenuButton()],
+      ),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),

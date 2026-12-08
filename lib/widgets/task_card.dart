@@ -32,9 +32,8 @@ class TaskCard extends StatelessWidget {
           children: [
             Text(
               issue.type.label(l10n),
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             SeverityLabel(severity: issue.severity),
           ],

@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../routes.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/status_chip.dart';
 
 /// S-7: the resident's own reports and their status.
@@ -29,7 +30,10 @@ class MyReportsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.myReportsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.myReportsTitle),
+        actions: const [LanguageMenuButton()],
+      ),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),

@@ -5,9 +5,9 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/user_role.dart';
 import '../routes.dart';
-import 'language_toggle.dart';
 
-/// Side menu for the home screens: role screens, language switch, log out.
+/// Side menu for the home screens: role screens and log out.
+/// The language menu is in the AppBar, not here.
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
@@ -56,15 +56,6 @@ class AppDrawer extends StatelessWidget {
                 title: Text(title),
                 onTap: () => _openSection(context, route),
               ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.language),
-              title: Text(l10n.menuLanguage),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: LanguageToggle(),
-            ),
             const Divider(),
             ListTile(
               leading: const Icon(Icons.logout),

@@ -6,10 +6,10 @@ import '../l10n/labels.dart';
 import '../models/user_role.dart';
 import '../routes.dart';
 import '../widgets/demo_snack_bar.dart';
-import '../widgets/language_toggle.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/placeholder_box.dart';
 
-/// S-1: login with phone + one-time code, and language choice.
+/// S-1: login with phone + one-time code, and language choice (top corner).
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
@@ -34,72 +34,79 @@ class LoginScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
+        child: Stack(
           children: [
-            PlaceholderBox(
-              label: l10n.logo,
-              icon: Icons.location_city,
-              minHeight: 120,
+            ListView(
+              // Extra top space so the language button does not cover the logo.
+              padding: const EdgeInsets.fromLTRB(24, 64, 24, 24),
+              children: [
+                PlaceholderBox(
+                  label: l10n.logo,
+                  icon: Icons.location_city,
+                  minHeight: 120,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.appName,
+                  textAlign: TextAlign.center,
+                  style: textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(l10n.phoneLabel, style: textTheme.bodyLarge),
+                const SizedBox(height: 8),
+                TextField(
+                  keyboardType: TextInputType.phone,
+                  // Phone numbers are always written left-to-right.
+                  textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(hintText: l10n.phoneHint),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () =>
+                      showDemoSnackBar(context, l10n.demoNoBackend),
+                  child: Text(l10n.sendCode),
+                ),
+                const SizedBox(height: 24),
+                Text(l10n.otpLabel, style: textTheme.bodyLarge),
+                const SizedBox(height: 8),
+                TextField(
+                  keyboardType: TextInputType.number,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.center,
+                  maxLength: 6,
+                  decoration: InputDecoration(
+                    hintText: l10n.otpHint,
+                    counterText: '',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // No real auth yet: every new account is a resident (PRD).
+                ElevatedButton(
+                  onPressed: () => _enterAs(context, UserRole.resident),
+                  child: Text(l10n.login),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.loginHomeHint,
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                // TEMPORARY (prototype only): enter as any role without login.
+                // TODO: Remove this section when Firebase phone auth is ready (M2).
+                // The role must come from the account, never from user choice.
+                _DemoRoleButtons(
+                  onRoleSelected: (role) => _enterAs(context, role),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.appName,
-              textAlign: TextAlign.center,
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(l10n.languageLabel, style: textTheme.bodyLarge),
-            const SizedBox(height: 8),
-            const SizedBox(width: double.infinity, child: LanguageToggle()),
-            const SizedBox(height: 24),
-            Text(l10n.phoneLabel, style: textTheme.bodyLarge),
-            const SizedBox(height: 8),
-            TextField(
-              keyboardType: TextInputType.phone,
-              // Phone numbers are always written left-to-right.
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(hintText: l10n.phoneHint),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () => showDemoSnackBar(context, l10n.demoNoBackend),
-              child: Text(l10n.sendCode),
-            ),
-            const SizedBox(height: 24),
-            Text(l10n.otpLabel, style: textTheme.bodyLarge),
-            const SizedBox(height: 8),
-            TextField(
-              keyboardType: TextInputType.number,
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.center,
-              maxLength: 6,
-              decoration: InputDecoration(
-                hintText: l10n.otpHint,
-                counterText: '',
-              ),
-            ),
-            const SizedBox(height: 12),
-            // No real auth yet: every new account is a resident (PRD).
-            ElevatedButton(
-              onPressed: () => _enterAs(context, UserRole.resident),
-              child: Text(l10n.login),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.loginHomeHint,
-              textAlign: TextAlign.center,
-              style: textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 24),
-            // TEMPORARY (prototype only): enter as any role without login.
-            // TODO: Remove this section when Firebase phone auth is ready (M2).
-            // The role must come from the account, never from user choice.
-            _DemoRoleButtons(onRoleSelected: (role) => _enterAs(context, role)),
+            // No AppBar on S-1: the language menu sits in the top corner at
+            // the physical right (Positioned.right, not the "start" side).
+            const Positioned(top: 4, right: 8, child: LanguageMenuButton()),
           ],
         ),
       ),

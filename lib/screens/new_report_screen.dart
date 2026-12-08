@@ -7,6 +7,7 @@ import '../models/issue.dart';
 import '../routes.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/demo_snack_bar.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/placeholder_box.dart';
 
 /// S-6: a resident reports an issue with one photo (resident home).
@@ -25,7 +26,10 @@ class NewReportScreen extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.newReportTitle)),
+      appBar: AppBar(
+        title: Text(l10n.newReportTitle),
+        actions: const [LanguageMenuButton()],
+      ),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),

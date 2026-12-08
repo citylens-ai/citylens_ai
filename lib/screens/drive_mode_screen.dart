@@ -56,7 +56,8 @@ class DriveModeScreen extends StatelessWidget {
               // screen), so the driver can hit it without looking.
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () => showDemoSnackBar(context, l10n.photoCaptured),
+                  onPressed: () =>
+                      showDemoSnackBar(context, l10n.photoCaptured),
                   style: ElevatedButton.styleFrom(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),

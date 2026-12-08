@@ -44,8 +44,6 @@ ThemeData buildAppTheme() {
     inputDecorationTheme: const InputDecorationTheme(
       border: OutlineInputBorder(),
     ),
-    cardTheme: const CardThemeData(
-      margin: EdgeInsets.symmetric(vertical: 6),
-    ),
+    cardTheme: const CardThemeData(margin: EdgeInsets.symmetric(vertical: 6)),
   );
 }

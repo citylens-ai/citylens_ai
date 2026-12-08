@@ -30,9 +30,8 @@ class StatusChip extends StatelessWidget {
     return Chip(
       label: Text(status.label(l10n)),
       backgroundColor: background,
-      labelStyle: Theme.of(
-        context,
-      ).textTheme.labelLarge?.copyWith(color: foreground),
+      labelStyle: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(color: foreground),
       side: BorderSide.none,
     );
   }

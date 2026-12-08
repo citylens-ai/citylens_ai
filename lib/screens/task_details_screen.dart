@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/issue.dart';
 import '../widgets/demo_snack_bar.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/placeholder_box.dart';
 import '../widgets/severity_label.dart';
 
@@ -27,7 +28,10 @@ class TaskDetailsScreen extends StatelessWidget {
     final issue = ModalRoute.of(context)!.settings.arguments as Issue;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.taskDetailsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.taskDetailsTitle),
+        actions: const [LanguageMenuButton()],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

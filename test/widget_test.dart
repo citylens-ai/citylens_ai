@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/locale_controller.dart';
+import 'package:citylens_ai/widgets/language_menu_button.dart';
 
 /// Starts the app on a phone-size screen with text scaled to [textScale].
 Future<void> startApp(WidgetTester tester, {double textScale = 1.0}) async {
@@ -28,6 +29,14 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.ensureVisible(find.text(text).first);
   await tester.pumpAndSettle();
   await tester.tap(find.text(text).first);
+  await tester.pumpAndSettle();
+}
+
+/// Opens the language menu and picks the language called [nativeName].
+Future<void> chooseLanguage(WidgetTester tester, String nativeName) async {
+  await tester.tap(find.byType(LanguageMenuButton).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(nativeName).last);
   await tester.pumpAndSettle();
 }
 
@@ -125,9 +134,9 @@ void main() {
     expect(direction, TextDirection.rtl);
   });
 
-  testWidgets('Language toggle switches all texts at once', (tester) async {
+  testWidgets('Language menu switches all texts at once', (tester) async {
     await startApp(tester);
-    await tapText(tester, 'العربية');
+    await chooseLanguage(tester, 'العربية');
     expect(find.text('أرسل لي رمزًا'), findsOneWidget);
     expect(find.text('שלח לי קוד'), findsNothing);
   });
@@ -139,7 +148,7 @@ void main() {
 
   testWidgets('All screens in Arabic at 130% text', (tester) async {
     await startApp(tester, textScale: 1.3);
-    await tapText(tester, 'العربية');
+    await chooseLanguage(tester, 'العربية');
     await visitAllScreens(tester, arabic);
   });
 }

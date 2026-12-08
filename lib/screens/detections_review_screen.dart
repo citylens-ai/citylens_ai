@@ -6,6 +6,7 @@ import '../l10n/labels.dart';
 import '../models/detection.dart';
 import '../models/issue.dart';
 import '../widgets/demo_snack_bar.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/placeholder_box.dart';
 
 /// S-4: the crew reviews AI detections after a drive: approve or reject.
@@ -63,7 +64,8 @@ class _DetectionsReviewScreenState extends State<DetectionsReviewScreen> {
             l10n.detectionCounter(_index + 1, _detections.length),
             style: Theme.of(context).textTheme.bodyLarge,
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 8),
+          const LanguageMenuButton(),
         ],
       ),
       body: ListView(
