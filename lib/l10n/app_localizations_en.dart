@@ -1,0 +1,281 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'CityLens AI';
+
+  @override
+  String get languageNameNative => 'English';
+
+  @override
+  String get demoNoBackend => 'Demo only – no server yet';
+
+  @override
+  String get logo => 'Logo';
+
+  @override
+  String get languageLabel => 'Language:';
+
+  @override
+  String get phoneLabel => 'Phone number:';
+
+  @override
+  String get phoneHint => '05X-XXXXXXX';
+
+  @override
+  String get sendCode => 'Send me a code';
+
+  @override
+  String get otpLabel => 'One-time code:';
+
+  @override
+  String get otpHint => '– – – – – –';
+
+  @override
+  String get login => 'Log in';
+
+  @override
+  String get loginHomeHint => 'The home screen depends on the account role';
+
+  @override
+  String get demoEnterAs => 'Demo: enter as';
+
+  @override
+  String get roleResident => 'Resident';
+
+  @override
+  String get roleCrew => 'Crew';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get menuLanguage => 'Language';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get typePothole => 'Pothole';
+
+  @override
+  String get typeBrokenLight => 'Broken streetlight';
+
+  @override
+  String get typeWaste => 'Waste';
+
+  @override
+  String get typeBrokenSidewalk => 'Broken sidewalk';
+
+  @override
+  String get typeOther => 'Other';
+
+  @override
+  String get statusReceived => 'Received';
+
+  @override
+  String get statusPlanned => 'Planned';
+
+  @override
+  String get statusFixed => 'Fixed';
+
+  @override
+  String get typeLabel => 'Type';
+
+  @override
+  String get severityLabel => 'Severity';
+
+  @override
+  String get statusLabel => 'Status';
+
+  @override
+  String severityValue(int level) {
+    return 'Severity $level';
+  }
+
+  @override
+  String reportersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reporters',
+      one: '1 reporter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get map => 'Map';
+
+  @override
+  String get dailyRouteTitle => 'Today\'s route';
+
+  @override
+  String routeSummary(int tasks, int km, String duration) {
+    return '$tasks tasks · $km km · $duration hours';
+  }
+
+  @override
+  String get startDrive => 'Start drive';
+
+  @override
+  String get driveModeTitle => 'Drive mode';
+
+  @override
+  String get driveActive => 'Active';
+
+  @override
+  String captureEvery(int meters) {
+    return 'Taking a photo every $meters m';
+  }
+
+  @override
+  String driveCounters(int captured, int detected) {
+    return 'Captured: $captured · Detected: $detected';
+  }
+
+  @override
+  String get captureNow => 'Capture\nnow';
+
+  @override
+  String get photoCaptured => 'Photo captured (demo)';
+
+  @override
+  String get endDrive => 'End drive';
+
+  @override
+  String get detectionsReviewTitle => 'Detected issues';
+
+  @override
+  String detectionCounter(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get detectionPhoto => 'Detection photo\n(blurred)';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get detectionApproved =>
+      'Detection approved and a new issue was opened (demo)';
+
+  @override
+  String get detectionRejected => 'Detection rejected (demo)';
+
+  @override
+  String get nextDetection => 'Next detection';
+
+  @override
+  String get finishAndReturn => 'Finish and return to route';
+
+  @override
+  String get taskDetailsTitle => 'Task details';
+
+  @override
+  String get issuePhotos => 'Issue photos';
+
+  @override
+  String openedDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Opened $days days ago',
+      one: 'Opened 1 day ago',
+      zero: 'Opened today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navigateToTask => 'Navigate to task';
+
+  @override
+  String get takeAfterPhoto => 'Take \"after\" photo';
+
+  @override
+  String get closeTask => 'Close task';
+
+  @override
+  String get taskClosed => 'Task closed (demo)';
+
+  @override
+  String get cantHandleNow => 'Can\'t handle now';
+
+  @override
+  String get newReportTitle => 'New report';
+
+  @override
+  String get cameraPreview => 'Camera preview\nthen the captured photo';
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get editDescription => 'Edit description';
+
+  @override
+  String get locationDetected => 'Location detected';
+
+  @override
+  String get changeLocation => 'Change';
+
+  @override
+  String get sendReport => 'Send report';
+
+  @override
+  String get reportSent => 'Report sent (demo)';
+
+  @override
+  String get myReportsTitle => 'My reports';
+
+  @override
+  String get dashboardTitle => 'Dashboard';
+
+  @override
+  String get issuesMap => 'Issues map';
+
+  @override
+  String get metricResponseDays => 'Response days';
+
+  @override
+  String get metricOpen => 'Open';
+
+  @override
+  String get metricApproved => 'Approved';
+
+  @override
+  String dateRange(String from, String to) {
+    return 'Range: $from to $to';
+  }
+
+  @override
+  String get repeatedPlaces => 'Repeated places:';
+
+  @override
+  String repeatedPlaceLine(String place, String type, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      two: 'twice',
+      one: 'once',
+    );
+    return '$place · $type · $_temp0';
+  }
+
+  @override
+  String get markUrgent => 'Mark an issue as urgent';
+}

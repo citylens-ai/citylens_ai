@@ -42,6 +42,8 @@ The login method is changing (phone SMS needs a paid plan) - see "Team decisions
 The PRD is a living document. v1.1 is a first version; a v1.2 will record these changes.
 - App languages: Hebrew, Arabic AND English. he/ar are RTL, en is LTR.
   Translation files: app_he.arb, app_ar.arb, app_en.arb.
+- (8.12.2026) The AI output will also include an optional `descriptionEn` (English UI falls
+  back to `descriptionHe` when it is missing). To be recorded in PRD v1.2.
 - NO PAYMENT: the project stays on the free Firebase Spark plan. No billing account.
   Do not add anything that requires Blaze or a Google Cloud billing account:
   - Phone/SMS auth (needs Blaze) -> replaced by a free method (Google Sign-In and/or

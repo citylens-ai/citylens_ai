@@ -22,6 +22,7 @@ const List<Issue> mockRouteIssues = [
     status: IssueStatus.planned,
     descriptionHe: 'בור עמוק בכביש ליד בית הספר',
     descriptionAr: 'حفرة عميقة في الشارع بجانب المدرسة',
+    descriptionEn: 'Deep pothole in the road next to the school',
   ),
   Issue(
     id: 'i2',
@@ -33,6 +34,7 @@ const List<Issue> mockRouteIssues = [
     status: IssueStatus.planned,
     descriptionHe: 'ערימת פסולת על המדרכה',
     descriptionAr: 'كومة نفايات على الرصيف',
+    descriptionEn: 'Pile of waste on the sidewalk',
   ),
   Issue(
     id: 'i3',
@@ -44,6 +46,7 @@ const List<Issue> mockRouteIssues = [
     status: IssueStatus.planned,
     descriptionHe: 'אבני מדרכה שבורות ובולטות',
     descriptionAr: 'بلاط رصيف مكسور وبارز',
+    descriptionEn: 'Broken, raised sidewalk tiles',
   ),
   Issue(
     id: 'i4',
@@ -55,6 +58,7 @@ const List<Issue> mockRouteIssues = [
     status: IssueStatus.planned,
     descriptionHe: 'פנס רחוב לא דולק בכיכר',
     descriptionAr: 'عمود إنارة لا يعمل في الدوّار',
+    descriptionEn: 'Streetlight not working at the roundabout',
   ),
   Issue(
     id: 'i5',
@@ -66,6 +70,7 @@ const List<Issue> mockRouteIssues = [
     status: IssueStatus.planned,
     descriptionHe: 'בור קטן בצד הכביש',
     descriptionAr: 'حفرة صغيرة على جانب الشارع',
+    descriptionEn: 'Small pothole at the side of the road',
   ),
   Issue(
     id: 'i6',
@@ -77,6 +82,7 @@ const List<Issue> mockRouteIssues = [
     status: IssueStatus.received,
     descriptionHe: 'שקיות אשפה ליד מגרש הכדורגל',
     descriptionAr: 'أكياس قمامة بجانب ملعب كرة القدم',
+    descriptionEn: 'Trash bags next to the football field',
   ),
 ];
 
@@ -118,11 +124,14 @@ const List<Detection> mockDetections = [
 const IssueType mockSuggestedType = IssueType.brokenLight;
 const String mockSuggestedDescriptionHe = 'פנס רחוב שבור ליד צומת';
 const String mockSuggestedDescriptionAr = 'عمود إنارة معطّل قرب التقاطع';
+const String mockSuggestedDescriptionEn = 'Broken streetlight near a junction';
 
-/// The suggested description in the app language ('he' or 'ar').
-String mockSuggestedDescription(String languageCode) => languageCode == 'ar'
-    ? mockSuggestedDescriptionAr
-    : mockSuggestedDescriptionHe;
+/// The suggested description in the app language ('he', 'ar' or 'en').
+String mockSuggestedDescription(String languageCode) => switch (languageCode) {
+  'ar' => mockSuggestedDescriptionAr,
+  'en' => mockSuggestedDescriptionEn,
+  _ => mockSuggestedDescriptionHe,
+};
 
 /// The resident's own reports (S-7), newest first.
 final List<Report> mockMyReports = [

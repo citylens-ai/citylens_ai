@@ -16,6 +16,7 @@ class Issue {
     required this.status,
     required this.descriptionHe,
     required this.descriptionAr,
+    this.descriptionEn,
   });
 
   final String id;
@@ -30,11 +31,18 @@ class Issue {
   final int waitingDays;
   final IssueStatus status;
 
-  /// Short AI description in both app languages, like the AI output in the PRD.
+  /// Short AI description, like the AI output in the PRD.
+  /// Hebrew and Arabic are always present; English is optional
+  /// (team decision 08.12.2026, to be recorded in PRD v1.2).
   final String descriptionHe;
   final String descriptionAr;
+  final String? descriptionEn;
 
-  /// Returns the description that matches the app language ('he' or 'ar').
-  String descriptionFor(String languageCode) =>
-      languageCode == 'ar' ? descriptionAr : descriptionHe;
+  /// Returns the description that matches the app language ('he', 'ar' or
+  /// 'en'). English falls back to Hebrew when [descriptionEn] is missing.
+  String descriptionFor(String languageCode) => switch (languageCode) {
+    'ar' => descriptionAr,
+    'en' => descriptionEn ?? descriptionHe,
+    _ => descriptionHe,
+  };
 }
