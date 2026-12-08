@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
+import 'package:citylens_ai/widgets/task_card.dart';
 
 /// Starts the app on a phone-size screen with text scaled to [textScale].
 Future<void> startApp(WidgetTester tester, {double textScale = 1.0}) async {
@@ -51,7 +52,7 @@ Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
   // Crew: S-2 -> S-5 -> back -> S-3 -> S-4 -> S-2
   await tapText(tester, t['crew']!);
   expect(find.text(t['dailyRoute']!), findsWidgets);
-  await tester.tap(find.byType(ListTile).at(1)); // first task card
+  await tester.tap(find.byType(TaskCard).first);
   await tester.pumpAndSettle();
   expect(find.text(t['taskDetails']!), findsOneWidget);
   await goBack(tester);
@@ -126,6 +127,25 @@ const arabic = {
   'dashboard': 'لوحة التحكم',
 };
 
+const english = {
+  'crew': 'Crew',
+  'resident': 'Resident',
+  'manager': 'Manager',
+  'dailyRoute': "Today's route",
+  'taskDetails': 'Task details',
+  'startDrive': 'Start drive',
+  'endDrive': 'End drive',
+  'oneOfThree': '1 of 3',
+  'twoOfThree': '2 of 3',
+  'next': 'Next detection',
+  'finish': 'Finish and return to route',
+  'logout': 'Log out',
+  'sendReport': 'Send report',
+  'myReports': 'My reports',
+  'newReport': 'New report',
+  'dashboard': 'Dashboard',
+};
+
 /// Logs in as resident (Hebrew) and opens S-7 My reports.
 Future<void> openMyReports(WidgetTester tester) async {
   await startApp(tester);
@@ -169,6 +189,20 @@ void main() {
     await startApp(tester, textScale: 1.3);
     await chooseLanguage(tester, 'العربية');
     await visitAllScreens(tester, arabic);
+  });
+
+  testWidgets('English is left-to-right', (tester) async {
+    await startApp(tester);
+    await chooseLanguage(tester, 'English');
+    expect(find.text('Send me a code'), findsOneWidget);
+    final direction = Directionality.of(tester.element(find.text('Log in')));
+    expect(direction, TextDirection.ltr);
+  });
+
+  testWidgets('All screens in English at 130% text', (tester) async {
+    await startApp(tester, textScale: 1.3);
+    await chooseLanguage(tester, 'English');
+    await visitAllScreens(tester, english);
   });
 
   testWidgets('Delete a received report, then Undo brings it back', (
