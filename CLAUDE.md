@@ -9,7 +9,8 @@ The user (Ali) is a software engineering student and is new to Flutter and Dart.
 Act as a senior mentor: explain what the code does and why, not only what to type.
 
 The full requirements are in the PRD, a living document in this repo: `docs/PRD.md`
-(v1.2, 8.12.2026, Hebrew). `docs/CityLens AI - PRD v1.2.pdf` is the submitted copy.
+(v1.3, 8.12.2026, Hebrew). The submitted PDFs (PRD v1.2, PRD v1.3 and the 5 feature documents)
+are in `docs/pdf/`.
 Older versions (v1.1, 23.11.2026) are outside the repo:
 `C:\Users\win 11\OneDrive\Desktop\AI פיתוח אפליקציות מובייל חכמות עם\CityLens AI\`
 See "Keeping the PRD up to date" below before any change to requirements or behavior.
@@ -82,16 +83,17 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   (assets/branding/app_icon.svg). The Android adaptive icon is already done.
 
 ## Keeping the PRD up to date (mandatory)
-`docs/PRD.md` is the living PRD (currently v1.2, Hebrew).
+`docs/PRD.md` is the living PRD (currently v1.3, Hebrew).
 - Every change to requirements, team decisions, screens or app behavior must update
   `docs/PRD.md` IN THE SAME COMMIT as the code change.
 - Write the PRD text in Hebrew only. No Arabic characters anywhere in the PRD
   (not even example UI strings).
 - Add each change as a short line under "שינויים שטרם פורסמו" in section 1, and mark
   changed or new items in the relevant sections with "(עודכן ב-1.x)" / "(חדש ב-1.x)",
-  where x is the next version number (the next one is 1.3).
+  where x is the next version number (the next one is 1.4).
 - Keep FR/US/NFR/R IDs stable. Never renumber; new items get the next free number.
 - Do not regenerate the PDF. It is built separately before each submission.
+- Published PDFs live in docs/pdf/ and are built by Claude in claude.ai; do not edit or rebuild them.
 - If a code change contradicts the PRD, stop and ask before choosing which one is right.
 - docs/features/*.md must be updated in the same commit as any PRD change that affects that feature.
   The feature docs only summarize the PRD: same IDs and names, no new requirements.
