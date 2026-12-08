@@ -67,6 +67,8 @@ The PRD is a living document. v1.1 is a first version; a v1.2 will record these 
     through Firestore listeners (PRD US-3 fallback).
 - The extra platform folders (linux, macos, web, windows) are kept on purpose. Do not delete them.
   Target platforms for the product are still Android and iOS.
+- TODO (M6, iOS build): replace the default iOS app icon with the CityLens logo
+  (assets/branding/app_icon.svg). The Android adaptive icon is already done.
 
 ## Tech stack (original PRD v1.1, see decisions above)
 - Flutter / Dart, Android (8.0+) and iOS (15+) from one codebase.
