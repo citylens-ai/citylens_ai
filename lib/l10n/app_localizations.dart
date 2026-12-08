@@ -526,6 +526,84 @@ abstract class AppLocalizations {
   /// **'הדיווחים שלי'**
   String get myReportsTitle;
 
+  /// No description provided for @reportActionsTooltip.
+  ///
+  /// In he, this message translates to:
+  /// **'פעולות על הדיווח'**
+  String get reportActionsTooltip;
+
+  /// No description provided for @editAction.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכה'**
+  String get editAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה'**
+  String get deleteAction;
+
+  /// No description provided for @deleteReportTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את הדיווח?'**
+  String get deleteReportTitle;
+
+  /// No description provided for @deleteReportMessage.
+  ///
+  /// In he, this message translates to:
+  /// **'הדיווח יוסר מהרשימה שלך.'**
+  String get deleteReportMessage;
+
+  /// Generic cancel button (dialogs).
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול'**
+  String get cancel;
+
+  /// SnackBar action that restores a deleted item.
+  ///
+  /// In he, this message translates to:
+  /// **'שחזר'**
+  String get undo;
+
+  /// No description provided for @reportDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'הדיווח נמחק'**
+  String get reportDeleted;
+
+  /// No description provided for @changesSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'השינויים נשמרו'**
+  String get changesSaved;
+
+  /// S-7: why a planned/fixed report cannot be edited or deleted.
+  ///
+  /// In he, this message translates to:
+  /// **'אי אפשר לשנות: הצוות כבר מטפל בדיווח'**
+  String get reportLockedTooltip;
+
+  /// No description provided for @editReportTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת דיווח'**
+  String get editReportTitle;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In he, this message translates to:
+  /// **'שמור שינויים'**
+  String get saveChanges;
+
+  /// Edit mode of S-6: photo and location are read-only.
+  ///
+  /// In he, this message translates to:
+  /// **'את התמונה והמיקום אי אפשר לשנות. כדי לתקן אותם, מחקו את הדיווח ושלחו דיווח חדש.'**
+  String get fixedFieldsHint;
+
   /// No description provided for @dashboardTitle.
   ///
   /// In he, this message translates to:

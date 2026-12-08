@@ -251,6 +251,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myReportsTitle => 'My reports';
 
   @override
+  String get reportActionsTooltip => 'Report actions';
+
+  @override
+  String get editAction => 'Edit';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get deleteReportTitle => 'Delete this report?';
+
+  @override
+  String get deleteReportMessage =>
+      'The report will be removed from your list.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get reportDeleted => 'Report deleted';
+
+  @override
+  String get changesSaved => 'Changes saved';
+
+  @override
+  String get reportLockedTooltip =>
+      'Can\'t be changed: the crew is already working on it';
+
+  @override
+  String get editReportTitle => 'Edit report';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get fixedFieldsHint =>
+      'The photo and location can\'t be changed. To fix them, delete the report and send a new one.';
+
+  @override
   String get dashboardTitle => 'Dashboard';
 
   @override

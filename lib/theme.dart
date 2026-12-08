@@ -346,5 +346,18 @@ ThemeData buildAppTheme() {
       surfaceTintColor: Colors.transparent,
     ),
     dividerTheme: const DividerThemeData(color: _border),
+    dialogTheme: DialogThemeData(
+      backgroundColor: _white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      titleTextStyle: text.titleLarge,
+      contentTextStyle: text.bodyLarge,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: _white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      textStyle: text.bodyLarge,
+    ),
   );
 }

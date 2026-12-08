@@ -251,6 +251,46 @@ class AppLocalizationsHe extends AppLocalizations {
   String get myReportsTitle => 'הדיווחים שלי';
 
   @override
+  String get reportActionsTooltip => 'פעולות על הדיווח';
+
+  @override
+  String get editAction => 'עריכה';
+
+  @override
+  String get deleteAction => 'מחיקה';
+
+  @override
+  String get deleteReportTitle => 'למחוק את הדיווח?';
+
+  @override
+  String get deleteReportMessage => 'הדיווח יוסר מהרשימה שלך.';
+
+  @override
+  String get cancel => 'ביטול';
+
+  @override
+  String get undo => 'שחזר';
+
+  @override
+  String get reportDeleted => 'הדיווח נמחק';
+
+  @override
+  String get changesSaved => 'השינויים נשמרו';
+
+  @override
+  String get reportLockedTooltip => 'אי אפשר לשנות: הצוות כבר מטפל בדיווח';
+
+  @override
+  String get editReportTitle => 'עריכת דיווח';
+
+  @override
+  String get saveChanges => 'שמור שינויים';
+
+  @override
+  String get fixedFieldsHint =>
+      'את התמונה והמיקום אי אפשר לשנות. כדי לתקן אותם, מחקו את הדיווח ושלחו דיווח חדש.';
+
+  @override
   String get dashboardTitle => 'לוח בקרה';
 
   @override

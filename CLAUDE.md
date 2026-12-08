@@ -44,6 +44,13 @@ The PRD is a living document. v1.1 is a first version; a v1.2 will record these 
   Translation files: app_he.arb, app_ar.arb, app_en.arb.
 - (8.12.2026) The AI output will also include an optional `descriptionEn` (English UI falls
   back to `descriptionHe` when it is missing). To be recorded in PRD v1.2.
+- (8.12.2026) Residents can EDIT and DELETE their own reports on S-7, only while the
+  status is "received" (planned/fixed = locked). Editable: issue type and description only;
+  photo and location are fixed (the 30 m merge depends on the location) - to fix them,
+  delete and send a new report. Delete asks for confirmation and offers Undo.
+  In the backend, edit/delete must update the merged issue in a Firestore transaction,
+  and security rules allow it only for the owner while status == received.
+  To be recorded in PRD v1.2.
 - NO PAYMENT: the project stays on the free Firebase Spark plan. No billing account.
   Do not add anything that requires Blaze or a Google Cloud billing account:
   - Phone/SMS auth (needs Blaze) -> replaced by a free method (Google Sign-In and/or

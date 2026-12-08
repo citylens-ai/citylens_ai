@@ -123,6 +123,31 @@
   "sendReport": "שלח דיווח",
   "reportSent": "הדיווח נשלח (הדגמה)",
   "myReportsTitle": "הדיווחים שלי",
+  "reportActionsTooltip": "פעולות על הדיווח",
+  "editAction": "עריכה",
+  "deleteAction": "מחיקה",
+  "deleteReportTitle": "למחוק את הדיווח?",
+  "deleteReportMessage": "הדיווח יוסר מהרשימה שלך.",
+  "cancel": "ביטול",
+  "@cancel": {
+    "description": "Generic cancel button (dialogs)."
+  },
+  "undo": "שחזר",
+  "@undo": {
+    "description": "SnackBar action that restores a deleted item."
+  },
+  "reportDeleted": "הדיווח נמחק",
+  "changesSaved": "השינויים נשמרו",
+  "reportLockedTooltip": "אי אפשר לשנות: הצוות כבר מטפל בדיווח",
+  "@reportLockedTooltip": {
+    "description": "S-7: why a planned/fixed report cannot be edited or deleted."
+  },
+  "editReportTitle": "עריכת דיווח",
+  "saveChanges": "שמור שינויים",
+  "fixedFieldsHint": "את התמונה והמיקום אי אפשר לשנות. כדי לתקן אותם, מחקו את הדיווח ושלחו דיווח חדש.",
+  "@fixedFieldsHint": {
+    "description": "Edit mode of S-6: photo and location are read-only."
+  },
 
   "dashboardTitle": "לוח בקרה",
   "issuesMap": "מפת תקלות",

@@ -123,6 +123,22 @@ const arabic = {
   'dashboard': 'لوحة التحكم',
 };
 
+/// Logs in as resident (Hebrew) and opens S-7 My reports.
+Future<void> openMyReports(WidgetTester tester) async {
+  await startApp(tester);
+  await tapText(tester, 'תושב');
+  await tapText(tester, 'הדיווחים שלי');
+}
+
+/// The enabled state of the button that shows [label] (any button type).
+bool isButtonEnabled(WidgetTester tester, String label) {
+  final button = find.ancestor(
+    of: find.text(label),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  );
+  return tester.widget<ButtonStyleButton>(button.first).enabled;
+}
+
 void main() {
   setUp(() => setAppLanguage('he'));
 
@@ -150,5 +166,53 @@ void main() {
     await startApp(tester, textScale: 1.3);
     await chooseLanguage(tester, 'العربية');
     await visitAllScreens(tester, arabic);
+  });
+
+  testWidgets('Delete a received report, then Undo brings it back', (
+    tester,
+  ) async {
+    await openMyReports(tester);
+    // r3 "waste" is the only report with status "received".
+    expect(find.text('פסולת'), findsOneWidget);
+    expect(find.byIcon(Icons.more_vert), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'מחיקה'); // menu item
+    expect(find.text('למחוק את הדיווח?'), findsOneWidget);
+    await tapText(tester, 'מחיקה'); // confirm button in the dialog
+    expect(find.text('פסולת'), findsNothing);
+    expect(find.text('הדיווח נמחק'), findsOneWidget);
+
+    await tester.tap(find.text('שחזר'));
+    await tester.pumpAndSettle();
+    expect(find.text('פסולת'), findsOneWidget);
+  });
+
+  testWidgets('Edit a received report: Save only after a change', (
+    tester,
+  ) async {
+    await openMyReports(tester);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'עריכה');
+
+    expect(find.text('עריכת דיווח'), findsOneWidget);
+    // Nothing changed yet -> Save is disabled.
+    expect(isButtonEnabled(tester, 'שמור שינויים'), isFalse);
+    // Only spaces added -> still "no change" (trimmed).
+    await tester.enterText(find.byType(TextField), 'שקיות זבל ליד הפח הירוק  ');
+    await tester.pump();
+    expect(isButtonEnabled(tester, 'שמור שינויים'), isFalse);
+
+    await tester.enterText(find.byType(TextField), 'שקיות זבל ופסולת בניין');
+    await tester.pump();
+    expect(isButtonEnabled(tester, 'שמור שינויים'), isTrue);
+
+    await tapText(tester, 'שמור שינויים');
+    expect(find.text('הדיווחים שלי'), findsWidgets);
+    expect(find.textContaining('פסולת בניין'), findsOneWidget);
+    expect(find.text('השינויים נשמרו'), findsOneWidget);
   });
 }

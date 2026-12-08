@@ -256,6 +256,47 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myReportsTitle => 'بلاغاتي';
 
   @override
+  String get reportActionsTooltip => 'إجراءات البلاغ';
+
+  @override
+  String get editAction => 'تعديل';
+
+  @override
+  String get deleteAction => 'حذف';
+
+  @override
+  String get deleteReportTitle => 'حذف البلاغ؟';
+
+  @override
+  String get deleteReportMessage => 'سيُحذف البلاغ من قائمتك.';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get reportDeleted => 'تم حذف البلاغ';
+
+  @override
+  String get changesSaved => 'تم حفظ التغييرات';
+
+  @override
+  String get reportLockedTooltip =>
+      'لا يمكن التعديل: الطاقم يعالج البلاغ بالفعل';
+
+  @override
+  String get editReportTitle => 'تعديل البلاغ';
+
+  @override
+  String get saveChanges => 'احفظ التغييرات';
+
+  @override
+  String get fixedFieldsHint =>
+      'لا يمكن تغيير الصورة والموقع. لتصحيحهما، احذف البلاغ وأرسل بلاغًا جديدًا.';
+
+  @override
   String get dashboardTitle => 'لوحة التحكم';
 
   @override

@@ -134,24 +134,28 @@ String mockSuggestedDescription(String languageCode) => switch (languageCode) {
 };
 
 /// The resident's own reports (S-7), newest first.
+/// Descriptions are the resident's own text, so they stay in one language.
 final List<Report> mockMyReports = [
   Report(
     id: 'r1',
     type: IssueType.brokenLight,
     date: DateTime(2026, 11, 12),
     status: IssueStatus.planned,
+    description: 'פנס לא דולק ליד הגן הציבורי',
   ),
   Report(
     id: 'r2',
     type: IssueType.pothole,
     date: DateTime(2026, 11, 9),
     status: IssueStatus.fixed,
+    description: 'בור גדול ליד תחנת האוטובוס',
   ),
   Report(
     id: 'r3',
     type: IssueType.waste,
     date: DateTime(2026, 11, 3),
     status: IssueStatus.received,
+    description: 'שקיות זבל ליד הפח הירוק',
   ),
 ];
 
