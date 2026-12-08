@@ -161,6 +161,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endDrive => 'End drive';
 
   @override
+  String get endDriveTitle => 'End the drive?';
+
+  @override
+  String get endDriveMessage =>
+      'Automatic photos will stop and you will review the detections.';
+
+  @override
   String get detectionsReviewTitle => 'Detected issues';
 
   @override

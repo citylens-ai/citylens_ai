@@ -51,6 +51,8 @@
   "captureNow": "صوّر\nالآن",
   "photoCaptured": "تم التقاط صورة (عرض تجريبي)",
   "endDrive": "إنهاء القيادة",
+  "endDriveTitle": "إنهاء القيادة؟",
+  "endDriveMessage": "سيتوقف التصوير التلقائي وتنتقل إلى مراجعة الاكتشافات.",
 
   "detectionsReviewTitle": "الأعطال المكتشفة",
   "detectionCounter": "{current} من {total}",

@@ -161,6 +161,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get endDrive => 'סיום נסיעה';
 
   @override
+  String get endDriveTitle => 'לסיים את הנסיעה?';
+
+  @override
+  String get endDriveMessage => 'הצילום האוטומטי ייעצר ותעבור לבדיקת הממצאים.';
+
+  @override
   String get detectionsReviewTitle => 'תקלות שזוהו';
 
   @override

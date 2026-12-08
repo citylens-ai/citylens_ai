@@ -51,6 +51,8 @@
   "captureNow": "Capture\nnow",
   "photoCaptured": "Photo captured (demo)",
   "endDrive": "End drive",
+  "endDriveTitle": "End the drive?",
+  "endDriveMessage": "Automatic photos will stop and you will review the detections.",
 
   "detectionsReviewTitle": "Detected issues",
   "detectionCounter": "{current} of {total}",

@@ -370,6 +370,18 @@ abstract class AppLocalizations {
   /// **'סיום נסיעה'**
   String get endDrive;
 
+  /// S-3: confirmation dialog before ending the drive (button, back arrow, back gesture).
+  ///
+  /// In he, this message translates to:
+  /// **'לסיים את הנסיעה?'**
+  String get endDriveTitle;
+
+  /// No description provided for @endDriveMessage.
+  ///
+  /// In he, this message translates to:
+  /// **'הצילום האוטומטי ייעצר ותעבור לבדיקת הממצאים.'**
+  String get endDriveMessage;
+
   /// No description provided for @detectionsReviewTitle.
   ///
   /// In he, this message translates to:

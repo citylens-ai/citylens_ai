@@ -164,6 +164,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get endDrive => 'إنهاء القيادة';
 
   @override
+  String get endDriveTitle => 'إنهاء القيادة؟';
+
+  @override
+  String get endDriveMessage =>
+      'سيتوقف التصوير التلقائي وتنتقل إلى مراجعة الاكتشافات.';
+
+  @override
   String get detectionsReviewTitle => 'الأعطال المكتشفة';
 
   @override

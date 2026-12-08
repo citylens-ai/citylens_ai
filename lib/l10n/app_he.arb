@@ -85,6 +85,11 @@
   "captureNow": "צלם\nעכשיו",
   "photoCaptured": "תמונה צולמה (הדגמה)",
   "endDrive": "סיום נסיעה",
+  "endDriveTitle": "לסיים את הנסיעה?",
+  "@endDriveTitle": {
+    "description": "S-3: confirmation dialog before ending the drive (button, back arrow, back gesture)."
+  },
+  "endDriveMessage": "הצילום האוטומטי ייעצר ותעבור לבדיקת הממצאים.",
 
   "detectionsReviewTitle": "תקלות שזוהו",
   "detectionCounter": "{current} מתוך {total}",

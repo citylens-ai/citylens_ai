@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/issue.dart';
-import '../theme.dart';
 import 'issue_type_icon.dart';
 import 'severity_label.dart';
 
 /// One numbered stop in the daily route list (S-2).
-/// The number badge has the severity color.
+/// The number badge is neutral brand teal: only the severity pill carries
+/// the severity color.
 class TaskCard extends StatelessWidget {
   const TaskCard({
     super.key,
@@ -25,14 +25,13 @@ class TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final appColors = context.appColors;
 
     return Card(
       child: ListTile(
         onTap: onTap,
         leading: CircleAvatar(
-          backgroundColor: appColors.severityColor(issue.severity),
-          foregroundColor: appColors.onSeverityColor(issue.severity),
+          backgroundColor: theme.colorScheme.primary,
+          foregroundColor: theme.colorScheme.onPrimary,
           child: Text(
             '$number',
             style: const TextStyle(fontWeight: FontWeight.w700),

@@ -61,21 +61,14 @@ class LoginScreen extends StatelessWidget {
                 ),
               ],
             ),
-            // No AppBar on S-1: the language menu sits in the top corner at
-            // the physical right (Positioned.right, not the "start" side).
-            // IconTheme makes the button white on the gradient.
+            // Solid strip behind the status bar: scrolled content passes
+            // under it instead of under the clock and battery icons.
             Positioned(
               top: 0,
+              left: 0,
               right: 0,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: IconTheme(
-                    data: IconThemeData(color: colorScheme.onPrimary),
-                    child: const LanguageMenuButton(),
-                  ),
-                ),
-              ),
+              height: MediaQuery.paddingOf(context).top,
+              child: ColoredBox(color: colorScheme.primary),
             ),
           ],
         ),
@@ -84,11 +77,12 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-/// Logo, app name and tagline on the brand gradient.
+/// Language button, logo, app name and tagline on the brand gradient.
+/// Everything here scrolls together with the form.
 class _BrandHeader extends StatelessWidget {
   const _BrandHeader();
 
-  static const double _logoSize = 112;
+  static const double _logoSize = 96;
 
   @override
   Widget build(BuildContext context) {
@@ -97,15 +91,25 @@ class _BrandHeader extends StatelessWidget {
     final onBrand = theme.colorScheme.onPrimary;
 
     return Padding(
-      // Leave room for the status bar and the language button.
+      // Leave room for the status bar (no AppBar on this screen).
       padding: EdgeInsets.fromLTRB(
+        16,
+        MediaQuery.paddingOf(context).top + 4,
+        16,
         24,
-        MediaQuery.paddingOf(context).top + 56,
-        24,
-        32,
       ),
       child: Column(
         children: [
+          // No AppBar on S-1: the language menu sits in the top corner at the
+          // physical right (Alignment.topRight, not the "start" side), and
+          // scrolls with the header. IconTheme makes it white on the gradient.
+          Align(
+            alignment: Alignment.topRight,
+            child: IconTheme(
+              data: IconThemeData(color: onBrand),
+              child: const LanguageMenuButton(),
+            ),
+          ),
           // A soft shadow and a thin white ring lift the logo off the
           // gradient (the logo has the same colors).
           DecoratedBox(
@@ -114,15 +118,15 @@ class _BrandHeader extends StatelessWidget {
               border: Border.all(color: onBrand.withValues(alpha: 0.35)),
               boxShadow: [
                 BoxShadow(
-                  color: theme.colorScheme.shadow.withValues(alpha: 0.3),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  color: theme.colorScheme.shadow.withValues(alpha: 0.15),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
             child: const AppLogo(size: _logoSize),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(
             l10n.appName,
             textAlign: TextAlign.center,

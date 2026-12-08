@@ -57,6 +57,9 @@ Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
   await goBack(tester);
   await tapText(tester, t['startDrive']!);
   await tapText(tester, t['endDrive']!);
+  // Confirmation dialog: its "End drive" button is the last match.
+  await tester.tap(find.text(t['endDrive']!).last);
+  await tester.pumpAndSettle();
   expect(find.text(t['oneOfThree']!), findsOneWidget);
   await tapText(tester, t['next']!);
   expect(find.text(t['twoOfThree']!), findsOneWidget);
@@ -214,5 +217,22 @@ void main() {
     expect(find.text('הדיווחים שלי'), findsWidgets);
     expect(find.textContaining('פסולת בניין'), findsOneWidget);
     expect(find.text('השינויים נשמרו'), findsOneWidget);
+  });
+
+  testWidgets('End drive asks first: Cancel stays on S-3', (tester) async {
+    await startApp(tester);
+    await tapText(tester, 'צוות');
+    await tapText(tester, 'התחל נסיעה');
+
+    await tapText(tester, 'סיום נסיעה');
+    expect(find.text('לסיים את הנסיעה?'), findsOneWidget);
+    await tapText(tester, 'ביטול');
+    expect(find.text('מצב נסיעה'), findsOneWidget); // still on S-3
+
+    // The AppBar back arrow asks too.
+    await goBack(tester);
+    expect(find.text('לסיים את הנסיעה?'), findsOneWidget);
+    await tapText(tester, 'ביטול');
+    expect(find.text('מצב נסיעה'), findsOneWidget);
   });
 }
