@@ -93,6 +93,8 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - Keep FR/US/NFR/R IDs stable. Never renumber; new items get the next free number.
 - Do not regenerate the PDF. It is built separately before each submission.
 - If a code change contradicts the PRD, stop and ask before choosing which one is right.
+- docs/features/*.md must be updated in the same commit as any PRD change that affects that feature.
+  The feature docs only summarize the PRD: same IDs and names, no new requirements.
 
 ## Tech stack (PRD v1.2, all on the free plan)
 - Flutter / Dart, Android (8.0+) and iOS (15+) from one codebase.
