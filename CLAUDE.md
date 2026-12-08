@@ -35,7 +35,7 @@ Issues marked urgent by the manager always come first.
 ## Roles and screens
 | Role | Screens |
 |---|---|
-| Resident (default for every new account) | S-6 New report, S-7 My reports |
+| Resident (default for every new account) | S-6 New report, S-7 My reports, S-9 Village map (PRD 1.3, FR-33) |
 | Crew | S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
 | Manager (can also do everything crew can) | S-8 Dashboard, S-5 Task details |
 S-1 is login and language choice. Role comes from the account, never from user choice.
