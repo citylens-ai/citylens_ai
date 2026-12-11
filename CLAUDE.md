@@ -10,8 +10,9 @@ Act as a senior mentor: explain what the code does and why, not only what to typ
 
 The full requirements are in the PRD, a living document in this repo: `docs/PRD.md`
 (v1.3, 8.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (PRD v1.2 is in git history).
-Each key feature has one folder `docs/features/F<n>-<name>/` with its .md, its .pdf and its
-Sprint feature docs (SF-*.md); `F0-platform/` holds platform features. Index: `docs/features/README.md`.
+Each product area has one folder `docs/product/A<n>-<name>/` with its .md, its .pdf and its
+Sprint feature docs (SF-*.md); `A0-platform/` holds platform features. Index: `docs/product/README.md`.
+Glossary: Feature (פיצ'ר) = SF-x only. Product area (תחום) = A0–A5.
 Feature-doc template: `docs/templates/feature-template.md`.
 Older versions (v1.1, 23.11.2026) are outside the repo:
 `C:\Users\win 11\OneDrive\Desktop\AI פיתוח אפליקציות מובייל חכמות עם\CityLens AI\`
@@ -48,9 +49,10 @@ Login: email + password (decided 11.12.2026); Google Sign-In later.
 
 ## Team decisions 11.12.2026 (PRD 1.4, unreleased - listed under "שינויים שטרם פורסמו")
 - Product direction: the manager and the crew are the center ("עיניים, מוח וידיים"):
-  F1 drive mode = eyes, F5 = brain, F4 = hands. The resident is a second source of reports.
-- Flagships: F1 (drive mode) and F5 (manager ops room). F3 (village map) is a shared map layer.
-  Renames: F4 = "המשמרת החכמה" (smart shift), F5 = "חדר המצב של המנהל" (manager ops room).
+  A1 drive mode = eyes, A5 = brain, A4 = hands. The resident is a second source of reports.
+- Product areas (not "features"): A1 drive mode, A2 resident report, A3 village map, A4 smart shift
+  ("המשמרת החכמה"), A5 ops room ("חדר המצב של המנהל"); A0 = platform. Flagship areas: A1 and A5.
+  A3 is a shared map layer. "Feature" (פיצ'ר) means only the Sprint features SF-1..SF-6.
 - New features are ADDED as FR-37..FR-51 (Should/Could only); the original PRD stays the base.
   Build the base first, the addition second (R-19).
 - Login: email + password (FR-1, open question 10 answered); Google later.
@@ -58,7 +60,8 @@ Login: email + password (decided 11.12.2026); Google Sign-In later.
   end, never used to evaluate workers (NFR-20).
 - Sprint 01 = milestone M2, due 15.12.2026: SF-1..SF-3 Ali, SF-4..SF-6 Adham
   (PRD section 15; SF docs live in their parent feature folder). Adham writes and commits
-  SF-4, SF-5 (in F4-smart-shift/) and SF-6 (in F5-ops-room/) himself.
+  SF-4 (A4-smart-shift/SF-4-daily-route.md), SF-5 (A4-smart-shift/SF-5-task-close-ghost.md)
+  and SF-6 (A5-ops-room/SF-6-ops-room.md) himself.
 
 ## Team decisions (recorded in PRD v1.2, 8.12.2026)
 These decisions changed PRD v1.1 and are now part of `docs/PRD.md` v1.2.
@@ -111,11 +114,11 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   where x is the next version number (the next one is 1.4).
 - Keep FR/US/NFR/R IDs stable. Never renumber; new items get the next free number.
 - Do not regenerate the PDF. It is built separately before each submission.
-- Published PDFs live next to their .md (docs/PRD.pdf, docs/features/F<n>-<name>/F<n>-<name>.pdf);
+- Published PDFs live next to their .md (docs/PRD.pdf, docs/product/A<n>-<name>/A<n>-<name>.pdf);
   they are built by Claude in claude.ai. Do not edit or rebuild them.
 - If a code change contradicts the PRD, stop and ask before choosing which one is right.
-- docs/features/**/*.md must be updated in the same commit as any PRD change that affects that feature.
-  The feature docs only summarize the PRD: same IDs and names, no new requirements.
+- docs/product/**/*.md must be updated in the same commit as any PRD change that affects that
+  product area or feature. These docs only summarize the PRD: same IDs and names, no new requirements.
 
 ## Tech stack (PRD v1.2, all on the free plan)
 - Flutter / Dart, Android (8.0+) and iOS (15+) from one codebase.
