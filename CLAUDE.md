@@ -9,8 +9,10 @@ The user (Ali) is a software engineering student and is new to Flutter and Dart.
 Act as a senior mentor: explain what the code does and why, not only what to type.
 
 The full requirements are in the PRD, a living document in this repo: `docs/PRD.md`
-(v1.3, 8.12.2026, Hebrew). The submitted PDFs (PRD v1.2, PRD v1.3 and the 5 feature documents)
-are in `docs/pdf/`.
+(v1.3, 8.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (PRD v1.2 is in git history).
+Each key feature has one folder `docs/features/F<n>-<name>/` with its .md, its .pdf and its
+Sprint feature docs (SF-*.md); `F0-platform/` holds platform features. Index: `docs/features/README.md`.
+Feature-doc template: `docs/templates/feature-template.md`.
 Older versions (v1.1, 23.11.2026) are outside the repo:
 `C:\Users\win 11\OneDrive\Desktop\AI פיתוח אפליקציות מובייל חכמות עם\CityLens AI\`
 See "Keeping the PRD up to date" below before any change to requirements or behavior.
@@ -55,7 +57,8 @@ Login: email + password (decided 11.12.2026); Google Sign-In later.
 - Live crew location (FR-42): only during an active shift, only the last point, cleared at shift
   end, never used to evaluate workers (NFR-20).
 - Sprint 01 = milestone M2, due 15.12.2026: SF-1..SF-3 Ali, SF-4..SF-6 Adham
-  (PRD section 15, docs/features/sprint-01/). Adham writes and commits SF-4..SF-6 himself.
+  (PRD section 15; SF docs live in their parent feature folder). Adham writes and commits
+  SF-4, SF-5 (in F4-smart-shift/) and SF-6 (in F5-ops-room/) himself.
 
 ## Team decisions (recorded in PRD v1.2, 8.12.2026)
 These decisions changed PRD v1.1 and are now part of `docs/PRD.md` v1.2.
@@ -108,9 +111,10 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   where x is the next version number (the next one is 1.4).
 - Keep FR/US/NFR/R IDs stable. Never renumber; new items get the next free number.
 - Do not regenerate the PDF. It is built separately before each submission.
-- Published PDFs live in docs/pdf/ and are built by Claude in claude.ai; do not edit or rebuild them.
+- Published PDFs live next to their .md (docs/PRD.pdf, docs/features/F<n>-<name>/F<n>-<name>.pdf);
+  they are built by Claude in claude.ai. Do not edit or rebuild them.
 - If a code change contradicts the PRD, stop and ask before choosing which one is right.
-- docs/features/*.md must be updated in the same commit as any PRD change that affects that feature.
+- docs/features/**/*.md must be updated in the same commit as any PRD change that affects that feature.
   The feature docs only summarize the PRD: same IDs and names, no new requirements.
 
 ## Tech stack (PRD v1.2, all on the free plan)
