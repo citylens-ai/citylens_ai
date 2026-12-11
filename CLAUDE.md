@@ -29,18 +29,33 @@ The village maintenance crew becomes a "moving sensor":
 Issue types (closed list): pothole, broken_light, waste, broken_sidewalk, other.
 Issue status: received -> planned -> fixed. A rejected detection never becomes an issue.
 
-Priority score:
-`priorityScore = 10 * severity + 2 * min(reportersCount, 10) + min(waitingDays, 14)`
-Issues marked urgent by the manager always come first.
+Priority score (PRD 1.4, unreleased):
+`priorityScore = 10 * severity + 2 * min(reportersCount, 10) + min(waitingDays, 14)
+                 + 8 * nearSensitivePlace + 5 * rainTomorrow` (both 0/1; weights tuned in the pilot)
+Issues marked urgent by the manager always come first. If Overpass/Open-Meteo fail, the boost is 0
+and the route still works (NFR-21).
 
 ## Roles and screens
 | Role | Screens |
 |---|---|
 | Resident (default for every new account) | S-6 New report, S-7 My reports, S-9 Village map (PRD 1.3, FR-33) |
-| Crew | S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
-| Manager (can also do everything crew can) | S-8 Dashboard, S-5 Task details |
+| Crew | S-10 Shift start (PRD 1.4, FR-44), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
+| Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details |
 S-1 is login and language choice. Role comes from the account, never from user choice.
-The login method is changing (phone SMS needs a paid plan) - see "Team decisions" below.
+Login: email + password (decided 11.12.2026); Google Sign-In later.
+
+## Team decisions 11.12.2026 (PRD 1.4, unreleased - listed under "שינויים שטרם פורסמו")
+- Product direction: the manager and the crew are the center ("עיניים, מוח וידיים"):
+  F1 drive mode = eyes, F5 = brain, F4 = hands. The resident is a second source of reports.
+- Flagships: F1 (drive mode) and F5 (manager ops room). F3 (village map) is a shared map layer.
+  Renames: F4 = "המשמרת החכמה" (smart shift), F5 = "חדר המצב של המנהל" (manager ops room).
+- New features are ADDED as FR-37..FR-51 (Should/Could only); the original PRD stays the base.
+  Build the base first, the addition second (R-19).
+- Login: email + password (FR-1, open question 10 answered); Google later.
+- Live crew location (FR-42): only during an active shift, only the last point, cleared at shift
+  end, never used to evaluate workers (NFR-20).
+- Sprint 01 = milestone M2, due 15.12.2026: SF-1..SF-3 Ali, SF-4..SF-6 Adham
+  (PRD section 15, docs/features/sprint-01/). Adham writes and commits SF-4..SF-6 himself.
 
 ## Team decisions (recorded in PRD v1.2, 8.12.2026)
 These decisions changed PRD v1.1 and are now part of `docs/PRD.md` v1.2.
@@ -60,8 +75,8 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   arrow and the system back gesture all open a confirm dialog.
 - NO PAYMENT: the project stays on the free Firebase Spark plan. No billing account.
   Do not add anything that requires Blaze or a Google Cloud billing account:
-  - Phone/SMS auth (needs Blaze) -> a free method. STILL OPEN (PRD open question 10):
-    Google Sign-In, email + password, or both. Must be decided before login in M2.
+  - Phone/SMS auth (needs Blaze) -> a free method: email + password (decided 11.12.2026,
+    PRD 1.4); Google Sign-In later.
   - Cloud Storage for Firebase (needs Blaze) -> photos are stored in Cloud Firestore:
     one document per photo in a `photos` collection, as a Bytes field (not Base64),
     blurred, resized to max 1280 px on the long side, JPEG, target <= 300 KB and always
@@ -109,17 +124,21 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - Removed in v1.2 (need billing): Firebase Storage, Cloud Functions, Cloud Messaging,
   Google Maps SDK, Google Routes API.
 
-Main data entities: User, Report, Issue, Photo, DriveSession, Detection, DailyRoute, RouteStop, Notification.
+Main data entities: User, Report, Issue, Photo, DriveSession, Detection, DailyRoute, RouteStop, Notification,
+IssueClosure, IssueConfirmation; new in PRD 1.4: CrewShift, CoverageCell, SensitivePlace, MaterialType,
+IssueTypeCost, TaskNote.
 
 ## Milestones
-- M2 by 12.12.2026: project setup, login, roles, languages (he/ar, RTL), navigation by role.
-- M3 by 26.12.2026: resident report, AI classification, duplicate merge, my reports.
-- M4 by 09.01.2027: priority score, daily route, task details, closing with "after" photo, notifications.
-- M5 by 23.01.2027: drive mode, detections review, blurring.
-- M6 by 06.02.2027: dashboard and metrics, offline mode, iOS build, pilot.
+PRD 1.4 (unreleased). M2 is the course's Sprint 01; later dates are estimates (2-week sprints).
+- M2 = Sprint 01, by 15.12.2026: SF-1..SF-6 (login, roles, languages; resident report with AI;
+  smart priority; daily route from real data; task details and closing; basic ops room).
+- M3 = Sprint 2, ~29.12.2026: drive mode, detections review, blurring (faces + plates), FR-37, FR-38.
+- M4 = Sprint 3, ~12.01.2027: merge, my reports, status updates, FR-36, FR-42, FR-47, FR-33, FR-34.
+- M5 = Sprint 4, ~26.01.2027: metrics, offline mode, FR-48, Could items if time allows.
+- M6 ~09.02.2027: iOS build, testing, pilot.
 - M7: presentation and final submission.
 
-Build the end-to-end core flow first (report -> AI -> task -> close), then drive mode and blurring.
+Build the end-to-end core flow first (report -> priority -> route -> close), then drive mode.
 
 ## Known risks to keep in mind
 1. Never put an AI API key or any secret inside the Flutter app or in git.
