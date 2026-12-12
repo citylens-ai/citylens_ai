@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:355465083112:android:2c559e3f5cc1af3aa0315d",
+        "mobilesdk_app_id": "1:355465083112:android:19c0cd958c4c2c3ba0315d",
         "android_client_info": {
-          "package_name": "com.example.citylens_ai"
+          "package_name": "com.citylensai.app"
         }
       },
       "oauth_client": [],

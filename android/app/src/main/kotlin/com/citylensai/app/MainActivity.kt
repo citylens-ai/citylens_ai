@@ -1,4 +1,4 @@
-package com.example.citylens_ai
+package com.citylensai.app
 
 import io.flutter.embedding.android.FlutterActivity
 

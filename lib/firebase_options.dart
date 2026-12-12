@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCUPt8_xT2URFU5-KGO3zGIDzJFjcNypNw',
-    appId: '1:355465083112:android:2c559e3f5cc1af3aa0315d',
+    appId: '1:355465083112:android:19c0cd958c4c2c3ba0315d',
     messagingSenderId: '355465083112',
     projectId: 'citylens-338cc',
     storageBucket: 'citylens-338cc.firebasestorage.app',
@@ -59,10 +59,10 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDzBfGVtBu-NY-PPMtnBzXwq7CncktmR38',
-    appId: '1:355465083112:ios:36e5cb92ee29f097a0315d',
+    appId: '1:355465083112:ios:31c7da7957eb64e6a0315d',
     messagingSenderId: '355465083112',
     projectId: 'citylens-338cc',
     storageBucket: 'citylens-338cc.firebasestorage.app',
-    iosBundleId: 'com.example.citylensAi',
+    iosBundleId: 'com.citylensai.app',
   );
 }
