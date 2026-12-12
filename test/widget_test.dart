@@ -147,7 +147,7 @@ const hebrew = {
   'sendReport': 'שלח דיווח',
   'myReports': 'הדיווחים שלי',
   'newReport': 'דיווח חדש',
-  'dashboard': 'לוח בקרה',
+  'dashboard': 'חדר מצב',
 };
 
 const arabic = {
@@ -167,7 +167,7 @@ const arabic = {
   'sendReport': 'أرسل البلاغ',
   'myReports': 'بلاغاتي',
   'newReport': 'بلاغ جديد',
-  'dashboard': 'لوحة التحكم',
+  'dashboard': 'غرفة العمليات',
 };
 
 const english = {
@@ -187,7 +187,7 @@ const english = {
   'sendReport': 'Send report',
   'myReports': 'My reports',
   'newReport': 'New report',
-  'dashboard': 'Dashboard',
+  'dashboard': 'Ops room',
 };
 
 /// Logs in as resident (Hebrew) and opens S-7 My reports.

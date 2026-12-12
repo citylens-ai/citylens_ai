@@ -442,42 +442,87 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن تغيير الصورة والموقع. لتصحيحهما، احذف البلاغ وأرسل بلاغًا جديدًا.';
 
   @override
-  String get dashboardTitle => 'لوحة التحكم';
-
-  @override
-  String get issuesMap => 'خريطة الأعطال';
-
-  @override
-  String get metricResponseDays => 'أيام الاستجابة';
+  String get dashboardTitle => 'غرفة العمليات';
 
   @override
   String get metricOpen => 'مفتوحة';
 
   @override
-  String get metricApproved => 'تمت الموافقة';
+  String get tabLiveMap => 'الخريطة الحية';
 
   @override
-  String dateRange(String from, String to) {
-    return 'المدى: $from حتى $to';
+  String get tabMetrics => 'المؤشرات';
+
+  @override
+  String get issuesLoadError => 'تعذّر تحميل الأعطال. تحقّق من الاتصال.';
+
+  @override
+  String filterChipLabel(String label, String value) {
+    return '$label: $value';
   }
 
   @override
-  String get repeatedPlaces => 'أماكن متكرّرة:';
+  String get filterAll => 'الكل';
 
   @override
-  String repeatedPlaceLine(String place, String type, int count) {
+  String severityAtLeast(int level) {
+    return '$level فما فوق';
+  }
+
+  @override
+  String get statusOpen => 'مفتوحة';
+
+  @override
+  String get noIssuesYet => 'لا توجد أعطال بعد';
+
+  @override
+  String get noMatchingIssues => 'لا توجد أعطال مطابقة';
+
+  @override
+  String get clearFilter => 'مسح التصفية';
+
+  @override
+  String issuesShown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مرة',
-      many: '$count مرة',
-      few: '$count مرات',
-      two: 'مرتان',
-      one: 'مرة واحدة',
+      other: '$count عطل',
+      many: '$count عطلًا',
+      few: '$count أعطال',
+      two: 'عطلان',
+      one: 'عطل واحد',
+      zero: 'لا أعطال',
     );
-    return '$place · $type · $_temp0';
+    return '$_temp0';
   }
 
   @override
-  String get markUrgent => 'ضع علامة عاجل على عطل';
+  String get urgentBadge => 'عاجل';
+
+  @override
+  String get markUrgentAction => 'ضع علامة عاجل';
+
+  @override
+  String get cancelUrgentAction => 'إلغاء علامة العاجل';
+
+  @override
+  String get markedUrgent => 'تم وضع علامة عاجل على العطل';
+
+  @override
+  String get urgentCancelled => 'أُلغيت علامة العاجل';
+
+  @override
+  String get urgentFailed => 'تعذّر التحديث. حاول مرة أخرى';
+
+  @override
+  String get metricUrgent => 'عاجلة';
+
+  @override
+  String get metricFixed7Days => 'أُصلحت في آخر 7 أيام';
+
+  @override
+  String get metricAvgWaiting => 'متوسط أيام الانتظار';
+
+  @override
+  String get openByTypeTitle => 'الأعطال المفتوحة حسب النوع';
 }

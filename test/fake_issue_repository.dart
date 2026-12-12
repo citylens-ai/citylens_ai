@@ -83,16 +83,49 @@ class FakeIssueRepository implements IssueRepository {
       closedBy: closedBy,
       closedAt: now,
     );
-    put(_closed(issue, now));
+    // The same fields the real batch changes.
+    put(
+      _copy(
+        issue,
+        status: IssueStatus.fixed,
+        closedAt: now,
+        verificationResult: VerificationResults.notVerified,
+      ),
+    );
   }
 
-  /// [issue] after the close transition (the same fields the real batch
-  /// changes: status, closedAt, verificationResult).
-  static Issue _closed(Issue issue, DateTime closedAt) => Issue(
+  @override
+  Stream<List<Issue>> watchIssues() async* {
+    yield _issues.values.toList();
+    await for (final _ in _changes.stream) {
+      yield _issues.values.toList();
+    }
+  }
+
+  /// When set, [setUrgent] throws it (for example permission denied).
+  Object? urgentError;
+
+  @override
+  Future<void> setUrgent(String issueId, {required bool urgent}) async {
+    final error = urgentError;
+    if (error != null) throw error;
+    final issue = _issues[issueId];
+    if (issue == null) throw StateError('No issue $issueId');
+    put(_copy(issue, isUrgent: urgent));
+  }
+
+  /// [issue] with the given fields changed (Issue has no copyWith).
+  static Issue _copy(
+    Issue issue, {
+    IssueStatus? status,
+    bool? isUrgent,
+    DateTime? closedAt,
+    String? verificationResult,
+  }) => Issue(
     id: issue.id,
     type: issue.type,
     severity: issue.severity,
-    status: IssueStatus.fixed,
+    status: status ?? issue.status,
     lat: issue.lat,
     lng: issue.lng,
     geohash: issue.geohash,
@@ -102,13 +135,13 @@ class FakeIssueRepository implements IssueRepository {
     descriptionHe: issue.descriptionHe,
     descriptionAr: issue.descriptionAr,
     descriptionEn: issue.descriptionEn,
-    isUrgent: issue.isUrgent,
+    isUrgent: isUrgent ?? issue.isUrgent,
     photoId: issue.photoId,
     classificationPending: issue.classificationPending,
     nearSensitivePlace: issue.nearSensitivePlace,
     rainTomorrow: issue.rainTomorrow,
-    closedAt: closedAt,
-    verificationResult: VerificationResults.notVerified,
+    closedAt: closedAt ?? issue.closedAt,
+    verificationResult: verificationResult ?? issue.verificationResult,
     place: issue.place,
   );
 }
