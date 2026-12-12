@@ -1,0 +1,38 @@
+import 'package:flutter_map/flutter_map.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The OpenStreetMap settings for EVERY map in the app (S-5, S-8, the
+/// resident's map picker, later the village map). Keep them in this one
+/// place, so all maps follow the OSM tile usage policy (PRD section 11,
+/// R-13): free tiles, no API key, the app identifies itself, and the
+/// "© OpenStreetMap" attribution is always visible.
+///
+/// Usage inside a FlutterMap:
+/// ```dart
+/// FlutterMap(
+///   options: ...,
+///   children: [osmTileLayer(), /* markers */, osmAttribution()],
+/// )
+/// ```
+abstract final class OsmTiles {
+  static const String urlTemplate =
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+  /// Sent as the User-Agent; the OSM policy asks every app to identify
+  /// itself. Same as the app ID.
+  static const String userAgentPackageName = 'com.citylensai.app';
+
+  /// A data source name, so it is not translated.
+  static const String attribution = '© OpenStreetMap contributors';
+}
+
+/// The map background (OpenStreetMap tiles).
+TileLayer osmTileLayer() => TileLayer(
+  urlTemplate: OsmTiles.urlTemplate,
+  userAgentPackageName: OsmTiles.userAgentPackageName,
+);
+
+/// The attribution the OpenStreetMap license requires. Put it LAST in the
+/// map's children, so markers never cover it.
+Widget osmAttribution() =>
+    SimpleAttributionLayer.singleLink(text: OsmTiles.attribution);
