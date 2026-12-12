@@ -1,0 +1,71 @@
+import 'dart:async';
+
+import 'package:citylens_ai/data/report_repository.dart';
+import 'package:citylens_ai/models/photo.dart';
+import 'package:citylens_ai/models/report.dart';
+
+import 'fake_issue_repository.dart';
+
+/// In-memory [ReportRepository] for tests. Builds the same documents as the
+/// Firestore repository and saves the issue into [issues].
+class FakeReportRepository implements ReportRepository {
+  FakeReportRepository({FakeIssueRepository? issues})
+    : issues = issues ?? FakeIssueRepository();
+
+  final FakeIssueRepository issues;
+  final Map<String, Report> reports = {};
+  final Map<String, Photo> photos = {};
+
+  /// How many times [submit] was called (double-tap tests).
+  int submitCalls = 0;
+
+  /// How many reports were really written.
+  int writes = 0;
+
+  /// When set, every write waits for this (to test the "sending" state).
+  Completer<void>? holdWrites;
+
+  /// When set, the next write throws this error once.
+  Object? failNextWrite;
+
+  int _nextId = 0;
+  final Map<String, Future<void>> _sending = {};
+
+  @override
+  ReportIds newIds() {
+    final n = ++_nextId;
+    return ReportIds(
+      reportId: 'report$n',
+      issueId: 'issue$n',
+      photoId: 'photo$n',
+    );
+  }
+
+  @override
+  Future<void> submit(NewReport report) async {
+    submitCalls++;
+    final id = report.ids.reportId;
+    final sending = _sending[id] ??= _write(report);
+    try {
+      await sending;
+    } catch (_) {
+      _sending.remove(id);
+      rethrow;
+    }
+  }
+
+  Future<void> _write(NewReport report) async {
+    final docs = buildReportDocuments(report);
+    await holdWrites?.future;
+    if (reports.containsKey(docs.report.id)) return;
+    final error = failNextWrite;
+    if (error != null) {
+      failNextWrite = null;
+      throw error;
+    }
+    photos[docs.photo.id] = docs.photo;
+    issues.put(docs.issue);
+    reports[docs.report.id] = docs.report;
+    writes++;
+  }
+}

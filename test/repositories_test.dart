@@ -1,0 +1,240 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:citylens_ai/data/firestore_issue_repository.dart';
+import 'package:citylens_ai/data/firestore_mappers.dart';
+import 'package:citylens_ai/data/firestore_report_repository.dart';
+import 'package:citylens_ai/data/report_repository.dart';
+import 'package:citylens_ai/location/geohash.dart';
+import 'package:citylens_ai/logic/priority.dart';
+import 'package:citylens_ai/models/issue.dart';
+import 'package:citylens_ai/models/photo.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_report_repository.dart';
+
+NewReport newReport(
+  ReportIds ids, {
+  int severity = 4,
+  String description = 'פנס לא דולק',
+  int jpegBytes = 1000,
+  bool pending = false,
+}) => NewReport(
+  ids: ids,
+  userId: 'uid1',
+  type: IssueType.brokenLight,
+  severity: severity,
+  lat: 32.701,
+  lng: 35.304,
+  description: description,
+  descriptionHe: 'פנס רחוב שבור',
+  descriptionAr: 'ar text',
+  descriptionEn: 'Broken street light',
+  classificationPending: pending,
+  jpeg: Uint8List(jpegBytes),
+);
+
+void main() {
+  group('priorityScore (PRD section 11)', () {
+    test('matches the PRD examples', () {
+      // Pothole, severity 5, 14 reporters, waiting 3 days: 73.
+      expect(
+        priorityScore(severity: 5, reportersCount: 14, waitingDays: 3),
+        73,
+      );
+      // The same pothole near a school with rain tomorrow: 86.
+      expect(
+        priorityScore(
+          severity: 5,
+          reportersCount: 14,
+          waitingDays: 3,
+          nearSensitivePlace: true,
+          rainTomorrow: true,
+        ),
+        86,
+      );
+    });
+
+    test('caps reporters at 10 and waiting days at 14', () {
+      expect(
+        priorityScore(severity: 1, reportersCount: 50, waitingDays: 90),
+        10 + 20 + 14,
+      );
+    });
+
+    test('a new issue from one report scores 10 x severity + 2', () {
+      for (var s = 1; s <= 5; s++) {
+        expect(initialPriorityScore(s), 10 * s + 2);
+      }
+    });
+  });
+
+  group('buildReportDocuments', () {
+    const ids = ReportIds(reportId: 'r', issueId: 'i', photoId: 'p');
+
+    test('links the three documents and fills the new issue', () {
+      final docs = buildReportDocuments(newReport(ids));
+      expect(docs.issue.id, 'i');
+      expect(docs.issue.status, IssueStatus.received);
+      expect(docs.issue.reportersCount, 1);
+      expect(docs.issue.isUrgent, isFalse);
+      expect(docs.issue.photoId, 'p');
+      expect(docs.issue.geohash, encodeGeohash(32.701, 35.304));
+      expect(docs.issue.priorityScore, 42);
+      expect(docs.report.issueId, 'i');
+      expect(docs.report.photoId, 'p');
+      expect(docs.report.userId, 'uid1');
+      expect(docs.photo.issueId, 'i');
+      expect(docs.photo.takenBy, 'uid1');
+      expect(docs.photo.kind, PhotoKind.report);
+    });
+
+    test('rejects data the security rules would refuse', () {
+      expect(
+        () => buildReportDocuments(newReport(ids, severity: 0)),
+        throwsArgumentError,
+      );
+      expect(
+        () => buildReportDocuments(newReport(ids, description: 'x' * 121)),
+        throwsArgumentError,
+      );
+      expect(
+        () => buildReportDocuments(newReport(ids, jpegBytes: Photo.maxBytes)),
+        throwsArgumentError,
+      );
+      expect(
+        () => buildReportDocuments(newReport(ids, jpegBytes: 0)),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('FirestoreReportRepository', () {
+    late FakeFirebaseFirestore db;
+    late FirestoreReportRepository repository;
+
+    setUp(() {
+      db = FakeFirebaseFirestore();
+      repository = FirestoreReportRepository(db);
+    });
+
+    Future<int> count(String collection) async =>
+        (await db.collection(collection).get()).size;
+
+    test('writes photo, issue and report with the PRD fields', () async {
+      final ids = repository.newIds();
+      await repository.submit(newReport(ids, pending: true));
+
+      final issue = (await db.collection('issues').doc(ids.issueId).get())
+          .data()!;
+      expect(issue['status'], 'received');
+      expect(issue['type'], 'broken_light');
+      expect(issue['photoId'], ids.photoId);
+      expect(issue['priorityScore'], 42);
+      expect(issue['classificationPending'], true);
+      expect(issue['createdAt'], isA<Timestamp>());
+      expect(issue.containsKey('place'), isFalse);
+
+      final report = (await db.collection('reports').doc(ids.reportId).get())
+          .data()!;
+      expect(
+        report.keys,
+        unorderedEquals([
+          'userId',
+          'issueId',
+          'photoId',
+          'type',
+          'description',
+          'createdAt',
+        ]),
+      );
+      expect(report['issueId'], ids.issueId);
+
+      final photo = (await db.collection('photos').doc(ids.photoId).get())
+          .data()!;
+      expect(photo['jpeg'], isA<Blob>());
+      expect(photo['kind'], 'report');
+      expect(photo['takenBy'], 'uid1');
+    });
+
+    test('double submit with the same ids saves one report', () async {
+      final ids = repository.newIds();
+      final report = newReport(ids);
+      // Two taps at the same time, then a late retry.
+      await Future.wait([repository.submit(report), repository.submit(report)]);
+      await repository.submit(report);
+      expect(await count('reports'), 1);
+      expect(await count('issues'), 1);
+      expect(await count('photos'), 1);
+    });
+
+    test('new ids are different for every draft', () {
+      final a = repository.newIds();
+      final b = repository.newIds();
+      expect(a.reportId, isNot(b.reportId));
+      expect(a.issueId, isNot(b.issueId));
+      expect(a.photoId, isNot(b.photoId));
+    });
+
+    test('invalid data writes nothing', () async {
+      final ids = repository.newIds();
+      await expectLater(
+        repository.submit(newReport(ids, severity: 6)),
+        throwsArgumentError,
+      );
+      expect(await count('reports'), 0);
+      expect(await count('issues'), 0);
+      expect(await count('photos'), 0);
+    });
+  });
+
+  group('FirestoreIssueRepository', () {
+    test('getIssue and watchIssue read the stored issue', () async {
+      final db = FakeFirebaseFirestore();
+      final reports = FirestoreReportRepository(db);
+      final issues = FirestoreIssueRepository(db);
+      final ids = reports.newIds();
+
+      expect(await issues.getIssue(ids.issueId), isNull);
+      await reports.submit(newReport(ids));
+
+      final issue = await issues.getIssue(ids.issueId);
+      expect(issue!.type, IssueType.brokenLight);
+      expect(issue.severity, 4);
+      expect(issue.descriptionFor('en'), 'Broken street light');
+
+      final watched = issues.watchIssue(ids.issueId);
+      expect((await watched.first)!.status, IssueStatus.received);
+
+      await db.collection(Collections.issues).doc(ids.issueId).update({
+        'status': 'planned',
+      });
+      expect((await issues.getIssue(ids.issueId))!.status, IssueStatus.planned);
+    });
+  });
+
+  group('FakeReportRepository', () {
+    test('two taps while the first send is running save one report', () async {
+      final repository = FakeReportRepository()..holdWrites = Completer();
+      final report = newReport(repository.newIds());
+      final first = repository.submit(report);
+      final second = repository.submit(report);
+      repository.holdWrites!.complete();
+      await Future.wait([first, second]);
+      expect(repository.submitCalls, 2);
+      expect(repository.writes, 1);
+      expect(repository.issues.issues, hasLength(1));
+    });
+
+    test('a failed send can be retried', () async {
+      final repository = FakeReportRepository()
+        ..failNextWrite = StateError('offline');
+      final report = newReport(repository.newIds());
+      await expectLater(repository.submit(report), throwsStateError);
+      await repository.submit(report);
+      expect(repository.writes, 1);
+    });
+  });
+}

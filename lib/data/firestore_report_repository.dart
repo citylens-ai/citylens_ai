@@ -1,0 +1,77 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'firestore_mappers.dart';
+import 'report_repository.dart';
+
+/// [ReportRepository] on Cloud Firestore.
+class FirestoreReportRepository implements ReportRepository {
+  FirestoreReportRepository([FirebaseFirestore? firestore])
+    : _db = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _db;
+
+  /// Sends that are still running, by report id. A second call with the
+  /// same ids gets the same Future instead of a second write.
+  final Map<String, Future<void>> _sending = {};
+
+  @override
+  ReportIds newIds() => ReportIds(
+    // doc() without a path creates a random id on the device. Nothing is
+    // written yet.
+    reportId: _db.collection(Collections.reports).doc().id,
+    issueId: _db.collection(Collections.issues).doc().id,
+    photoId: _db.collection(Collections.photos).doc().id,
+  );
+
+  @override
+  Future<void> submit(NewReport report) async {
+    final id = report.ids.reportId;
+    final sending = _sending[id] ??= _write(report);
+    try {
+      await sending;
+    } catch (_) {
+      _sending.remove(id); // allow a retry after a failure
+      rethrow;
+    }
+  }
+
+  Future<void> _write(NewReport report) async {
+    final docs = buildReportDocuments(report);
+    final reportRef = _db.collection(Collections.reports).doc(docs.report.id);
+
+    // A retry after an earlier send that did reach the server: done.
+    // (The rules allow create only, so writing again would be refused.)
+    if (await _exists(reportRef)) return;
+
+    // The security rules require createdAt / takenAt == request.time, so
+    // the server writes the time, not the phone.
+    final serverTime = FieldValue.serverTimestamp();
+    final batch = _db.batch()
+      ..set(
+        _db.collection(Collections.photos).doc(docs.photo.id),
+        photoToFirestore(docs.photo)..['takenAt'] = serverTime,
+      )
+      ..set(
+        _db.collection(Collections.issues).doc(docs.issue.id),
+        issueToFirestore(docs.issue)..['createdAt'] = serverTime,
+      )
+      ..set(
+        reportRef,
+        reportToFirestore(docs.report)..['createdAt'] = serverTime,
+      );
+
+    // A batch is atomic: all three documents or none. Offline, it waits in
+    // the local cache and is sent when the connection returns, so this
+    // Future completes only after the server confirmed the write.
+    await batch.commit();
+  }
+
+  /// Whether the document exists. Offline and not cached: false.
+  Future<bool> _exists(DocumentReference ref) async {
+    try {
+      return (await ref.get()).exists;
+    } on FirebaseException {
+      return false;
+    }
+  }
+}
