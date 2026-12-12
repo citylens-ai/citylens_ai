@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "355465083112",
+    "project_id": "citylens-338cc",
+    "storage_bucket": "citylens-338cc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:355465083112:android:2c559e3f5cc1af3aa0315d",
+        "android_client_info": {
+          "package_name": "com.example.citylens_ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUPt8_xT2URFU5-KGO3zGIDzJFjcNypNw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
