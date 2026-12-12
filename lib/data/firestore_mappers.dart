@@ -1,0 +1,205 @@
+// Converts models to Firestore maps and back.
+//
+// The models stay plain Dart (no Firestore import), so they are easy to use
+// in widgets and tests. Only this file knows the Firestore field names and
+// types. The field names are the ones in the PRD data model (section 11).
+//
+// The document id is not stored as a field: it is the id of the document.
+// Display-only fields (Issue.place, Report.status) are never written.
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../models/issue.dart';
+import '../models/photo.dart';
+import '../models/report.dart';
+
+/// Firestore collection names.
+abstract final class Collections {
+  static const String issues = 'issues';
+  static const String reports = 'reports';
+  static const String photos = 'photos';
+}
+
+// ---------------------------------------------------------------- Issue
+
+// `'key': ?value` is a null-aware map entry (Dart 3.8): when value is null,
+// the key is left out of the map, so optional fields are not written at all.
+Map<String, Object?> issueToFirestore(Issue issue) => {
+  'type': issue.type.code,
+  'severity': issue.severity,
+  'status': issue.status.code,
+  'lat': issue.lat,
+  'lng': issue.lng,
+  'geohash': issue.geohash,
+  'priorityScore': issue.priorityScore,
+  'reportersCount': issue.reportersCount,
+  'isUrgent': issue.isUrgent,
+  'createdAt': Timestamp.fromDate(issue.createdAt),
+  'descriptionHe': issue.descriptionHe,
+  'descriptionAr': issue.descriptionAr,
+  'descriptionEn': ?issue.descriptionEn,
+  'photoId': ?issue.photoId,
+  'classificationPending': issue.classificationPending,
+  // The PRD stores the two boosts as 0 or 1 (they are used in the formula).
+  'nearSensitivePlace': issue.nearSensitivePlace ? 1 : 0,
+  'rainTomorrow': issue.rainTomorrow ? 1 : 0,
+  'closedAt': ?_timestampOrNull(issue.closedAt),
+  'verificationResult': ?issue.verificationResult,
+  'verificationConfidence': ?issue.verificationConfidence,
+  'closeReason': ?issue.closeReason,
+  'escalationReason': ?issue.escalationReason,
+  'escalatedAt': ?_timestampOrNull(issue.escalatedAt),
+};
+
+Issue issueFromFirestore(String id, Map<String, Object?> data) {
+  final reader = _Reader('issues/$id', data);
+  return Issue(
+    id: id,
+    type: reader.parsed('type', IssueType.fromCode),
+    severity: reader.integer('severity'),
+    status: reader.parsed('status', IssueStatus.fromCode),
+    lat: reader.decimal('lat'),
+    lng: reader.decimal('lng'),
+    geohash: reader.string('geohash'),
+    priorityScore: reader.integer('priorityScore'),
+    reportersCount: reader.integer('reportersCount'),
+    isUrgent: reader.optionalBool('isUrgent') ?? false,
+    createdAt: reader.dateTime('createdAt'),
+    descriptionHe: reader.string('descriptionHe'),
+    descriptionAr: reader.string('descriptionAr'),
+    descriptionEn: reader.optionalString('descriptionEn'),
+    photoId: reader.optionalString('photoId'),
+    classificationPending:
+        reader.optionalBool('classificationPending') ?? false,
+    nearSensitivePlace:
+        (reader.optionalInteger('nearSensitivePlace') ?? 0) == 1,
+    rainTomorrow: (reader.optionalInteger('rainTomorrow') ?? 0) == 1,
+    closedAt: reader.optionalDateTime('closedAt'),
+    verificationResult: reader.optionalString('verificationResult'),
+    verificationConfidence: reader.optionalDecimal('verificationConfidence'),
+    closeReason: reader.optionalString('closeReason'),
+    escalationReason: reader.optionalString('escalationReason'),
+    escalatedAt: reader.optionalDateTime('escalatedAt'),
+  );
+}
+
+// ---------------------------------------------------------------- Report
+
+Map<String, Object?> reportToFirestore(Report report) => {
+  'userId': report.userId,
+  'issueId': report.issueId,
+  'photoId': report.photoId,
+  'type': report.type.code,
+  'description': report.description,
+  'createdAt': Timestamp.fromDate(report.createdAt),
+};
+
+/// [status] comes from the linked issue (it is not stored in the report).
+Report reportFromFirestore(
+  String id,
+  Map<String, Object?> data, {
+  IssueStatus status = IssueStatus.received,
+}) {
+  final reader = _Reader('reports/$id', data);
+  return Report(
+    id: id,
+    userId: reader.string('userId'),
+    issueId: reader.string('issueId'),
+    photoId: reader.string('photoId'),
+    type: reader.parsed('type', IssueType.fromCode),
+    description: reader.string('description'),
+    createdAt: reader.dateTime('createdAt'),
+    status: status,
+  );
+}
+
+// ---------------------------------------------------------------- Photo
+
+Map<String, Object?> photoToFirestore(Photo photo) => {
+  'issueId': photo.issueId,
+  'takenBy': photo.takenBy,
+  'kind': photo.kind.code,
+  'takenAt': Timestamp.fromDate(photo.takenAt),
+  // Blob = a Firestore Bytes field (binary, not Base64 text).
+  'jpeg': Blob(photo.jpeg),
+};
+
+Photo photoFromFirestore(String id, Map<String, Object?> data) {
+  final reader = _Reader('photos/$id', data);
+  final jpeg = data['jpeg'];
+  if (jpeg is! Blob) throw reader.error('jpeg', 'Bytes');
+  return Photo(
+    id: id,
+    issueId: reader.string('issueId'),
+    takenBy: reader.string('takenBy'),
+    kind: reader.parsed('kind', PhotoKind.fromCode),
+    takenAt: reader.dateTime('takenAt'),
+    jpeg: jpeg.bytes,
+  );
+}
+
+// ---------------------------------------------------------------- helpers
+
+Timestamp? _timestampOrNull(DateTime? value) =>
+    value == null ? null : Timestamp.fromDate(value);
+
+/// Reads typed fields from a document and throws a clear [FormatException]
+/// when a required field is missing or has the wrong type.
+class _Reader {
+  _Reader(this.path, this.data);
+
+  final String path;
+  final Map<String, Object?> data;
+
+  FormatException error(String field, String expected) => FormatException(
+    '$path: field "$field" should be $expected, got ${data[field]}',
+  );
+
+  String string(String field) =>
+      optionalString(field) ?? (throw error(field, 'a string'));
+
+  String? optionalString(String field) => switch (data[field]) {
+    null => null,
+    final String value => value,
+    _ => throw error(field, 'a string'),
+  };
+
+  int integer(String field) =>
+      optionalInteger(field) ?? (throw error(field, 'an integer'));
+
+  int? optionalInteger(String field) => switch (data[field]) {
+    null => null,
+    final int value => value,
+    _ => throw error(field, 'an integer'),
+  };
+
+  // Firestore may return a whole number (for example 32.0) as an int, so
+  // decimals accept any number.
+  double decimal(String field) =>
+      optionalDecimal(field) ?? (throw error(field, 'a number'));
+
+  double? optionalDecimal(String field) => switch (data[field]) {
+    null => null,
+    final num value => value.toDouble(),
+    _ => throw error(field, 'a number'),
+  };
+
+  bool? optionalBool(String field) => switch (data[field]) {
+    null => null,
+    final bool value => value,
+    _ => throw error(field, 'a bool'),
+  };
+
+  DateTime dateTime(String field) =>
+      optionalDateTime(field) ?? (throw error(field, 'a timestamp'));
+
+  DateTime? optionalDateTime(String field) => switch (data[field]) {
+    null => null,
+    final Timestamp value => value.toDate(),
+    _ => throw error(field, 'a timestamp'),
+  };
+
+  /// Reads a stored code (for example an enum) with [parse].
+  T parsed<T>(String field, T? Function(Object?) parse) =>
+      parse(data[field]) ?? (throw error(field, 'a known code'));
+}

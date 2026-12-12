@@ -55,8 +55,11 @@ class TaskCard extends StatelessWidget {
             children: [
               SeverityLabel(severity: issue.severity),
               Text(
-                '${bidiIsolate(issue.place)} · '
-                '${l10n.reportersCount(issue.reportersCount)}',
+                // place is optional (display only).
+                [
+                  if (issue.place case final place?) bidiIsolate(place),
+                  l10n.reportersCount(issue.reportersCount),
+                ].join(' · '),
               ),
             ],
           ),
