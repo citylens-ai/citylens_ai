@@ -146,7 +146,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
               // Stable key: Flutter matches cards by id after delete/undo.
               key: ValueKey(report.id),
               report: report,
-              dateText: _dateFormat.format(report.date),
+              dateText: _dateFormat.format(report.createdAt),
               onEdit: () => _editReport(report),
               onDelete: () => _deleteReport(report),
             ),

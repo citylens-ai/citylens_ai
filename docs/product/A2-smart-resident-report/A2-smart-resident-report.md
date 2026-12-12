@@ -117,8 +117,8 @@ flowchart TD
 
 | ישות | שדות שהתחום משתמש בהם |
 |---|---|
-| Report · דיווח | reportId, userId, issueId, type, description, createdAt |
-| Issue · תקלה | issueId, type, severity, status, lat, lng, geohash (לחיפוש תקלות קרובות למיזוג), reportersCount, createdAt |
+| Report · דיווח | reportId, userId, issueId, type, description, createdAt. *(חדש ב-1.4)* photoId |
+| Issue · תקלה | issueId, type, severity, status, lat, lng, geohash (לחיפוש תקלות קרובות למיזוג), reportersCount, createdAt. *(חדש ב-1.4)* descriptionHe, descriptionAr, descriptionEn (אופציונלי), photoId, classificationPending ("ממתין לסיווג") |
 | Photo · תמונה | photoId, issueId, takenBy, kind (דיווח), takenAt, jpeg (רק אחרי טשטוש) |
 | User · משתמש | userId, role, language |
 

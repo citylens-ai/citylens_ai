@@ -161,8 +161,11 @@ class _IssueHeaderCard extends StatelessWidget {
               ],
             ),
             const Divider(height: 24),
-            info(Icons.location_on_outlined, issue.place),
-            const SizedBox(height: 8),
+            // place is optional (display only); real issues may not have it.
+            if (issue.place case final place?) ...[
+              info(Icons.location_on_outlined, place),
+              const SizedBox(height: 8),
+            ],
             Text(
               issue.descriptionFor(languageCode),
               style: theme.textTheme.bodyLarge,

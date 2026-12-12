@@ -19,7 +19,7 @@ class DailyRouteScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final appColors = context.appColors;
-    const issues = mockRouteIssues;
+    final issues = mockRouteIssues;
 
     return Scaffold(
       appBar: GradientAppBar(

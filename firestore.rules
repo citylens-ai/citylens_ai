@@ -53,5 +53,150 @@ service cloud.firestore {
       // Deleting an account document is not possible from the app.
       allow delete: if false;
     }
+
+    // ------------------------------------------------------------------
+    // Resident reports (SF-2): photos, issues, reports.
+    // A new report is ONE batch write of three documents: photo + issue +
+    // report. getAfter() reads a document as it will be after the batch,
+    // so each document checks that the other two are created with it and
+    // belong to the same resident. Field names follow PRD section 11.
+    // ------------------------------------------------------------------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Crew or manager. get() in a rule ignores the users rules above, so
+    // reading the role here does not open users documents to anyone.
+    function isStaff() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+             in ['crew', 'manager'];
+    }
+
+    function validType(type) {
+      return type in ['pothole', 'broken_light', 'waste', 'broken_sidewalk', 'other'];
+    }
+
+    // FR-5: descriptions are at most 120 characters.
+    function validText(text) {
+      return text is string && text.size() <= 120;
+    }
+
+    function photoAfter(photoId) {
+      return getAfter(/databases/$(database)/documents/photos/$(photoId)).data;
+    }
+
+    function issueAfter(issueId) {
+      return getAfter(/databases/$(database)/documents/issues/$(issueId)).data;
+    }
+
+    // photos/{photoId}: one blurred JPEG per document (Bytes, < 900 KB).
+    match /photos/{photoId} {
+      // PRD section 11: residents do not read photos (FR-48 adds an
+      // exception later). Only crew and manager.
+      allow read: if isStaff();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['issueId', 'takenBy', 'kind', 'takenAt', 'jpeg'])
+        && request.resource.data.keys().hasAll(['issueId', 'takenBy', 'kind', 'takenAt', 'jpeg'])
+        && request.resource.data.takenBy == request.auth.uid
+        && request.resource.data.kind == 'report'
+        && request.resource.data.takenAt == request.time
+        && request.resource.data.jpeg is bytes
+        && request.resource.data.jpeg.size() < 900 * 1024
+        // The issue is created in the same batch and points to this photo.
+        && issueAfter(request.resource.data.issueId).photoId == photoId;
+
+      // Photos never change; deleting (NFR-9, FR-17) comes in later sprints.
+      allow update, delete: if false;
+    }
+
+    // issues/{issueId}: readable by every signed-in user (S-7 status now,
+    // village map FR-33 later), so an issue holds no personal data.
+    match /issues/{issueId} {
+      allow read: if signedIn();
+
+      // A resident creates a new issue only with its first report. Status,
+      // urgency, counts and boosts have fixed starting values, and the
+      // priority must be the PRD formula for a new issue, so a resident
+      // cannot raise the priority.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+             'type', 'severity', 'status', 'lat', 'lng', 'geohash',
+             'priorityScore', 'reportersCount', 'isUrgent', 'createdAt',
+             'descriptionHe', 'descriptionAr', 'descriptionEn', 'photoId',
+             'classificationPending', 'nearSensitivePlace', 'rainTomorrow'])
+        && request.resource.data.keys().hasAll([
+             'type', 'severity', 'status', 'lat', 'lng', 'geohash',
+             'priorityScore', 'reportersCount', 'isUrgent', 'createdAt',
+             'descriptionHe', 'descriptionAr', 'photoId',
+             'classificationPending', 'nearSensitivePlace', 'rainTomorrow'])
+        && validType(request.resource.data.type)
+        && request.resource.data.severity is int
+        && request.resource.data.severity >= 1
+        && request.resource.data.severity <= 5
+        && request.resource.data.status == 'received'
+        && request.resource.data.lat is number
+        && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number
+        && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && request.resource.data.geohash is string
+        && request.resource.data.geohash.size() == 9
+        && request.resource.data.reportersCount == 1
+        && request.resource.data.isUrgent == false
+        // FR-39 / FR-40 boosts start at 0 (SF-3 may set nearSensitivePlace
+        // at creation later; then this rule and the formula change together).
+        && request.resource.data.nearSensitivePlace == 0
+        && request.resource.data.rainTomorrow == 0
+        && request.resource.data.priorityScore == 10 * request.resource.data.severity + 2
+        && request.resource.data.createdAt == request.time
+        && validText(request.resource.data.descriptionHe)
+        && validText(request.resource.data.descriptionAr)
+        && (!('descriptionEn' in request.resource.data)
+             || validText(request.resource.data.descriptionEn))
+        && request.resource.data.classificationPending is bool
+        // The photo is created in the same batch, by the same user, for
+        // this issue.
+        && photoAfter(request.resource.data.photoId).takenBy == request.auth.uid
+        && photoAfter(request.resource.data.photoId).issueId == issueId;
+
+      // Status, priority and urgency changes come with SF-3..SF-6 (crew and
+      // manager only). A resident can never update or delete an issue.
+      allow update, delete: if false;
+    }
+
+    // reports/{reportId}: the resident's own report.
+    match /reports/{reportId} {
+      // Single-document read: the owner, crew and manager.
+      // "resource == null" lets the app check whether its own report already
+      // exists (retry after a double tap); it only tells that no document
+      // has this random id.
+      allow get: if signedIn()
+        && (resource == null
+            || resource.data.userId == request.auth.uid
+            || isStaff());
+
+      // Queries: a resident may only list their own reports (S-7 query:
+      // where userId == uid); crew and manager may list all of them.
+      allow list: if signedIn()
+        && (resource.data.userId == request.auth.uid || isStaff());
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['userId', 'issueId', 'photoId', 'type', 'description', 'createdAt'])
+        && request.resource.data.keys().hasAll(['userId', 'issueId', 'photoId', 'type', 'description', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && validType(request.resource.data.type)
+        && validText(request.resource.data.description)
+        && request.resource.data.createdAt == request.time
+        // The issue and the photo are created in the same batch, belong
+        // together, and the photo is this user's.
+        && issueAfter(request.resource.data.issueId).photoId == request.resource.data.photoId
+        && photoAfter(request.resource.data.photoId).takenBy == request.auth.uid
+        && photoAfter(request.resource.data.photoId).issueId == request.resource.data.issueId;
+
+      // Edit and delete while "received" (FR-31) come in M4.
+      allow update, delete: if false;
+    }
   }
 }
