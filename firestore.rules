@@ -8,7 +8,8 @@ service cloud.firestore {
 
     // users/{uid}: one document per account (FR-1, FR-2, FR-3).
     // Fields: email, role ("resident" | "crew" | "manager"), createdAt,
-    // and optional language ("he" | "ar" | "en") and name.
+    // language ("he" | "ar" | "en"; missing in accounts created before it
+    // was added) and optional name.
     match /users/{uid} {
       function isOwner() {
         return request.auth != null && request.auth.uid == uid;
@@ -29,8 +30,12 @@ service cloud.firestore {
 
       // The app creates the document once, at sign-up, and only with the
       // role "resident". Nobody can give themselves a higher role.
+      // It is created with exactly these four fields; the language comes
+      // with it, so a new account has its language from the start (FR-2).
       allow create: if isOwner()
-        && request.resource.data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['email', 'role', 'createdAt', 'language'])
+        && request.resource.data.keys().hasAll(['email', 'role', 'createdAt', 'language'])
+        && request.resource.data.language in ['he', 'ar', 'en']
         && request.resource.data.role == 'resident'
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.createdAt == request.time;

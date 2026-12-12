@@ -14,8 +14,8 @@ import 'auth_validators.dart';
 /// Cloud Firestore. Both work on the free Spark plan.
 ///
 /// Each account has a document `users/{uid}`:
-/// `{email, role, createdAt, language?, name?}`. The app creates it with
-/// role "resident"; only a developer in the Firebase console can change the
+/// `{email, role, createdAt, language, name?}`. The app creates it with
+/// role "resident" and the current language; only a developer in the Firebase console can change the
 /// role. The user may change only `name` and `language` (see firestore.rules).
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? firestore})
@@ -53,6 +53,7 @@ class FirebaseAuthRepository implements AuthRepository {
             // resident: the role with the fewest permissions.
             role: UserRole.fromName(snap.data()?['role']),
             language: _languageFrom(snap.data()?['language']),
+            profileExists: snap.exists,
           ),
         ),
         onError: (Object error) {
@@ -81,16 +82,19 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signIn({required String email, required String password}) =>
-      _guard(() async {
-        final credential = await _auth.signInWithEmailAndPassword(
-          email: normalizeEmail(email),
-          password: password,
-        );
-        // Safety net: if an earlier sign-up stopped between creating the
-        // account and writing its document, write the document now.
-        await _createUserDocOrSignOut(credential.user!);
-      });
+  Future<void> signIn({
+    required String email,
+    required String password,
+    required String language,
+  }) => _guard(() async {
+    final credential = await _auth.signInWithEmailAndPassword(
+      email: normalizeEmail(email),
+      password: password,
+    );
+    // Safety net: if an earlier sign-up stopped between creating the
+    // account and writing its document, write the document now.
+    await _createUserDocOrSignOut(credential.user!, language);
+  });
 
   /// Sign-up has two steps: (1) create the Auth account, (2) write
   /// `users/{uid}`. If step 2 fails (no network, app closed), the account
@@ -100,21 +104,24 @@ class FirebaseAuthRepository implements AuthRepository {
   /// - on retry, "email already in use" with the right password and no
   ///   document means "finish the earlier sign-up": we write it now.
   @override
-  Future<void> signUp({required String email, required String password}) =>
-      _guard(() async {
-        final normalized = normalizeEmail(email);
-        UserCredential credential;
-        try {
-          credential = await _auth.createUserWithEmailAndPassword(
-            email: normalized,
-            password: password,
-          );
-        } on FirebaseAuthException catch (e) {
-          if (e.code != 'email-already-in-use') rethrow;
-          credential = await _resumeEarlierSignUp(normalized, password);
-        }
-        await _createUserDocOrSignOut(credential.user!);
-      });
+  Future<void> signUp({
+    required String email,
+    required String password,
+    required String language,
+  }) => _guard(() async {
+    final normalized = normalizeEmail(email);
+    UserCredential credential;
+    try {
+      credential = await _auth.createUserWithEmailAndPassword(
+        email: normalized,
+        password: password,
+      );
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'email-already-in-use') rethrow;
+      credential = await _resumeEarlierSignUp(normalized, password);
+    }
+    await _createUserDocOrSignOut(credential.user!, language);
+  });
 
   /// Signs in to an account whose sign-up did not finish. Any other case
   /// (wrong password, or a complete account) is "email already in use", so
@@ -166,10 +173,12 @@ class FirebaseAuthRepository implements AuthRepository {
   static String? _languageFrom(Object? value) =>
       appLanguageCodes.contains(value) ? value as String : null;
 
-  /// Writes `users/{uid}` if it does not exist yet. If that fails, the user
+  /// Writes `users/{uid}` if it does not exist yet, already with the app
+  /// [language]: an update right after sign-up would fail, because the app
+  /// is signed in before this document exists. If the write fails, the user
   /// is signed out again: without the document the app does not know the
   /// role, and the next sign-up or sign-in will try again.
-  Future<void> _createUserDocOrSignOut(User user) async {
+  Future<void> _createUserDocOrSignOut(User user, String language) async {
     try {
       final doc = _userDoc(user.uid);
       if ((await doc.get()).exists) return;
@@ -178,6 +187,7 @@ class FirebaseAuthRepository implements AuthRepository {
         'email': user.email,
         'role': UserRole.resident.name,
         'createdAt': FieldValue.serverTimestamp(),
+        'language': appLanguageCodes.contains(language) ? language : 'he',
       });
     } catch (_) {
       await _auth.signOut();

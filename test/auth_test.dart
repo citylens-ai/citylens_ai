@@ -195,6 +195,29 @@ void main() {
       expect(auth.languageOf('manager@test.com'), 'en');
     });
 
+    testWidgets('a new account gets its language when it is created', (
+      tester,
+    ) async {
+      // The fake signs the user in before users/{uid} exists, like Firebase.
+      final auth = await startApp(tester);
+      await chooseLanguage(tester, 'English');
+      await tapText(tester, 'No account? Sign up');
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'new@mail.com');
+      await tester.enterText(fields.at(1), 'abc123');
+      await tester.enterText(fields.at(2), 'abc123');
+      await tapText(tester, 'Create account');
+
+      expect(auth.languageOf('new@mail.com'), 'en');
+      // No update was sent to the document before it existed.
+      expect(auth.failedLanguageUpdates, 0);
+
+      // A later change is still saved with an update.
+      await chooseLanguage(tester, 'العربية');
+      expect(auth.languageOf('new@mail.com'), 'ar');
+      expect(auth.failedLanguageUpdates, 0);
+    });
+
     test('the device language is loaded at start', () async {
       SharedPreferences.setMockInitialValues({'language': 'ar'});
       await loadSavedLanguage();

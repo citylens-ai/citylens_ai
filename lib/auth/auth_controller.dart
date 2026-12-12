@@ -48,11 +48,17 @@ class AuthController extends ChangeNotifier {
     repository.signOut();
   }
 
-  Future<void> signIn({required String email, required String password}) =>
-      repository.signIn(email: email, password: password);
+  Future<void> signIn({
+    required String email,
+    required String password,
+    required String language,
+  }) => repository.signIn(email: email, password: password, language: language);
 
-  Future<void> signUp({required String email, required String password}) =>
-      repository.signUp(email: email, password: password);
+  Future<void> signUp({
+    required String email,
+    required String password,
+    required String language,
+  }) => repository.signUp(email: email, password: password, language: language);
 
   Future<void> sendPasswordReset({required String email}) =>
       repository.sendPasswordReset(email: email);
@@ -66,6 +72,9 @@ class AuthController extends ChangeNotifier {
   Future<void> saveLanguage(String languageCode) async {
     final user = _user;
     if (user == null || user.language == languageCode) return;
+    // Right after sign-up the document may not exist yet. It is created
+    // with the language, so there is nothing to update.
+    if (!user.profileExists) return;
     try {
       await repository.saveLanguage(uid: user.uid, languageCode: languageCode);
     } catch (e) {

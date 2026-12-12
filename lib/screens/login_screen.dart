@@ -169,7 +169,11 @@ class _LoginFormState extends State<_LoginForm> {
     setState(() => _busy = true);
     try {
       await AuthScope.read(context)
-          .signIn(email: _email.text, password: _password.text);
+          .signIn(
+            email: _email.text,
+            password: _password.text,
+            language: Localizations.localeOf(context).languageCode,
+          );
       // Success: AuthGate replaces this screen with the role's home screen.
     } on AuthException catch (e) {
       if (mounted) setState(() => _failure = e.failure);

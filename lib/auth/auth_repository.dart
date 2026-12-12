@@ -33,12 +33,23 @@ abstract class AuthRepository {
   /// every sign-in, sign-out and role change.
   Stream<AppUser?> userChanges();
 
-  /// Throws [AuthException] on failure.
-  Future<void> signIn({required String email, required String password});
+  /// Throws [AuthException] on failure. [language] is the current app
+  /// language; it is used only if the account document is still missing
+  /// and has to be written now.
+  Future<void> signIn({
+    required String email,
+    required String password,
+    required String language,
+  });
 
   /// Creates the account and its `users/{uid}` document with the role
-  /// "resident", then signs the user in. Throws [AuthException] on failure.
-  Future<void> signUp({required String email, required String password});
+  /// "resident" and [language] (the current app language), then signs the
+  /// user in. Throws [AuthException] on failure.
+  Future<void> signUp({
+    required String email,
+    required String password,
+    required String language,
+  });
 
   /// Sends a password reset link. Succeeds also when no account uses
   /// [email], so the app does not reveal which emails are registered.
