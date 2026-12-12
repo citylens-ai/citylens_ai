@@ -45,4 +45,11 @@ abstract class AuthRepository {
   Future<void> sendPasswordReset({required String email});
 
   Future<void> signOut();
+
+  /// Saves [languageCode] ('he', 'ar' or 'en') in the account of [uid], so
+  /// it is loaded at the next sign-in, also on another device (FR-2).
+  Future<void> saveLanguage({
+    required String uid,
+    required String languageCode,
+  });
 }

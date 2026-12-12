@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import '../locale_controller.dart' show appLanguageCodes;
 import '../models/app_user.dart';
 import '../models/user_role.dart';
 import 'auth_repository.dart';
@@ -13,9 +14,9 @@ import 'auth_validators.dart';
 /// Cloud Firestore. Both work on the free Spark plan.
 ///
 /// Each account has a document `users/{uid}`:
-/// `{email, role, createdAt}`. The app creates it with role "resident";
-/// only a manager in the Firebase console can change the role
-/// (see firestore.rules).
+/// `{email, role, createdAt, language?, name?}`. The app creates it with
+/// role "resident"; only a developer in the Firebase console can change the
+/// role. The user may change only `name` and `language` (see firestore.rules).
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? firestore})
     : _auth = auth ?? FirebaseAuth.instance,
@@ -51,6 +52,7 @@ class FirebaseAuthRepository implements AuthRepository {
             // While the document is still being created, the user is a
             // resident: the role with the fewest permissions.
             role: UserRole.fromName(snap.data()?['role']),
+            language: _languageFrom(snap.data()?['language']),
           ),
         ),
         onError: (Object error) {
@@ -150,6 +152,19 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() => _auth.signOut();
+
+  /// `update` and not `set`: it fails if the document does not exist, so it
+  /// never creates a document without a role. firestore.rules allows the
+  /// owner to change only `name` and `language`.
+  @override
+  Future<void> saveLanguage({
+    required String uid,
+    required String languageCode,
+  }) => _userDoc(uid).update({'language': languageCode});
+
+  /// Only the three app languages are accepted; anything else is "none".
+  static String? _languageFrom(Object? value) =>
+      appLanguageCodes.contains(value) ? value as String : null;
 
   /// Writes `users/{uid}` if it does not exist yet. If that fails, the user
   /// is signed out again: without the document the app does not know the

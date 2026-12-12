@@ -59,6 +59,20 @@ class AuthController extends ChangeNotifier {
 
   Future<void> signOut() => repository.signOut();
 
+  /// Saves [languageCode] in the signed-in account, if it differs from what
+  /// the account already has. Does nothing when signed out. A failure (for
+  /// example no network) only loses the account copy: the device copy is
+  /// still saved, so it is logged and not shown.
+  Future<void> saveLanguage(String languageCode) async {
+    final user = _user;
+    if (user == null || user.language == languageCode) return;
+    try {
+      await repository.saveLanguage(uid: user.uid, languageCode: languageCode);
+    } catch (e) {
+      debugPrint('Could not save the language in the account: $e');
+    }
+  }
+
   @override
   void dispose() {
     _subscription.cancel();

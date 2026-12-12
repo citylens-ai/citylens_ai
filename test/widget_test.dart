@@ -6,6 +6,7 @@ import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/models/report.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
 import 'package:citylens_ai/widgets/task_card.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
 
@@ -194,7 +195,11 @@ bool isButtonEnabled(WidgetTester tester, String label) {
 }
 
 void main() {
-  setUp(() => setAppLanguage('he'));
+  setUp(() {
+    // An empty in-memory "device" for shared_preferences.
+    SharedPreferences.setMockInitialValues({});
+    setAppLanguage('he');
+  });
 
   testWidgets('App starts on the login screen, right-to-left', (tester) async {
     await startApp(tester);

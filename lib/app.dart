@@ -6,6 +6,7 @@ import 'auth/auth_repository.dart';
 import 'auth/route_access.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
+import 'models/app_user.dart';
 import 'models/user_role.dart';
 import 'routes.dart';
 import 'screens/dashboard_screen.dart';
@@ -60,13 +61,32 @@ class _CityLensAppState extends State<CityLensApp> {
   void initState() {
     super.initState();
     _auth.addListener(_onAuthChanged);
+    appLocale.addListener(_onLanguageChanged);
   }
 
   @override
   void dispose() {
+    appLocale.removeListener(_onLanguageChanged);
     _auth.removeListener(_onAuthChanged);
     _auth.dispose();
     super.dispose();
+  }
+
+  /// Every language change while signed in is also saved in the account.
+  void _onLanguageChanged() =>
+      _auth.saveLanguage(appLocale.value.languageCode);
+
+  /// At sign-in (FR-2): the account's language wins, so the user gets the
+  /// same language on every device. An account without a language yet (a
+  /// new one) gets the language chosen on this device. Only at sign-in:
+  /// later changes go from the app to the account, never back.
+  void _syncLanguageOnSignIn(AppUser user) {
+    final saved = user.language;
+    if (saved != null) {
+      setAppLanguage(saved);
+    } else {
+      _auth.saveLanguage(appLocale.value.languageCode);
+    }
   }
 
   /// When the user signs in or out, or the role changes in the console,
@@ -76,6 +96,7 @@ class _CityLensAppState extends State<CityLensApp> {
   void _onAuthChanged() {
     final user = _auth.user;
     if (user?.uid == _lastUid && user?.role == _lastRole) return;
+    if (user != null && user.uid != _lastUid) _syncLanguageOnSignIn(user);
     _lastUid = user?.uid;
     _lastRole = user?.role;
     _navigatorKey.currentState?.popUntil((route) => route.isFirst);

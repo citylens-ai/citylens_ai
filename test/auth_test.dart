@@ -9,11 +9,16 @@ import 'package:citylens_ai/auth/route_access.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/models/user_role.dart';
 import 'package:citylens_ai/routes.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'widget_test.dart' show logIn, startApp, tapText;
+import 'widget_test.dart' show chooseLanguage, logIn, startApp, tapText;
 
 void main() {
-  setUp(() => setAppLanguage('he'));
+  setUp(() {
+    // An empty in-memory "device" for shared_preferences.
+    SharedPreferences.setMockInitialValues({});
+    setAppLanguage('he');
+  });
 
   group('validators', () {
     test('email', () {
@@ -157,6 +162,49 @@ void main() {
       await navigator.maybePop();
       await tester.pumpAndSettle();
       expect(find.text('לוח בקרה'), findsOneWidget);
+    });
+  });
+
+  group('language is saved (FR-2, US-10)', () {
+    testWidgets('choosing a language saves it on the device and account', (
+      tester,
+    ) async {
+      final auth = await startApp(tester);
+      await logIn(tester, 'resident@test.com');
+      await chooseLanguage(tester, 'English');
+      expect(auth.languageOf('resident@test.com'), 'en');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('language'), 'en');
+    });
+
+    testWidgets('sign-in loads the language saved in the account', (
+      tester,
+    ) async {
+      final auth = await startApp(tester);
+      auth.setLanguageOf('crew@test.com', 'ar');
+      await logIn(tester, 'crew@test.com');
+      expect(find.text('مسار اليوم'), findsWidgets); // S-2 in Arabic
+    });
+
+    testWidgets('an account without a language gets the current one', (
+      tester,
+    ) async {
+      final auth = await startApp(tester);
+      await chooseLanguage(tester, 'English');
+      await logIn(tester, 'manager@test.com', loginLabel: 'Log in');
+      expect(auth.languageOf('manager@test.com'), 'en');
+    });
+
+    test('the device language is loaded at start', () async {
+      SharedPreferences.setMockInitialValues({'language': 'ar'});
+      await loadSavedLanguage();
+      expect(appLocale.value, const Locale('ar'));
+    });
+
+    test('an unknown saved value keeps Hebrew', () async {
+      SharedPreferences.setMockInitialValues({'language': 'xx'});
+      await loadSavedLanguage();
+      expect(appLocale.value, const Locale('he'));
     });
   });
 
