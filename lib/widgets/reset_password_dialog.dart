@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
 import '../auth/auth_repository.dart';
