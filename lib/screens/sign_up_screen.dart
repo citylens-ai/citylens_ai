@@ -41,11 +41,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     setState(() => _busy = true);
     try {
+      // On success the new user is signed in, and the app closes this
+      // screen by itself: AuthGate at "/" shows the resident home screen.
       await AuthScope.read(context)
           .signUp(email: _email.text, password: _password.text);
-      // The new user is signed in. Go back to the first route, where
-      // AuthGate now shows the resident home screen.
-      if (mounted) Navigator.popUntil(context, (route) => route.isFirst);
     } on AuthException catch (e) {
       if (mounted) setState(() => _failure = e.failure);
     } finally {

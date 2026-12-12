@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'auth/auth_controller.dart';
 import 'auth/auth_gate.dart';
 import 'auth/auth_repository.dart';
+import 'auth/route_access.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
+import 'models/user_role.dart';
 import 'routes.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/daily_route_screen.dart';
@@ -33,10 +35,62 @@ class _CityLensAppState extends State<CityLensApp> {
   // Created once for the whole life of the app.
   late final AuthController _auth = AuthController(widget.authRepository);
 
+  /// Lets us use the Navigator from here, outside of any screen.
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  /// The screen of each route name. Which roles may open it is decided by
+  /// [canOpenRoute], not here.
+  static final Map<String, WidgetBuilder> _screens = {
+    AppRoutes.login: (context) => const AuthGate(),
+    AppRoutes.signUp: (context) => const SignUpScreen(),
+    AppRoutes.dailyRoute: (context) => const DailyRouteScreen(),
+    AppRoutes.driveMode: (context) => const DriveModeScreen(),
+    AppRoutes.detectionsReview: (context) => const DetectionsReviewScreen(),
+    AppRoutes.taskDetails: (context) => const TaskDetailsScreen(),
+    AppRoutes.newReport: (context) => const NewReportScreen(),
+    AppRoutes.myReports: (context) => const MyReportsScreen(),
+    AppRoutes.dashboard: (context) => const DashboardScreen(),
+  };
+
+  // Who was signed in the last time the controller notified.
+  String? _lastUid;
+  UserRole? _lastRole;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth.addListener(_onAuthChanged);
+  }
+
   @override
   void dispose() {
+    _auth.removeListener(_onAuthChanged);
     _auth.dispose();
     super.dispose();
+  }
+
+  /// When the user signs in or out, or the role changes in the console,
+  /// every screen above "/" belongs to the old state. We close them all, so
+  /// AuthGate at "/" shows the right screen (S-1 or the new home screen).
+  /// This works wherever the change came from, not only from the drawer.
+  void _onAuthChanged() {
+    final user = _auth.user;
+    if (user?.uid == _lastUid && user?.role == _lastRole) return;
+    _lastUid = user?.uid;
+    _lastRole = user?.role;
+    _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+  }
+
+  /// Builds the route for [settings.name] (FR-3). A route the current role
+  /// may not open shows AuthGate instead, which is S-1 or the role's own
+  /// home screen.
+  Route<void> _onGenerateRoute(RouteSettings settings) {
+    final screen = _screens[settings.name] ?? _screens[AppRoutes.login]!;
+    return MaterialPageRoute(
+      // Keeps the name and the arguments (for example the Issue for S-5).
+      settings: settings,
+      builder: (context) => _RoleGuard(routeName: settings.name, child: screen),
+    );
   }
 
   @override
@@ -49,6 +103,7 @@ class _CityLensAppState extends State<CityLensApp> {
         valueListenable: appLocale,
         builder: (context, locale, _) {
           return MaterialApp(
+            navigatorKey: _navigatorKey,
             onGenerateTitle: (context) => AppLocalizations.of(context).appName,
             debugShowCheckedModeBanner: false,
             theme: buildAppTheme(),
@@ -61,21 +116,29 @@ class _CityLensAppState extends State<CityLensApp> {
               ...GlobalMaterialLocalizations.delegates,
             ],
             initialRoute: AppRoutes.login,
-            routes: {
-              AppRoutes.login: (context) => const AuthGate(),
-              AppRoutes.signUp: (context) => const SignUpScreen(),
-              AppRoutes.dailyRoute: (context) => const DailyRouteScreen(),
-              AppRoutes.driveMode: (context) => const DriveModeScreen(),
-              AppRoutes.detectionsReview: (context) =>
-                  const DetectionsReviewScreen(),
-              AppRoutes.taskDetails: (context) => const TaskDetailsScreen(),
-              AppRoutes.newReport: (context) => const NewReportScreen(),
-              AppRoutes.myReports: (context) => const MyReportsScreen(),
-              AppRoutes.dashboard: (context) => const DashboardScreen(),
-            },
+            // Every named route goes through the role check.
+            onGenerateRoute: _onGenerateRoute,
           );
         },
       ),
     );
+  }
+}
+
+/// Shows [child] only while the signed-in role may open [routeName].
+///
+/// The check runs again on every auth change (AuthScope.of subscribes), so
+/// a screen that became forbidden never shows, not even for one frame
+/// before [_CityLensAppState._onAuthChanged] closes it.
+class _RoleGuard extends StatelessWidget {
+  const _RoleGuard({required this.routeName, required this.child});
+
+  final String? routeName;
+  final WidgetBuilder child;
+
+  @override
+  Widget build(BuildContext context) {
+    final role = AuthScope.of(context).user?.role;
+    return canOpenRoute(routeName, role) ? child(context) : const AuthGate();
   }
 }

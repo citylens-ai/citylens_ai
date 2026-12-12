@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
+import '../auth/route_access.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/user_role.dart';
@@ -31,19 +32,27 @@ class AppDrawer extends StatelessWidget {
     ],
   };
 
-  /// Opens a top-level screen and clears the back stack,
-  /// so Back does not jump between menu sections.
-  void _openSection(BuildContext context, String route) {
-    Navigator.pop(context); // close the drawer
-    Navigator.pushNamedAndRemoveUntil(context, route, (_) => false);
+  /// Opens a menu section. "/" (AuthGate) always stays at the bottom of the
+  /// stack, so a sign-out or a role change can still replace what it shows.
+  /// - The role's home screen is "/" itself: go back to it.
+  /// - Any other section: one screen above "/", so Back returns home and
+  ///   does not jump between menu sections.
+  void _openSection(BuildContext context, UserRole role, String route) {
+    final navigator = Navigator.of(context);
+    navigator.pop(); // close the drawer
+    if (route == homeRouteFor(role)) {
+      navigator.popUntil((r) => r.isFirst);
+    } else {
+      navigator.pushNamedAndRemoveUntil(route, (r) => r.isFirst);
+    }
   }
 
-  /// Signs out, then clears every screen and opens "/" (AuthGate), which
-  /// now shows S-1. Back cannot return into the app.
+  /// Signs out. The app then closes every screen above "/" by itself, and
+  /// AuthGate shows S-1 (see CityLensApp), so Back cannot return.
   Future<void> _logout(BuildContext context) async {
-    final navigator = Navigator.of(context);
-    await AuthScope.read(context).signOut();
-    navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+    final auth = AuthScope.read(context);
+    Navigator.pop(context); // close the drawer
+    await auth.signOut();
   }
 
   @override
@@ -64,7 +73,7 @@ class AppDrawer extends StatelessWidget {
               ListTile(
                 leading: Icon(icon),
                 title: Text(title),
-                onTap: () => _openSection(context, route),
+                onTap: () => _openSection(context, role, route),
               ),
           const Divider(),
           ListTile(

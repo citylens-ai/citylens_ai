@@ -29,6 +29,16 @@ class FakeAuthRepository implements AuthRepository {
 
   UserRole? roleOf(String email) => _accounts[email]?.role;
 
+  /// Like a developer changing `users/{uid}.role` in the Firebase console:
+  /// a signed-in user gets the new role at once.
+  void changeRole(String email, UserRole role) {
+    final account = _accounts[email]!;
+    _accounts[email] = (password: account.password, role: role);
+    if (_current?.email == email) {
+      _emit(AppUser(uid: email, email: email, role: role));
+    }
+  }
+
   @override
   Stream<AppUser?> userChanges() async* {
     yield _current; // like Firebase: the current state comes first
