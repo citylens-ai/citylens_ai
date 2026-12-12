@@ -9,7 +9,11 @@ The user (Ali) is a software engineering student and is new to Flutter and Dart.
 Act as a senior mentor: explain what the code does and why, not only what to type.
 
 The full requirements are in the PRD, a living document in this repo: `docs/PRD.md`
-(v1.2, 8.12.2026, Hebrew). `docs/CityLens AI - PRD v1.2.pdf` is the submitted copy.
+(v1.3, 8.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (PRD v1.2 is in git history).
+Each product area has one folder `docs/product/A<n>-<name>/` with its .md, its .pdf and its
+Sprint feature docs (SF-*.md); `A0-platform/` holds platform features. Index: `docs/product/README.md`.
+Glossary: Feature (פיצ'ר) = SF-x only. Product area (תחום) = A0–A5.
+Feature-doc template: `docs/templates/feature-template.md`.
 Older versions (v1.1, 23.11.2026) are outside the repo:
 `C:\Users\win 11\OneDrive\Desktop\AI פיתוח אפליקציות מובייל חכמות עם\CityLens AI\`
 See "Keeping the PRD up to date" below before any change to requirements or behavior.
@@ -28,26 +32,47 @@ The village maintenance crew becomes a "moving sensor":
 Issue types (closed list): pothole, broken_light, waste, broken_sidewalk, other.
 Issue status: received -> planned -> fixed. A rejected detection never becomes an issue.
 
-Priority score:
-`priorityScore = 10 * severity + 2 * min(reportersCount, 10) + min(waitingDays, 14)`
-Issues marked urgent by the manager always come first.
+Priority score (PRD 1.4, unreleased):
+`priorityScore = 10 * severity + 2 * min(reportersCount, 10) + min(waitingDays, 14)
+                 + 8 * nearSensitivePlace + 5 * rainTomorrow` (both 0/1; weights tuned in the pilot)
+Issues marked urgent by the manager always come first. If Overpass/Open-Meteo fail, the boost is 0
+and the route still works (NFR-21).
 
 ## Roles and screens
 | Role | Screens |
 |---|---|
-| Resident (default for every new account) | S-6 New report, S-7 My reports |
-| Crew | S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
-| Manager (can also do everything crew can) | S-8 Dashboard, S-5 Task details |
-S-1 is login and language choice; S-9 is sign-up. Role comes from the account, never from user choice.
-Login is email + password (phone SMS needs a paid plan) - see "Team decisions" below.
-Login is implemented (Sprint 01): Firebase project `citylens-338cc`, role in Firestore
-`users/{uid}.role`, AuthGate at "/" picks the home screen, rules in `firestore.rules`.
+| Resident (default for every new account) | S-6 New report, S-7 My reports, S-9 Village map (PRD 1.3, FR-33) |
+| Crew | S-10 Shift start (PRD 1.4, FR-44), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
+| Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details |
+S-1 is login and language choice; S-11 is sign-up (PRD 1.4; was S-9 in the login branch).
+Role comes from the account, never from user choice.
+Login: email + password (decided 11.12.2026); Google Sign-In later.
+Login is implemented on Firebase Auth (Sprint 01, SF-1): email + password, self sign-up as resident,
+password reset by email. Firebase project `citylens-338cc`, app ID `com.citylensai.app` (Android and iOS),
+role in Firestore `users/{uid}.role`, AuthGate at "/" picks the home screen, rules in `firestore.rules`.
 Crew/manager roles are set only in the Firebase console. Tests use test/fake_auth_repository.dart.
 
+## Team decisions 11.12.2026 (PRD 1.4, unreleased - listed under "שינויים שטרם פורסמו")
+- Product direction: the manager and the crew are the center ("עיניים, מוח וידיים"):
+  A1 drive mode = eyes, A5 = brain, A4 = hands. The resident is a second source of reports.
+- Product areas (not "features"): A1 drive mode, A2 resident report, A3 village map, A4 smart shift
+  ("המשמרת החכמה"), A5 ops room ("חדר המצב של המנהל"); A0 = platform. Flagship areas: A1 and A5.
+  A3 is a shared map layer. "Feature" (פיצ'ר) means only the Sprint features SF-1..SF-6.
+- New features are ADDED as FR-37..FR-51 (Should/Could only); the original PRD stays the base.
+  Build the base first, the addition second (R-19).
+- Login: email + password (FR-1, open question 10 answered); Google later.
+- Live crew location (FR-42): only during an active shift, only the last point, cleared at shift
+  end, never used to evaluate workers (NFR-20).
+- Sprint 01 = milestone M2, due 15.12.2026: SF-2, SF-3, SF-4 Ali; SF-1, SF-5, SF-6 Adham
+  (owners of SF-1 and SF-4 swapped on 12.12.2026; PRD section 15; SF docs live in their parent
+  area folder). Adham writes and commits SF-1 (A0-platform/SF-1-login-roles-language.md),
+  SF-5 (A4-smart-shift/SF-5-task-close-ghost.md) and SF-6 (A5-ops-room/SF-6-ops-room.md) himself.
+
 ## Sprint 01 (due 15.12.2026)
-Each student must spec AND fully implement at least 3 new features (6 total), one PRD per
-feature in `docs/features/` with the responsible student's name, and commit from their own
-GitHub account. Mock screens do not count. The repo must be Public with a README.
+Each student must spec AND fully implement at least 3 new features (6 total), one feature PRD per
+SF in its parent area folder under `docs/product/` with the responsible student's name, and commit
+from their own GitHub account. Mock screens do not count. The repo needs a README; it is private
+now and becomes public before the Sprint 01 submission.
 
 ## Team decisions (recorded in PRD v1.2, 8.12.2026)
 These decisions changed PRD v1.1 and are now part of `docs/PRD.md` v1.2.
@@ -68,8 +93,8 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - NO PAYMENT: the project stays on the free Firebase Spark plan. No billing account.
   Do not add anything that requires Blaze or a Google Cloud billing account:
   - Phone/SMS auth (needs Blaze) -> email + password with Firebase Authentication
-    (decided 12.12.2026, PRD open question 10, FR-1): self sign-up (new account = resident),
-    password min 6 characters, "Forgot password" sends a reset email.
+    (decided 11.12.2026, PRD 1.4, open question 10, FR-1): self sign-up (new account = resident),
+    password min 6 characters, "Forgot password" sends a reset email; Google Sign-In later.
   - Cloud Storage for Firebase (needs Blaze) -> photos are stored in Cloud Firestore:
     one document per photo in a `photos` collection, as a Bytes field (not Base64),
     blurred, resized to max 1280 px on the long side, JPEG, target <= 300 KB and always
@@ -91,17 +116,21 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   (assets/branding/app_icon.svg). The Android adaptive icon is already done.
 
 ## Keeping the PRD up to date (mandatory)
-`docs/PRD.md` is the living PRD (currently v1.2, Hebrew).
+`docs/PRD.md` is the living PRD (currently v1.3, Hebrew).
 - Every change to requirements, team decisions, screens or app behavior must update
   `docs/PRD.md` IN THE SAME COMMIT as the code change.
 - Write the PRD text in Hebrew only. No Arabic characters anywhere in the PRD
   (not even example UI strings).
 - Add each change as a short line under "שינויים שטרם פורסמו" in section 1, and mark
   changed or new items in the relevant sections with "(עודכן ב-1.x)" / "(חדש ב-1.x)",
-  where x is the next version number (the next one is 1.3).
+  where x is the next version number (the next one is 1.4).
 - Keep FR/US/NFR/R IDs stable. Never renumber; new items get the next free number.
 - Do not regenerate the PDF. It is built separately before each submission.
+- Published PDFs live next to their .md (docs/PRD.pdf, docs/product/A<n>-<name>/A<n>-<name>.pdf);
+  they are built by Claude in claude.ai. Do not edit or rebuild them.
 - If a code change contradicts the PRD, stop and ask before choosing which one is right.
+- docs/product/**/*.md must be updated in the same commit as any PRD change that affects that
+  product area or feature. These docs only summarize the PRD: same IDs and names, no new requirements.
 
 ## Tech stack (PRD v1.2, all on the free plan)
 - Flutter / Dart, Android (8.0+) and iOS (15+) from one codebase.
@@ -114,17 +143,21 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - Removed in v1.2 (need billing): Firebase Storage, Cloud Functions, Cloud Messaging,
   Google Maps SDK, Google Routes API.
 
-Main data entities: User, Report, Issue, Photo, DriveSession, Detection, DailyRoute, RouteStop, Notification.
+Main data entities: User, Report, Issue, Photo, DriveSession, Detection, DailyRoute, RouteStop, Notification,
+IssueClosure, IssueConfirmation; new in PRD 1.4: CrewShift, CoverageCell, SensitivePlace, MaterialType,
+IssueTypeCost, TaskNote.
 
 ## Milestones
-- M2 by 12.12.2026: project setup, login, roles, languages (he/ar, RTL), navigation by role.
-- M3 by 26.12.2026: resident report, AI classification, duplicate merge, my reports.
-- M4 by 09.01.2027: priority score, daily route, task details, closing with "after" photo, notifications.
-- M5 by 23.01.2027: drive mode, detections review, blurring.
-- M6 by 06.02.2027: dashboard and metrics, offline mode, iOS build, pilot.
+PRD 1.4 (unreleased). M2 is the course's Sprint 01; later dates are estimates (2-week sprints).
+- M2 = Sprint 01, by 15.12.2026: SF-1..SF-6 (login, roles, languages; resident report with AI;
+  smart priority; daily route from real data; task details and closing; basic ops room).
+- M3 = Sprint 2, ~29.12.2026: drive mode, detections review, blurring (faces + plates), FR-37, FR-38.
+- M4 = Sprint 3, ~12.01.2027: merge, my reports, status updates, FR-36, FR-42, FR-47, FR-33, FR-34.
+- M5 = Sprint 4, ~26.01.2027: metrics, offline mode, FR-48, Could items if time allows.
+- M6 ~09.02.2027: iOS build, testing, pilot.
 - M7: presentation and final submission.
 
-Build the end-to-end core flow first (report -> AI -> task -> close), then drive mode and blurring.
+Build the end-to-end core flow first (report -> priority -> route -> close), then drive mode.
 
 ## Known risks to keep in mind
 1. Never put an AI API key or any secret inside the Flutter app or in git.
@@ -151,7 +184,8 @@ Build the end-to-end core flow first (report -> AI -> task -> close), then drive
 3. Explain new Flutter/Dart concepts briefly when you use them for the first time.
 4. Once a feature works, suggest practical improvements that fit the scope.
 5. Do not delete files without asking.
-6. Git: the project is on a private GitHub repo shared with Adham (and later the lecturer).
+6. Git: the project is on a GitHub repo shared with Adham: private now, public before the
+   Sprint 01 submission (the lecturer gets access).
    Suggest a commit after each feature that works and passes `flutter analyze`.
    Commit messages in English, short and clear. Never commit secrets.
    Do not push or force-push without asking.

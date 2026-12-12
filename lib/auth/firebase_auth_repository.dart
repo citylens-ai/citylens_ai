@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import '../locale_controller.dart' show appLanguageCodes;
 import '../models/app_user.dart';
 import '../models/user_role.dart';
 import 'auth_repository.dart';
@@ -13,9 +14,9 @@ import 'auth_validators.dart';
 /// Cloud Firestore. Both work on the free Spark plan.
 ///
 /// Each account has a document `users/{uid}`:
-/// `{email, role, createdAt}`. The app creates it with role "resident";
-/// only a manager in the Firebase console can change the role
-/// (see firestore.rules).
+/// `{email, role, createdAt, language?, name?}`. The app creates it with
+/// role "resident"; only a developer in the Firebase console can change the
+/// role. The user may change only `name` and `language` (see firestore.rules).
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? firestore})
     : _auth = auth ?? FirebaseAuth.instance,
@@ -51,9 +52,16 @@ class FirebaseAuthRepository implements AuthRepository {
             // While the document is still being created, the user is a
             // resident: the role with the fewest permissions.
             role: UserRole.fromName(snap.data()?['role']),
+            language: _languageFrom(snap.data()?['language']),
           ),
         ),
-        onError: controller.addError,
+        onError: (Object error) {
+          // After a sign-out, the old document listener can still fail with
+          // "permission-denied" before it is cancelled. That is not a real
+          // error, and reporting it would sign out a second time.
+          if (_auth.currentUser?.uid != user.uid) return;
+          controller.addError(error);
+        },
       );
     }
 
@@ -79,20 +87,58 @@ class FirebaseAuthRepository implements AuthRepository {
           email: normalizeEmail(email),
           password: password,
         );
-        // Safety net: if the app stopped between creating the account and
-        // writing its document, write the document now.
-        await _createUserDocIfMissing(credential.user!);
+        // Safety net: if an earlier sign-up stopped between creating the
+        // account and writing its document, write the document now.
+        await _createUserDocOrSignOut(credential.user!);
       });
 
+  /// Sign-up has two steps: (1) create the Auth account, (2) write
+  /// `users/{uid}`. If step 2 fails (no network, app closed), the account
+  /// exists without a document, and a plain retry would only answer
+  /// "email already in use". So:
+  /// - when step 2 fails, we sign out and report the error;
+  /// - on retry, "email already in use" with the right password and no
+  ///   document means "finish the earlier sign-up": we write it now.
   @override
   Future<void> signUp({required String email, required String password}) =>
       _guard(() async {
-        final credential = await _auth.createUserWithEmailAndPassword(
-          email: normalizeEmail(email),
-          password: password,
-        );
-        await _createUserDocIfMissing(credential.user!);
+        final normalized = normalizeEmail(email);
+        UserCredential credential;
+        try {
+          credential = await _auth.createUserWithEmailAndPassword(
+            email: normalized,
+            password: password,
+          );
+        } on FirebaseAuthException catch (e) {
+          if (e.code != 'email-already-in-use') rethrow;
+          credential = await _resumeEarlierSignUp(normalized, password);
+        }
+        await _createUserDocOrSignOut(credential.user!);
       });
+
+  /// Signs in to an account whose sign-up did not finish. Any other case
+  /// (wrong password, or a complete account) is "email already in use", so
+  /// sign-up never tells more than that.
+  Future<UserCredential> _resumeEarlierSignUp(
+    String email,
+    String password,
+  ) async {
+    const inUse = AuthException(AuthFailure.emailAlreadyInUse);
+    final UserCredential credential;
+    try {
+      credential = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+    } on FirebaseAuthException {
+      throw inUse;
+    }
+    if ((await _userDoc(credential.user!.uid).get()).exists) {
+      await _auth.signOut();
+      throw inUse;
+    }
+    return credential;
+  }
 
   @override
   Future<void> sendPasswordReset({required String email}) => _guard(() async {
@@ -107,15 +153,36 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() => _auth.signOut();
 
-  Future<void> _createUserDocIfMissing(User user) async {
-    final doc = _userDoc(user.uid);
-    if ((await doc.get()).exists) return;
-    // These exact fields are what firestore.rules allows on create.
-    await doc.set({
-      'email': user.email,
-      'role': UserRole.resident.name,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+  /// `update` and not `set`: it fails if the document does not exist, so it
+  /// never creates a document without a role. firestore.rules allows the
+  /// owner to change only `name` and `language`.
+  @override
+  Future<void> saveLanguage({
+    required String uid,
+    required String languageCode,
+  }) => _userDoc(uid).update({'language': languageCode});
+
+  /// Only the three app languages are accepted; anything else is "none".
+  static String? _languageFrom(Object? value) =>
+      appLanguageCodes.contains(value) ? value as String : null;
+
+  /// Writes `users/{uid}` if it does not exist yet. If that fails, the user
+  /// is signed out again: without the document the app does not know the
+  /// role, and the next sign-up or sign-in will try again.
+  Future<void> _createUserDocOrSignOut(User user) async {
+    try {
+      final doc = _userDoc(user.uid);
+      if ((await doc.get()).exists) return;
+      // These exact fields are what firestore.rules allows on create.
+      await doc.set({
+        'email': user.email,
+        'role': UserRole.resident.name,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {
+      await _auth.signOut();
+      rethrow;
+    }
   }
 
   /// Runs [action] and turns Firebase errors into [AuthException].

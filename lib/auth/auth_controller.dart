@@ -42,8 +42,10 @@ class AuthController extends ChangeNotifier {
   /// home screen, so we sign out.
   void _onError(Object error) {
     debugPrint('Auth stream error: $error');
-    repository.signOut();
+    // Already signed out: nothing to do, and no second signOut call.
+    if (_status == AuthStatus.signedOut) return;
     _onUser(null);
+    repository.signOut();
   }
 
   Future<void> signIn({required String email, required String password}) =>
@@ -56,6 +58,20 @@ class AuthController extends ChangeNotifier {
       repository.sendPasswordReset(email: email);
 
   Future<void> signOut() => repository.signOut();
+
+  /// Saves [languageCode] in the signed-in account, if it differs from what
+  /// the account already has. Does nothing when signed out. A failure (for
+  /// example no network) only loses the account copy: the device copy is
+  /// still saved, so it is logged and not shown.
+  Future<void> saveLanguage(String languageCode) async {
+    final user = _user;
+    if (user == null || user.language == languageCode) return;
+    try {
+      await repository.saveLanguage(uid: user.uid, languageCode: languageCode);
+    } catch (e) {
+      debugPrint('Could not save the language in the account: $e');
+    }
+  }
 
   @override
   void dispose() {

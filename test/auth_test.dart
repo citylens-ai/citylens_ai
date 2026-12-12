@@ -5,13 +5,20 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:citylens_ai/auth/auth_repository.dart';
 import 'package:citylens_ai/auth/auth_validators.dart';
+import 'package:citylens_ai/auth/route_access.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/models/user_role.dart';
+import 'package:citylens_ai/routes.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'widget_test.dart' show logIn, startApp, tapText;
+import 'widget_test.dart' show chooseLanguage, logIn, startApp, tapText;
 
 void main() {
-  setUp(() => setAppLanguage('he'));
+  setUp(() {
+    // An empty in-memory "device" for shared_preferences.
+    SharedPreferences.setMockInitialValues({});
+    setAppLanguage('he');
+  });
 
   group('validators', () {
     test('email', () {
@@ -85,6 +92,119 @@ void main() {
       await tapText(tester, 'התנתקות');
       expect(find.text('שכחתי סיסמה'), findsOneWidget);
       expect(find.byType(BackButton), findsNothing);
+    });
+  });
+
+  test('route access per role (FR-3)', () {
+    const resident = UserRole.resident;
+    const crew = UserRole.crew;
+    const manager = UserRole.manager;
+    expect(canOpenRoute(AppRoutes.login, null), isTrue);
+    expect(canOpenRoute(AppRoutes.signUp, null), isTrue);
+    expect(canOpenRoute(AppRoutes.signUp, resident), isFalse);
+    expect(canOpenRoute(AppRoutes.newReport, resident), isTrue);
+    expect(canOpenRoute(AppRoutes.newReport, crew), isFalse);
+    expect(canOpenRoute(AppRoutes.dashboard, resident), isFalse);
+    expect(canOpenRoute(AppRoutes.dashboard, crew), isFalse);
+    expect(canOpenRoute(AppRoutes.dashboard, manager), isTrue);
+    expect(canOpenRoute(AppRoutes.dailyRoute, resident), isFalse);
+    expect(canOpenRoute(AppRoutes.dailyRoute, manager), isTrue);
+    expect(canOpenRoute(AppRoutes.driveMode, null), isFalse);
+    expect(canOpenRoute('/no-such-screen', manager), isFalse);
+  });
+
+  group('navigation follows the account', () {
+    testWidgets('a resident cannot open the ops room by name', (tester) async {
+      await startApp(tester);
+      await logIn(tester, 'resident@test.com');
+      final context = tester.element(find.text('שלח דיווח'));
+      Navigator.pushNamed(context, AppRoutes.dashboard);
+      await tester.pumpAndSettle();
+      expect(find.text('לוח בקרה'), findsNothing); // no S-8
+      expect(find.text('שלח דיווח'), findsWidgets); // the resident home
+    });
+
+    testWidgets('sign-out from outside the drawer returns to S-1', (
+      tester,
+    ) async {
+      final auth = await startApp(tester);
+      await logIn(tester, 'resident@test.com');
+      await tapText(tester, 'הדיווחים שלי'); // S-7, above "/"
+      await auth.signOut();
+      await tester.pumpAndSettle();
+      expect(find.text('שכחתי סיסמה'), findsOneWidget);
+      expect(find.byType(BackButton), findsNothing);
+    });
+
+    testWidgets('a role change in the console opens the new home', (
+      tester,
+    ) async {
+      final auth = await startApp(tester);
+      await logIn(tester, 'resident@test.com');
+      await tapText(tester, 'הדיווחים שלי');
+      auth.changeRole('resident@test.com', UserRole.manager);
+      await tester.pumpAndSettle();
+      expect(find.text('לוח בקרה'), findsOneWidget); // S-8
+      expect(find.byType(BackButton), findsNothing);
+    });
+
+    testWidgets('drawer keeps "/" below: Back from a section goes home', (
+      tester,
+    ) async {
+      await startApp(tester);
+      await logIn(tester, 'manager@test.com');
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'מסלול היום');
+      expect(find.text('לוח בקרה'), findsNothing);
+      // S-2 shows the drawer button, so use the system Back.
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      await navigator.maybePop();
+      await tester.pumpAndSettle();
+      expect(find.text('לוח בקרה'), findsOneWidget);
+    });
+  });
+
+  group('language is saved (FR-2, US-10)', () {
+    testWidgets('choosing a language saves it on the device and account', (
+      tester,
+    ) async {
+      final auth = await startApp(tester);
+      await logIn(tester, 'resident@test.com');
+      await chooseLanguage(tester, 'English');
+      expect(auth.languageOf('resident@test.com'), 'en');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('language'), 'en');
+    });
+
+    testWidgets('sign-in loads the language saved in the account', (
+      tester,
+    ) async {
+      final auth = await startApp(tester);
+      auth.setLanguageOf('crew@test.com', 'ar');
+      await logIn(tester, 'crew@test.com');
+      expect(find.text('مسار اليوم'), findsWidgets); // S-2 in Arabic
+    });
+
+    testWidgets('an account without a language gets the current one', (
+      tester,
+    ) async {
+      final auth = await startApp(tester);
+      await chooseLanguage(tester, 'English');
+      await logIn(tester, 'manager@test.com', loginLabel: 'Log in');
+      expect(auth.languageOf('manager@test.com'), 'en');
+    });
+
+    test('the device language is loaded at start', () async {
+      SharedPreferences.setMockInitialValues({'language': 'ar'});
+      await loadSavedLanguage();
+      expect(appLocale.value, const Locale('ar'));
+    });
+
+    test('an unknown saved value keeps Hebrew', () async {
+      SharedPreferences.setMockInitialValues({'language': 'xx'});
+      await loadSavedLanguage();
+      expect(appLocale.value, const Locale('he'));
     });
   });
 

@@ -1,0 +1,33 @@
+import '../models/user_role.dart';
+import '../routes.dart';
+
+/// Who may open each named route (FR-3, NFR-5).
+///
+/// [role] is null when nobody is signed in. Every route opened by name goes
+/// through this check (see `onGenerateRoute` in app.dart), so a resident
+/// cannot reach the ops room even with `Navigator.pushNamed('/dashboard')`.
+/// The real protection of the data is in firestore.rules; this check keeps
+/// the screens consistent with them.
+bool canOpenRoute(String? route, UserRole? role) => switch (route) {
+  // AuthGate itself decides what to show.
+  AppRoutes.login => true,
+  // Sign-up is only for people who are not signed in.
+  AppRoutes.signUp => role == null,
+  AppRoutes.newReport || AppRoutes.myReports => role == UserRole.resident,
+  // The manager can also do everything the crew can (PRD section 4).
+  AppRoutes.dailyRoute ||
+  AppRoutes.driveMode ||
+  AppRoutes.detectionsReview ||
+  AppRoutes.taskDetails => role == UserRole.crew || role == UserRole.manager,
+  AppRoutes.dashboard => role == UserRole.manager,
+  // Unknown route names are never allowed.
+  _ => false,
+};
+
+/// The route of each role's home screen: the screen AuthGate shows at "/".
+/// Crew go to S-2 until S-10 "shift start" exists (SF-4).
+String homeRouteFor(UserRole role) => switch (role) {
+  UserRole.resident => AppRoutes.newReport,
+  UserRole.crew => AppRoutes.dailyRoute,
+  UserRole.manager => AppRoutes.dashboard,
+};

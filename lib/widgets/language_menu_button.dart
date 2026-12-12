@@ -12,9 +12,6 @@ import '../locale_controller.dart';
 class LanguageMenuButton extends StatelessWidget {
   const LanguageMenuButton({super.key});
 
-  /// Hebrew first: it is the default app language.
-  static const _languageCodes = ['he', 'ar', 'en'];
-
   /// Each language name is written in its own language,
   /// so we read it from that language's .arb file.
   static String _nativeName(String code) =>
@@ -28,7 +25,7 @@ class LanguageMenuButton extends StatelessWidget {
 
     return MenuAnchor(
       menuChildren: [
-        for (final code in _languageCodes)
+        for (final code in appLanguageCodes)
           MenuItemButton(
             onPressed: () => setAppLanguage(code),
             // A fixed-width slot keeps all names aligned, with or without
