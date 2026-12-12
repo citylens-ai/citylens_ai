@@ -38,8 +38,16 @@ Issues marked urgent by the manager always come first.
 | Resident (default for every new account) | S-6 New report, S-7 My reports |
 | Crew | S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
 | Manager (can also do everything crew can) | S-8 Dashboard, S-5 Task details |
-S-1 is login and language choice. Role comes from the account, never from user choice.
-The login method is changing (phone SMS needs a paid plan) - see "Team decisions" below.
+S-1 is login and language choice; S-9 is sign-up. Role comes from the account, never from user choice.
+Login is email + password (phone SMS needs a paid plan) - see "Team decisions" below.
+Login is implemented (Sprint 01): Firebase project `citylens-338cc`, role in Firestore
+`users/{uid}.role`, AuthGate at "/" picks the home screen, rules in `firestore.rules`.
+Crew/manager roles are set only in the Firebase console. Tests use test/fake_auth_repository.dart.
+
+## Sprint 01 (due 15.12.2026)
+Each student must spec AND fully implement at least 3 new features (6 total), one PRD per
+feature in `docs/features/` with the responsible student's name, and commit from their own
+GitHub account. Mock screens do not count. The repo must be Public with a README.
 
 ## Team decisions (recorded in PRD v1.2, 8.12.2026)
 These decisions changed PRD v1.1 and are now part of `docs/PRD.md` v1.2.
@@ -59,8 +67,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   arrow and the system back gesture all open a confirm dialog.
 - NO PAYMENT: the project stays on the free Firebase Spark plan. No billing account.
   Do not add anything that requires Blaze or a Google Cloud billing account:
-  - Phone/SMS auth (needs Blaze) -> a free method. STILL OPEN (PRD open question 10):
-    Google Sign-In, email + password, or both. Must be decided before login in M2.
+  - Phone/SMS auth (needs Blaze) -> email + password with Firebase Authentication
+    (decided 12.12.2026, PRD open question 10, FR-1): self sign-up (new account = resident),
+    password min 6 characters, "Forgot password" sends a reset email.
   - Cloud Storage for Firebase (needs Blaze) -> photos are stored in Cloud Firestore:
     one document per photo in a `photos` collection, as a Bytes field (not Base64),
     blurred, resized to max 1280 px on the long side, JPEG, target <= 300 KB and always
@@ -96,7 +105,7 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 
 ## Tech stack (PRD v1.2, all on the free plan)
 - Flutter / Dart, Android (8.0+) and iOS (15+) from one codebase.
-- Firebase Authentication (free login method, still open), Cloud Firestore (data AND
+- Firebase Authentication (email + password), Cloud Firestore (data AND
   compressed photos), Firebase App Check.
 - AI: Firebase AI Logic with the Gemini Developer API (no API key in the app).
 - Maps: flutter_map + OpenStreetMap (with attribution). Stop order computed on the device.

@@ -1,0 +1,162 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../auth/auth_validators.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/labels.dart';
+
+/// Title above a form field ("Email:"), in the style used on S-1.
+class FieldTitle extends StatelessWidget {
+  const FieldTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
+}
+
+/// Email input with its check. A [TextFormField] (not a plain TextField)
+/// takes part in the surrounding [Form]: `Form.validate()` runs [validator]
+/// on every field and shows the error text under it.
+class EmailField extends StatelessWidget {
+  const EmailField({
+    super.key,
+    required this.controller,
+    this.textInputAction = TextInputAction.next,
+  });
+
+  final TextEditingController controller;
+  final TextInputAction textInputAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TextFormField(
+      controller: controller,
+      keyboardType: TextInputType.emailAddress,
+      autofillHints: const [AutofillHints.email],
+      autocorrect: false,
+      textInputAction: textInputAction,
+      // Email addresses are always written left-to-right.
+      textDirection: TextDirection.ltr,
+      decoration: InputDecoration(
+        hintText: l10n.emailHint,
+        prefixIcon: const Icon(Icons.email_outlined),
+      ),
+      validator: (value) => validateEmail(value ?? '')?.message(l10n),
+    );
+  }
+}
+
+/// Password input with a show / hide button.
+///
+/// It is a StatefulWidget because it remembers one thing between builds:
+/// whether the password is visible. `setState` changes that value and
+/// rebuilds the field.
+class PasswordField extends StatefulWidget {
+  const PasswordField({
+    super.key,
+    required this.controller,
+    this.validator,
+    this.helperText,
+    this.isNewPassword = false,
+    this.textInputAction = TextInputAction.done,
+    this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final FormFieldValidator<String>? validator;
+  final String? helperText;
+
+  /// True on sign-up: the password manager may suggest a new password.
+  final bool isNewPassword;
+  final TextInputAction textInputAction;
+  final VoidCallback? onSubmitted;
+
+  @override
+  State<PasswordField> createState() => _PasswordFieldState();
+}
+
+class _PasswordFieldState extends State<PasswordField> {
+  bool _hidden = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TextFormField(
+      controller: widget.controller,
+      obscureText: _hidden,
+      autofillHints: [
+        widget.isNewPassword
+            ? AutofillHints.newPassword
+            : AutofillHints.password,
+      ],
+      autocorrect: false,
+      enableSuggestions: false,
+      textInputAction: widget.textInputAction,
+      textDirection: TextDirection.ltr,
+      onFieldSubmitted: (_) => widget.onSubmitted?.call(),
+      decoration: InputDecoration(
+        helperText: widget.helperText,
+        prefixIcon: const Icon(Icons.lock_outline),
+        suffixIcon: IconButton(
+          tooltip: _hidden ? l10n.showPassword : l10n.hidePassword,
+          icon: Icon(
+            _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          ),
+          onPressed: () => setState(() => _hidden = !_hidden),
+        ),
+      ),
+      validator: widget.validator,
+    );
+  }
+}
+
+/// A red message box for a failed login or sign-up (wrong password,
+/// no internet...). `liveRegion` makes screen readers read it out.
+class AuthErrorBanner extends StatelessWidget {
+  const AuthErrorBanner(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: colors.errorContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline, color: colors.onErrorContainer),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(color: colors.onErrorContainer),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A spinner sized to sit inside a button while a request runs.
+class ButtonSpinner extends StatelessWidget {
+  const ButtonSpinner({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: 20,
+    child: CircularProgressIndicator(strokeWidth: 2.5),
+  );
+}

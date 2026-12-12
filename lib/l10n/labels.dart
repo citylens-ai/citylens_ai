@@ -1,3 +1,5 @@
+import '../auth/auth_repository.dart';
+import '../auth/auth_validators.dart';
 import '../models/issue.dart';
 import '../models/user_role.dart';
 import 'app_localizations.dart';
@@ -28,6 +30,32 @@ extension UserRoleLabel on UserRole {
     UserRole.resident => l10n.roleResident,
     UserRole.crew => l10n.roleCrew,
     UserRole.manager => l10n.roleManager,
+  };
+}
+
+extension AuthFailureMessage on AuthFailure {
+  String message(AppLocalizations l10n) => switch (this) {
+    AuthFailure.invalidCredentials => l10n.authErrorInvalidCredentials,
+    AuthFailure.emailAlreadyInUse => l10n.authErrorEmailInUse,
+    AuthFailure.invalidEmail => l10n.emailInvalid,
+    AuthFailure.weakPassword => l10n.authErrorWeakPassword,
+    AuthFailure.tooManyRequests => l10n.authErrorTooManyRequests,
+    AuthFailure.network => l10n.authErrorNetwork,
+    AuthFailure.unknown => l10n.authErrorUnknown,
+  };
+}
+
+extension EmailErrorMessage on EmailError {
+  String message(AppLocalizations l10n) => switch (this) {
+    EmailError.empty => l10n.emailRequired,
+    EmailError.invalid => l10n.emailInvalid,
+  };
+}
+
+extension PasswordErrorMessage on PasswordError {
+  String message(AppLocalizations l10n) => switch (this) {
+    PasswordError.empty => l10n.passwordRequired,
+    PasswordError.tooShort => l10n.passwordTooShort(minPasswordLength),
   };
 }
 

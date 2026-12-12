@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
-import '../data/mock_data.dart';
+import '../auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/user_role.dart';
@@ -38,33 +38,39 @@ class AppDrawer extends StatelessWidget {
     Navigator.pushNamedAndRemoveUntil(context, route, (_) => false);
   }
 
+  /// Signs out, then clears every screen and opens "/" (AuthGate), which
+  /// now shows S-1. Back cannot return into the app.
+  Future<void> _logout(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    await AuthScope.read(context).signOut();
+    navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Null for a moment during logout, before the screens are removed.
+    final role = AuthScope.of(context).user?.role;
 
     return Drawer(
       child: ListView(
         // The header paints behind the status bar itself.
         padding: EdgeInsets.zero,
         children: [
-          const _DrawerHeader(),
+          _DrawerHeader(role: role),
           const SizedBox(height: 8),
-          for (final (icon, title, route) in _itemsFor(demoRole, l10n))
-            ListTile(
-              leading: Icon(icon),
-              title: Text(title),
-              onTap: () => _openSection(context, route),
-            ),
+          if (role != null)
+            for (final (icon, title, route) in _itemsFor(role, l10n))
+              ListTile(
+                leading: Icon(icon),
+                title: Text(title),
+                onTap: () => _openSection(context, route),
+              ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout),
             title: Text(l10n.logout),
-            // Remove every screen so Back cannot return into the app.
-            onTap: () => Navigator.pushNamedAndRemoveUntil(
-              context,
-              AppRoutes.login,
-              (_) => false,
-            ),
+            onTap: () => _logout(context),
           ),
         ],
       ),
@@ -74,7 +80,9 @@ class AppDrawer extends StatelessWidget {
 
 /// Gradient header: small logo, app name and the current role as a chip.
 class _DrawerHeader extends StatelessWidget {
-  const _DrawerHeader();
+  const _DrawerHeader({required this.role});
+
+  final UserRole? role;
 
   @override
   Widget build(BuildContext context) {
@@ -101,20 +109,24 @@ class _DrawerHeader extends StatelessWidget {
               style: theme.textTheme.titleLarge?.copyWith(color: onBrand),
             ),
             const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: ShapeDecoration(
-                color: onBrand.withValues(alpha: 0.18),
-                shape: const StadiumBorder(),
-              ),
-              child: Text(
-                demoRole.label(l10n),
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: onBrand,
-                  fontWeight: FontWeight.w700,
+            if (role case final role?)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                decoration: ShapeDecoration(
+                  color: onBrand.withValues(alpha: 0.18),
+                  shape: const StadiumBorder(),
+                ),
+                child: Text(
+                  role.label(l10n),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: onBrand,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
