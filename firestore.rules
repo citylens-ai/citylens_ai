@@ -168,13 +168,19 @@ service cloud.firestore {
 
     // reports/{reportId}: the resident's own report.
     match /reports/{reportId} {
-      // The owner, crew and manager. "resource == null" lets the app check
-      // whether its own report already exists (retry after a double tap);
-      // it only tells that no document has this random id.
-      allow read: if signedIn()
+      // Single-document read: the owner, crew and manager.
+      // "resource == null" lets the app check whether its own report already
+      // exists (retry after a double tap); it only tells that no document
+      // has this random id.
+      allow get: if signedIn()
         && (resource == null
             || resource.data.userId == request.auth.uid
             || isStaff());
+
+      // Queries: a resident may only list their own reports (S-7 query:
+      // where userId == uid); crew and manager may list all of them.
+      allow list: if signedIn()
+        && (resource.data.userId == request.auth.uid || isStaff());
 
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['userId', 'issueId', 'photoId', 'type', 'description', 'createdAt'])
