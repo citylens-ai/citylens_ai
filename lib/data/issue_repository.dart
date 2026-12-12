@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import '../models/issue.dart';
+import '../models/photo.dart';
 
 /// Reads issues. The screens use this interface, never Firestore directly,
 /// so tests can pass a fake (same pattern as AuthRepository).
@@ -17,4 +20,30 @@ abstract class IssueRepository {
   /// The issue with [id] now and after every change (null when missing).
   /// Used for live status updates (FR-8).
   Stream<Issue?> watchIssue(String id);
+
+  // ---------------------------------------------------------------- SF-5
+
+  /// The photo with [photoId] (for example the issue's original photo on
+  /// S-5), or null when it does not exist. Only crew and manager may read
+  /// photos (firestore.rules).
+  Future<Photo?> getPhoto(String photoId);
+
+  /// A new random photo id, made on the device. Nothing is written yet.
+  /// Get it once per closing, so a retry writes the same documents.
+  String newPhotoId();
+
+  /// Closes the issue (FR-21): in ONE atomic batch it writes the "after"
+  /// photo, sets the issue to "fixed" with the closing time, and writes the
+  /// [IssueClosure] record with [closedBy]. [jpeg] must already be blurred
+  /// and compressed (PhotoProcessor, FR-23).
+  ///
+  /// Offline, Firestore keeps the batch on the device and sends it when the
+  /// connection returns: the local issue is "fixed" at once, and the
+  /// returned Future completes only after the server confirmed it.
+  Future<void> closeIssue({
+    required String issueId,
+    required String closedBy,
+    required String afterPhotoId,
+    required Uint8List jpeg,
+  });
 }

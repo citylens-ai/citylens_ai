@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/issue.dart';
+import '../models/issue_closure.dart';
+import '../models/photo.dart';
 import 'firestore_mappers.dart';
 import 'issue_repository.dart';
 
@@ -27,5 +31,57 @@ class FirestoreIssueRepository implements IssueRepository {
   Issue? _fromSnapshot(DocumentSnapshot<Map<String, dynamic>> snapshot) {
     final data = snapshot.data();
     return data == null ? null : issueFromFirestore(snapshot.id, data);
+  }
+
+  // ---------------------------------------------------------------- SF-5
+
+  @override
+  Future<Photo?> getPhoto(String photoId) async {
+    final snapshot = await _db.collection(Collections.photos).doc(photoId).get();
+    final data = snapshot.data();
+    return data == null ? null : photoFromFirestore(snapshot.id, data);
+  }
+
+  @override
+  String newPhotoId() => _db.collection(Collections.photos).doc().id;
+
+  @override
+  Future<void> closeIssue({
+    required String issueId,
+    required String closedBy,
+    required String afterPhotoId,
+    required Uint8List jpeg,
+  }) {
+    // The security rules require takenAt / closedAt == request.time, so the
+    // server writes the time, not the phone. The mappers need a DateTime,
+    // so the models get the phone time as a placeholder, and the maps then
+    // get the server time instead.
+    final serverTime = FieldValue.serverTimestamp();
+    final now = DateTime.now();
+    final photo = Photo(
+      id: afterPhotoId,
+      issueId: issueId,
+      takenBy: closedBy,
+      kind: PhotoKind.after,
+      takenAt: now,
+      jpeg: jpeg,
+    );
+
+    final batch = _db.batch()
+      ..set(
+        _db.collection(Collections.photos).doc(afterPhotoId),
+        photoToFirestore(photo)..['takenAt'] = serverTime,
+      )
+      ..update(_issues.doc(issueId), issueCloseFields(closedAt: serverTime))
+      ..set(
+        _db.collection(Collections.issueClosures).doc(issueId),
+        issueClosureToFirestore(
+            IssueClosure(issueId: issueId, closedBy: closedBy, closedAt: now),
+          )
+          ..['closedAt'] = serverTime,
+      );
+
+    // Atomic: all three documents or none.
+    return batch.commit();
   }
 }
