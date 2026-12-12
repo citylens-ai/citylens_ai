@@ -757,6 +757,24 @@ abstract class AppLocalizations {
   /// **'שינוי'**
   String get changeLocation;
 
+  /// No description provided for @pickLocationTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'בחירת מיקום'**
+  String get pickLocationTitle;
+
+  /// No description provided for @pickLocationHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הזיזו את המפה כך שהסיכה תהיה בדיוק על התקלה'**
+  String get pickLocationHint;
+
+  /// No description provided for @confirmLocation.
+  ///
+  /// In he, this message translates to:
+  /// **'אישור המיקום'**
+  String get confirmLocation;
+
   /// No description provided for @sendReport.
   ///
   /// In he, this message translates to:

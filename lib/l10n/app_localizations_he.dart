@@ -384,6 +384,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLocation => 'שינוי';
 
   @override
+  String get pickLocationTitle => 'בחירת מיקום';
+
+  @override
+  String get pickLocationHint => 'הזיזו את המפה כך שהסיכה תהיה בדיוק על התקלה';
+
+  @override
+  String get confirmLocation => 'אישור המיקום';
+
+  @override
   String get sendReport => 'שלח דיווח';
 
   @override

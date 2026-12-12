@@ -2,6 +2,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'osm_layers.dart';
+
 /// A small fixed map with a pin on one issue (S-5, FR-20).
 ///
 /// OpenStreetMap tiles through flutter_map (free, no API key; PRD
@@ -35,11 +37,8 @@ class IssueLocationMap extends StatelessWidget {
             ),
           ),
           children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              // The OSM tile policy asks every app to identify itself.
-              userAgentPackageName: 'com.citylensai.app',
-            ),
+            // Shared OSM tiles (lib/widgets/osm_layers.dart).
+            osmTileLayer(),
             MarkerLayer(
               markers: [
                 Marker(
@@ -56,11 +55,8 @@ class IssueLocationMap extends StatelessWidget {
                 ),
               ],
             ),
-            // Required by the OpenStreetMap license. A data source name, so
-            // it is not translated.
-            SimpleAttributionLayer.singleLink(
-              text: '© OpenStreetMap contributors',
-            ),
+            // Required by the OpenStreetMap license.
+            osmAttribution(),
           ],
         ),
       ),

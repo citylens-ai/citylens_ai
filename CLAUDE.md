@@ -114,6 +114,11 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   Target platforms for the product are still Android and iOS.
 - TODO (M6, iOS build): replace the default iOS app icon with the CityLens logo
   (assets/branding/app_icon.svg). The Android adaptive icon is already done.
+- TODO (M6, iOS build): face detection (google_mlkit_face_detection, SwiftPM) needs
+  `GoogleMVFaceDetectorResources.bundle` added to the Xcode Runner target
+  (Build Phases > Copy Bundle Resources), from the d-date/google-mlkit-swiftpm release that
+  matches the plugin (see the plugin README). Without it face detection fails on iOS and the
+  photo is not saved (fails closed). iOS deployment target stays 15.0.
 
 ## Keeping the PRD up to date (mandatory)
 `docs/PRD.md` is the living PRD (currently v1.3, Hebrew).
@@ -158,6 +163,10 @@ PRD 1.4 (unreleased). M2 is the course's Sprint 01; later dates are estimates (2
 - M7: presentation and final submission.
 
 Build the end-to-end core flow first (report -> priority -> route -> close), then drive mode.
+
+## Open questions (not decided yet)
+- Which village is the pilot village? Until it is chosen, the map centre is a TEMPORARY constant
+  (Kinneret Academic College area) in lib/location/village.dart. Set the real centre there.
 
 ## Known risks to keep in mind
 1. Never put an AI API key or any secret inside the Flutter app or in git.

@@ -8,6 +8,7 @@ import 'data/app_services.dart';
 import 'data/issue_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
+import 'location/location_service.dart';
 import 'logic/after_photo.dart';
 import 'media/photo_processor.dart';
 import 'models/app_user.dart';
@@ -34,6 +35,7 @@ class CityLensApp extends StatefulWidget {
     required this.issueRepository,
     required this.photoProcessor,
     this.takeAfterPhoto = takeAfterPhotoWithCamera,
+    this.locationService = const GeolocatorLocationService(),
   });
 
   final AuthRepository authRepository;
@@ -44,6 +46,9 @@ class CityLensApp extends StatefulWidget {
 
   /// The camera for the "after" photo (SF-5). Tests pass a fake one.
   final AfterPhotoTaker takeAfterPhoto;
+
+  /// The device location (SF-2). Tests pass a fake one.
+  final LocationService locationService;
 
   @override
   State<CityLensApp> createState() => _CityLensAppState();
@@ -148,6 +153,7 @@ class _CityLensAppState extends State<CityLensApp> {
         issues: widget.issueRepository,
         photoProcessor: widget.photoProcessor,
         takeAfterPhoto: widget.takeAfterPhoto,
+        location: widget.locationService,
         // Rebuilds MaterialApp every time the language changes.
         child: ValueListenableBuilder<Locale>(
           valueListenable: appLocale,

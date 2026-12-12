@@ -387,6 +387,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLocation => 'Change';
 
   @override
+  String get pickLocationTitle => 'Choose the location';
+
+  @override
+  String get pickLocationHint =>
+      'Move the map so the pin is exactly on the issue';
+
+  @override
+  String get confirmLocation => 'Confirm location';
+
+  @override
   String get sendReport => 'Send report';
 
   @override

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../location/location_service.dart';
 import '../logic/after_photo.dart';
 import '../media/photo_processor.dart';
 import 'issue_repository.dart';
@@ -17,6 +18,7 @@ class AppServices extends InheritedWidget {
     required this.issues,
     required this.photoProcessor,
     required this.takeAfterPhoto,
+    required this.location,
     required super.child,
   });
 
@@ -28,6 +30,9 @@ class AppServices extends InheritedWidget {
   /// Opens the camera for the "after" photo of a task (SF-5, FR-21).
   final AfterPhotoTaker takeAfterPhoto;
 
+  /// The device location for a resident report (SF-2, FR-4).
+  final LocationService location;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -38,5 +43,6 @@ class AppServices extends InheritedWidget {
   bool updateShouldNotify(AppServices oldWidget) =>
       issues != oldWidget.issues ||
       photoProcessor != oldWidget.photoProcessor ||
-      takeAfterPhoto != oldWidget.takeAfterPhoto;
+      takeAfterPhoto != oldWidget.takeAfterPhoto ||
+      location != oldWidget.location;
 }

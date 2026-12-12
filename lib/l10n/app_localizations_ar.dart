@@ -392,6 +392,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLocation => 'تغيير';
 
   @override
+  String get pickLocationTitle => 'اختيار الموقع';
+
+  @override
+  String get pickLocationHint =>
+      'حرّك الخريطة حتى يكون الدبوس فوق المشكلة تمامًا';
+
+  @override
+  String get confirmLocation => 'تأكيد الموقع';
+
+  @override
   String get sendReport => 'أرسل البلاغ';
 
   @override
