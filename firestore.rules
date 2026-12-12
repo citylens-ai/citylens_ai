@@ -74,6 +74,13 @@ service cloud.firestore {
              in ['crew', 'manager'];
     }
 
+    // Manager only (SF-6). Same get() as isStaff().
+    function isManager() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+             == 'manager';
+    }
+
     function validType(type) {
       return type in ['pothole', 'broken_light', 'waste', 'broken_sidewalk', 'other'];
     }
@@ -197,6 +204,13 @@ service cloud.firestore {
         && request.resource.data.verificationResult == 'not_verified'
         && !exists(/databases/$(database)/documents/issueClosures/$(issueId))
         && closureAfter(issueId).closedBy == request.auth.uid;
+
+      // SF-6 (FR-25): the manager marks an issue urgent or cancels it. Only
+      // the isUrgent field, only true/false; crew and residents cannot.
+      allow update: if isManager()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['isUrgent'])
+        && request.resource.data.isUrgent is bool;
 
       allow delete: if false;
     }

@@ -433,40 +433,83 @@ class AppLocalizationsHe extends AppLocalizations {
       'את התמונה והמיקום אי אפשר לשנות. כדי לתקן אותם, מחקו את הדיווח ושלחו דיווח חדש.';
 
   @override
-  String get dashboardTitle => 'לוח בקרה';
-
-  @override
-  String get issuesMap => 'מפת תקלות';
-
-  @override
-  String get metricResponseDays => 'ימי תגובה';
+  String get dashboardTitle => 'חדר מצב';
 
   @override
   String get metricOpen => 'פתוחות';
 
   @override
-  String get metricApproved => 'אושרו';
+  String get tabLiveMap => 'מפה חיה';
 
   @override
-  String dateRange(String from, String to) {
-    return 'טווח: $from עד $to';
+  String get tabMetrics => 'מדדים';
+
+  @override
+  String get issuesLoadError => 'לא ניתן לטעון את התקלות. בדוק את החיבור.';
+
+  @override
+  String filterChipLabel(String label, String value) {
+    return '$label: $value';
   }
 
   @override
-  String get repeatedPlaces => 'מקומות חוזרים:';
+  String get filterAll => 'הכול';
 
   @override
-  String repeatedPlaceLine(String place, String type, int count) {
+  String severityAtLeast(int level) {
+    return '$level ומעלה';
+  }
+
+  @override
+  String get statusOpen => 'פתוחות';
+
+  @override
+  String get noIssuesYet => 'אין עדיין תקלות';
+
+  @override
+  String get noMatchingIssues => 'אין תקלות מתאימות';
+
+  @override
+  String get clearFilter => 'נקה סינון';
+
+  @override
+  String issuesShown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count פעמים',
-      two: 'פעמיים',
-      one: 'פעם אחת',
+      other: '$count תקלות',
+      one: 'תקלה אחת',
     );
-    return '$place · $type · $_temp0';
+    return '$_temp0';
   }
 
   @override
-  String get markUrgent => 'סמן תקלה כדחופה';
+  String get urgentBadge => 'דחופה';
+
+  @override
+  String get markUrgentAction => 'סמן כדחופה';
+
+  @override
+  String get cancelUrgentAction => 'בטל דחופה';
+
+  @override
+  String get markedUrgent => 'התקלה סומנה כדחופה';
+
+  @override
+  String get urgentCancelled => 'סימון הדחופה בוטל';
+
+  @override
+  String get urgentFailed => 'לא ניתן לעדכן. נסה שוב';
+
+  @override
+  String get metricUrgent => 'דחופות';
+
+  @override
+  String get metricFixed7Days => 'תוקנו ב-7 הימים האחרונים';
+
+  @override
+  String get metricAvgWaiting => 'ימי המתנה בממוצע';
+
+  @override
+  String get openByTypeTitle => 'תקלות פתוחות לפי סוג';
 }

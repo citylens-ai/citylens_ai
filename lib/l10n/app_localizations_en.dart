@@ -438,40 +438,83 @@ class AppLocalizationsEn extends AppLocalizations {
       'The photo and location can\'t be changed. To fix them, delete the report and send a new one.';
 
   @override
-  String get dashboardTitle => 'Dashboard';
-
-  @override
-  String get issuesMap => 'Issues map';
-
-  @override
-  String get metricResponseDays => 'Response days';
+  String get dashboardTitle => 'Ops room';
 
   @override
   String get metricOpen => 'Open';
 
   @override
-  String get metricApproved => 'Approved';
+  String get tabLiveMap => 'Live map';
 
   @override
-  String dateRange(String from, String to) {
-    return 'Range: $from to $to';
+  String get tabMetrics => 'Metrics';
+
+  @override
+  String get issuesLoadError => 'Can\'t load the issues. Check the connection.';
+
+  @override
+  String filterChipLabel(String label, String value) {
+    return '$label: $value';
   }
 
   @override
-  String get repeatedPlaces => 'Repeated places:';
+  String get filterAll => 'All';
 
   @override
-  String repeatedPlaceLine(String place, String type, int count) {
+  String severityAtLeast(int level) {
+    return '$level and up';
+  }
+
+  @override
+  String get statusOpen => 'Open';
+
+  @override
+  String get noIssuesYet => 'No issues yet';
+
+  @override
+  String get noMatchingIssues => 'No matching issues';
+
+  @override
+  String get clearFilter => 'Clear filter';
+
+  @override
+  String issuesShown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count times',
-      two: 'twice',
-      one: 'once',
+      other: '$count issues',
+      one: '1 issue',
     );
-    return '$place · $type · $_temp0';
+    return '$_temp0';
   }
 
   @override
-  String get markUrgent => 'Mark an issue as urgent';
+  String get urgentBadge => 'Urgent';
+
+  @override
+  String get markUrgentAction => 'Mark as urgent';
+
+  @override
+  String get cancelUrgentAction => 'Cancel urgent';
+
+  @override
+  String get markedUrgent => 'Marked as urgent';
+
+  @override
+  String get urgentCancelled => 'Urgent cancelled';
+
+  @override
+  String get urgentFailed => 'Can\'t update. Try again';
+
+  @override
+  String get metricUrgent => 'Urgent';
+
+  @override
+  String get metricFixed7Days => 'Fixed in the last 7 days';
+
+  @override
+  String get metricAvgWaiting => 'Average waiting days';
+
+  @override
+  String get openByTypeTitle => 'Open issues by type';
 }

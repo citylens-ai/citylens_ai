@@ -205,26 +205,40 @@
     "description": "Edit mode of S-6: photo and location are read-only."
   },
 
-  "dashboardTitle": "לוח בקרה",
-  "issuesMap": "מפת תקלות",
-  "metricResponseDays": "ימי תגובה",
+  "dashboardTitle": "חדר מצב",
   "metricOpen": "פתוחות",
-  "metricApproved": "אושרו",
-  "dateRange": "טווח: {from} עד {to}",
-  "@dateRange": {
+  "tabLiveMap": "מפה חיה",
+  "tabMetrics": "מדדים",
+  "issuesLoadError": "לא ניתן לטעון את התקלות. בדוק את החיבור.",
+  "filterChipLabel": "{label}: {value}",
+  "@filterChipLabel": {
+    "description": "S-8 filter chip: the filter name and its current value",
     "placeholders": {
-      "from": { "type": "String" },
-      "to": { "type": "String" }
+      "label": { "type": "String" },
+      "value": { "type": "String" }
     }
   },
-  "repeatedPlaces": "מקומות חוזרים:",
-  "repeatedPlaceLine": "{place} · {type} · {count, plural, =1{פעם אחת} =2{פעמיים} other{{count} פעמים}}",
-  "@repeatedPlaceLine": {
-    "placeholders": {
-      "place": { "type": "String" },
-      "type": { "type": "String" },
-      "count": { "type": "int" }
-    }
+  "filterAll": "הכול",
+  "severityAtLeast": "{level} ומעלה",
+  "@severityAtLeast": {
+    "placeholders": { "level": { "type": "int" } }
   },
-  "markUrgent": "סמן תקלה כדחופה"
+  "statusOpen": "פתוחות",
+  "noIssuesYet": "אין עדיין תקלות",
+  "noMatchingIssues": "אין תקלות מתאימות",
+  "clearFilter": "נקה סינון",
+  "issuesShown": "{count, plural, =1{תקלה אחת} other{{count} תקלות}}",
+  "@issuesShown": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "urgentBadge": "דחופה",
+  "markUrgentAction": "סמן כדחופה",
+  "cancelUrgentAction": "בטל דחופה",
+  "markedUrgent": "התקלה סומנה כדחופה",
+  "urgentCancelled": "סימון הדחופה בוטל",
+  "urgentFailed": "לא ניתן לעדכן. נסה שוב",
+  "metricUrgent": "דחופות",
+  "metricFixed7Days": "תוקנו ב-7 הימים האחרונים",
+  "metricAvgWaiting": "ימי המתנה בממוצע",
+  "openByTypeTitle": "תקלות פתוחות לפי סוג"
 }
