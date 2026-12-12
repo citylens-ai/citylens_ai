@@ -32,7 +32,7 @@
 
 | מזהה | פיצ'ר | אחראי | תחום אב | דרישות בסיס | תוספת | סטטוס | מסמך |
 |---|---|---|---|---|---|---|---|
-| SF-1 | כניסה, תפקידים ושמירת שפה | אדהם ספדי | תחום 0 · פלטפורמה | FR-1 (דוא"ל וסיסמה), FR-2, FR-3 | – | מתוכנן | [SF-1-login-roles-language.md](A0-platform/SF-1-login-roles-language.md) |
+| SF-1 | כניסה, תפקידים ושמירת שפה | אדהם ספדי | תחום 0 · פלטפורמה | FR-1 (דוא"ל וסיסמה), FR-2, FR-3 | – | מומש | [SF-1-login-roles-language.md](A0-platform/SF-1-login-roles-language.md) |
 | SF-2 | דיווח תושב עם סיווג AI | עלי תלאוי | [תחום 2](A2-smart-resident-report/A2-smart-resident-report.md) | FR-4, FR-5, FR-6, FR-23 (טשטוש פנים; לוחיות רישוי נדחות) | – | מתוכנן | [SF-2-resident-report-ai.md](A2-smart-resident-report/SF-2-resident-report-ai.md) |
 | SF-3 | עדיפות חכמה ומוסברת | עלי תלאוי | [תחום 4](A4-smart-shift/A4-smart-shift.md) | FR-13 (ציון העדיפות) | FR-39, FR-40, FR-41 | מתוכנן | [SF-3-smart-priority.md](A4-smart-shift/SF-3-smart-priority.md) |
 | SF-4 | מסלול היום מנתונים אמיתיים | עלי תלאוי | [תחום 4](A4-smart-shift/A4-smart-shift.md) | FR-12, FR-13 (סדר העצירות) | FR-44 | מתוכנן | [SF-4-daily-route.md](A4-smart-shift/SF-4-daily-route.md) |
