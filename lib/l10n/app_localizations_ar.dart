@@ -25,9 +25,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginTagline => 'عين ذكية لصيانة البلدة';
 
   @override
-  String get demoBadge => 'تجريبي';
-
-  @override
   String get aiSuggestion => 'اقتراح الذكاء الاصطناعي';
 
   @override
@@ -55,13 +52,80 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createAccount => 'ليس لديك حساب؟ إنشاء حساب';
 
   @override
+  String get emailRequired => 'أدخل البريد الإلكتروني';
+
+  @override
+  String get emailInvalid => 'عنوان البريد الإلكتروني غير صالح';
+
+  @override
+  String get passwordRequired => 'أدخل كلمة المرور';
+
+  @override
+  String passwordTooShort(int min) {
+    return 'يجب أن تحتوي كلمة المرور على $min أحرف على الأقل';
+  }
+
+  @override
+  String passwordHelper(int min) {
+    return '$min أحرف على الأقل';
+  }
+
+  @override
+  String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get authErrorInvalidCredentials =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+
+  @override
+  String get authErrorEmailInUse => 'يوجد حساب بهذا البريد الإلكتروني بالفعل';
+
+  @override
+  String get authErrorWeakPassword => 'كلمة المرور ضعيفة جدًا';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'محاولات كثيرة جدًا. حاول مرة أخرى بعد بضع دقائق';
+
+  @override
+  String get authErrorNetwork =>
+      'لا يوجد اتصال بالإنترنت. تحقق من الاتصال وحاول مرة أخرى';
+
+  @override
+  String get authErrorUnknown => 'حدث خطأ ما. حاول مرة أخرى';
+
+  @override
+  String get signUpTitle => 'إنشاء حساب';
+
+  @override
+  String get signUpIntro =>
+      'يُفتح الحساب الجديد كساكن. يحصل الطاقم والمديرون على الصلاحية من المجلس.';
+
+  @override
+  String get confirmPasswordLabel => 'تأكيد كلمة المرور:';
+
+  @override
+  String get signUpButton => 'إنشاء الحساب';
+
+  @override
+  String get resetPasswordTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get resetPasswordBody =>
+      'سنرسل رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.';
+
+  @override
+  String get sendResetLink => 'أرسل الرابط';
+
+  @override
+  String get resetLinkSent =>
+      'إذا كان هناك حساب بهذا البريد الإلكتروني، فقد أرسلنا إليه رابط إعادة التعيين';
+
+  @override
   String get login => 'دخول';
 
   @override
   String get loginHomeHint => 'الشاشة الرئيسية تُحدَّد حسب دور الحساب';
-
-  @override
-  String get demoEnterAs => 'الدخول بصفة';
 
   @override
   String get roleResident => 'ساكن';

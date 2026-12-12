@@ -38,8 +38,16 @@ Issues marked urgent by the manager always come first.
 | Resident (default for every new account) | S-6 New report, S-7 My reports |
 | Crew | S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
 | Manager (can also do everything crew can) | S-8 Dashboard, S-5 Task details |
-S-1 is login and language choice. Role comes from the account, never from user choice.
+S-1 is login and language choice; S-9 is sign-up. Role comes from the account, never from user choice.
 Login is email + password (phone SMS needs a paid plan) - see "Team decisions" below.
+Login is implemented (Sprint 01): Firebase project `citylens-338cc`, role in Firestore
+`users/{uid}.role`, AuthGate at "/" picks the home screen, rules in `firestore.rules`.
+Crew/manager roles are set only in the Firebase console. Tests use test/fake_auth_repository.dart.
+
+## Sprint 01 (due 15.12.2026)
+Each student must spec AND fully implement at least 3 new features (6 total), one PRD per
+feature in `docs/features/` with the responsible student's name, and commit from their own
+GitHub account. Mock screens do not count. The repo must be Public with a README.
 
 ## Team decisions (recorded in PRD v1.2, 8.12.2026)
 These decisions changed PRD v1.1 and are now part of `docs/PRD.md` v1.2.

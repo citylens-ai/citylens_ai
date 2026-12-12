@@ -1,6 +1,8 @@
 /// Route names for all screens. Use these constants instead of raw strings.
 class AppRoutes {
+  /// The first route. AuthGate shows S-1 Login or the role's home screen.
   static const String login = '/'; // S-1
+  static const String signUp = '/sign-up'; // S-1 sign-up
   static const String dailyRoute = '/daily-route'; // S-2
   static const String driveMode = '/drive-mode'; // S-3
   static const String detectionsReview = '/detections-review'; // S-4

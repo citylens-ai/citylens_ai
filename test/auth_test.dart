@@ -1,0 +1,149 @@
+// Tests for the email + password login feature (FR-1, FR-3).
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:citylens_ai/auth/auth_repository.dart';
+import 'package:citylens_ai/auth/auth_validators.dart';
+import 'package:citylens_ai/locale_controller.dart';
+import 'package:citylens_ai/models/user_role.dart';
+
+import 'widget_test.dart' show logIn, startApp, tapText;
+
+void main() {
+  setUp(() => setAppLanguage('he'));
+
+  group('validators', () {
+    test('email', () {
+      expect(validateEmail(''), EmailError.empty);
+      expect(validateEmail('   '), EmailError.empty);
+      expect(validateEmail('name'), EmailError.invalid);
+      expect(validateEmail('name@mail'), EmailError.invalid);
+      expect(validateEmail('na me@mail.com'), EmailError.invalid);
+      expect(validateEmail(' Name@Mail.com '), isNull);
+    });
+
+    test('email is trimmed and lowercased', () {
+      expect(normalizeEmail('  Name@Mail.COM '), 'name@mail.com');
+    });
+
+    test('password', () {
+      expect(validatePassword(''), PasswordError.empty);
+      expect(validatePassword('12345'), PasswordError.tooShort);
+      expect(validatePassword('123456'), isNull);
+      // On login only "not empty" is checked.
+      expect(validatePassword('123', checkLength: false), isNull);
+    });
+  });
+
+  test('role from Firestore: unknown or missing -> resident', () {
+    expect(UserRole.fromName('crew'), UserRole.crew);
+    expect(UserRole.fromName('manager'), UserRole.manager);
+    expect(UserRole.fromName('admin'), UserRole.resident);
+    expect(UserRole.fromName(null), UserRole.resident);
+  });
+
+  group('S-1 login', () {
+    testWidgets('empty form shows field errors', (tester) async {
+      await startApp(tester);
+      await tapText(tester, 'כניסה');
+      expect(find.text('יש להזין דוא"ל'), findsOneWidget);
+      expect(find.text('יש להזין סיסמה'), findsOneWidget);
+    });
+
+    testWidgets('wrong password shows an error and stays on S-1', (
+      tester,
+    ) async {
+      await startApp(tester);
+      await logIn(tester, 'resident@test.com', password: 'wrong-pass');
+      expect(find.text('דוא"ל או סיסמה שגויים'), findsOneWidget);
+      expect(find.text('שכחתי סיסמה'), findsOneWidget);
+    });
+
+    testWidgets('no network shows a network error', (tester) async {
+      final auth = await startApp(tester);
+      auth.failNextWith = AuthFailure.network;
+      await logIn(tester, 'resident@test.com');
+      expect(
+        find.text('אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('each role opens its own home screen', (tester) async {
+      await startApp(tester);
+      await logIn(tester, 'crew@test.com');
+      expect(find.text('מסלול היום'), findsWidgets); // S-2
+    });
+
+    testWidgets('logout returns to S-1 and Back cannot return', (tester) async {
+      await startApp(tester);
+      await logIn(tester, 'manager@test.com');
+      expect(find.text('לוח בקרה'), findsOneWidget); // S-8
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'התנתקות');
+      expect(find.text('שכחתי סיסמה'), findsOneWidget);
+      expect(find.byType(BackButton), findsNothing);
+    });
+  });
+
+  group('sign-up', () {
+    Future<void> openSignUp(WidgetTester tester) =>
+        tapText(tester, 'אין לך חשבון? הרשמה');
+
+    Future<void> fill(
+      WidgetTester tester,
+      String email,
+      String password,
+      String confirm,
+    ) async {
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), email);
+      await tester.enterText(fields.at(1), password);
+      await tester.enterText(fields.at(2), confirm);
+      await tapText(tester, 'יצירת חשבון');
+    }
+
+    testWidgets('new account is a resident and opens S-6', (tester) async {
+      final auth = await startApp(tester);
+      await openSignUp(tester);
+      await fill(tester, 'New@Mail.com', 'abc123', 'abc123');
+      expect(auth.roleOf('new@mail.com'), UserRole.resident);
+      expect(find.text('שלח דיווח'), findsOneWidget); // S-6 New report
+      // The sign-up screen is gone: no Back arrow to it.
+      expect(find.byType(BackButton), findsNothing);
+    });
+
+    testWidgets('short password and mismatch are caught', (tester) async {
+      await startApp(tester);
+      await openSignUp(tester);
+      await fill(tester, 'a@b.com', '123', '456');
+      expect(find.text('הסיסמה צריכה להכיל לפחות 6 תווים'), findsOneWidget);
+      expect(find.text('הסיסמאות אינן תואמות'), findsOneWidget);
+    });
+
+    testWidgets('existing email shows an error', (tester) async {
+      await startApp(tester);
+      await openSignUp(tester);
+      await fill(tester, 'crew@test.com', 'abc123', 'abc123');
+      expect(find.text('כבר קיים חשבון עם הדוא"ל הזה'), findsOneWidget);
+    });
+  });
+
+  testWidgets('forgot password sends a reset link', (tester) async {
+    final auth = await startApp(tester);
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'resident@test.com',
+    );
+    await tapText(tester, 'שכחתי סיסמה');
+    expect(find.text('איפוס סיסמה'), findsOneWidget);
+    await tapText(tester, 'שלח קישור');
+    expect(auth.resetRequests, ['resident@test.com']);
+    expect(
+      find.text('אם קיים חשבון עם הדוא"ל הזה, נשלח אליו קישור לאיפוס'),
+      findsOneWidget,
+    );
+  });
+}

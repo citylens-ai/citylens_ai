@@ -1,35 +1,27 @@
-import 'package:flutter/services.dart';
+﻿import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/mock_data.dart';
+import '../auth/auth_controller.dart';
+import '../auth/auth_repository.dart';
+import '../auth/auth_validators.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
-import '../models/user_role.dart';
 import '../routes.dart';
 import '../theme.dart';
 import '../widgets/app_logo.dart';
+import '../widgets/auth_fields.dart';
 import '../widgets/demo_snack_bar.dart';
 import '../widgets/language_menu_button.dart';
+import '../widgets/reset_password_dialog.dart';
 
 /// S-1: login with email + password (FR-1), and language choice (top corner).
 /// Top: brand gradient with the logo. Bottom: a white rounded sheet
 /// with the form.
+///
+/// This screen does not navigate after a successful login: [AuthGate]
+/// sees the new user and shows the home screen of the account's role.
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
-
-  /// Home screen of each role.
-  static String _homeRouteFor(UserRole role) => switch (role) {
-    UserRole.resident => AppRoutes.newReport,
-    UserRole.crew => AppRoutes.dailyRoute,
-    UserRole.manager => AppRoutes.dashboard,
-  };
-
-  /// Opens the role's home screen. pushReplacementNamed removes the login
-  /// screen from the stack, so Back does not return here.
-  void _enterAs(BuildContext context, UserRole role) {
-    demoRole = role;
-    Navigator.pushReplacementNamed(context, _homeRouteFor(role));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,12 +43,9 @@ class LoginScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: context.appColors.brandGradient,
                   ),
-                  child: Column(
+                  child: const Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const _BrandHeader(),
-                      _LoginForm(onEnter: (role) => _enterAs(context, role)),
-                    ],
+                    children: [_BrandHeader(), _LoginForm()],
                   ),
                 ),
               ],
@@ -147,26 +136,61 @@ class _BrandHeader extends StatelessWidget {
   }
 }
 
-/// The white sheet with the email / password fields and the demo buttons.
-///
-/// Stateful because it remembers whether the password is shown or hidden.
+/// The white sheet with the email / password form.
 class _LoginForm extends StatefulWidget {
-  const _LoginForm({required this.onEnter});
-
-  final ValueChanged<UserRole> onEnter;
+  const _LoginForm();
 
   @override
   State<_LoginForm> createState() => _LoginFormState();
 }
 
 class _LoginFormState extends State<_LoginForm> {
-  bool _passwordHidden = true;
+  // A GlobalKey gives access to the Form's state, to call validate().
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+
+  bool _busy = false;
+  AuthFailure? _failure;
+
+  @override
+  void dispose() {
+    // Controllers hold resources; free them when the widget goes away.
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    setState(() => _failure = null);
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _busy = true);
+    try {
+      await AuthScope.read(context)
+          .signIn(email: _email.text, password: _password.text);
+      // Success: AuthGate replaces this screen with the role's home screen.
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _failure = e.failure);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _forgotPassword() async {
+    final l10n = AppLocalizations.of(context);
+    final sent = await showResetPasswordDialog(
+      context,
+      initialEmail: _email.text,
+    );
+    if (sent && mounted) showDemoSnackBar(context, l10n.resetLinkSent);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
 
     return Container(
       // Bottom: keep the last buttons above the system navigation bar.
@@ -180,164 +204,58 @@ class _LoginFormState extends State<_LoginForm> {
         color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l10n.emailLabel, style: textTheme.titleMedium),
-          const SizedBox(height: 8),
-          TextField(
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
-            autocorrect: false,
-            textInputAction: TextInputAction.next,
-            // Email addresses are always written left-to-right.
-            textDirection: TextDirection.ltr,
-            decoration: InputDecoration(
-              hintText: l10n.emailHint,
-              prefixIcon: const Icon(Icons.email_outlined),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.passwordLabel, style: textTheme.titleMedium),
-          const SizedBox(height: 8),
-          TextField(
-            obscureText: _passwordHidden,
-            autofillHints: const [AutofillHints.password],
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.done,
-            textDirection: TextDirection.ltr,
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                tooltip: _passwordHidden
-                    ? l10n.showPassword
-                    : l10n.hidePassword,
-                icon: Icon(
-                  _passwordHidden
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                ),
-                // setState rebuilds the form with the new value.
-                onPressed: () =>
-                    setState(() => _passwordHidden = !_passwordHidden),
+      // AutofillGroup lets the password manager fill both fields together.
+      child: AutofillGroup(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FieldTitle(l10n.emailLabel),
+              EmailField(controller: _email),
+              const SizedBox(height: 16),
+              FieldTitle(l10n.passwordLabel),
+              PasswordField(
+                controller: _password,
+                // On login only "not empty": the length rule is for sign-up.
+                validator: (value) => validatePassword(
+                  value ?? '',
+                  checkLength: false,
+                )?.message(l10n),
+                onSubmitted: _submit,
               ),
-            ),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: () => showDemoSnackBar(context, l10n.demoNoBackend),
-              child: Text(l10n.forgotPassword),
-            ),
-          ),
-          const SizedBox(height: 4),
-          // No real auth yet: every new account is a resident (PRD).
-          ElevatedButton(
-            onPressed: () => widget.onEnter(UserRole.resident),
-            child: Text(l10n.login),
-          ),
-          const SizedBox(height: 4),
-          TextButton(
-            onPressed: () => showDemoSnackBar(context, l10n.demoNoBackend),
-            child: Text(l10n.createAccount, textAlign: TextAlign.center),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.loginHomeHint,
-            textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 24),
-          // TEMPORARY (prototype only): enter as any role without login.
-          // TODO: Remove this section when real login is ready (M2).
-          // The role must come from the account, never from user choice.
-          _DemoRoleButtons(onRoleSelected: widget.onEnter),
-        ],
-      ),
-    );
-  }
-}
-
-/// TEMPORARY: "Demo: enter as" Resident / Crew / Manager,
-/// in an amber-framed card with a "Demo" tag so nobody mistakes it for login.
-class _DemoRoleButtons extends StatelessWidget {
-  const _DemoRoleButtons({required this.onRoleSelected});
-
-  final ValueChanged<UserRole> onRoleSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
-    return Card(
-      color: appColors.aiBadge,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: appColors.amber, width: 1.5),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 2,
-                  ),
-                  decoration: ShapeDecoration(
-                    color: appColors.navy,
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Text(
-                    l10n.demoBadge,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: appColors.onNavy,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: _busy ? null : _forgotPassword,
+                  child: Text(l10n.forgotPassword),
                 ),
-                Text(
-                  l10n.demoEnterAs,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: appColors.onAiBadge,
-                  ),
+              ),
+              if (_failure != null) ...[
+                AuthErrorBanner(_failure!.message(l10n)),
+                const SizedBox(height: 12),
+              ],
+              ElevatedButton(
+                onPressed: _busy ? null : _submit,
+                child: _busy ? const ButtonSpinner() : Text(l10n.login),
+              ),
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => Navigator.pushNamed(context, AppRoutes.signUp),
+                child: Text(l10n.createAccount, textAlign: TextAlign.center),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.loginHomeHint,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                for (final role in UserRole.values)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: theme.colorScheme.surface,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                        ),
-                        onPressed: () => onRoleSelected(role),
-                        child: Text(
-                          role.label(l10n),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

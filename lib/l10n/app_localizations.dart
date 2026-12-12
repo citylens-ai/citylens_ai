@@ -127,12 +127,6 @@ abstract class AppLocalizations {
   /// **'עין חכמה לתחזוקת היישוב'**
   String get loginTagline;
 
-  /// Tag on the temporary demo role buttons on S-1.
-  ///
-  /// In he, this message translates to:
-  /// **'הדגמה'**
-  String get demoBadge;
-
   /// No description provided for @aiSuggestion.
   ///
   /// In he, this message translates to:
@@ -187,6 +181,126 @@ abstract class AppLocalizations {
   /// **'אין לך חשבון? הרשמה'**
   String get createAccount;
 
+  /// No description provided for @emailRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין דוא\"ל'**
+  String get emailRequired;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In he, this message translates to:
+  /// **'כתובת הדוא\"ל אינה תקינה'**
+  String get emailInvalid;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין סיסמה'**
+  String get passwordRequired;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה צריכה להכיל לפחות {min} תווים'**
+  String passwordTooShort(int min);
+
+  /// No description provided for @passwordHelper.
+  ///
+  /// In he, this message translates to:
+  /// **'לפחות {min} תווים'**
+  String passwordHelper(int min);
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמאות אינן תואמות'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @authErrorInvalidCredentials.
+  ///
+  /// In he, this message translates to:
+  /// **'דוא\"ל או סיסמה שגויים'**
+  String get authErrorInvalidCredentials;
+
+  /// No description provided for @authErrorEmailInUse.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר קיים חשבון עם הדוא\"ל הזה'**
+  String get authErrorEmailInUse;
+
+  /// No description provided for @authErrorWeakPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה חלשה מדי'**
+  String get authErrorWeakPassword;
+
+  /// No description provided for @authErrorTooManyRequests.
+  ///
+  /// In he, this message translates to:
+  /// **'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות'**
+  String get authErrorTooManyRequests;
+
+  /// No description provided for @authErrorNetwork.
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב'**
+  String get authErrorNetwork;
+
+  /// No description provided for @authErrorUnknown.
+  ///
+  /// In he, this message translates to:
+  /// **'משהו השתבש. נסו שוב'**
+  String get authErrorUnknown;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הרשמה'**
+  String get signUpTitle;
+
+  /// No description provided for @signUpIntro.
+  ///
+  /// In he, this message translates to:
+  /// **'חשבון חדש נפתח כתושב. אנשי צוות ומנהלים מקבלים הרשאה מהמועצה.'**
+  String get signUpIntro;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'אימות סיסמה:'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @signUpButton.
+  ///
+  /// In he, this message translates to:
+  /// **'יצירת חשבון'**
+  String get signUpButton;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'איפוס סיסמה'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordBody.
+  ///
+  /// In he, this message translates to:
+  /// **'נשלח קישור לאיפוס הסיסמה לכתובת הדוא\"ל שלך.'**
+  String get resetPasswordBody;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In he, this message translates to:
+  /// **'שלח קישור'**
+  String get sendResetLink;
+
+  /// No description provided for @resetLinkSent.
+  ///
+  /// In he, this message translates to:
+  /// **'אם קיים חשבון עם הדוא\"ל הזה, נשלח אליו קישור לאיפוס'**
+  String get resetLinkSent;
+
   /// No description provided for @login.
   ///
   /// In he, this message translates to:
@@ -198,12 +312,6 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מסך הבית נקבע לפי תפקיד החשבון'**
   String get loginHomeHint;
-
-  /// No description provided for @demoEnterAs.
-  ///
-  /// In he, this message translates to:
-  /// **'כניסה בתור'**
-  String get demoEnterAs;
 
   /// No description provided for @roleResident.
   ///

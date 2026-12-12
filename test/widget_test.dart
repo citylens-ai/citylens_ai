@@ -7,16 +7,38 @@ import 'package:citylens_ai/models/report.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
 import 'package:citylens_ai/widgets/task_card.dart';
 
+import 'fake_auth_repository.dart';
+
 /// Starts the app on a phone-size screen with text scaled to [textScale].
-Future<void> startApp(WidgetTester tester, {double textScale = 1.0}) async {
+/// Returns the fake login backend, so a test can inspect it.
+Future<FakeAuthRepository> startApp(
+  WidgetTester tester, {
+  double textScale = 1.0,
+}) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-  await tester.pumpWidget(const CityLensApp());
+  final auth = FakeAuthRepository();
+  await tester.pumpWidget(CityLensApp(authRepository: auth));
   await tester.pumpAndSettle();
+  return auth;
+}
+
+/// Fills the S-1 form and taps the login button labelled [loginLabel].
+/// The test accounts are `resident@test.com`, `crew@test.com` and
+/// `manager@test.com` (see FakeAuthRepository).
+Future<void> logIn(
+  WidgetTester tester,
+  String email, {
+  String password = FakeAuthRepository.testPassword,
+  String loginLabel = 'כניסה',
+}) async {
+  await tester.enterText(find.byType(TextFormField).at(0), email);
+  await tester.enterText(find.byType(TextFormField).at(1), password);
+  await tapText(tester, loginLabel);
 }
 
 Future<void> tapText(WidgetTester tester, String text) async {
@@ -51,7 +73,7 @@ Future<void> goBack(WidgetTester tester) async {
 /// Visits every screen. Any layout overflow fails the test.
 Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
   // Crew: S-2 -> S-5 -> back -> S-3 -> S-4 -> S-2
-  await tapText(tester, t['crew']!);
+  await logIn(tester, 'crew@test.com', loginLabel: t['login']!);
   expect(find.text(t['dailyRoute']!), findsWidgets);
   await tester.tap(find.byType(TaskCard).first);
   await tester.pumpAndSettle();
@@ -74,7 +96,7 @@ Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
   await tapText(tester, t['logout']!);
 
   // Resident: S-6 -> S-7
-  await tapText(tester, t['resident']!);
+  await logIn(tester, 'resident@test.com', loginLabel: t['login']!);
   await tapText(tester, t['sendReport']!);
   expect(find.text(t['myReports']!), findsWidgets);
   await tapText(tester, t['newReport']!); // "+ New report" returns to S-6
@@ -86,11 +108,17 @@ Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
   await tester.tap(find.byIcon(Icons.menu));
   await tester.pumpAndSettle();
   await tapText(tester, t['logout']!);
-  await tapText(tester, t['manager']!);
+  await logIn(tester, 'manager@test.com', loginLabel: t['login']!);
   expect(find.text(t['dashboard']!), findsOneWidget);
+
+  // The drawer shows the role that came from the account.
+  await tester.tap(find.byIcon(Icons.menu));
+  await tester.pumpAndSettle();
+  expect(find.text(t['manager']!), findsOneWidget);
 }
 
 const hebrew = {
+  'login': 'כניסה',
   'crew': 'צוות',
   'resident': 'תושב',
   'manager': 'מנהל',
@@ -110,6 +138,7 @@ const hebrew = {
 };
 
 const arabic = {
+  'login': 'دخول',
   'crew': 'طاقم',
   'resident': 'ساكن',
   'manager': 'مدير',
@@ -129,6 +158,7 @@ const arabic = {
 };
 
 const english = {
+  'login': 'Log in',
   'crew': 'Crew',
   'resident': 'Resident',
   'manager': 'Manager',
@@ -150,7 +180,7 @@ const english = {
 /// Logs in as resident (Hebrew) and opens S-7 My reports.
 Future<void> openMyReports(WidgetTester tester) async {
   await startApp(tester);
-  await tapText(tester, 'תושב');
+  await logIn(tester, 'resident@test.com');
   await tapText(tester, 'הדיווחים שלי');
 }
 
@@ -265,7 +295,7 @@ void main() {
 
   testWidgets('End drive asks first: Cancel stays on S-3', (tester) async {
     await startApp(tester);
-    await tapText(tester, 'צוות');
+    await logIn(tester, 'crew@test.com');
     await tapText(tester, 'התחל נסיעה');
 
     await tapText(tester, 'סיום נסיעה');

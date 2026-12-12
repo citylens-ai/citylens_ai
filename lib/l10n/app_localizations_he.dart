@@ -25,9 +25,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get loginTagline => 'עין חכמה לתחזוקת היישוב';
 
   @override
-  String get demoBadge => 'הדגמה';
-
-  @override
   String get aiSuggestion => 'הצעת AI';
 
   @override
@@ -55,13 +52,78 @@ class AppLocalizationsHe extends AppLocalizations {
   String get createAccount => 'אין לך חשבון? הרשמה';
 
   @override
+  String get emailRequired => 'יש להזין דוא\"ל';
+
+  @override
+  String get emailInvalid => 'כתובת הדוא\"ל אינה תקינה';
+
+  @override
+  String get passwordRequired => 'יש להזין סיסמה';
+
+  @override
+  String passwordTooShort(int min) {
+    return 'הסיסמה צריכה להכיל לפחות $min תווים';
+  }
+
+  @override
+  String passwordHelper(int min) {
+    return 'לפחות $min תווים';
+  }
+
+  @override
+  String get passwordsDoNotMatch => 'הסיסמאות אינן תואמות';
+
+  @override
+  String get authErrorInvalidCredentials => 'דוא\"ל או סיסמה שגויים';
+
+  @override
+  String get authErrorEmailInUse => 'כבר קיים חשבון עם הדוא\"ל הזה';
+
+  @override
+  String get authErrorWeakPassword => 'הסיסמה חלשה מדי';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות';
+
+  @override
+  String get authErrorNetwork => 'אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב';
+
+  @override
+  String get authErrorUnknown => 'משהו השתבש. נסו שוב';
+
+  @override
+  String get signUpTitle => 'הרשמה';
+
+  @override
+  String get signUpIntro =>
+      'חשבון חדש נפתח כתושב. אנשי צוות ומנהלים מקבלים הרשאה מהמועצה.';
+
+  @override
+  String get confirmPasswordLabel => 'אימות סיסמה:';
+
+  @override
+  String get signUpButton => 'יצירת חשבון';
+
+  @override
+  String get resetPasswordTitle => 'איפוס סיסמה';
+
+  @override
+  String get resetPasswordBody =>
+      'נשלח קישור לאיפוס הסיסמה לכתובת הדוא\"ל שלך.';
+
+  @override
+  String get sendResetLink => 'שלח קישור';
+
+  @override
+  String get resetLinkSent =>
+      'אם קיים חשבון עם הדוא\"ל הזה, נשלח אליו קישור לאיפוס';
+
+  @override
   String get login => 'כניסה';
 
   @override
   String get loginHomeHint => 'מסך הבית נקבע לפי תפקיד החשבון';
-
-  @override
-  String get demoEnterAs => 'כניסה בתור';
 
   @override
   String get roleResident => 'תושב';

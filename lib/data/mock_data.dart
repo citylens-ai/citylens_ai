@@ -4,11 +4,6 @@
 import '../models/detection.dart';
 import '../models/issue.dart';
 import '../models/report.dart';
-import '../models/user_role.dart';
-
-/// Role chosen with the temporary "Demo: enter as" buttons on S-1.
-/// TODO: Remove when real login exists. The role must come from the account.
-UserRole demoRole = UserRole.resident;
 
 /// Today's route for the crew (S-2), already in stop order.
 const List<Issue> mockRouteIssues = [

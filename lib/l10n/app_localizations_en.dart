@@ -25,9 +25,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginTagline => 'A smart eye for village maintenance';
 
   @override
-  String get demoBadge => 'Demo';
-
-  @override
   String get aiSuggestion => 'AI suggestion';
 
   @override
@@ -55,13 +52,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccount => 'No account? Sign up';
 
   @override
+  String get emailRequired => 'Enter your email';
+
+  @override
+  String get emailInvalid => 'This email address is not valid';
+
+  @override
+  String get passwordRequired => 'Enter your password';
+
+  @override
+  String passwordTooShort(int min) {
+    return 'The password needs at least $min characters';
+  }
+
+  @override
+  String passwordHelper(int min) {
+    return 'At least $min characters';
+  }
+
+  @override
+  String get passwordsDoNotMatch => 'The passwords do not match';
+
+  @override
+  String get authErrorInvalidCredentials => 'Wrong email or password';
+
+  @override
+  String get authErrorEmailInUse => 'An account with this email already exists';
+
+  @override
+  String get authErrorWeakPassword => 'This password is too weak';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'Too many attempts. Try again in a few minutes';
+
+  @override
+  String get authErrorNetwork =>
+      'No internet connection. Check it and try again';
+
+  @override
+  String get authErrorUnknown => 'Something went wrong. Try again';
+
+  @override
+  String get signUpTitle => 'Sign up';
+
+  @override
+  String get signUpIntro =>
+      'New accounts start as residents. Crew and managers get access from the council.';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm password:';
+
+  @override
+  String get signUpButton => 'Create account';
+
+  @override
+  String get resetPasswordTitle => 'Reset password';
+
+  @override
+  String get resetPasswordBody =>
+      'We will send a password reset link to your email.';
+
+  @override
+  String get sendResetLink => 'Send link';
+
+  @override
+  String get resetLinkSent =>
+      'If an account uses this email, a reset link is on its way';
+
+  @override
   String get login => 'Log in';
 
   @override
   String get loginHomeHint => 'The home screen depends on the account role';
-
-  @override
-  String get demoEnterAs => 'Enter as';
 
   @override
   String get roleResident => 'Resident';

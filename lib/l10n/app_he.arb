@@ -16,10 +16,6 @@
     "description": "Screen-reader label of the app logo."
   },
   "loginTagline": "עין חכמה לתחזוקת היישוב",
-  "demoBadge": "הדגמה",
-  "@demoBadge": {
-    "description": "Tag on the temporary demo role buttons on S-1."
-  },
   "aiSuggestion": "הצעת AI",
   "aiDetection": "זיהוי AI",
   "emailLabel": "דוא\"ל:",
@@ -29,9 +25,34 @@
   "hidePassword": "הסתר סיסמה",
   "forgotPassword": "שכחתי סיסמה",
   "createAccount": "אין לך חשבון? הרשמה",
+  "emailRequired": "יש להזין דוא\"ל",
+  "emailInvalid": "כתובת הדוא\"ל אינה תקינה",
+  "passwordRequired": "יש להזין סיסמה",
+  "passwordTooShort": "הסיסמה צריכה להכיל לפחות {min} תווים",
+  "@passwordTooShort": {
+    "placeholders": { "min": { "type": "int" } }
+  },
+  "passwordHelper": "לפחות {min} תווים",
+  "@passwordHelper": {
+    "placeholders": { "min": { "type": "int" } }
+  },
+  "passwordsDoNotMatch": "הסיסמאות אינן תואמות",
+  "authErrorInvalidCredentials": "דוא\"ל או סיסמה שגויים",
+  "authErrorEmailInUse": "כבר קיים חשבון עם הדוא\"ל הזה",
+  "authErrorWeakPassword": "הסיסמה חלשה מדי",
+  "authErrorTooManyRequests": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות",
+  "authErrorNetwork": "אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב",
+  "authErrorUnknown": "משהו השתבש. נסו שוב",
+  "signUpTitle": "הרשמה",
+  "signUpIntro": "חשבון חדש נפתח כתושב. אנשי צוות ומנהלים מקבלים הרשאה מהמועצה.",
+  "confirmPasswordLabel": "אימות סיסמה:",
+  "signUpButton": "יצירת חשבון",
+  "resetPasswordTitle": "איפוס סיסמה",
+  "resetPasswordBody": "נשלח קישור לאיפוס הסיסמה לכתובת הדוא\"ל שלך.",
+  "sendResetLink": "שלח קישור",
+  "resetLinkSent": "אם קיים חשבון עם הדוא\"ל הזה, נשלח אליו קישור לאיפוס",
   "login": "כניסה",
   "loginHomeHint": "מסך הבית נקבע לפי תפקיד החשבון",
-  "demoEnterAs": "כניסה בתור",
   "roleResident": "תושב",
   "roleCrew": "צוות",
   "roleManager": "מנהל",
