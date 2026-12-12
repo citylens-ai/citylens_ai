@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Cloud Firestore security rules for CityLens AI (PRD NFR-5).
+// There is no server code (free Spark plan), so these rules are the only
+// place where permissions are enforced. Anything not allowed here is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // users/{uid}: one document per account (FR-1, FR-3).
+    // Fields: email, role ("resident" | "crew" | "manager"), createdAt.
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      // A user reads only their own document (role for navigation).
+      allow read: if isOwner();
+
+      // The app creates the document once, at sign-up, and only with the
+      // role "resident". Nobody can give themselves a higher role.
+      allow create: if isOwner()
+        && request.resource.data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && request.resource.data.role == 'resident'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+
+      // The role is changed only in the Firebase console (crew / manager),
+      // which bypasses these rules. The app never edits or deletes it.
+      allow update, delete: if false;
+    }
+  }
+}

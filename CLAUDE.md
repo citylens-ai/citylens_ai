@@ -44,8 +44,13 @@ and the route still works (NFR-21).
 | Resident (default for every new account) | S-6 New report, S-7 My reports, S-9 Village map (PRD 1.3, FR-33) |
 | Crew | S-10 Shift start (PRD 1.4, FR-44), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
 | Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details |
-S-1 is login and language choice. Role comes from the account, never from user choice.
+S-1 is login and language choice; S-11 is sign-up (PRD 1.4; was S-9 in the login branch).
+Role comes from the account, never from user choice.
 Login: email + password (decided 11.12.2026); Google Sign-In later.
+Login is implemented on Firebase Auth (Sprint 01, SF-1): email + password, self sign-up as resident,
+password reset by email. Firebase project `citylens-338cc`, app ID `com.citylensai.app` (Android and iOS),
+role in Firestore `users/{uid}.role`, AuthGate at "/" picks the home screen, rules in `firestore.rules`.
+Crew/manager roles are set only in the Firebase console. Tests use test/fake_auth_repository.dart.
 
 ## Team decisions 11.12.2026 (PRD 1.4, unreleased - listed under "שינויים שטרם פורסמו")
 - Product direction: the manager and the crew are the center ("עיניים, מוח וידיים"):
@@ -62,6 +67,12 @@ Login: email + password (decided 11.12.2026); Google Sign-In later.
   (owners of SF-1 and SF-4 swapped on 12.12.2026; PRD section 15; SF docs live in their parent
   area folder). Adham writes and commits SF-1 (A0-platform/SF-1-login-roles-language.md),
   SF-5 (A4-smart-shift/SF-5-task-close-ghost.md) and SF-6 (A5-ops-room/SF-6-ops-room.md) himself.
+
+## Sprint 01 (due 15.12.2026)
+Each student must spec AND fully implement at least 3 new features (6 total), one feature PRD per
+SF in its parent area folder under `docs/product/` with the responsible student's name, and commit
+from their own GitHub account. Mock screens do not count. The repo needs a README; it is private
+now and becomes public before the Sprint 01 submission.
 
 ## Team decisions (recorded in PRD v1.2, 8.12.2026)
 These decisions changed PRD v1.1 and are now part of `docs/PRD.md` v1.2.
@@ -81,8 +92,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   arrow and the system back gesture all open a confirm dialog.
 - NO PAYMENT: the project stays on the free Firebase Spark plan. No billing account.
   Do not add anything that requires Blaze or a Google Cloud billing account:
-  - Phone/SMS auth (needs Blaze) -> a free method: email + password (decided 11.12.2026,
-    PRD 1.4); Google Sign-In later.
+  - Phone/SMS auth (needs Blaze) -> email + password with Firebase Authentication
+    (decided 11.12.2026, PRD 1.4, open question 10, FR-1): self sign-up (new account = resident),
+    password min 6 characters, "Forgot password" sends a reset email; Google Sign-In later.
   - Cloud Storage for Firebase (needs Blaze) -> photos are stored in Cloud Firestore:
     one document per photo in a `photos` collection, as a Bytes field (not Base64),
     blurred, resized to max 1280 px on the long side, JPEG, target <= 300 KB and always
@@ -122,7 +134,7 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 
 ## Tech stack (PRD v1.2, all on the free plan)
 - Flutter / Dart, Android (8.0+) and iOS (15+) from one codebase.
-- Firebase Authentication (free login method, still open), Cloud Firestore (data AND
+- Firebase Authentication (email + password), Cloud Firestore (data AND
   compressed photos), Firebase App Check.
 - AI: Firebase AI Logic with the Gemini Developer API (no API key in the app).
 - Maps: flutter_map + OpenStreetMap (with attribution). Stop order computed on the device.
@@ -172,7 +184,8 @@ Build the end-to-end core flow first (report -> priority -> route -> close), the
 3. Explain new Flutter/Dart concepts briefly when you use them for the first time.
 4. Once a feature works, suggest practical improvements that fit the scope.
 5. Do not delete files without asking.
-6. Git: the project is on a private GitHub repo shared with Adham (and later the lecturer).
+6. Git: the project is on a GitHub repo shared with Adham: private now, public before the
+   Sprint 01 submission (the lecturer gets access).
    Suggest a commit after each feature that works and passes `flutter analyze`.
    Commit messages in English, short and clear. Never commit secrets.
    Do not push or force-push without asking.
