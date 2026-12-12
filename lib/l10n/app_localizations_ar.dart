@@ -34,19 +34,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiDetection => 'اكتشاف الذكاء الاصطناعي';
 
   @override
-  String get phoneLabel => 'رقم الهاتف:';
+  String get emailLabel => 'البريد الإلكتروني:';
 
   @override
-  String get phoneHint => '05X-XXXXXXX';
+  String get emailHint => 'name@example.com';
 
   @override
-  String get sendCode => 'أرسل لي رمزًا';
+  String get passwordLabel => 'كلمة المرور:';
 
   @override
-  String get otpLabel => 'رمز لمرة واحدة:';
+  String get showPassword => 'إظهار كلمة المرور';
 
   @override
-  String get otpHint => '– – – – – –';
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get createAccount => 'ليس لديك حساب؟ إنشاء حساب';
 
   @override
   String get login => 'دخول';

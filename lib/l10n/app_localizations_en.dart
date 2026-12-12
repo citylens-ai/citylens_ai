@@ -34,19 +34,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiDetection => 'AI detection';
 
   @override
-  String get phoneLabel => 'Phone number:';
+  String get emailLabel => 'Email:';
 
   @override
-  String get phoneHint => '05X-XXXXXXX';
+  String get emailHint => 'name@example.com';
 
   @override
-  String get sendCode => 'Send me a code';
+  String get passwordLabel => 'Password:';
 
   @override
-  String get otpLabel => 'One-time code:';
+  String get showPassword => 'Show password';
 
   @override
-  String get otpHint => '– – – – – –';
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get createAccount => 'No account? Sign up';
 
   @override
   String get login => 'Log in';

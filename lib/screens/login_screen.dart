@@ -11,7 +11,7 @@ import '../widgets/app_logo.dart';
 import '../widgets/demo_snack_bar.dart';
 import '../widgets/language_menu_button.dart';
 
-/// S-1: login with phone + one-time code, and language choice (top corner).
+/// S-1: login with email + password (FR-1), and language choice (top corner).
 /// Top: brand gradient with the logo. Bottom: a white rounded sheet
 /// with the form.
 class LoginScreen extends StatelessWidget {
@@ -147,11 +147,20 @@ class _BrandHeader extends StatelessWidget {
   }
 }
 
-/// The white sheet with the phone / code fields and the demo buttons.
-class _LoginForm extends StatelessWidget {
+/// The white sheet with the email / password fields and the demo buttons.
+///
+/// Stateful because it remembers whether the password is shown or hidden.
+class _LoginForm extends StatefulWidget {
   const _LoginForm({required this.onEnter});
 
   final ValueChanged<UserRole> onEnter;
+
+  @override
+  State<_LoginForm> createState() => _LoginFormState();
+}
+
+class _LoginFormState extends State<_LoginForm> {
+  bool _passwordHidden = true;
 
   @override
   Widget build(BuildContext context) {
@@ -174,40 +183,64 @@ class _LoginForm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.phoneLabel, style: textTheme.titleMedium),
+          Text(l10n.emailLabel, style: textTheme.titleMedium),
           const SizedBox(height: 8),
           TextField(
-            keyboardType: TextInputType.phone,
-            // Phone numbers are always written left-to-right.
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            // Email addresses are always written left-to-right.
             textDirection: TextDirection.ltr,
             decoration: InputDecoration(
-              hintText: l10n.phoneHint,
-              prefixIcon: const Icon(Icons.phone_outlined),
+              hintText: l10n.emailHint,
+              prefixIcon: const Icon(Icons.email_outlined),
             ),
           ),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: () => showDemoSnackBar(context, l10n.demoNoBackend),
-            child: Text(l10n.sendCode),
-          ),
-          const SizedBox(height: 24),
-          Text(l10n.otpLabel, style: textTheme.titleMedium),
+          const SizedBox(height: 16),
+          Text(l10n.passwordLabel, style: textTheme.titleMedium),
           const SizedBox(height: 8),
           TextField(
-            keyboardType: TextInputType.number,
+            obscureText: _passwordHidden,
+            autofillHints: const [AutofillHints.password],
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: TextInputAction.done,
             textDirection: TextDirection.ltr,
-            textAlign: TextAlign.center,
-            maxLength: 6,
             decoration: InputDecoration(
-              hintText: l10n.otpHint,
-              counterText: '',
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                tooltip: _passwordHidden
+                    ? l10n.showPassword
+                    : l10n.hidePassword,
+                icon: Icon(
+                  _passwordHidden
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+                // setState rebuilds the form with the new value.
+                onPressed: () =>
+                    setState(() => _passwordHidden = !_passwordHidden),
+              ),
             ),
           ),
-          const SizedBox(height: 12),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: () => showDemoSnackBar(context, l10n.demoNoBackend),
+              child: Text(l10n.forgotPassword),
+            ),
+          ),
+          const SizedBox(height: 4),
           // No real auth yet: every new account is a resident (PRD).
           ElevatedButton(
-            onPressed: () => onEnter(UserRole.resident),
+            onPressed: () => widget.onEnter(UserRole.resident),
             child: Text(l10n.login),
+          ),
+          const SizedBox(height: 4),
+          TextButton(
+            onPressed: () => showDemoSnackBar(context, l10n.demoNoBackend),
+            child: Text(l10n.createAccount, textAlign: TextAlign.center),
           ),
           const SizedBox(height: 12),
           Text(
@@ -221,7 +254,7 @@ class _LoginForm extends StatelessWidget {
           // TEMPORARY (prototype only): enter as any role without login.
           // TODO: Remove this section when real login is ready (M2).
           // The role must come from the account, never from user choice.
-          _DemoRoleButtons(onRoleSelected: onEnter),
+          _DemoRoleButtons(onRoleSelected: widget.onEnter),
         ],
       ),
     );

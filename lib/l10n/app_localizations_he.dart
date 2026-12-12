@@ -34,19 +34,25 @@ class AppLocalizationsHe extends AppLocalizations {
   String get aiDetection => 'זיהוי AI';
 
   @override
-  String get phoneLabel => 'מספר טלפון:';
+  String get emailLabel => 'דוא\"ל:';
 
   @override
-  String get phoneHint => '05X-XXXXXXX';
+  String get emailHint => 'name@example.com';
 
   @override
-  String get sendCode => 'שלח לי קוד';
+  String get passwordLabel => 'סיסמה:';
 
   @override
-  String get otpLabel => 'קוד חד-פעמי:';
+  String get showPassword => 'הצג סיסמה';
 
   @override
-  String get otpHint => '– – – – – –';
+  String get hidePassword => 'הסתר סיסמה';
+
+  @override
+  String get forgotPassword => 'שכחתי סיסמה';
+
+  @override
+  String get createAccount => 'אין לך חשבון? הרשמה';
 
   @override
   String get login => 'כניסה';

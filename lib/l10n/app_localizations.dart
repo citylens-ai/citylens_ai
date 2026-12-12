@@ -145,35 +145,47 @@ abstract class AppLocalizations {
   /// **'זיהוי AI'**
   String get aiDetection;
 
-  /// No description provided for @phoneLabel.
+  /// No description provided for @emailLabel.
   ///
   /// In he, this message translates to:
-  /// **'מספר טלפון:'**
-  String get phoneLabel;
+  /// **'דוא\"ל:'**
+  String get emailLabel;
 
-  /// No description provided for @phoneHint.
+  /// No description provided for @emailHint.
   ///
   /// In he, this message translates to:
-  /// **'05X-XXXXXXX'**
-  String get phoneHint;
+  /// **'name@example.com'**
+  String get emailHint;
 
-  /// No description provided for @sendCode.
+  /// No description provided for @passwordLabel.
   ///
   /// In he, this message translates to:
-  /// **'שלח לי קוד'**
-  String get sendCode;
+  /// **'סיסמה:'**
+  String get passwordLabel;
 
-  /// No description provided for @otpLabel.
+  /// No description provided for @showPassword.
   ///
   /// In he, this message translates to:
-  /// **'קוד חד-פעמי:'**
-  String get otpLabel;
+  /// **'הצג סיסמה'**
+  String get showPassword;
 
-  /// No description provided for @otpHint.
+  /// No description provided for @hidePassword.
   ///
   /// In he, this message translates to:
-  /// **'– – – – – –'**
-  String get otpHint;
+  /// **'הסתר סיסמה'**
+  String get hidePassword;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'שכחתי סיסמה'**
+  String get forgotPassword;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'אין לך חשבון? הרשמה'**
+  String get createAccount;
 
   /// No description provided for @login.
   ///

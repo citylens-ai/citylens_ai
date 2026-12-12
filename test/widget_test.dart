@@ -169,7 +169,7 @@ void main() {
   testWidgets('App starts on the login screen, right-to-left', (tester) async {
     await startApp(tester);
     expect(find.text('CityLens AI'), findsWidgets);
-    expect(find.text('שלח לי קוד'), findsOneWidget);
+    expect(find.text('שכחתי סיסמה'), findsOneWidget);
     final direction = Directionality.of(tester.element(find.text('כניסה')));
     expect(direction, TextDirection.rtl);
   });
@@ -177,8 +177,8 @@ void main() {
   testWidgets('Language menu switches all texts at once', (tester) async {
     await startApp(tester);
     await chooseLanguage(tester, 'العربية');
-    expect(find.text('أرسل لي رمزًا'), findsOneWidget);
-    expect(find.text('שלח לי קוד'), findsNothing);
+    expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
+    expect(find.text('שכחתי סיסמה'), findsNothing);
   });
 
   testWidgets('All screens in Hebrew at 130% text', (tester) async {
@@ -195,7 +195,7 @@ void main() {
   testWidgets('English is left-to-right', (tester) async {
     await startApp(tester);
     await chooseLanguage(tester, 'English');
-    expect(find.text('Send me a code'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
     final direction = Directionality.of(tester.element(find.text('Log in')));
     expect(direction, TextDirection.ltr);
   });
