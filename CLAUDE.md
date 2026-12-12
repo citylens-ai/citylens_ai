@@ -58,10 +58,10 @@ Login: email + password (decided 11.12.2026); Google Sign-In later.
 - Login: email + password (FR-1, open question 10 answered); Google later.
 - Live crew location (FR-42): only during an active shift, only the last point, cleared at shift
   end, never used to evaluate workers (NFR-20).
-- Sprint 01 = milestone M2, due 15.12.2026: SF-1..SF-3 Ali, SF-4..SF-6 Adham
-  (PRD section 15; SF docs live in their parent feature folder). Adham writes and commits
-  SF-4 (A4-smart-shift/SF-4-daily-route.md), SF-5 (A4-smart-shift/SF-5-task-close-ghost.md)
-  and SF-6 (A5-ops-room/SF-6-ops-room.md) himself.
+- Sprint 01 = milestone M2, due 15.12.2026: SF-2, SF-3, SF-4 Ali; SF-1, SF-5, SF-6 Adham
+  (owners of SF-1 and SF-4 swapped on 12.12.2026; PRD section 15; SF docs live in their parent
+  area folder). Adham writes and commits SF-1 (A0-platform/SF-1-login-roles-language.md),
+  SF-5 (A4-smart-shift/SF-5-task-close-ghost.md) and SF-6 (A5-ops-room/SF-6-ops-room.md) himself.
 
 ## Team decisions (recorded in PRD v1.2, 8.12.2026)
 These decisions changed PRD v1.1 and are now part of `docs/PRD.md` v1.2.
