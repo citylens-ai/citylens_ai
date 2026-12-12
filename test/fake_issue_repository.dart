@@ -26,6 +26,9 @@ class FakeIssueRepository implements IssueRepository {
   /// When set, [closeIssue] throws it (for example to test an error message).
   Object? closeError;
 
+  /// When set, [closeIssue] completes only after this future (no network).
+  Future<void>? closeWaitsFor;
+
   /// Adds or replaces an issue, as the server would.
   void put(Issue issue) {
     _issues[issue.id] = issue;
@@ -61,6 +64,9 @@ class FakeIssueRepository implements IssueRepository {
   }) async {
     final error = closeError;
     if (error != null) throw error;
+    // Like Firestore offline: the server answer comes later (or never).
+    final wait = closeWaitsFor;
+    if (wait != null) await wait;
     final issue = _issues[issueId];
     if (issue == null) throw StateError('No issue $issueId');
     final now = DateTime.now();
@@ -72,8 +78,11 @@ class FakeIssueRepository implements IssueRepository {
       takenAt: now,
       jpeg: jpeg,
     );
-    _closures[issueId] =
-        IssueClosure(issueId: issueId, closedBy: closedBy, closedAt: now);
+    _closures[issueId] = IssueClosure(
+      issueId: issueId,
+      closedBy: closedBy,
+      closedAt: now,
+    );
     put(_closed(issue, now));
   }
 

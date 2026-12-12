@@ -294,6 +294,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeTask => 'Close task';
 
   @override
+  String get taskNotFound =>
+      'Task not found. It may have been deleted, or it is a demo task.';
+
+  @override
+  String get taskLoadError =>
+      'Can\'t load the task. Check the connection and try again.';
+
+  @override
+  String openedOn(String date) {
+    return 'Opened on $date';
+  }
+
+  @override
+  String get originalPhoto => 'Original photo';
+
+  @override
+  String get noOriginalPhoto => 'This issue has no original photo';
+
+  @override
+  String get originalPhotoLoadError => 'Can\'t load the photo';
+
+  @override
+  String get afterPhoto => '\"After\" photo';
+
+  @override
+  String get retakeAfterPhoto => 'Retake';
+
+  @override
+  String get closeNeedsAfterPhoto => 'To close, take an \"after\" photo first';
+
+  @override
+  String get taskClosedSent => 'Task closed';
+
+  @override
+  String get taskClosedPending =>
+      'Task closed. Waiting to send: it will be sent when the connection is back';
+
+  @override
+  String get closeFailed => 'Can\'t close the task. Try again';
+
+  @override
+  String get taskAlreadyClosed => 'Task closed';
+
+  @override
+  String closedOn(String date) {
+    return 'Closed on $date';
+  }
+
+  @override
+  String get afterPhotoCameraTitle => '\"After\" photo';
+
+  @override
+  String get capturePhoto => 'Take photo';
+
+  @override
+  String get cameraPermissionDenied =>
+      'No camera permission. You can allow it in the phone settings.';
+
+  @override
+  String get cameraFailed => 'Can\'t open the camera';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get photoTooLarge => 'The photo is too big. Take it again';
+
+  @override
   String get taskClosed => 'Task closed (demo)';
 
   @override

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'auth/firebase_auth_repository.dart';
+import 'data/firestore_issue_repository.dart';
 import 'firebase_options.dart';
 import 'locale_controller.dart';
 
@@ -14,5 +15,10 @@ Future<void> main() async {
   // The last language chosen on this device (FR-2), so the first frame is
   // already in that language.
   await loadSavedLanguage();
-  runApp(CityLensApp(authRepository: FirebaseAuthRepository()));
+  runApp(
+    CityLensApp(
+      authRepository: FirebaseAuthRepository(),
+      issueRepository: FirestoreIssueRepository(),
+    ),
+  );
 }

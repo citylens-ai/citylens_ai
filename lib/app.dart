@@ -4,8 +4,11 @@ import 'auth/auth_controller.dart';
 import 'auth/auth_gate.dart';
 import 'auth/auth_repository.dart';
 import 'auth/route_access.dart';
+import 'data/app_services.dart';
+import 'data/issue_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
+import 'logic/after_photo.dart';
 import 'models/app_user.dart';
 import 'models/user_role.dart';
 import 'routes.dart';
@@ -21,12 +24,21 @@ import 'theme.dart';
 
 /// Root widget: login state, theme, languages and the routes table.
 ///
-/// The [AuthRepository] comes from outside: main.dart passes the Firebase
-/// one, tests pass a fake one.
+/// The repositories come from outside: main.dart passes the Firebase ones,
+/// tests pass fakes.
 class CityLensApp extends StatefulWidget {
-  const CityLensApp({super.key, required this.authRepository});
+  const CityLensApp({
+    super.key,
+    required this.authRepository,
+    required this.issueRepository,
+    this.takeAfterPhoto = takeAfterPhotoWithCamera,
+  });
 
   final AuthRepository authRepository;
+  final IssueRepository issueRepository;
+
+  /// The camera for the "after" photo (SF-5). Tests pass a fake one.
+  final AfterPhotoTaker takeAfterPhoto;
 
   @override
   State<CityLensApp> createState() => _CityLensAppState();
@@ -76,8 +88,7 @@ class _CityLensAppState extends State<CityLensApp> {
   }
 
   /// Every language change while signed in is also saved in the account.
-  void _onLanguageChanged() =>
-      _auth.saveLanguage(appLocale.value.languageCode);
+  void _onLanguageChanged() => _auth.saveLanguage(appLocale.value.languageCode);
 
   /// At sign-in (FR-2): the account's language wins, so the user gets the
   /// same language on every device. An older account without a language
@@ -117,7 +128,7 @@ class _CityLensAppState extends State<CityLensApp> {
   Route<void> _onGenerateRoute(RouteSettings settings) {
     final screen = _screens[settings.name] ?? _screens[AppRoutes.login]!;
     return MaterialPageRoute(
-      // Keeps the name and the arguments (for example the Issue for S-5).
+      // Keeps the name and the arguments (for example the issue id for S-5).
       settings: settings,
       builder: (context) => _RoleGuard(routeName: settings.name, child: screen),
     );
@@ -128,28 +139,33 @@ class _CityLensAppState extends State<CityLensApp> {
     // AuthScope is above MaterialApp, so every route can read the user.
     return AuthScope(
       controller: _auth,
-      // Rebuilds MaterialApp every time the language changes.
-      child: ValueListenableBuilder<Locale>(
-        valueListenable: appLocale,
-        builder: (context, locale, _) {
-          return MaterialApp(
-            navigatorKey: _navigatorKey,
-            onGenerateTitle: (context) => AppLocalizations.of(context).appName,
-            debugShowCheckedModeBanner: false,
-            theme: buildAppTheme(),
-            locale: locale,
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: const [
-              AppLocalizations.delegate, // our texts from the .arb files
-              // Built-in texts and RTL for Material, Cupertino and widgets.
-              // In Flutter 3.50 they come from material_ui.
-              ...GlobalMaterialLocalizations.delegates,
-            ],
-            initialRoute: AppRoutes.login,
-            // Every named route goes through the role check.
-            onGenerateRoute: _onGenerateRoute,
-          );
-        },
+      child: AppServices(
+        issues: widget.issueRepository,
+        takeAfterPhoto: widget.takeAfterPhoto,
+        // Rebuilds MaterialApp every time the language changes.
+        child: ValueListenableBuilder<Locale>(
+          valueListenable: appLocale,
+          builder: (context, locale, _) {
+            return MaterialApp(
+              navigatorKey: _navigatorKey,
+              onGenerateTitle: (context) =>
+                  AppLocalizations.of(context).appName,
+              debugShowCheckedModeBanner: false,
+              theme: buildAppTheme(),
+              locale: locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate, // our texts from the .arb files
+                // Built-in texts and RTL for Material, Cupertino and widgets.
+                // In Flutter 3.50 they come from material_ui.
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              initialRoute: AppRoutes.login,
+              // Every named route goes through the role check.
+              onGenerateRoute: _onGenerateRoute,
+            );
+          },
+        ),
       ),
     );
   }

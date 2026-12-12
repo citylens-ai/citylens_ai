@@ -1,0 +1,179 @@
+import 'dart:typed_data';
+
+import 'package:camera/camera.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import '../widgets/gradient_app_bar.dart';
+
+/// Camera for the "after" photo of a task (SF-5, FR-21).
+///
+/// Pops with the captured [XFile], or with null when the user goes back.
+/// The saved photo is the camera image only.
+class AfterPhotoCameraScreen extends StatefulWidget {
+  const AfterPhotoCameraScreen({super.key, this.original});
+
+  /// The photo of the first report (for the ghost overlay, FR-45).
+  final Uint8List? original;
+
+  @override
+  State<AfterPhotoCameraScreen> createState() => _AfterPhotoCameraScreenState();
+}
+
+enum _CameraProblem { none, noPermission, failed }
+
+class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
+    with WidgetsBindingObserver {
+  CameraController? _controller;
+  _CameraProblem _problem = _CameraProblem.none;
+  bool _capturing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // To release the camera when the app goes to the background.
+    WidgetsBinding.instance.addObserver(this);
+    _start();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  /// The camera belongs to the whole phone: other apps cannot use it while
+  /// we hold it, so we release it in the background and open it again on
+  /// return (as the camera package documentation recommends).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final controller = _controller;
+    if (state == AppLifecycleState.inactive) {
+      _controller = null;
+      controller?.dispose();
+    } else if (state == AppLifecycleState.resumed && controller == null) {
+      _start();
+    }
+  }
+
+  Future<void> _start() async {
+    setState(() => _problem = _CameraProblem.none);
+    try {
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) throw CameraException('noCamera', null);
+      // The back camera, if the phone has one.
+      final camera = cameras.firstWhere(
+        (c) => c.lensDirection == CameraLensDirection.back,
+        orElse: () => cameras.first,
+      );
+      // Medium resolution keeps the JPEG well under the Firestore limit.
+      final controller = CameraController(
+        camera,
+        ResolutionPreset.medium,
+        enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.jpeg,
+      );
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      setState(() => _controller = controller);
+    } on CameraException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _problem = e.code.startsWith('CameraAccess')
+            ? _CameraProblem.noPermission
+            : _CameraProblem.failed;
+      });
+    }
+  }
+
+  Future<void> _capture() async {
+    final controller = _controller;
+    if (controller == null || _capturing) return;
+    setState(() => _capturing = true);
+    try {
+      final file = await controller.takePicture();
+      if (mounted) Navigator.pop(context, file);
+    } on CameraException {
+      if (mounted) setState(() => _problem = _CameraProblem.failed);
+    } finally {
+      if (mounted) setState(() => _capturing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final controller = _controller;
+
+    final Widget body = switch (_problem) {
+      _CameraProblem.noPermission => _Message(
+        text: l10n.cameraPermissionDenied,
+      ),
+      _CameraProblem.failed => _Message(
+        text: l10n.cameraFailed,
+        action: OutlinedButton(onPressed: _start, child: Text(l10n.tryAgain)),
+      ),
+      _CameraProblem.none
+          when controller == null || !controller.value.isInitialized =>
+        const Center(child: CircularProgressIndicator()),
+      _CameraProblem.none => Center(child: CameraPreview(controller!)),
+    };
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: GradientAppBar(title: Text(l10n.afterPhotoCameraTitle)),
+      body: body,
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            heightFactor: 1,
+            // A large round shutter button (touch target 72 x 72).
+            child: SizedBox.square(
+              dimension: 72,
+              child: FloatingActionButton.large(
+                heroTag: null,
+                tooltip: l10n.capturePhoto,
+                onPressed: controller != null && !_capturing ? _capture : null,
+                child: _capturing
+                    ? const CircularProgressIndicator()
+                    : const Icon(Icons.camera_alt),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message({required this.text, this.action});
+
+  final String text;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 16),
+            ),
+            if (action != null) ...[const SizedBox(height: 16), action!],
+          ],
+        ),
+      ),
+    );
+  }
+}

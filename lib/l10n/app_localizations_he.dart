@@ -292,6 +292,74 @@ class AppLocalizationsHe extends AppLocalizations {
   String get closeTask => 'סגור משימה';
 
   @override
+  String get taskNotFound =>
+      'המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.';
+
+  @override
+  String get taskLoadError =>
+      'לא ניתן לטעון את המשימה. בדוק את החיבור ונסה שוב.';
+
+  @override
+  String openedOn(String date) {
+    return 'נפתח ב-$date';
+  }
+
+  @override
+  String get originalPhoto => 'תמונה מקורית';
+
+  @override
+  String get noOriginalPhoto => 'אין תמונה מקורית לתקלה הזו';
+
+  @override
+  String get originalPhotoLoadError => 'לא ניתן לטעון את התמונה';
+
+  @override
+  String get afterPhoto => 'תמונת \"אחרי\"';
+
+  @override
+  String get retakeAfterPhoto => 'צלם שוב';
+
+  @override
+  String get closeNeedsAfterPhoto => 'כדי לסגור, צלם קודם תמונת \"אחרי\"';
+
+  @override
+  String get taskClosedSent => 'המשימה נסגרה';
+
+  @override
+  String get taskClosedPending =>
+      'המשימה נסגרה. ממתין לשליחה: היא תישלח כשהחיבור יחזור';
+
+  @override
+  String get closeFailed => 'לא ניתן לסגור את המשימה. נסה שוב';
+
+  @override
+  String get taskAlreadyClosed => 'המשימה נסגרה';
+
+  @override
+  String closedOn(String date) {
+    return 'נסגרה ב-$date';
+  }
+
+  @override
+  String get afterPhotoCameraTitle => 'צילום תמונת \"אחרי\"';
+
+  @override
+  String get capturePhoto => 'צלם';
+
+  @override
+  String get cameraPermissionDenied =>
+      'אין הרשאה למצלמה. אפשר לתת אותה בהגדרות הטלפון.';
+
+  @override
+  String get cameraFailed => 'לא ניתן לפתוח את המצלמה';
+
+  @override
+  String get tryAgain => 'נסה שוב';
+
+  @override
+  String get photoTooLarge => 'התמונה גדולה מדי. צלם שוב';
+
+  @override
   String get taskClosed => 'המשימה נסגרה (הדגמה)';
 
   @override
