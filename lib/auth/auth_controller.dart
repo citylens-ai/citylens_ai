@@ -42,8 +42,10 @@ class AuthController extends ChangeNotifier {
   /// home screen, so we sign out.
   void _onError(Object error) {
     debugPrint('Auth stream error: $error');
-    repository.signOut();
+    // Already signed out: nothing to do, and no second signOut call.
+    if (_status == AuthStatus.signedOut) return;
     _onUser(null);
+    repository.signOut();
   }
 
   Future<void> signIn({required String email, required String password}) =>
