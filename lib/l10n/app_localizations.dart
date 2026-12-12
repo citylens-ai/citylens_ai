@@ -589,6 +589,126 @@ abstract class AppLocalizations {
   /// **'סגור משימה'**
   String get closeTask;
 
+  /// No description provided for @taskNotFound.
+  ///
+  /// In he, this message translates to:
+  /// **'המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.'**
+  String get taskNotFound;
+
+  /// No description provided for @taskLoadError.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את המשימה. בדוק את החיבור ונסה שוב.'**
+  String get taskLoadError;
+
+  /// S-5: opening date of the issue
+  ///
+  /// In he, this message translates to:
+  /// **'נפתח ב-{date}'**
+  String openedOn(String date);
+
+  /// No description provided for @originalPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה מקורית'**
+  String get originalPhoto;
+
+  /// No description provided for @noOriginalPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תמונה מקורית לתקלה הזו'**
+  String get noOriginalPhoto;
+
+  /// No description provided for @originalPhotoLoadError.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את התמונה'**
+  String get originalPhotoLoadError;
+
+  /// No description provided for @afterPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת \"אחרי\"'**
+  String get afterPhoto;
+
+  /// No description provided for @retakeAfterPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'צלם שוב'**
+  String get retakeAfterPhoto;
+
+  /// No description provided for @closeNeedsAfterPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'כדי לסגור, צלם קודם תמונת \"אחרי\"'**
+  String get closeNeedsAfterPhoto;
+
+  /// No description provided for @taskClosedSent.
+  ///
+  /// In he, this message translates to:
+  /// **'המשימה נסגרה'**
+  String get taskClosedSent;
+
+  /// No description provided for @taskClosedPending.
+  ///
+  /// In he, this message translates to:
+  /// **'המשימה נסגרה. ממתין לשליחה: היא תישלח כשהחיבור יחזור'**
+  String get taskClosedPending;
+
+  /// No description provided for @closeFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לסגור את המשימה. נסה שוב'**
+  String get closeFailed;
+
+  /// No description provided for @taskAlreadyClosed.
+  ///
+  /// In he, this message translates to:
+  /// **'המשימה נסגרה'**
+  String get taskAlreadyClosed;
+
+  /// S-5: closing date of the issue
+  ///
+  /// In he, this message translates to:
+  /// **'נסגרה ב-{date}'**
+  String closedOn(String date);
+
+  /// No description provided for @afterPhotoCameraTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'צילום תמונת \"אחרי\"'**
+  String get afterPhotoCameraTitle;
+
+  /// No description provided for @capturePhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'צלם'**
+  String get capturePhoto;
+
+  /// No description provided for @cameraPermissionDenied.
+  ///
+  /// In he, this message translates to:
+  /// **'אין הרשאה למצלמה. אפשר לתת אותה בהגדרות הטלפון.'**
+  String get cameraPermissionDenied;
+
+  /// No description provided for @cameraFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לפתוח את המצלמה'**
+  String get cameraFailed;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In he, this message translates to:
+  /// **'נסה שוב'**
+  String get tryAgain;
+
+  /// No description provided for @photoProcessingFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה לעבד את התמונה. צלם שוב'**
+  String get photoProcessingFailed;
+
   /// No description provided for @taskClosed.
   ///
   /// In he, this message translates to:

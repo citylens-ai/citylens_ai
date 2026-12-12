@@ -76,11 +76,11 @@ class DailyRouteScreen extends StatelessWidget {
             TaskCard(
               number: index + 1,
               issue: issue,
-              // Pass the tapped issue to S-5 through `arguments`.
+              // S-5 loads the issue by its id (SF-5).
               onTap: () => Navigator.pushNamed(
                 context,
                 AppRoutes.taskDetails,
-                arguments: issue,
+                arguments: issue.id,
               ),
             ),
         ],

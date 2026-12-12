@@ -24,6 +24,8 @@ import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
 
 import '../fake_auth_repository.dart';
+import '../fake_issue_repository.dart';
+import '../fakes/fake_photo_processor.dart';
 
 const bool _enabled = bool.fromEnvironment('SCREENSHOTS');
 
@@ -90,7 +92,11 @@ Future<void> _startApp(WidgetTester tester) async {
         textDirection: TextDirection.ltr,
         child: Stack(
           children: [
-            CityLensApp(authRepository: FakeAuthRepository()),
+            CityLensApp(
+              authRepository: FakeAuthRepository(),
+              issueRepository: FakeIssueRepository(),
+              photoProcessor: FakePhotoProcessor(),
+            ),
             const Positioned(
               top: 0,
               left: 0,

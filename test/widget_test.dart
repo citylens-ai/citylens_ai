@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:citylens_ai/app.dart';
+import 'package:citylens_ai/data/mock_data.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/models/report.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
@@ -9,6 +10,8 @@ import 'package:citylens_ai/widgets/task_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_issue_repository.dart';
+import 'fakes/fake_photo_processor.dart';
 
 /// Starts the app on a phone-size screen with text scaled to [textScale].
 /// Returns the fake login backend, so a test can inspect it.
@@ -23,7 +26,16 @@ Future<FakeAuthRepository> startApp(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
   final auth = FakeAuthRepository();
-  await tester.pumpWidget(CityLensApp(authRepository: auth));
+  // S-2 still shows mock tasks (until SF-4); S-5 finds them here by id.
+  final issues = FakeIssueRepository();
+  mockRouteIssues.forEach(issues.put);
+  await tester.pumpWidget(
+    CityLensApp(
+      authRepository: auth,
+      issueRepository: issues,
+      photoProcessor: FakePhotoProcessor(),
+    ),
+  );
   await tester.pumpAndSettle();
   return auth;
 }

@@ -300,6 +300,74 @@ class AppLocalizationsAr extends AppLocalizations {
   String get closeTask => 'أغلق المهمة';
 
   @override
+  String get taskNotFound =>
+      'لم يتم العثور على المهمة. ربما حُذفت، أو أنها مهمة تجريبية.';
+
+  @override
+  String get taskLoadError =>
+      'تعذّر تحميل المهمة. تحقّق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String openedOn(String date) {
+    return 'فُتح في $date';
+  }
+
+  @override
+  String get originalPhoto => 'الصورة الأصلية';
+
+  @override
+  String get noOriginalPhoto => 'لا توجد صورة أصلية لهذا العطل';
+
+  @override
+  String get originalPhotoLoadError => 'تعذّر تحميل الصورة';
+
+  @override
+  String get afterPhoto => 'صورة \"بعد\"';
+
+  @override
+  String get retakeAfterPhoto => 'التقط مرة أخرى';
+
+  @override
+  String get closeNeedsAfterPhoto => 'لإغلاق المهمة، التقط أولًا صورة \"بعد\"';
+
+  @override
+  String get taskClosedSent => 'أُغلقت المهمة';
+
+  @override
+  String get taskClosedPending =>
+      'أُغلقت المهمة. بانتظار الإرسال: ستُرسل عند عودة الاتصال';
+
+  @override
+  String get closeFailed => 'تعذّر إغلاق المهمة. حاول مرة أخرى';
+
+  @override
+  String get taskAlreadyClosed => 'أُغلقت المهمة';
+
+  @override
+  String closedOn(String date) {
+    return 'أُغلقت في $date';
+  }
+
+  @override
+  String get afterPhotoCameraTitle => 'تصوير صورة \"بعد\"';
+
+  @override
+  String get capturePhoto => 'التقط';
+
+  @override
+  String get cameraPermissionDenied =>
+      'لا يوجد إذن للكاميرا. يمكن منحه من إعدادات الهاتف.';
+
+  @override
+  String get cameraFailed => 'تعذّر فتح الكاميرا';
+
+  @override
+  String get tryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get photoProcessingFailed => 'تعذّرت معالجة الصورة. التقط مرة أخرى';
+
+  @override
   String get taskClosed => 'تم إغلاق المهمة (عرض تجريبي)';
 
   @override
