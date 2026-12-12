@@ -57,6 +57,9 @@ class _CityLensAppState extends State<CityLensApp> {
   String? _lastUid;
   UserRole? _lastRole;
 
+  // The account whose language was already synced at sign-in.
+  String? _languageSyncedUid;
+
   @override
   void initState() {
     super.initState();
@@ -77,10 +80,15 @@ class _CityLensAppState extends State<CityLensApp> {
       _auth.saveLanguage(appLocale.value.languageCode);
 
   /// At sign-in (FR-2): the account's language wins, so the user gets the
-  /// same language on every device. An account without a language yet (a
-  /// new one) gets the language chosen on this device. Only at sign-in:
-  /// later changes go from the app to the account, never back.
+  /// same language on every device. An older account without a language
+  /// gets the language chosen on this device. Only once per sign-in, and
+  /// only when `users/{uid}` exists: right after sign-up Firebase signs the
+  /// user in before the app writes that document (with the language), so
+  /// we wait for it instead of updating a document that is not there yet.
+  /// Later changes go from the app to the account, never back.
   void _syncLanguageOnSignIn(AppUser user) {
+    if (!user.profileExists || user.uid == _languageSyncedUid) return;
+    _languageSyncedUid = user.uid;
     final saved = user.language;
     if (saved != null) {
       setAppLanguage(saved);
@@ -95,8 +103,9 @@ class _CityLensAppState extends State<CityLensApp> {
   /// This works wherever the change came from, not only from the drawer.
   void _onAuthChanged() {
     final user = _auth.user;
+    if (user == null) _languageSyncedUid = null;
+    if (user != null) _syncLanguageOnSignIn(user);
     if (user?.uid == _lastUid && user?.role == _lastRole) return;
-    if (user != null && user.uid != _lastUid) _syncLanguageOnSignIn(user);
     _lastUid = user?.uid;
     _lastRole = user?.role;
     _navigatorKey.currentState?.popUntil((route) => route.isFirst);

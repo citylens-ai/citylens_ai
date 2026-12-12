@@ -7,6 +7,7 @@ class AppUser {
     required this.email,
     required this.role,
     this.language,
+    this.profileExists = true,
   });
 
   final String uid;
@@ -16,4 +17,9 @@ class AppUser {
   /// The language saved in the account ('he', 'ar' or 'en'), or null if
   /// the account has none yet (FR-2).
   final String? language;
+
+  /// False for a moment right after sign-up: Firebase signs the user in
+  /// before the app has written `users/{uid}`. Until the document exists,
+  /// nothing can be updated in it.
+  final bool profileExists;
 }
