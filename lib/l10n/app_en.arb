@@ -109,7 +109,7 @@
   "cameraPermissionDenied": "No camera permission. You can allow it in the phone settings.",
   "cameraFailed": "Can't open the camera",
   "tryAgain": "Try again",
-  "photoTooLarge": "The photo is too big. Take it again",
+  "photoProcessingFailed": "The photo could not be processed. Take it again",
   "taskClosed": "Task closed (demo)",
   "cantHandleNow": "Can't handle now",
 

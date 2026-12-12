@@ -25,6 +25,7 @@ import 'package:citylens_ai/widgets/language_menu_button.dart';
 
 import '../fake_auth_repository.dart';
 import '../fake_issue_repository.dart';
+import '../fakes/fake_photo_processor.dart';
 
 const bool _enabled = bool.fromEnvironment('SCREENSHOTS');
 
@@ -94,6 +95,7 @@ Future<void> _startApp(WidgetTester tester) async {
             CityLensApp(
               authRepository: FakeAuthRepository(),
               issueRepository: FakeIssueRepository(),
+              photoProcessor: FakePhotoProcessor(),
             ),
             const Positioned(
               top: 0,

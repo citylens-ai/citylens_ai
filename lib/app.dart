@@ -9,6 +9,7 @@ import 'data/issue_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'logic/after_photo.dart';
+import 'media/photo_processor.dart';
 import 'models/app_user.dart';
 import 'models/user_role.dart';
 import 'routes.dart';
@@ -31,11 +32,15 @@ class CityLensApp extends StatefulWidget {
     super.key,
     required this.authRepository,
     required this.issueRepository,
+    required this.photoProcessor,
     this.takeAfterPhoto = takeAfterPhotoWithCamera,
   });
 
   final AuthRepository authRepository;
   final IssueRepository issueRepository;
+
+  /// Face blur and compression for every photo (FR-23). Tests pass a fake.
+  final PhotoProcessor photoProcessor;
 
   /// The camera for the "after" photo (SF-5). Tests pass a fake one.
   final AfterPhotoTaker takeAfterPhoto;
@@ -141,6 +146,7 @@ class _CityLensAppState extends State<CityLensApp> {
       controller: _auth,
       child: AppServices(
         issues: widget.issueRepository,
+        photoProcessor: widget.photoProcessor,
         takeAfterPhoto: widget.takeAfterPhoto,
         // Rebuilds MaterialApp every time the language changes.
         child: ValueListenableBuilder<Locale>(

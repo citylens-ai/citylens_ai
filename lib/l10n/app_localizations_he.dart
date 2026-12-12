@@ -357,7 +357,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tryAgain => 'נסה שוב';
 
   @override
-  String get photoTooLarge => 'התמונה גדולה מדי. צלם שוב';
+  String get photoProcessingFailed => 'לא ניתן היה לעבד את התמונה. צלם שוב';
 
   @override
   String get taskClosed => 'המשימה נסגרה (הדגמה)';

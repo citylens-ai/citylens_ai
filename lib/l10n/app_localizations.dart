@@ -703,11 +703,11 @@ abstract class AppLocalizations {
   /// **'נסה שוב'**
   String get tryAgain;
 
-  /// No description provided for @photoTooLarge.
+  /// No description provided for @photoProcessingFailed.
   ///
   /// In he, this message translates to:
-  /// **'התמונה גדולה מדי. צלם שוב'**
-  String get photoTooLarge;
+  /// **'לא ניתן היה לעבד את התמונה. צלם שוב'**
+  String get photoProcessingFailed;
 
   /// No description provided for @taskClosed.
   ///

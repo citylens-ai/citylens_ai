@@ -1,23 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/after_photo.dart';
+import '../media/photo_processor.dart';
 import 'issue_repository.dart';
 
 /// The data services every screen can use, given once above MaterialApp.
 ///
-/// main.dart passes the Firestore repositories and the real camera; tests
-/// pass fakes. A screen reads them with `AppServices.of(context)`, so it
-/// never creates a Firestore object itself and can be tested without
-/// Firebase. Other features add their own services here.
+/// main.dart passes the Firestore repositories, the on-device photo
+/// processor and the real camera; tests pass fakes. A screen reads them
+/// with `AppServices.of(context)`, so it never creates a Firestore object
+/// itself and can be tested without Firebase. Other features add their own
+/// services here.
 class AppServices extends InheritedWidget {
   const AppServices({
     super.key,
     required this.issues,
+    required this.photoProcessor,
     required this.takeAfterPhoto,
     required super.child,
   });
 
   final IssueRepository issues;
+
+  /// Blurs, cleans and compresses every photo before it is saved (FR-23).
+  final PhotoProcessor photoProcessor;
 
   /// Opens the camera for the "after" photo of a task (SF-5, FR-21).
   final AfterPhotoTaker takeAfterPhoto;
@@ -30,5 +36,7 @@ class AppServices extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AppServices oldWidget) =>
-      issues != oldWidget.issues || takeAfterPhoto != oldWidget.takeAfterPhoto;
+      issues != oldWidget.issues ||
+      photoProcessor != oldWidget.photoProcessor ||
+      takeAfterPhoto != oldWidget.takeAfterPhoto;
 }

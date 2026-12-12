@@ -67,10 +67,11 @@ class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
         (c) => c.lensDirection == CameraLensDirection.back,
         orElse: () => cameras.first,
       );
-      // Medium resolution keeps the JPEG well under the Firestore limit.
+      // High resolution (720p-1080p) helps face detection; the shared photo
+      // processing then resizes and compresses it (FR-23).
       final controller = CameraController(
         camera,
-        ResolutionPreset.medium,
+        ResolutionPreset.high,
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.jpeg,
       );

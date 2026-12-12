@@ -359,7 +359,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAgain => 'Try again';
 
   @override
-  String get photoTooLarge => 'The photo is too big. Take it again';
+  String get photoProcessingFailed =>
+      'The photo could not be processed. Take it again';
 
   @override
   String get taskClosed => 'Task closed (demo)';

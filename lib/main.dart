@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 import 'auth/firebase_auth_repository.dart';
 import 'data/firestore_issue_repository.dart';
+import 'media/on_device_photo_processor.dart';
 import 'firebase_options.dart';
 import 'locale_controller.dart';
 
@@ -19,6 +20,7 @@ Future<void> main() async {
     CityLensApp(
       authRepository: FirebaseAuthRepository(),
       issueRepository: FirestoreIssueRepository(),
+      photoProcessor: OnDevicePhotoProcessor(),
     ),
   );
 }

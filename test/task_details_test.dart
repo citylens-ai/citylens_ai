@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/data/mock_data.dart';
+import 'package:citylens_ai/media/photo_processor.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/models/issue_closure.dart';
 import 'package:citylens_ai/models/photo.dart';
@@ -13,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_issue_repository.dart';
+import 'fakes/fake_photo_processor.dart';
 
 // S-5 task details and closing (SF-5, FR-20, FR-21), in Hebrew.
 const _closeTask = 'סגור משימה';
@@ -43,6 +45,7 @@ Future<FakeIssueRepository> openFirstTask(
     CityLensApp(
       authRepository: FakeAuthRepository(),
       issueRepository: issues,
+      photoProcessor: FakePhotoProcessor(),
       takeAfterPhoto: (context, {original}) async => takePhoto?.call(),
     ),
   );
@@ -198,6 +201,21 @@ void main() {
     expect(find.text('לא ניתן לסגור את המשימה. נסה שוב'), findsOneWidget);
     expect(button(tester, _closeTask).onPressed, isNotNull);
     expect(issues.closures, isEmpty);
+  });
+
+  testWidgets('a photo that cannot be processed is not used (FR-23)', (
+    tester,
+  ) async {
+    await openFirstTask(
+      tester,
+      takePhoto: () => throw const PhotoProcessingException(
+        PhotoProcessingFailure.faceDetectionFailed,
+      ),
+    );
+    await tapVisible(tester, _takeAfter);
+
+    expect(find.text('לא ניתן היה לעבד את התמונה. צלם שוב'), findsOneWidget);
+    expect(button(tester, _closeTask).onPressed, isNull);
   });
 
   testWidgets('going back from the camera without a photo changes nothing', (

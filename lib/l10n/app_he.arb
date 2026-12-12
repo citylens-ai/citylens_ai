@@ -166,7 +166,7 @@
   "cameraPermissionDenied": "אין הרשאה למצלמה. אפשר לתת אותה בהגדרות הטלפון.",
   "cameraFailed": "לא ניתן לפתוח את המצלמה",
   "tryAgain": "נסה שוב",
-  "photoTooLarge": "התמונה גדולה מדי. צלם שוב",
+  "photoProcessingFailed": "לא ניתן היה לעבד את התמונה. צלם שוב",
   "taskClosed": "המשימה נסגרה (הדגמה)",
   "cantHandleNow": "לא ניתן לטפל כעת",
 

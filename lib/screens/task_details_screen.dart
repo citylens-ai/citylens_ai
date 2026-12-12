@@ -8,7 +8,7 @@ import '../auth/auth_controller.dart';
 import '../data/app_services.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
-import '../logic/after_photo.dart';
+import '../media/photo_processor.dart';
 import '../models/issue.dart';
 import '../models/photo.dart';
 import '../theme.dart';
@@ -132,8 +132,10 @@ class _TaskDetailsState extends State<_TaskDetails> {
     try {
       final jpeg = await services.takeAfterPhoto(context, original: original);
       if (jpeg != null && mounted) setState(() => _after = jpeg);
-    } on PhotoTooLargeException {
-      if (mounted) _showMessage(l10n.photoTooLarge);
+    } on PhotoProcessingException catch (e) {
+      // Nothing was saved; the user takes the photo again (FR-23).
+      debugPrint('After photo processing failed: $e');
+      if (mounted) _showMessage(l10n.photoProcessingFailed);
     } catch (_) {
       if (mounted) _showMessage(l10n.cameraFailed);
     }

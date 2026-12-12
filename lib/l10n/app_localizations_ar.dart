@@ -365,7 +365,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tryAgain => 'حاول مرة أخرى';
 
   @override
-  String get photoTooLarge => 'الصورة كبيرة جدًا. التقط مرة أخرى';
+  String get photoProcessingFailed => 'تعذّرت معالجة الصورة. التقط مرة أخرى';
 
   @override
   String get taskClosed => 'تم إغلاق المهمة (عرض تجريبي)';

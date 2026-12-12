@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_issue_repository.dart';
+import 'fakes/fake_photo_processor.dart';
 
 /// Starts the app on a phone-size screen with text scaled to [textScale].
 /// Returns the fake login backend, so a test can inspect it.
@@ -29,7 +30,11 @@ Future<FakeAuthRepository> startApp(
   final issues = FakeIssueRepository();
   mockRouteIssues.forEach(issues.put);
   await tester.pumpWidget(
-    CityLensApp(authRepository: auth, issueRepository: issues),
+    CityLensApp(
+      authRepository: auth,
+      issueRepository: issues,
+      photoProcessor: FakePhotoProcessor(),
+    ),
   );
   await tester.pumpAndSettle();
   return auth;
