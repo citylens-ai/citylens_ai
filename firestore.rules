@@ -108,8 +108,28 @@ service cloud.firestore {
         // The issue is created in the same batch and points to this photo.
         && issueAfter(request.resource.data.issueId).photoId == photoId;
 
+      // SF-5 (FR-21): crew or manager adds the "after" photo when closing a
+      // task. Same batch as the close: the issue goes to "fixed" and its
+      // closure is created by the same user.
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly(['issueId', 'takenBy', 'kind', 'takenAt', 'jpeg'])
+        && request.resource.data.keys().hasAll(['issueId', 'takenBy', 'kind', 'takenAt', 'jpeg'])
+        && request.resource.data.takenBy == request.auth.uid
+        && request.resource.data.kind == 'after'
+        && request.resource.data.takenAt == request.time
+        && request.resource.data.jpeg is bytes
+        && request.resource.data.jpeg.size() < 900 * 1024
+        && get(/databases/$(database)/documents/issues/$(request.resource.data.issueId)).data.status
+             in ['received', 'planned']
+        && issueAfter(request.resource.data.issueId).status == 'fixed'
+        && closureAfter(request.resource.data.issueId).closedBy == request.auth.uid;
+
       // Photos never change; deleting (NFR-9, FR-17) comes in later sprints.
       allow update, delete: if false;
+    }
+
+    function closureAfter(issueId) {
+      return getAfter(/databases/$(database)/documents/issueClosures/$(issueId)).data;
     }
 
     // issues/{issueId}: readable by every signed-in user (S-7 status now,
@@ -161,8 +181,44 @@ service cloud.firestore {
         && photoAfter(request.resource.data.photoId).takenBy == request.auth.uid
         && photoAfter(request.resource.data.photoId).issueId == issueId;
 
-      // Status, priority and urgency changes come with SF-3..SF-6 (crew and
-      // manager only). A resident can never update or delete an issue.
+      // Each feature adds its own update branch (crew and manager only).
+      // A resident can never update or delete an issue.
+
+      // SF-5 (FR-21): close a task. Only the move from an open status to
+      // "fixed", only these three fields, and only together with a new
+      // closure by the same user (one batch, see issueClosures below).
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'closedAt', 'verificationResult'])
+        && resource.data.status in ['received', 'planned']
+        && request.resource.data.status == 'fixed'
+        && request.resource.data.closedAt == request.time
+        // No AI check yet (FR-36 comes later): "not verified".
+        && request.resource.data.verificationResult == 'not_verified'
+        && !exists(/databases/$(database)/documents/issueClosures/$(issueId))
+        && closureAfter(issueId).closedBy == request.auth.uid;
+
+      allow delete: if false;
+    }
+
+    // issueClosures/{issueId}: who closed an issue and when (PRD entity
+    // IssueClosure). Kept apart from the issue because residents can read
+    // issues; only crew and manager read closures.
+    match /issueClosures/{issueId} {
+      allow read: if isStaff();
+
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly(['issueId', 'closedBy', 'closedAt'])
+        && request.resource.data.keys().hasAll(['issueId', 'closedBy', 'closedAt'])
+        && request.resource.data.issueId == issueId
+        && request.resource.data.closedBy == request.auth.uid
+        && request.resource.data.closedAt == request.time
+        // The issue is closed in the same batch.
+        && get(/databases/$(database)/documents/issues/$(issueId)).data.status
+             in ['received', 'planned']
+        && issueAfter(issueId).status == 'fixed';
+
+      // A closure is a record: it never changes.
       allow update, delete: if false;
     }
 
