@@ -8,6 +8,7 @@ import 'package:citylens_ai/data/report_repository.dart';
 import 'package:citylens_ai/location/geohash.dart';
 import 'package:citylens_ai/logic/priority.dart';
 import 'package:citylens_ai/models/issue.dart';
+import 'package:citylens_ai/models/issue_closure.dart';
 import 'package:citylens_ai/models/photo.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -212,6 +213,66 @@ void main() {
         'status': 'planned',
       });
       expect((await issues.getIssue(ids.issueId))!.status, IssueStatus.planned);
+    });
+
+    test('getPhoto reads the report photo, null when missing', () async {
+      final db = FakeFirebaseFirestore();
+      final reports = FirestoreReportRepository(db);
+      final issues = FirestoreIssueRepository(db);
+      final ids = reports.newIds();
+      await reports.submit(newReport(ids, jpegBytes: 1234));
+
+      final photo = await issues.getPhoto(ids.photoId);
+      expect(photo!.kind, PhotoKind.report);
+      expect(photo.issueId, ids.issueId);
+      expect(photo.jpeg.length, 1234);
+      expect(await issues.getPhoto('missing'), isNull);
+    });
+
+    test('closeIssue writes the after photo, the issue and the closure '
+        '(SF-5, FR-21)', () async {
+      final db = FakeFirebaseFirestore();
+      final reports = FirestoreReportRepository(db);
+      final issues = FirestoreIssueRepository(db);
+      final ids = reports.newIds();
+      await reports.submit(newReport(ids));
+      final afterId = issues.newPhotoId();
+      expect(afterId, isNot(ids.photoId));
+
+      await issues.closeIssue(
+        issueId: ids.issueId,
+        closedBy: 'crew1',
+        afterPhotoId: afterId,
+        jpeg: Uint8List(500),
+      );
+
+      final photo = await issues.getPhoto(afterId);
+      expect(photo!.kind, PhotoKind.after);
+      expect(photo.issueId, ids.issueId);
+      expect(photo.takenBy, 'crew1');
+      expect(photo.jpeg.length, 500);
+
+      final issue = await issues.getIssue(ids.issueId);
+      expect(issue!.status, IssueStatus.fixed);
+      expect(issue.closedAt, isNotNull);
+      expect(issue.verificationResult, VerificationResults.notVerified);
+      // The original report photo stays on the issue.
+      expect(issue.photoId, ids.photoId);
+
+      final closure = await db
+          .collection(Collections.issueClosures)
+          .doc(ids.issueId)
+          .get();
+      final parsed = issueClosureFromFirestore(closure.id, closure.data()!);
+      expect(parsed.issueId, ids.issueId);
+      expect(parsed.closedBy, 'crew1');
+      // No personal data on the issue document itself (FR-33).
+      final raw = (await db
+              .collection(Collections.issues)
+              .doc(ids.issueId)
+              .get())
+          .data()!;
+      expect(raw.containsKey('closedBy'), isFalse);
     });
   });
 

@@ -10,6 +10,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/issue.dart';
+import '../models/issue_closure.dart';
 import '../models/photo.dart';
 import '../models/report.dart';
 
@@ -18,6 +19,9 @@ abstract final class Collections {
   static const String issues = 'issues';
   static const String reports = 'reports';
   static const String photos = 'photos';
+
+  /// One document per closed issue; the document id is the issue id (SF-5).
+  static const String issueClosures = 'issueClosures';
 }
 
 // ---------------------------------------------------------------- Issue
@@ -80,6 +84,33 @@ Issue issueFromFirestore(String id, Map<String, Object?> data) {
     closeReason: reader.optionalString('closeReason'),
     escalationReason: reader.optionalString('escalationReason'),
     escalatedAt: reader.optionalDateTime('escalatedAt'),
+  );
+}
+
+/// The issue fields that change when a crew member closes it (FR-21).
+/// [closedAt] is a [Timestamp] or `FieldValue.serverTimestamp()`: the
+/// security rules require the server time. Sprint 01 has no AI check, so
+/// the result is always "not verified" (FR-36 comes later).
+Map<String, Object?> issueCloseFields({required Object closedAt}) => {
+  'status': IssueStatus.fixed.code,
+  'closedAt': closedAt,
+  'verificationResult': VerificationResults.notVerified,
+};
+
+// ---------------------------------------------------------------- IssueClosure
+
+Map<String, Object?> issueClosureToFirestore(IssueClosure closure) => {
+  'issueId': closure.issueId,
+  'closedBy': closure.closedBy,
+  'closedAt': Timestamp.fromDate(closure.closedAt),
+};
+
+IssueClosure issueClosureFromFirestore(String id, Map<String, Object?> data) {
+  final reader = _Reader('issueClosures/$id', data);
+  return IssueClosure(
+    issueId: reader.string('issueId'),
+    closedBy: reader.string('closedBy'),
+    closedAt: reader.dateTime('closedAt'),
   );
 }
 
