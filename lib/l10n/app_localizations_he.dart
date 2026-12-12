@@ -347,6 +347,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get capturePhoto => 'צלם';
 
   @override
+  String get hideGhostPhoto => 'הסתר תמונה';
+
+  @override
+  String get showGhostPhoto => 'הצג תמונה';
+
+  @override
+  String get noGhostPhoto => 'אין תמונה מקורית להשוואה';
+
+  @override
   String get cameraPermissionDenied =>
       'אין הרשאה למצלמה. אפשר לתת אותה בהגדרות הטלפון.';
 

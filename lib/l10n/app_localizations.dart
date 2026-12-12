@@ -685,6 +685,24 @@ abstract class AppLocalizations {
   /// **'צלם'**
   String get capturePhoto;
 
+  /// No description provided for @hideGhostPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'הסתר תמונה'**
+  String get hideGhostPhoto;
+
+  /// No description provided for @showGhostPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'הצג תמונה'**
+  String get showGhostPhoto;
+
+  /// No description provided for @noGhostPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תמונה מקורית להשוואה'**
+  String get noGhostPhoto;
+
   /// No description provided for @cameraPermissionDenied.
   ///
   /// In he, this message translates to:

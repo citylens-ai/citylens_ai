@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../widgets/ghost_camera_view.dart';
 import '../widgets/gradient_app_bar.dart';
 
 /// Camera for the "after" photo of a task (SF-5, FR-21).
@@ -121,7 +122,11 @@ class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
       _CameraProblem.none
           when controller == null || !controller.value.isInitialized =>
         const Center(child: CircularProgressIndicator()),
-      _CameraProblem.none => Center(child: CameraPreview(controller!)),
+      // The original photo as a ghost over the preview (FR-45).
+      _CameraProblem.none => GhostCameraView(
+        preview: CameraPreview(controller!),
+        original: widget.original,
+      ),
     };
 
     return Scaffold(

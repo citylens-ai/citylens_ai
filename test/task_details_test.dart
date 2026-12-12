@@ -32,6 +32,7 @@ Future<FakeIssueRepository> openFirstTask(
   Issue? task,
   Photo? original,
   Uint8List? Function()? takePhoto,
+  void Function(Uint8List? original)? onCamera,
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
@@ -46,7 +47,10 @@ Future<FakeIssueRepository> openFirstTask(
       authRepository: FakeAuthRepository(),
       issueRepository: issues,
       photoProcessor: FakePhotoProcessor(),
-      takeAfterPhoto: (context, {original}) async => takePhoto?.call(),
+      takeAfterPhoto: (context, {original}) async {
+        onCamera?.call(original);
+        return takePhoto?.call();
+      },
     ),
   );
   await tester.pumpAndSettle();
@@ -201,6 +205,37 @@ void main() {
     expect(find.text('לא ניתן לסגור את המשימה. נסה שוב'), findsOneWidget);
     expect(button(tester, _closeTask).onPressed, isNotNull);
     expect(issues.closures, isEmpty);
+  });
+
+  testWidgets('the camera gets the original photo for the ghost (FR-45)', (
+    tester,
+  ) async {
+    final original = Photo(
+      id: 'p-original',
+      issueId: _task.id,
+      takenBy: 'resident@test.com',
+      kind: PhotoKind.report,
+      takenAt: DateTime(2026, 12, 1),
+      jpeg: Uint8List.fromList([9, 9, 9]),
+    );
+    final received = <Uint8List?>[];
+    await openFirstTask(
+      tester,
+      task: _withPhoto(_task, original.id),
+      original: original,
+      onCamera: received.add,
+    );
+    await tapVisible(tester, _takeAfter);
+    expect(received.single, [9, 9, 9]);
+  });
+
+  testWidgets('without an original photo the camera still opens (US-21)', (
+    tester,
+  ) async {
+    final received = <Uint8List?>[];
+    await openFirstTask(tester, onCamera: received.add);
+    await tapVisible(tester, _takeAfter);
+    expect(received, [null]);
   });
 
   testWidgets('a photo that cannot be processed is not used (FR-23)', (

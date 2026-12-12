@@ -349,6 +349,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capturePhoto => 'Take photo';
 
   @override
+  String get hideGhostPhoto => 'Hide photo';
+
+  @override
+  String get showGhostPhoto => 'Show photo';
+
+  @override
+  String get noGhostPhoto => 'No original photo to compare';
+
+  @override
   String get cameraPermissionDenied =>
       'No camera permission. You can allow it in the phone settings.';
 
