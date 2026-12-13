@@ -120,13 +120,16 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   (Build Phases > Copy Bundle Resources), from the d-date/google-mlkit-swiftpm release that
   matches the plugin (see the plugin README). Without it face detection fails on iOS and the
   photo is not saved (fails closed). iOS deployment target stays 15.0.
-- TODO (M6): App Check for release builds. Sprint 01: App Check is ENFORCED for Firebase AI Logic
-  only (not Firestore/Auth); debug builds use the debug provider with team debug tokens in the
-  console; release builds (Play Integrity / App Attest) are refused, so classification falls back
-  to manual. For M6: link the app in Play Console for Play Integrity; App Attest needs a paid Apple
-  Developer account (conflicts with NO PAYMENT - decide). Then consider enforcing Firestore too.
-  firebase_ai also sends the Firebase Auth ID token: AI Logic "authenticated-users mode" can be
-  turned on later.
+- TODO (M6): full App Check. Sprint 01 (decided 13.12.2026): App Check is UNENFORCED for every
+  service, including Firebase AI Logic (service id firebaseml.googleapis.com, set with the App
+  Check REST API, since the console has no "Unenforce" button), so AI classification works on any
+  phone. Instead, AI Logic "Enforce authenticated-users mode" is ON: Gemini answers only signed-in
+  users (firebase_ai sends the Firebase Auth ID token). The App Check SDK stays in the app (debug
+  provider in debug builds). Risk: a signed-in user could use up the free daily Gemini quota (no
+  cost on Spark; classification then falls back to manual). Play Integrity registration failed:
+  it needs the app to come from Google Play. For M6: link the app in Play Console for Play
+  Integrity; App Attest needs a paid Apple Developer account (conflicts with NO PAYMENT - decide);
+  then set AI Logic back to ENFORCED and consider Firestore too.
 
 ## Keeping the PRD up to date (mandatory)
 `docs/PRD.md` is the living PRD (currently v1.3, Hebrew).
