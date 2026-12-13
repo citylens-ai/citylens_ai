@@ -2,18 +2,45 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../location/village.dart';
 import '../models/sensitive_place.dart';
 
-/// Where the sensitive places come from (FR-39). Returns null when there
-/// are none to use (never loaded and the service failed): the boost is
-/// then 0 (NFR-21).
+/// Where the sensitive places come from (FR-39). Null means there are none
+/// to use: the boost is then 0 (NFR-21).
 abstract class PlacesSource {
+  /// What the device already has, without the network: fast, so S-2 can
+  /// show the boost at once.
+  Future<List<SensitivePlace>?> onDevice();
+
+  /// Fresh places when the device copy is missing or old (may use the
+  /// network); else the device copy.
   Future<List<SensitivePlace>?> load();
 }
+
+/// The snapshot bundled with the app (a JSON asset): the same Overpass
+/// query, run when the app was built. Used until the first Overpass answer,
+/// so a new phone or a busy server still gets the boost (R-18).
+const String placesSnapshotAsset = 'assets/data/sensitive_places.json';
+
+/// Reads [placesSnapshotAsset]: `{"fetchedAt": ..., "places": [...]}`.
+List<SensitivePlace> parsePlacesSnapshot(String text) {
+  final json = jsonDecode(text) as Map<String, dynamic>;
+  return [
+    for (final item in json['places'] as List) _placeFromJson(item as Map),
+  ];
+}
+
+SensitivePlace _placeFromJson(Map<dynamic, dynamic> item) => SensitivePlace(
+  id: item['id'] as String,
+  type: SensitivePlaceType.values.byName(item['type'] as String),
+  lat: (item['lat'] as num).toDouble(),
+  lng: (item['lng'] as num).toDouble(),
+  name: item['name'] as String?,
+);
 
 /// Identifies the app to the free services, as their usage policies ask.
 /// No personal details.
@@ -108,8 +135,11 @@ class OverpassPlacesSource implements PlacesSource {
     DateTime Function()? clock,
     this.endpoints = overpassEndpoints,
     this.timeout = const Duration(seconds: 90),
+    Future<String> Function()? readSnapshot,
   }) : _client = client ?? http.Client(),
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _readSnapshot =
+           readSnapshot ?? (() => rootBundle.loadString(placesSnapshotAsset));
 
   static const Duration maxAge = Duration(days: 30);
   static const Duration retryAfter = Duration(minutes: 15);
@@ -126,6 +156,21 @@ class OverpassPlacesSource implements PlacesSource {
 
   final http.Client _client;
   final DateTime Function() _clock;
+  final Future<String> Function() _readSnapshot;
+
+  @override
+  Future<List<SensitivePlace>?> onDevice() async {
+    final cached = _readCache(await SharedPreferences.getInstance());
+    if (cached != null) return cached;
+    try {
+      final snapshot = parsePlacesSnapshot(await _readSnapshot());
+      logService('places: ${snapshot.length} from the bundled snapshot');
+      return snapshot;
+    } catch (error) {
+      logService('places: no bundled snapshot: $error');
+      return null;
+    }
+  }
 
   @override
   Future<List<SensitivePlace>?> load() async {
@@ -195,13 +240,7 @@ class OverpassPlacesSource implements PlacesSource {
     try {
       return [
         for (final item in jsonDecode(text) as List)
-          SensitivePlace(
-            id: item['id'] as String,
-            type: SensitivePlaceType.values.byName(item['type'] as String),
-            lat: (item['lat'] as num).toDouble(),
-            lng: (item['lng'] as num).toDouble(),
-            name: item['name'] as String?,
-          ),
+          _placeFromJson(item as Map),
       ];
     } catch (_) {
       return null; // A broken cache is ignored and loaded again.

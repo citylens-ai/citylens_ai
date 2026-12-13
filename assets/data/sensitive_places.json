@@ -1,0 +1,96 @@
+{
+  "fetchedAt": "2026-12-13T09:12:06Z",
+  "source": "OpenStreetMap contributors (ODbL), via Overpass API",
+  "bounds": {
+    "south": 32.68,
+    "west": 35.524,
+    "north": 32.74,
+    "east": 35.596
+  },
+  "places": [
+    {
+      "id": "node/251487100",
+      "type": "placeOfWorship",
+      "lat": 32.7109379,
+      "lng": 35.5708638
+    },
+    {
+      "id": "node/6984140054",
+      "type": "kindergarten",
+      "lat": 32.701138,
+      "lng": 35.5743911
+    },
+    {
+      "id": "node/6984198048",
+      "type": "kindergarten",
+      "lat": 32.7010517,
+      "lng": 35.5749034
+    },
+    {
+      "id": "way/1030688721",
+      "type": "placeOfWorship",
+      "lat": 32.7016045,
+      "lng": 35.5752457
+    },
+    {
+      "id": "way/1069200693",
+      "type": "school",
+      "lat": 32.7097258,
+      "lng": 35.5746234
+    },
+    {
+      "id": "way/1071199721",
+      "type": "placeOfWorship",
+      "lat": 32.6806113,
+      "lng": 35.5805041
+    },
+    {
+      "id": "way/1071916563",
+      "type": "placeOfWorship",
+      "lat": 32.7148269,
+      "lng": 35.5634083
+    },
+    {
+      "id": "way/1076064913",
+      "type": "placeOfWorship",
+      "lat": 32.7386744,
+      "lng": 35.5393188
+    },
+    {
+      "id": "way/1076493899",
+      "type": "placeOfWorship",
+      "lat": 32.7285288,
+      "lng": 35.5476678
+    },
+    {
+      "id": "way/1076524903",
+      "type": "placeOfWorship",
+      "lat": 32.7208242,
+      "lng": 35.5451495
+    },
+    {
+      "id": "way/1076524904",
+      "type": "placeOfWorship",
+      "lat": 32.7213004,
+      "lng": 35.5451835
+    },
+    {
+      "id": "way/1076616145",
+      "type": "placeOfWorship",
+      "lat": 32.7228469,
+      "lng": 35.5681491
+    },
+    {
+      "id": "way/163271427",
+      "type": "school",
+      "lat": 32.7131998,
+      "lng": 35.5747468
+    },
+    {
+      "id": "way/643408596",
+      "type": "school",
+      "lat": 32.7164409,
+      "lng": 35.5727737
+    }
+  ]
+}

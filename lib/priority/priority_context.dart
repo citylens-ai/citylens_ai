@@ -29,7 +29,14 @@ class PriorityContext extends ValueNotifier<PriorityBoosts> {
       _loading ??= _load().whenComplete(() => _loading = null);
 
   Future<void> _load() async {
-    // Both at once; each one alone can fail without hurting the other.
+    // First what the device has (cache or bundled snapshot): no network,
+    // so S-2 shows the place boost at once.
+    final local = await _try(() async => places?.onDevice());
+    if (local != null && local.isNotEmpty && value.places.isEmpty) {
+      value = PriorityBoosts(places: local, rainTomorrow: value.rainTomorrow);
+    }
+    // Then refresh in the background. Both at once; each one alone can fail
+    // without hurting the other.
     final (loaded, mm) = await (_loadPlaces(), _loadRain()).wait;
     final next = PriorityBoosts(
       places: loaded ?? value.places,
@@ -41,11 +48,14 @@ class PriorityContext extends ValueNotifier<PriorityBoosts> {
     }
   }
 
-  Future<List<SensitivePlace>?> _loadPlaces() async {
+  Future<List<SensitivePlace>?> _loadPlaces() =>
+      _try(() async => places?.load()); // null: keep what we have (NFR-21)
+
+  static Future<T?> _try<T>(Future<T?> Function() load) async {
     try {
-      return await places?.load();
+      return await load();
     } catch (_) {
-      return null; // Keep what we have (NFR-21).
+      return null;
     }
   }
 

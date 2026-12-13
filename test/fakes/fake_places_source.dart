@@ -3,12 +3,19 @@ import 'dart:async';
 import 'package:citylens_ai/models/sensitive_place.dart';
 import 'package:citylens_ai/priority/places_source.dart';
 
-/// [PlacesSource] for tests: returns [places] (null: none), after [hold]
-/// when set, or throws [error].
+/// [PlacesSource] for tests: [load] returns [places] (null: none), after
+/// [hold] when set, or throws [error]. [onDevice] returns [onDevicePlaces].
 class FakePlacesSource implements PlacesSource {
-  FakePlacesSource({this.places = const [], this.error});
+  FakePlacesSource({this.places = const [], this.error, this.onDevicePlaces});
 
   List<SensitivePlace>? places;
+
+  /// What the device has before any network call (cache or snapshot).
+  List<SensitivePlace>? onDevicePlaces;
+
+  @override
+  Future<List<SensitivePlace>?> onDevice() async => onDevicePlaces;
+
   Object? error;
   Completer<void>? hold;
   int calls = 0;
