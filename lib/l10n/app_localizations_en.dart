@@ -623,4 +623,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingToSend => 'Waiting to send';
+
+  @override
+  String routeTotals(int tasks, String km, String duration) {
+    return '$tasks tasks · $km km · $duration hours';
+  }
+
+  @override
+  String get refreshRoute => 'Refresh route';
+
+  @override
+  String get routeFromDepot =>
+      'No current location in the village, so the route starts at the council depot.';
+
+  @override
+  String get noOpenTasks => 'No open tasks';
+
+  @override
+  String get mapLoadFailed =>
+      'The map did not load. The list below is up to date.';
+
+  @override
+  String get routeStartLabel => 'Starting point';
 }

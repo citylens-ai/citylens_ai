@@ -276,5 +276,20 @@
 
   "noReportsYet": "עדיין אין לך דיווחים.",
   "reportsLoadError": "לא ניתן לטעון את הדיווחים. בדקו את החיבור ונסו שוב.",
-  "waitingToSend": "ממתין לשליחה"
+  "waitingToSend": "ממתין לשליחה",
+
+  "routeTotals": "{tasks} משימות · {km} ק\"מ · {duration} שעות",
+  "@routeTotals": {
+    "description": "S-2 route summary. km is already formatted, for example 2.4.",
+    "placeholders": {
+      "tasks": { "type": "int" },
+      "km": { "type": "String" },
+      "duration": { "type": "String" }
+    }
+  },
+  "refreshRoute": "רענון המסלול",
+  "routeFromDepot": "אין מיקום נוכחי בכפר, ולכן המסלול מחושב ממחסן המועצה.",
+  "noOpenTasks": "אין משימות פתוחות",
+  "mapLoadFailed": "המפה לא נטענה. הרשימה למטה מעודכנת.",
+  "routeStartLabel": "נקודת המוצא"
 }

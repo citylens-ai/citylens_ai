@@ -1176,6 +1176,42 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'ממתין לשליחה'**
   String get waitingToSend;
+
+  /// S-2 route summary. km is already formatted, for example 2.4.
+  ///
+  /// In he, this message translates to:
+  /// **'{tasks} משימות · {km} ק\"מ · {duration} שעות'**
+  String routeTotals(int tasks, String km, String duration);
+
+  /// No description provided for @refreshRoute.
+  ///
+  /// In he, this message translates to:
+  /// **'רענון המסלול'**
+  String get refreshRoute;
+
+  /// No description provided for @routeFromDepot.
+  ///
+  /// In he, this message translates to:
+  /// **'אין מיקום נוכחי בכפר, ולכן המסלול מחושב ממחסן המועצה.'**
+  String get routeFromDepot;
+
+  /// No description provided for @noOpenTasks.
+  ///
+  /// In he, this message translates to:
+  /// **'אין משימות פתוחות'**
+  String get noOpenTasks;
+
+  /// No description provided for @mapLoadFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'המפה לא נטענה. הרשימה למטה מעודכנת.'**
+  String get mapLoadFailed;
+
+  /// No description provided for @routeStartLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'נקודת המוצא'**
+  String get routeStartLabel;
 }
 
 class _AppLocalizationsDelegate

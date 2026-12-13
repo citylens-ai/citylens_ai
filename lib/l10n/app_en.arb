@@ -191,5 +191,12 @@
 
   "noReportsYet": "You have no reports yet.",
   "reportsLoadError": "Could not load your reports. Check the connection and try again.",
-  "waitingToSend": "Waiting to send"
+  "waitingToSend": "Waiting to send",
+
+  "routeTotals": "{tasks} tasks · {km} km · {duration} hours",
+  "refreshRoute": "Refresh route",
+  "routeFromDepot": "No current location in the village, so the route starts at the council depot.",
+  "noOpenTasks": "No open tasks",
+  "mapLoadFailed": "The map did not load. The list below is up to date.",
+  "routeStartLabel": "Starting point"
 }

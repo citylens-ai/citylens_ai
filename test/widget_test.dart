@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_auth_repository.dart';
 import 'fake_issue_repository.dart';
 import 'fake_report_repository.dart';
+import 'fakes/fake_location_service.dart';
 import 'fakes/fake_photo_processor.dart';
 
 /// Starts the app on a phone-size screen with text scaled to [textScale].
@@ -29,7 +30,7 @@ Future<FakeAuthRepository> startApp(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
   final auth = FakeAuthRepository();
-  // S-2 still shows mock tasks (until SF-4); S-5 finds them here by id.
+  // S-2 shows the open issues of this repository (SF-4); S-5 finds them by id.
   final issues = FakeIssueRepository();
   mockRouteIssues.forEach(issues.put);
   await tester.pumpWidget(
@@ -38,6 +39,7 @@ Future<FakeAuthRepository> startApp(
       issueRepository: issues,
       photoProcessor: FakePhotoProcessor(),
       reportRepository: FakeReportRepository(issues: issues),
+      locationService: FakeLocationService(),
     ),
   );
   await tester.pumpAndSettle();
