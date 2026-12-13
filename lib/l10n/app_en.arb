@@ -210,5 +210,6 @@
   "priorityNearKindergarten": "{meters} m from a kindergarten",
   "priorityNearClinic": "{meters} m from a clinic or hospital",
   "priorityNearWorship": "{meters} m from a place of worship",
-  "priorityRain": "rain tomorrow"
+  "priorityRain": "rain tomorrow",
+  "weatherDataCredit": "Weather data by Open-Meteo.com"
 }

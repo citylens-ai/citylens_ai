@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/priority_breakdown.dart';
+import '../models/sensitive_place.dart';
 import 'places_source.dart';
+import 'rain_source.dart';
 
 /// The priority boosts this device knows (SF-3), for every screen that
 /// shows or orders tasks. Starts with no boosts; [ensureLoaded] fills it in
@@ -12,10 +14,13 @@ import 'places_source.dart';
 class PriorityContext extends ValueNotifier<PriorityBoosts> {
   /// Without sources it never loads anything (tests, and the default when
   /// the app is started without them).
-  PriorityContext({this.places}) : super(PriorityBoosts.none);
+  PriorityContext({this.places, this.rain}) : super(PriorityBoosts.none);
 
   /// The sensitive places (FR-39).
   final PlacesSource? places;
+
+  /// The rain forecast (FR-40).
+  final RainSource? rain;
   Future<void>? _loading;
 
   /// Loads what is missing or old. Never throws and never waits for the
@@ -24,13 +29,31 @@ class PriorityContext extends ValueNotifier<PriorityBoosts> {
       _loading ??= _load().whenComplete(() => _loading = null);
 
   Future<void> _load() async {
-    final source = places;
-    if (source == null) return;
+    // Both at once; each one alone can fail without hurting the other.
+    final (loaded, mm) = await (_loadPlaces(), _loadRain()).wait;
+    final next = PriorityBoosts(
+      places: loaded ?? value.places,
+      rainTomorrow: mm != null && mm >= rainThresholdMm,
+    );
+    if (next.places != value.places ||
+        next.rainTomorrow != value.rainTomorrow) {
+      value = next;
+    }
+  }
+
+  Future<List<SensitivePlace>?> _loadPlaces() async {
     try {
-      final places = await source.load();
-      if (places != null) value = PriorityBoosts(places: places);
+      return await places?.load();
     } catch (_) {
-      // Keep what we have (NFR-21).
+      return null; // Keep what we have (NFR-21).
+    }
+  }
+
+  Future<double?> _loadRain() async {
+    try {
+      return await rain?.next24HoursMm();
+    } catch (_) {
+      return null; // No rain boost (NFR-21).
     }
   }
 }

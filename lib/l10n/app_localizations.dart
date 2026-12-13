@@ -1278,6 +1278,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'גשם מחר'**
   String get priorityRain;
+
+  /// No description provided for @weatherDataCredit.
+  ///
+  /// In he, this message translates to:
+  /// **'נתוני מזג אוויר: Open-Meteo.com'**
+  String get weatherDataCredit;
 }
 
 class _AppLocalizationsDelegate

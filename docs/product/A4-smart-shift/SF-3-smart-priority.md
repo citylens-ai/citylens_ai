@@ -148,15 +148,15 @@
 
 ## 12. סטטוס מימוש
 
-**בתהליך (13.12.2026).** הבסיס (FR-13), שורת ההסבר (FR-41) והמוסדות הרגישים (FR-39) מומשו, עם בדיקות אוטומטיות. `flutter analyze` נקי.
+**בתהליך (13.12.2026).** הבסיס (FR-13), שורת ההסבר (FR-41), המוסדות הרגישים (FR-39) והגשם (FR-40) מומשו, עם בדיקות אוטומטיות. `flutter analyze` נקי.
 
 | דרישה | מה מומש | קבצים עיקריים | בדיקות |
 |---|---|---|---|
 | FR-13 | הציון מחושב במכשיר מחלקיו (חומרה, מדווחים עד 10, ימי המתנה עד 14), ומסלול היום ממיין לפיו. התוספות השמורות בתקלה אינן בשימוש. | `lib/logic/priority_breakdown.dart`, `lib/logic/route_planner.dart` | `test/priority_breakdown_test.dart`, `test/route_planner_test.dart` |
 | FR-39, US-16 | המוסדות מ-Overpass API (בקשה אחת לתחום הכפר, User-Agent), במטמון במכשיר ל-30 יום; אחרי כשל ניסיון נוסף לא לפני שעה; כשל בלי מטמון: תוספת 0. ארבעת סוגי ה-PRD; עד 50 מטר כולל (51 לא). כשהמוסדות מגיעים, מסלול היום ושורת ההסבר מתעדכנים לבד. | `lib/priority/places_source.dart`, `lib/priority/priority_context.dart`, `lib/logic/priority_breakdown.dart` | `test/sensitive_places_test.dart`, `test/daily_route_test.dart` |
+| FR-40, US-17 | התחזית מ-Open-Meteo למרכז הכפר: סכום המשקעים ב-24 השעות הבאות; 2 מ"מ או יותר מוסיפים 5 לבורות בלבד. נשמרת במכשיר לשעה; אחרי כשל, ניסיון נוסף לא לפני שעה; כל כשל נותן 0, בלי הודעה. קרדיט "נתוני מזג אוויר: Open-Meteo.com" בתפריט של צוות ומנהל וב-README (CC BY 4.0). | `lib/priority/rain_source.dart`, `lib/priority/priority_context.dart`, `lib/widgets/app_drawer.dart` | `test/rain_forecast_test.dart`, `test/daily_route_test.dart` |
 | FR-41, US-18 | שורת הסבר מתחת לכל משימה ב-S-2 וב-S-5 (רק למשימה פתוחה): ציון כולל, ואחרי כל חלק הנקודות שלו. רק חלקים שתרמו; "דחופה" בתחילת השורה. עברית, ערבית ואנגלית; נשברת לשורות ב-130%. | `lib/widgets/priority_line.dart`, `lib/widgets/task_card.dart`, `lib/screens/task_details_screen.dart` | `test/priority_breakdown_test.dart`, `test/daily_route_test.dart` |
 
 נשאר:
-- FR-40 (גשם).
 - מוסד גדול נמדד לפי נקודת המרכז שלו, ולכן תקלה ליד הגדר יכולה להיות רחוקה יותר מ-50 מטר מהמרכז. בנתוני OpenStreetMap של האזור לא נמצאה מרפאה.
 - בדיקה באמולטור.

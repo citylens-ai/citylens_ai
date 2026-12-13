@@ -210,5 +210,6 @@
   "priorityNearKindergarten": "{meters} م من روضة أطفال",
   "priorityNearClinic": "{meters} م من عيادة أو مستشفى",
   "priorityNearWorship": "{meters} م من مكان عبادة",
-  "priorityRain": "مطر غدًا"
+  "priorityRain": "مطر غدًا",
+  "weatherDataCredit": "بيانات الطقس: Open-Meteo.com"
 }

@@ -111,10 +111,10 @@ NearPlace? nearPlaceOf(
   return NearPlace(best.type, bestMeters.round());
 }
 
-/// What the device knows beyond the issue itself (FR-39). Computed on the
-/// device in Sprint 01, never written to Firestore.
+/// What the device knows beyond the issue itself (FR-39, FR-40). Computed
+/// on the device in Sprint 01, never written to Firestore.
 class PriorityBoosts {
-  const PriorityBoosts({this.places = const []});
+  const PriorityBoosts({this.places = const [], this.rainTomorrow = false});
 
   /// No boosts: nothing loaded yet, or the services failed (NFR-21).
   static const none = PriorityBoosts();
@@ -122,10 +122,18 @@ class PriorityBoosts {
   /// The sensitive places of the village; empty when not loaded.
   final List<SensitivePlace> places;
 
+  /// The forecast says 2 mm or more in the next 24 hours (FR-40).
+  final bool rainTomorrow;
+
+  /// Rain makes potholes worse; other types get no rain boost (FR-40).
+  bool rainBoostFor(Issue issue) =>
+      rainTomorrow && issue.type == IssueType.pothole;
+
   /// The breakdown of [issue] on [now] with these boosts.
   PriorityBreakdown breakdown(Issue issue, DateTime now) => priorityBreakdown(
     issue,
     now,
     nearPlace: nearPlaceOf(issue.lat, issue.lng, places),
+    rainTomorrow: rainBoostFor(issue),
   );
 }

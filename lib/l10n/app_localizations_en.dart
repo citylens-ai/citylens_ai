@@ -702,4 +702,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priorityRain => 'rain tomorrow';
+
+  @override
+  String get weatherDataCredit => 'Weather data by Open-Meteo.com';
 }

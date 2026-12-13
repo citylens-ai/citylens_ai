@@ -710,4 +710,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get priorityRain => 'مطر غدًا';
+
+  @override
+  String get weatherDataCredit => 'بيانات الطقس: Open-Meteo.com';
 }

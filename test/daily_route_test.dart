@@ -21,6 +21,7 @@ import 'fake_auth_repository.dart';
 import 'fake_issue_repository.dart';
 import 'fakes/fake_location_service.dart';
 import 'fakes/fake_places_source.dart';
+import 'fakes/fake_rain_source.dart';
 import 'fakes/fake_photo_processor.dart';
 
 /// An open pothole at ([lat], [lng]); the crew starts at 32.7101, 35.5602.
@@ -161,9 +162,20 @@ void main() {
     expect(places.calls, 1);
   });
 
-  testWidgets('S-5 explains the priority of an open task only', (
-    tester,
-  ) async {
+  testWidgets('rain tomorrow: potholes show it; the menu credits '
+      'Open-Meteo', (tester) async {
+    final priority = PriorityContext(rain: FakeRainSource(mm: 5));
+    addTearDown(priority.dispose);
+    await _openRoute(tester, issues: [_a], priority: priority);
+
+    expect(find.textContaining('גשם מחר (5)'), findsOneWidget);
+
+    tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+    await tester.pumpAndSettle();
+    expect(find.text('נתוני מזג אוויר: Open-Meteo.com'), findsOneWidget);
+  });
+
+  testWidgets('S-5 explains the priority of an open task only', (tester) async {
     await _openRoute(tester, issues: [_a]);
     await tester.tap(find.byKey(const ValueKey('a')));
     await tester.pumpAndSettle();
@@ -209,9 +221,7 @@ void main() {
     await _openRoute(
       tester,
       issues: [_a, _b],
-      location: FakeLocationService(
-        failure: LocationFailure.permissionDenied,
-      ),
+      location: FakeLocationService(failure: LocationFailure.permissionDenied),
     );
 
     expect(find.textContaining('מחסן המועצה'), findsOneWidget);

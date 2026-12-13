@@ -334,5 +334,6 @@
   "@priorityNearWorship": {
     "placeholders": { "meters": { "type": "int" } }
   },
-  "priorityRain": "גשם מחר"
+  "priorityRain": "גשם מחר",
+  "weatherDataCredit": "נתוני מזג אוויר: Open-Meteo.com"
 }

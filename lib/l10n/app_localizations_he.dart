@@ -691,4 +691,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get priorityRain => 'גשם מחר';
+
+  @override
+  String get weatherDataCredit => 'נתוני מזג אוויר: Open-Meteo.com';
 }
