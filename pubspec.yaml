@@ -54,6 +54,7 @@ dependencies:
   image_picker: ^1.2.4
   url_launcher: ^6.3.3
   http: ^1.7.0
+  google_mlkit_text_recognition: ^1.0.3
 
 dev_dependencies:
   flutter_test:

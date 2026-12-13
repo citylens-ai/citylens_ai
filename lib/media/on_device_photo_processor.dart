@@ -7,23 +7,30 @@ import 'package:image/image.dart' as img;
 import 'face_box_detector.dart';
 import 'image_ops.dart';
 import 'photo_processor.dart';
+import 'plate_detector.dart';
 
 /// [PhotoProcessor] that does everything on the device:
 ///
 /// 1. Read the photo, turn it upright, shrink it to 1280 px and remove all
 ///    metadata (background isolate).
-/// 2. Write that upright copy to a private temp folder and find faces with
-///    ML Kit (on the device).
-/// 3. Blur the faces and compress to about 300 KB (background isolate).
+/// 2. Write that upright copy to a private temp folder and find faces and
+///    license plates with ML Kit (on the device, both at once).
+/// 3. Blur the faces and plates and compress to about 300 KB (background
+///    isolate).
 /// 4. Always delete the input photo and the temp copy.
 ///
 /// `Isolate.run` runs a function on another thread and returns its result,
 /// so heavy pixel work does not freeze the screen.
 class OnDevicePhotoProcessor implements PhotoProcessor {
-  OnDevicePhotoProcessor({FaceBoxDetector? faceDetector, this.tempRoot})
-    : _faceDetector = faceDetector ?? MlKitFaceBoxDetector();
+  OnDevicePhotoProcessor({
+    FaceBoxDetector? faceDetector,
+    PlateBoxDetector? plateDetector,
+    this.tempRoot,
+  }) : _faceDetector = faceDetector ?? MlKitFaceBoxDetector(),
+       _plateDetector = plateDetector ?? MlKitPlateBoxDetector();
 
   final FaceBoxDetector _faceDetector;
+  final PlateBoxDetector _plateDetector;
 
   /// Where the temp folder is made (default: the system temp folder).
   final Directory? tempRoot;
@@ -50,18 +57,23 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
       final detectPath = '${workDir.path}${Platform.pathSeparator}upright.jpg';
       await File(detectPath).writeAsBytes(prepared.detectJpeg, flush: true);
 
-      final List<FaceBox> faces;
-      try {
-        faces = await _faceDetector.detect(detectPath);
-      } catch (e) {
-        throw PhotoProcessingException(
-          PhotoProcessingFailure.faceDetectionFailed,
-          e,
-        );
-      }
+      // Both detectors at once on the same upright copy. Each one fails
+      // closed: no blur, no photo. ignore() only stops an "unhandled error"
+      // report for the plates while we still wait for the faces; awaiting
+      // it below still throws.
+      final facesFuture = _detect(
+        () => _faceDetector.detect(detectPath),
+        PhotoProcessingFailure.faceDetectionFailed,
+      );
+      final platesFuture = _detect(
+        () => _plateDetector.detect(detectPath),
+        PhotoProcessingFailure.textDetectionFailed,
+      )..ignore();
+      final faces = await facesFuture;
+      final plates = await platesFuture;
 
       final image = prepared.image;
-      return await Isolate.run(() => _blurAndEncode(image, faces));
+      return await Isolate.run(() => _blurAndEncode(image, faces, plates));
     } on PhotoProcessingException {
       rethrow;
     } catch (e) {
@@ -72,8 +84,22 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
     }
   }
 
-  /// Frees the native face detector.
-  Future<void> close() => _faceDetector.close();
+  static Future<List<FaceBox>> _detect(
+    Future<List<FaceBox>> Function() detect,
+    PhotoProcessingFailure failure,
+  ) async {
+    try {
+      return await detect();
+    } catch (e) {
+      throw PhotoProcessingException(failure, e);
+    }
+  }
+
+  /// Frees the native detectors.
+  Future<void> close() async {
+    await _faceDetector.close();
+    await _plateDetector.close();
+  }
 }
 
 // Top-level functions: Isolate.run must not capture `this` (the detector is
@@ -86,8 +112,13 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
   return (image: image, detectJpeg: img.encodeJpg(image, quality: 95));
 }
 
-Uint8List _blurAndEncode(img.Image image, List<FaceBox> faces) {
+Uint8List _blurAndEncode(
+  img.Image image,
+  List<FaceBox> faces,
+  List<FaceBox> plates,
+) {
   blurFaces(image, faces);
+  blurPlates(image, plates);
   return encodeWithinBudget(image);
 }
 

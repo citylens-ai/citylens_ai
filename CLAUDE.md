@@ -123,6 +123,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   (Build Phases > Copy Bundle Resources), from the d-date/google-mlkit-swiftpm release that
   matches the plugin (see the plugin README). Without it face detection fails on iOS and the
   photo is not saved (fails closed). iOS deployment target stays 15.0.
+- TODO (M6, iOS build): plate blurring uses google_mlkit_text_recognition (Latin script). Like faces,
+  iOS needs `LatinOCRResources.bundle` (same d-date/google-mlkit-swiftpm release) in the Runner target's
+  Copy Bundle Resources. Without it text recognition fails and no photo is saved (fails closed).
 - TODO (M6): full App Check. Sprint 01 (decided 13.12.2026): App Check is UNENFORCED for every
   service, including Firebase AI Logic (service id firebaseml.googleapis.com, set with the App
   Check REST API, since the console has no "Unenforce" button), so AI classification works on any
@@ -193,7 +196,9 @@ Build the end-to-end core flow first (report -> priority -> route -> close), the
 ## Known risks to keep in mind
 1. Never put an AI API key or any secret inside the Flutter app or in git.
 2. No budget - see "Team decisions". Before adding any service, check it works on the free plan.
-3. There is no ready on-device license-plate detector in ML Kit. Blurring needs an early feasibility test.
+3. There is no ready on-device license-plate detector in ML Kit. Plates are found with ML Kit text
+   recognition (Latin) plus an Israeli 7/8-digit rule (lib/media/plate_text.dart). Small, far or
+   angled plates and non-Israeli plates can be missed; test on real village photos before the pilot (R-3).
 4. The 30 m merge needs geo queries (geohash) and a Firestore transaction to avoid duplicate issues.
 5. The scope is large for two first-time Flutter developers. Keep the MVP small.
 
