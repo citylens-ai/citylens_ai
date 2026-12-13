@@ -5,6 +5,7 @@ import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/location/location_service.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/screens/task_details_screen.dart';
+import 'package:citylens_ai/widgets/navigate_button.dart';
 import 'package:citylens_ai/widgets/task_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -127,6 +128,16 @@ void main() {
 
     expect(find.byType(TaskDetailsScreen), findsOneWidget);
     expect(find.text('TEST b'), findsOneWidget);
+  });
+
+  testWidgets('S-5 of an open task has "Navigate to task" (FR-14)', (
+    tester,
+  ) async {
+    await _openRoute(tester, issues: [_a]);
+    await tester.tap(find.byKey(const ValueKey('a')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigateButton), findsOneWidget);
   });
 
   testWidgets('no open issues: an empty message, no map', (tester) async {

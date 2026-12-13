@@ -634,4 +634,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get routeStartLabel => 'נקודת המוצא';
+
+  @override
+  String navigationUnavailable(String coordinates) {
+    return 'לא נמצא יישום ניווט. הקואורדינטות: $coordinates';
+  }
+
+  @override
+  String get copyCoordinates => 'העתק';
 }

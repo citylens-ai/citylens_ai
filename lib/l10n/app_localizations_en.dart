@@ -645,4 +645,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routeStartLabel => 'Starting point';
+
+  @override
+  String navigationUnavailable(String coordinates) {
+    return 'No navigation app found. Coordinates: $coordinates';
+  }
+
+  @override
+  String get copyCoordinates => 'Copy';
 }

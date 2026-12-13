@@ -1212,6 +1212,18 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'נקודת המוצא'**
   String get routeStartLabel;
+
+  /// No description provided for @navigationUnavailable.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נמצא יישום ניווט. הקואורדינטות: {coordinates}'**
+  String navigationUnavailable(String coordinates);
+
+  /// No description provided for @copyCoordinates.
+  ///
+  /// In he, this message translates to:
+  /// **'העתק'**
+  String get copyCoordinates;
 }
 
 class _AppLocalizationsDelegate

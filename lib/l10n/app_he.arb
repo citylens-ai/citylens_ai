@@ -291,5 +291,12 @@
   "routeFromDepot": "אין מיקום נוכחי בכפר, ולכן המסלול מחושב ממחסן המועצה.",
   "noOpenTasks": "אין משימות פתוחות",
   "mapLoadFailed": "המפה לא נטענה. הרשימה למטה מעודכנת.",
-  "routeStartLabel": "נקודת המוצא"
+  "routeStartLabel": "נקודת המוצא",
+  "navigationUnavailable": "לא נמצא יישום ניווט. הקואורדינטות: {coordinates}",
+  "@navigationUnavailable": {
+    "placeholders": {
+      "coordinates": {"type": "String"}
+    }
+  },
+  "copyCoordinates": "העתק"
 }

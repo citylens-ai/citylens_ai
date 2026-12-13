@@ -650,4 +650,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get routeStartLabel => 'نقطة الانطلاق';
+
+  @override
+  String navigationUnavailable(String coordinates) {
+    return 'لم يُعثر على تطبيق ملاحة. الإحداثيات: $coordinates';
+  }
+
+  @override
+  String get copyCoordinates => 'نسخ';
 }
