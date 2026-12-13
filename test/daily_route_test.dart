@@ -1,9 +1,13 @@
 // S-2 daily route on real data (SF-4): the open issues of the repository,
 // ordered on the device, with live updates.
+import 'dart:async';
+
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/location/location_service.dart';
 import 'package:citylens_ai/models/issue.dart';
+import 'package:citylens_ai/models/sensitive_place.dart';
+import 'package:citylens_ai/priority/priority_context.dart';
 import 'package:citylens_ai/screens/task_details_screen.dart';
 import 'package:citylens_ai/widgets/navigate_button.dart';
 import 'package:citylens_ai/widgets/priority_line.dart';
@@ -16,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_auth_repository.dart';
 import 'fake_issue_repository.dart';
 import 'fakes/fake_location_service.dart';
+import 'fakes/fake_places_source.dart';
 import 'fakes/fake_photo_processor.dart';
 
 /// An open pothole at ([lat], [lng]); the crew starts at 32.7101, 35.5602.
@@ -51,6 +56,7 @@ Future<FakeIssueRepository> _openRoute(
   WidgetTester tester, {
   List<Issue> issues = const [],
   FakeLocationService? location,
+  PriorityContext? priority,
   double textScale = 1.0,
 }) async {
   // A tall phone, so the map, the summary and all cards fit on screen.
@@ -68,6 +74,7 @@ Future<FakeIssueRepository> _openRoute(
       issueRepository: repository,
       photoProcessor: FakePhotoProcessor(),
       locationService: location ?? FakeLocationService(),
+      priorityContext: priority,
     ),
   );
   await tester.pumpAndSettle();
@@ -127,6 +134,31 @@ void main() {
     // Severity 3, 1 reporter, opened on 10.12 (the days depend on today).
     expect(find.byType(PriorityLine), findsOneWidget);
     expect(find.textContaining('חומרה 3 (30) · מדווח אחד (2)'), findsOneWidget);
+  });
+
+  testWidgets('places load after the route: the line shows the school '
+      '(FR-39)', (tester) async {
+    final places = FakePlacesSource(
+      places: const [
+        SensitivePlace(
+          id: 'way/1',
+          type: SensitivePlaceType.school,
+          lat: 32.7113,
+          lng: 35.5610,
+        ),
+      ],
+    )..hold = Completer<void>();
+    final priority = PriorityContext(places: places);
+    addTearDown(priority.dispose);
+    await _openRoute(tester, issues: [_a, _b], priority: priority);
+    expect(find.textContaining("מ' מבית ספר"), findsNothing);
+
+    places.hold!.complete();
+    await tester.pumpAndSettle();
+
+    // a is about 33 m from the school; b is far.
+    expect(find.textContaining("33 מ' מבית ספר (8)"), findsOneWidget);
+    expect(places.calls, 1);
   });
 
   testWidgets('S-5 explains the priority of an open task only', (

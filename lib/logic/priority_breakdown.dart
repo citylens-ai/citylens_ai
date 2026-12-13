@@ -7,8 +7,11 @@
 
 import 'dart:math';
 
+import 'package:latlong2/latlong.dart';
+
 import '../models/issue.dart';
 import '../models/sensitive_place.dart';
+import 'geo.dart';
 import 'priority.dart';
 
 /// Reporters above this count add nothing more.
@@ -86,3 +89,43 @@ PriorityBreakdown priorityBreakdown(
   nearPlace: nearPlace,
   rainTomorrow: rainTomorrow,
 );
+
+/// The closest of [places] to ([lat], [lng]) when it is at most
+/// [sensitivePlaceRadiusMeters] away (exactly 50 m counts, FR-39), else null.
+NearPlace? nearPlaceOf(
+  double lat,
+  double lng,
+  Iterable<SensitivePlace> places,
+) {
+  final here = LatLng(lat, lng);
+  SensitivePlace? best;
+  var bestMeters = double.infinity;
+  for (final place in places) {
+    final meters = haversineMeters(here, LatLng(place.lat, place.lng));
+    if (meters < bestMeters) {
+      best = place;
+      bestMeters = meters;
+    }
+  }
+  if (best == null || bestMeters > sensitivePlaceRadiusMeters) return null;
+  return NearPlace(best.type, bestMeters.round());
+}
+
+/// What the device knows beyond the issue itself (FR-39). Computed on the
+/// device in Sprint 01, never written to Firestore.
+class PriorityBoosts {
+  const PriorityBoosts({this.places = const []});
+
+  /// No boosts: nothing loaded yet, or the services failed (NFR-21).
+  static const none = PriorityBoosts();
+
+  /// The sensitive places of the village; empty when not loaded.
+  final List<SensitivePlace> places;
+
+  /// The breakdown of [issue] on [now] with these boosts.
+  PriorityBreakdown breakdown(Issue issue, DateTime now) => priorityBreakdown(
+    issue,
+    now,
+    nearPlace: nearPlaceOf(issue.lat, issue.lng, places),
+  );
+}

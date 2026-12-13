@@ -8,7 +8,6 @@ import '../auth/auth_controller.dart';
 import '../data/app_services.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
-import '../logic/priority_breakdown.dart';
 import '../media/photo_processor.dart';
 import '../models/issue.dart';
 import '../models/photo.dart';
@@ -531,7 +530,7 @@ class _IssueHeaderCard extends StatelessWidget {
             // FR-41 (SF-3): why this task has its priority. Open tasks only.
             if (issue.status != IssueStatus.fixed) ...[
               const SizedBox(height: 8),
-              PriorityLine(priority: priorityBreakdown(issue, DateTime.now())),
+              IssuePriorityLine(issue: issue),
             ],
             const Divider(height: 24),
             // place is optional (display only); real issues may not have it.

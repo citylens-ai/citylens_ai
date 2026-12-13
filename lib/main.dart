@@ -10,6 +10,8 @@ import 'data/firestore_report_repository.dart';
 import 'media/on_device_photo_processor.dart';
 import 'firebase_options.dart';
 import 'locale_controller.dart';
+import 'priority/places_source.dart';
+import 'priority/priority_context.dart';
 
 Future<void> main() async {
   // Needed before any plugin call that happens before runApp.
@@ -29,6 +31,8 @@ Future<void> main() async {
       photoProcessor: OnDevicePhotoProcessor(),
       classificationService: GeminiClassificationService(),
       reportRepository: FirestoreReportRepository(),
+      // SF-3: free services, loaded only on crew and manager screens.
+      priorityContext: PriorityContext(places: OverpassPlacesSource()),
     ),
   );
 }

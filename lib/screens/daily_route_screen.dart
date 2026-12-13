@@ -36,6 +36,7 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
     _controller = DailyRouteController(
       issues: services.issues,
       location: services.location,
+      priority: services.priority,
     )..start();
   }
 

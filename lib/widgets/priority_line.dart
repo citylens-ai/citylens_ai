@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_services.dart';
 import '../l10n/app_localizations.dart';
 import '../logic/priority_breakdown.dart';
+import '../models/issue.dart';
 import '../models/sensitive_place.dart';
 
 /// The explanation line of a priority score (FR-41), in the app language:
@@ -67,6 +69,23 @@ class PriorityLine extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The [PriorityLine] of one issue with the boosts this device knows. It
+/// updates by itself when they finish loading (S-5, S-8).
+class IssuePriorityLine extends StatelessWidget {
+  const IssuePriorityLine({super.key, required this.issue});
+
+  final Issue issue;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<PriorityBoosts>(
+      valueListenable: AppServices.of(context).priority,
+      builder: (context, boosts, _) =>
+          PriorityLine(priority: boosts.breakdown(issue, DateTime.now())),
     );
   }
 }
