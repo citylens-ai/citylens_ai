@@ -165,7 +165,7 @@ PRD 1.4 (unreleased). M2 is the course's Sprint 01; later dates are estimates (2
 Build the end-to-end core flow first (report -> priority -> route -> close), then drive mode.
 
 ## Open questions (not decided yet)
-- Which village is the pilot village? Until it is chosen, the map centre is a TEMPORARY constant
+- Which village is the pilot village (PRD open question 15)? Until it is chosen, the map centre is a TEMPORARY constant
   (Kinneret Academic College area) in lib/location/village.dart. Set the real centre there.
 
 ## Known risks to keep in mind
