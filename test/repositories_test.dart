@@ -267,12 +267,44 @@ void main() {
       expect(parsed.issueId, ids.issueId);
       expect(parsed.closedBy, 'crew1');
       // No personal data on the issue document itself (FR-33).
-      final raw = (await db
-              .collection(Collections.issues)
-              .doc(ids.issueId)
-              .get())
-          .data()!;
+      final raw =
+          (await db.collection(Collections.issues).doc(ids.issueId).get())
+              .data()!;
       expect(raw.containsKey('closedBy'), isFalse);
+    });
+
+    test('watchIssues lists every issue and follows changes; setUrgent '
+        'changes only isUrgent (SF-6, FR-24, FR-25)', () async {
+      final db = FakeFirebaseFirestore();
+      final reports = FirestoreReportRepository(db);
+      final issues = FirestoreIssueRepository(db);
+      final first = reports.newIds();
+      final second = reports.newIds();
+      await reports.submit(newReport(first));
+      await reports.submit(newReport(second, severity: 2));
+
+      final all = await issues.watchIssues().first;
+      expect([
+        for (final i in all) i.id,
+      ], unorderedEquals([first.issueId, second.issueId]));
+      expect(all.every((i) => !i.isUrgent), isTrue);
+
+      final before =
+          (await db.collection(Collections.issues).doc(second.issueId).get())
+              .data()!;
+      await issues.setUrgent(second.issueId, urgent: true);
+      final after =
+          (await db.collection(Collections.issues).doc(second.issueId).get())
+              .data()!;
+      expect(after['isUrgent'], isTrue);
+      // Nothing else changed (the rules allow only this field).
+      expect({...after}..remove('isUrgent'), {...before}..remove('isUrgent'));
+
+      final next = await issues.watchIssues().first;
+      expect(next.singleWhere((i) => i.id == second.issueId).isUrgent, isTrue);
+
+      await issues.setUrgent(second.issueId, urgent: false);
+      expect((await issues.getIssue(second.issueId))!.isUrgent, isFalse);
     });
   });
 

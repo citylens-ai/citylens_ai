@@ -874,20 +874,8 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardTitle.
   ///
   /// In he, this message translates to:
-  /// **'לוח בקרה'**
+  /// **'חדר מצב'**
   String get dashboardTitle;
-
-  /// No description provided for @issuesMap.
-  ///
-  /// In he, this message translates to:
-  /// **'מפת תקלות'**
-  String get issuesMap;
-
-  /// No description provided for @metricResponseDays.
-  ///
-  /// In he, this message translates to:
-  /// **'ימי תגובה'**
-  String get metricResponseDays;
 
   /// No description provided for @metricOpen.
   ///
@@ -895,35 +883,131 @@ abstract class AppLocalizations {
   /// **'פתוחות'**
   String get metricOpen;
 
-  /// No description provided for @metricApproved.
+  /// No description provided for @tabLiveMap.
   ///
   /// In he, this message translates to:
-  /// **'אושרו'**
-  String get metricApproved;
+  /// **'מפה חיה'**
+  String get tabLiveMap;
 
-  /// No description provided for @dateRange.
+  /// No description provided for @tabMetrics.
   ///
   /// In he, this message translates to:
-  /// **'טווח: {from} עד {to}'**
-  String dateRange(String from, String to);
+  /// **'מדדים'**
+  String get tabMetrics;
 
-  /// No description provided for @repeatedPlaces.
+  /// No description provided for @issuesLoadError.
   ///
   /// In he, this message translates to:
-  /// **'מקומות חוזרים:'**
-  String get repeatedPlaces;
+  /// **'לא ניתן לטעון את התקלות. בדוק את החיבור.'**
+  String get issuesLoadError;
 
-  /// No description provided for @repeatedPlaceLine.
+  /// S-8 filter chip: the filter name and its current value
   ///
   /// In he, this message translates to:
-  /// **'{place} · {type} · {count, plural, =1{פעם אחת} =2{פעמיים} other{{count} פעמים}}'**
-  String repeatedPlaceLine(String place, String type, int count);
+  /// **'{label}: {value}'**
+  String filterChipLabel(String label, String value);
 
-  /// No description provided for @markUrgent.
+  /// No description provided for @filterAll.
   ///
   /// In he, this message translates to:
-  /// **'סמן תקלה כדחופה'**
-  String get markUrgent;
+  /// **'הכול'**
+  String get filterAll;
+
+  /// No description provided for @severityAtLeast.
+  ///
+  /// In he, this message translates to:
+  /// **'{level} ומעלה'**
+  String severityAtLeast(int level);
+
+  /// No description provided for @statusOpen.
+  ///
+  /// In he, this message translates to:
+  /// **'פתוחות'**
+  String get statusOpen;
+
+  /// No description provided for @noIssuesYet.
+  ///
+  /// In he, this message translates to:
+  /// **'אין עדיין תקלות'**
+  String get noIssuesYet;
+
+  /// No description provided for @noMatchingIssues.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תקלות מתאימות'**
+  String get noMatchingIssues;
+
+  /// No description provided for @clearFilter.
+  ///
+  /// In he, this message translates to:
+  /// **'נקה סינון'**
+  String get clearFilter;
+
+  /// No description provided for @issuesShown.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{תקלה אחת} other{{count} תקלות}}'**
+  String issuesShown(int count);
+
+  /// No description provided for @urgentBadge.
+  ///
+  /// In he, this message translates to:
+  /// **'דחופה'**
+  String get urgentBadge;
+
+  /// No description provided for @markUrgentAction.
+  ///
+  /// In he, this message translates to:
+  /// **'סמן כדחופה'**
+  String get markUrgentAction;
+
+  /// No description provided for @cancelUrgentAction.
+  ///
+  /// In he, this message translates to:
+  /// **'בטל דחופה'**
+  String get cancelUrgentAction;
+
+  /// No description provided for @markedUrgent.
+  ///
+  /// In he, this message translates to:
+  /// **'התקלה סומנה כדחופה'**
+  String get markedUrgent;
+
+  /// No description provided for @urgentCancelled.
+  ///
+  /// In he, this message translates to:
+  /// **'סימון הדחופה בוטל'**
+  String get urgentCancelled;
+
+  /// No description provided for @urgentFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לעדכן. נסה שוב'**
+  String get urgentFailed;
+
+  /// No description provided for @metricUrgent.
+  ///
+  /// In he, this message translates to:
+  /// **'דחופות'**
+  String get metricUrgent;
+
+  /// No description provided for @metricFixed7Days.
+  ///
+  /// In he, this message translates to:
+  /// **'תוקנו ב-7 הימים האחרונים'**
+  String get metricFixed7Days;
+
+  /// No description provided for @metricAvgWaiting.
+  ///
+  /// In he, this message translates to:
+  /// **'ימי המתנה בממוצע'**
+  String get metricAvgWaiting;
+
+  /// No description provided for @openByTypeTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'תקלות פתוחות לפי סוג'**
+  String get openByTypeTitle;
 }
 
 class _AppLocalizationsDelegate

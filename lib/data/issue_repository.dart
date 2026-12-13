@@ -46,4 +46,15 @@ abstract class IssueRepository {
     required String afterPhotoId,
     required Uint8List jpeg,
   });
+
+  // ---------------------------------------------------------------- SF-6
+
+  /// All issues (open and fixed) now and after every change, for the ops
+  /// room (S-8, FR-24). Filtering and the metrics run on the device on this
+  /// one stream, so they cost no extra reads. Read by crew and manager.
+  Stream<List<Issue>> watchIssues();
+
+  /// Marks the issue urgent, or cancels it (FR-25). Only a manager may do
+  /// this (firestore.rules); an urgent issue is first in the next route.
+  Future<void> setUrgent(String issueId, {required bool urgent});
 }

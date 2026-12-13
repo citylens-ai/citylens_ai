@@ -37,7 +37,10 @@ class FirestoreIssueRepository implements IssueRepository {
 
   @override
   Future<Photo?> getPhoto(String photoId) async {
-    final snapshot = await _db.collection(Collections.photos).doc(photoId).get();
+    final snapshot = await _db
+        .collection(Collections.photos)
+        .doc(photoId)
+        .get();
     final data = snapshot.data();
     return data == null ? null : photoFromFirestore(snapshot.id, data);
   }
@@ -76,12 +79,24 @@ class FirestoreIssueRepository implements IssueRepository {
       ..set(
         _db.collection(Collections.issueClosures).doc(issueId),
         issueClosureToFirestore(
-            IssueClosure(issueId: issueId, closedBy: closedBy, closedAt: now),
-          )
-          ..['closedAt'] = serverTime,
+          IssueClosure(issueId: issueId, closedBy: closedBy, closedAt: now),
+        )..['closedAt'] = serverTime,
       );
 
     // Atomic: all three documents or none.
     return batch.commit();
   }
+
+  // ---------------------------------------------------------------- SF-6
+
+  @override
+  Stream<List<Issue>> watchIssues() => _issues.snapshots().map(
+    (query) => [
+      for (final doc in query.docs) issueFromFirestore(doc.id, doc.data()),
+    ],
+  );
+
+  @override
+  Future<void> setUrgent(String issueId, {required bool urgent}) =>
+      _issues.doc(issueId).update(issueUrgentFields(urgent: urgent));
 }

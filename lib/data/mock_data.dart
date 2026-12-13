@@ -194,13 +194,3 @@ final List<Report> mockMyReports = [
     description: 'שקיות זבל ליד הפח הירוק',
   ),
 ];
-
-/// Manager dashboard metrics (S-8).
-const double mockAvgResponseDays = 2.1;
-const int mockOpenIssues = 18;
-const int mockApprovedPercent = 84;
-final DateTime mockRangeFrom = DateTime(2026, 11, 1);
-final DateTime mockRangeTo = DateTime(2026, 11, 30);
-const String mockRepeatedPlace = 'רחוב ראשי';
-const IssueType mockRepeatedType = IssueType.pothole;
-const int mockRepeatedCount = 3;

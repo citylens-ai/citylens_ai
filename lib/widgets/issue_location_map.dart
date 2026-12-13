@@ -6,8 +6,8 @@ import 'osm_layers.dart';
 
 /// A small fixed map with a pin on one issue (S-5, FR-20).
 ///
-/// OpenStreetMap tiles through flutter_map (free, no API key; PRD
-/// section 11). The map does not move with the finger, so scrolling the
+/// OpenStreetMap tiles through flutter_map (shared settings in
+/// osm_layers.dart). The map does not move with the finger, so scrolling the
 /// screen over it still scrolls the screen.
 class IssueLocationMap extends StatelessWidget {
   const IssueLocationMap({
@@ -37,7 +37,6 @@ class IssueLocationMap extends StatelessWidget {
             ),
           ),
           children: [
-            // Shared OSM tiles (lib/widgets/osm_layers.dart).
             osmTileLayer(),
             MarkerLayer(
               markers: [
@@ -55,7 +54,6 @@ class IssueLocationMap extends StatelessWidget {
                 ),
               ],
             ),
-            // Required by the OpenStreetMap license.
             osmAttribution(),
           ],
         ),

@@ -86,7 +86,7 @@ void main() {
     testWidgets('logout returns to S-1 and Back cannot return', (tester) async {
       await startApp(tester);
       await logIn(tester, 'manager@test.com');
-      expect(find.text('לוח בקרה'), findsOneWidget); // S-8
+      expect(find.text('חדר מצב'), findsOneWidget); // S-8
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
       await tapText(tester, 'התנתקות');
@@ -120,7 +120,7 @@ void main() {
       final context = tester.element(find.text('שלח דיווח'));
       Navigator.pushNamed(context, AppRoutes.dashboard);
       await tester.pumpAndSettle();
-      expect(find.text('לוח בקרה'), findsNothing); // no S-8
+      expect(find.text('חדר מצב'), findsNothing); // no S-8
       expect(find.text('שלח דיווח'), findsWidgets); // the resident home
     });
 
@@ -144,7 +144,7 @@ void main() {
       await tapText(tester, 'הדיווחים שלי');
       auth.changeRole('resident@test.com', UserRole.manager);
       await tester.pumpAndSettle();
-      expect(find.text('לוח בקרה'), findsOneWidget); // S-8
+      expect(find.text('חדר מצב'), findsOneWidget); // S-8
       expect(find.byType(BackButton), findsNothing);
     });
 
@@ -156,12 +156,12 @@ void main() {
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
       await tapText(tester, 'מסלול היום');
-      expect(find.text('לוח בקרה'), findsNothing);
+      expect(find.text('חדר מצב'), findsNothing);
       // S-2 shows the drawer button, so use the system Back.
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
       await navigator.maybePop();
       await tester.pumpAndSettle();
-      expect(find.text('לוח בקרה'), findsOneWidget);
+      expect(find.text('חדר מצב'), findsOneWidget);
     });
   });
 

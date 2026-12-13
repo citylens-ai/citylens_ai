@@ -97,6 +97,12 @@ Map<String, Object?> issueCloseFields({required Object closedAt}) => {
   'verificationResult': VerificationResults.notVerified,
 };
 
+/// The update that marks an issue urgent or cancels it (SF-6, FR-25). The
+/// security rules allow a manager to change only this field.
+Map<String, Object?> issueUrgentFields({required bool urgent}) => {
+  'isUrgent': urgent,
+};
+
 // ---------------------------------------------------------------- IssueClosure
 
 Map<String, Object?> issueClosureToFirestore(IssueClosure closure) => {

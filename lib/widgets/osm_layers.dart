@@ -1,21 +1,38 @@
 import 'package:flutter_map/flutter_map.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Shared OpenStreetMap settings for every map in the app (PRD section 11:
-// flutter_map + OpenStreetMap, free, no API key). Use these two layers in
-// each FlutterMap so all maps follow the OSM tile policy the same way.
+/// The OpenStreetMap settings for EVERY map in the app (S-5, S-8, the
+/// resident's map picker, later the village map). Keep them in this one
+/// place, so all maps follow the OSM tile usage policy (PRD section 11,
+/// R-13): free tiles, no API key, the app identifies itself, and the
+/// "© OpenStreetMap" attribution is always visible.
+///
+/// Usage inside a FlutterMap:
+/// ```dart
+/// FlutterMap(
+///   options: ...,
+///   children: [osmTileLayer(), /* markers */, osmAttribution()],
+/// )
+/// ```
+abstract final class OsmTiles {
+  static const String urlTemplate =
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
-/// Tells the OSM tile servers which app is asking (their policy requires
-/// it). The same as the Android and iOS app id.
-const String osmUserAgentPackageName = 'com.citylensai.app';
+  /// Sent as the User-Agent; the OSM policy asks every app to identify
+  /// itself. Same as the app ID.
+  static const String userAgentPackageName = 'com.citylensai.app';
 
-/// The standard OpenStreetMap tiles.
+  /// A data source name, so it is not translated.
+  static const String attribution = '© OpenStreetMap contributors';
+}
+
+/// The map background (OpenStreetMap tiles).
 TileLayer osmTileLayer() => TileLayer(
-  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-  userAgentPackageName: osmUserAgentPackageName,
+  urlTemplate: OsmTiles.urlTemplate,
+  userAgentPackageName: OsmTiles.userAgentPackageName,
 );
 
-/// The attribution the OpenStreetMap license requires on every map. A data
-/// source name, so it is not translated.
+/// The attribution the OpenStreetMap license requires. Put it LAST in the
+/// map's children, so markers never cover it.
 Widget osmAttribution() =>
-    SimpleAttributionLayer.singleLink(text: '© OpenStreetMap contributors');
+    SimpleAttributionLayer.singleLink(text: OsmTiles.attribution);

@@ -1,137 +1,93 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/mock_data.dart';
+import '../data/app_services.dart';
 import '../l10n/app_localizations.dart';
-import '../l10n/labels.dart';
-import '../theme.dart';
+import '../models/issue.dart';
 import '../widgets/app_drawer.dart';
-import '../widgets/demo_snack_bar.dart';
 import '../widgets/gradient_app_bar.dart';
 import '../widgets/language_menu_button.dart';
-import '../widgets/metric_card.dart';
-import '../widgets/placeholder_box.dart';
+import 'ops_room/live_map_tab.dart';
+import 'ops_room/metrics_tab.dart';
 
-/// S-8: manager dashboard (manager home). The daily route (S-2) and task
-/// details (S-5) are reached from the Drawer.
-class DashboardScreen extends StatelessWidget {
+/// S-8: the manager's ops room ("חדר מצב", SF-6; manager home).
+///
+/// Listens to ALL issues once (FR-24); both tabs work on that one list, so
+/// filtering and the metrics cost no extra Firestore reads. The daily route
+/// (S-2) is reached from the Drawer, task details (S-5) from an issue.
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
-  static final DateFormat _dateFormat = DateFormat('d.M');
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  Stream<List<Issue>>? _issues;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Created once: a new stream on every build would restart the listener.
+    _issues ??= AppServices.of(context).issues.watchIssues();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-    void showDemo() => showDemoSnackBar(context, l10n.demoNoBackend);
+    final appBarTheme = Theme.of(context).appBarTheme;
+    final onBar = appBarTheme.foregroundColor ?? Colors.white;
 
-    return Scaffold(
-      appBar: GradientAppBar(
-        title: Text(l10n.dashboardTitle),
-        actions: const [LanguageMenuButton()],
-      ),
-      drawer: const AppDrawer(),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // Filters (prototype: they do not filter yet).
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              // Pill chips (shape from chipTheme).
-              for (final (icon, label) in [
-                (Icons.category_outlined, l10n.typeLabel),
-                (Icons.warning_amber, l10n.severityLabel),
-                (Icons.flag_outlined, l10n.statusLabel),
-              ])
-                ActionChip(
-                  avatar: Icon(icon),
-                  label: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [Text(label), const Icon(Icons.arrow_drop_down)],
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: GradientAppBar(
+          title: Text(l10n.dashboardTitle),
+          actions: const [LanguageMenuButton()],
+          bottom: TabBar(
+            labelColor: onBar,
+            unselectedLabelColor: onBar.withValues(alpha: 0.75),
+            indicatorColor: onBar,
+            labelStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+            unselectedLabelStyle: const TextStyle(fontSize: 16),
+            tabs: [
+              Tab(icon: const Icon(Icons.map_outlined), text: l10n.tabLiveMap),
+              Tab(
+                icon: const Icon(Icons.insights_outlined),
+                text: l10n.tabMetrics,
+              ),
+            ],
+          ),
+        ),
+        drawer: const AppDrawer(),
+        body: StreamBuilder<List<Issue>>(
+          stream: _issues,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    l10n.issuesLoadError,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                  onPressed: showDemo,
                 ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          PlaceholderBox(label: l10n.issuesMap, icon: Icons.map),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: MetricCard(
-                  value: mockAvgResponseDays.toStringAsFixed(1),
-                  label: l10n.metricResponseDays,
-                  icon: Icons.timer_outlined,
-                  accentColor: theme.colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: MetricCard(
-                  value: '$mockOpenIssues',
-                  label: l10n.metricOpen,
-                  icon: Icons.error_outline,
-                  accentColor: appColors.statusPlanned.accent,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: MetricCard(
-                  value: '$mockApprovedPercent%',
-                  label: l10n.metricApproved,
-                  icon: Icons.verified_outlined,
-                  accentColor: appColors.success,
-                ),
-              ),
-            ],
-          ),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.date_range),
-              title: Text(
-                l10n.dateRange(
-                  _dateFormat.format(mockRangeFrom),
-                  _dateFormat.format(mockRangeTo),
-                ),
-              ),
-              trailing: const Icon(Icons.arrow_drop_down),
-              onTap: showDemo,
-            ),
-          ),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.place),
-              title: Text(l10n.repeatedPlaces),
-              subtitle: Text(
-                l10n.repeatedPlaceLine(
-                  bidiIsolate(mockRepeatedPlace),
-                  mockRepeatedType.label(l10n),
-                  mockRepeatedCount,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          // Urgent = amber (attention color).
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: appColors.onAiBadge,
-              backgroundColor: appColors.aiBadge,
-              side: BorderSide(color: appColors.amber, width: 1.5),
-            ),
-            onPressed: showDemo,
-            icon: const Icon(Icons.priority_high),
-            label: Text(l10n.markUrgent),
-          ),
+              );
+            }
+            final issues = snapshot.data;
+            if (issues == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return TabBarView(
+              children: [
+                LiveMapTab(issues: issues),
+                MetricsTab(issues: issues),
+              ],
+            );
+          },
         ),
       ),
     );
