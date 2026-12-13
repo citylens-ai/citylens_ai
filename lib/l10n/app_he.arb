@@ -298,5 +298,41 @@
       "coordinates": {"type": "String"}
     }
   },
-  "copyCoordinates": "העתק"
+  "copyCoordinates": "העתק",
+
+  "priorityTotal": "עדיפות {score}:",
+  "@priorityTotal": {
+    "description": "FR-41 explanation line: the total score, before the parts.",
+    "placeholders": { "score": { "type": "int" } }
+  },
+  "priorityPoints": "({points})",
+  "@priorityPoints": {
+    "description": "FR-41: the points one part adds, after the part.",
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "prioritySeverity": "חומרה {severity}",
+  "@prioritySeverity": {
+    "placeholders": { "severity": { "type": "int" } }
+  },
+  "priorityWaiting": "ממתינה {days, plural, =1{יום אחד} other{{days} ימים}}",
+  "@priorityWaiting": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "priorityNearSchool": "{meters} מ' מבית ספר",
+  "@priorityNearSchool": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "priorityNearKindergarten": "{meters} מ' מגן ילדים",
+  "@priorityNearKindergarten": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "priorityNearClinic": "{meters} מ' ממרפאה או בית חולים",
+  "@priorityNearClinic": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "priorityNearWorship": "{meters} מ' ממקום תפילה",
+  "@priorityNearWorship": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "priorityRain": "גשם מחר"
 }

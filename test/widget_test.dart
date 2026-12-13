@@ -94,6 +94,9 @@ Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
   // Crew: S-2 -> S-5 -> back -> S-3 -> S-4 -> S-2
   await logIn(tester, 'crew@test.com', loginLabel: t['login']!);
   expect(find.text(t['dailyRoute']!), findsWidgets);
+  // The cards are below the map; at 130% the first one may be off screen.
+  await tester.ensureVisible(find.byType(TaskCard).first);
+  await tester.pumpAndSettle();
   await tester.tap(find.byType(TaskCard).first);
   await tester.pumpAndSettle();
   expect(find.text(t['taskDetails']!), findsOneWidget);

@@ -14,7 +14,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../location/village.dart';
 import '../models/issue.dart';
-import 'priority.dart';
+import 'priority_breakdown.dart';
 
 /// At most this many stops in the daily route (FR-13).
 const int maxRouteStops = 15;
@@ -49,14 +49,9 @@ bool isOpenIssue(Issue issue) =>
 
 /// The priority score of [issue] on [now] (PRD formula, FR-13). Computed
 /// here and not read from the stored field, because the waiting days
-/// change every day.
-int routeScore(Issue issue, DateTime now) => priorityScore(
-  severity: issue.severity,
-  reportersCount: issue.reportersCount,
-  waitingDays: issue.waitingDaysOn(now),
-  nearSensitivePlace: issue.nearSensitivePlace,
-  rainTomorrow: issue.rainTomorrow,
-);
+/// change every day (SF-3: the boosts are computed on the device too).
+int routeScore(Issue issue, DateTime now) =>
+    priorityBreakdown(issue, now).total;
 
 /// The issues for today's route: only open ones; urgent first, then the
 /// highest score; at most [maxStops]. Ties: the older issue first, then the

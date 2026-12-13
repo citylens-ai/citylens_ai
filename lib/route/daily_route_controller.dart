@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/issue_repository.dart';
 import '../location/location_service.dart';
+import '../logic/priority_breakdown.dart';
 import '../logic/route_planner.dart';
 import '../models/issue.dart';
 
@@ -39,6 +40,10 @@ class DailyRouteController extends ChangeNotifier {
   bool get locating => _locating;
   bool _locating = false;
 
+  /// The time of the last computation: the cards explain the same scores
+  /// that ordered the route.
+  DateTime? _computedAt;
+
   List<Issue>? _openIssues;
   RouteStart? _start;
   StreamSubscription<List<Issue>>? _subscription;
@@ -63,6 +68,10 @@ class DailyRouteController extends ChangeNotifier {
   /// Reads the device location again and recomputes the route.
   Future<void> refresh() => _locate();
 
+  /// Why [issue] is in the route: its score parts (FR-41).
+  PriorityBreakdown priorityOf(Issue issue) =>
+      priorityBreakdown(issue, _computedAt ?? _clock());
+
   Future<void> _locate() async {
     if (_locating) return;
     _locating = true;
@@ -84,7 +93,9 @@ class DailyRouteController extends ChangeNotifier {
     final open = _openIssues;
     final start = _start;
     if (open != null && start != null) {
-      _plan = planRoute(start, selectRouteIssues(open, _clock()));
+      final now = _clock();
+      _computedAt = now;
+      _plan = planRoute(start, selectRouteIssues(open, now));
     }
     _notify();
   }

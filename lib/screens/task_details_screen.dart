@@ -8,6 +8,7 @@ import '../auth/auth_controller.dart';
 import '../data/app_services.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
+import '../logic/priority_breakdown.dart';
 import '../media/photo_processor.dart';
 import '../models/issue.dart';
 import '../models/photo.dart';
@@ -17,6 +18,7 @@ import '../widgets/issue_location_map.dart';
 import '../widgets/issue_type_icon.dart';
 import '../widgets/language_menu_button.dart';
 import '../widgets/navigate_button.dart';
+import '../widgets/priority_line.dart';
 import '../widgets/severity_label.dart';
 
 /// S-5: details of one task, and closing it (SF-5, FR-20, FR-21).
@@ -526,6 +528,11 @@ class _IssueHeaderCard extends StatelessWidget {
                 info(Icons.schedule, l10n.openedDaysAgo(issue.waitingDays)),
               ],
             ),
+            // FR-41 (SF-3): why this task has its priority. Open tasks only.
+            if (issue.status != IssueStatus.fixed) ...[
+              const SizedBox(height: 8),
+              PriorityLine(priority: priorityBreakdown(issue, DateTime.now())),
+            ],
             const Divider(height: 24),
             // place is optional (display only); real issues may not have it.
             if (issue.place case final place?) ...[

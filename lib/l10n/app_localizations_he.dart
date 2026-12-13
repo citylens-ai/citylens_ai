@@ -642,4 +642,53 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get copyCoordinates => 'העתק';
+
+  @override
+  String priorityTotal(int score) {
+    return 'עדיפות $score:';
+  }
+
+  @override
+  String priorityPoints(int points) {
+    return '($points)';
+  }
+
+  @override
+  String prioritySeverity(int severity) {
+    return 'חומרה $severity';
+  }
+
+  @override
+  String priorityWaiting(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days ימים',
+      one: 'יום אחד',
+    );
+    return 'ממתינה $_temp0';
+  }
+
+  @override
+  String priorityNearSchool(int meters) {
+    return '$meters מ\' מבית ספר';
+  }
+
+  @override
+  String priorityNearKindergarten(int meters) {
+    return '$meters מ\' מגן ילדים';
+  }
+
+  @override
+  String priorityNearClinic(int meters) {
+    return '$meters מ\' ממרפאה או בית חולים';
+  }
+
+  @override
+  String priorityNearWorship(int meters) {
+    return '$meters מ\' ממקום תפילה';
+  }
+
+  @override
+  String get priorityRain => 'גשם מחר';
 }

@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
+import '../logic/priority_breakdown.dart';
 import '../models/issue.dart';
 import 'issue_type_icon.dart';
+import 'priority_line.dart';
 import 'severity_label.dart';
 
 /// One numbered stop in the daily route list (S-2).
@@ -15,11 +17,15 @@ class TaskCard extends StatelessWidget {
     required this.number,
     required this.issue,
     required this.onTap,
+    this.priority,
   });
 
   final int number;
   final Issue issue;
   final VoidCallback onTap;
+
+  /// When given, the explanation line is shown under the card (FR-41).
+  final PriorityBreakdown? priority;
 
   @override
   Widget build(BuildContext context) {
@@ -48,19 +54,28 @@ class TaskCard extends StatelessWidget {
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SeverityLabel(severity: issue.severity),
-              Text(
-                // place is optional (display only).
-                [
-                  if (issue.place case final place?) bidiIsolate(place),
-                  l10n.reportersCount(issue.reportersCount),
-                ].join(' · '),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SeverityLabel(severity: issue.severity),
+                  Text(
+                    // place is optional (display only).
+                    [
+                      if (issue.place case final place?) bidiIsolate(place),
+                      l10n.reportersCount(issue.reportersCount),
+                    ].join(' · '),
+                  ),
+                ],
               ),
+              if (priority case final priority?) ...[
+                const SizedBox(height: 6),
+                PriorityLine(priority: priority),
+              ],
             ],
           ),
         ),

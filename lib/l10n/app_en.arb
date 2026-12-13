@@ -200,5 +200,15 @@
   "mapLoadFailed": "The map did not load. The list below is up to date.",
   "routeStartLabel": "Starting point",
   "navigationUnavailable": "No navigation app found. Coordinates: {coordinates}",
-  "copyCoordinates": "Copy"
+  "copyCoordinates": "Copy",
+
+  "priorityTotal": "Priority {score}:",
+  "priorityPoints": "({points})",
+  "prioritySeverity": "Severity {severity}",
+  "priorityWaiting": "waiting {days, plural, =1{1 day} other{{days} days}}",
+  "priorityNearSchool": "{meters} m from a school",
+  "priorityNearKindergarten": "{meters} m from a kindergarten",
+  "priorityNearClinic": "{meters} m from a clinic or hospital",
+  "priorityNearWorship": "{meters} m from a place of worship",
+  "priorityRain": "rain tomorrow"
 }

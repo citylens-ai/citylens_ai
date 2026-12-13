@@ -1224,6 +1224,60 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'העתק'**
   String get copyCoordinates;
+
+  /// FR-41 explanation line: the total score, before the parts.
+  ///
+  /// In he, this message translates to:
+  /// **'עדיפות {score}:'**
+  String priorityTotal(int score);
+
+  /// FR-41: the points one part adds, after the part.
+  ///
+  /// In he, this message translates to:
+  /// **'({points})'**
+  String priorityPoints(int points);
+
+  /// No description provided for @prioritySeverity.
+  ///
+  /// In he, this message translates to:
+  /// **'חומרה {severity}'**
+  String prioritySeverity(int severity);
+
+  /// No description provided for @priorityWaiting.
+  ///
+  /// In he, this message translates to:
+  /// **'ממתינה {days, plural, =1{יום אחד} other{{days} ימים}}'**
+  String priorityWaiting(int days);
+
+  /// No description provided for @priorityNearSchool.
+  ///
+  /// In he, this message translates to:
+  /// **'{meters} מ\' מבית ספר'**
+  String priorityNearSchool(int meters);
+
+  /// No description provided for @priorityNearKindergarten.
+  ///
+  /// In he, this message translates to:
+  /// **'{meters} מ\' מגן ילדים'**
+  String priorityNearKindergarten(int meters);
+
+  /// No description provided for @priorityNearClinic.
+  ///
+  /// In he, this message translates to:
+  /// **'{meters} מ\' ממרפאה או בית חולים'**
+  String priorityNearClinic(int meters);
+
+  /// No description provided for @priorityNearWorship.
+  ///
+  /// In he, this message translates to:
+  /// **'{meters} מ\' ממקום תפילה'**
+  String priorityNearWorship(int meters);
+
+  /// No description provided for @priorityRain.
+  ///
+  /// In he, this message translates to:
+  /// **'גשם מחר'**
+  String get priorityRain;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import 'package:citylens_ai/location/location_service.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/screens/task_details_screen.dart';
 import 'package:citylens_ai/widgets/navigate_button.dart';
+import 'package:citylens_ai/widgets/priority_line.dart';
 import 'package:citylens_ai/widgets/task_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -120,6 +121,29 @@ void main() {
     expect(find.textContaining('מחסן המועצה'), findsNothing);
   });
 
+  testWidgets('each stop explains its priority (FR-41)', (tester) async {
+    await _openRoute(tester, issues: [_a]);
+
+    // Severity 3, 1 reporter, opened on 10.12 (the days depend on today).
+    expect(find.byType(PriorityLine), findsOneWidget);
+    expect(find.textContaining('חומרה 3 (30) · מדווח אחד (2)'), findsOneWidget);
+  });
+
+  testWidgets('S-5 explains the priority of an open task only', (
+    tester,
+  ) async {
+    await _openRoute(tester, issues: [_a]);
+    await tester.tap(find.byKey(const ValueKey('a')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(TaskDetailsScreen),
+        matching: find.byType(PriorityLine),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('tapping a stop opens S-5 with that issue', (tester) async {
     await _openRoute(tester, issues: [_a, _b]);
 
@@ -221,7 +245,13 @@ void main() {
       setAppLanguage(language);
       await tester.pumpAndSettle();
 
-      expect(find.byType(TaskCard), findsNWidgets(3));
+      // The list is lazy: scroll down to the last card (no overflow on the way).
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('c')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byType(PriorityLine), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }
