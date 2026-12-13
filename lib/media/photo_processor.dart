@@ -2,7 +2,8 @@ import 'dart:typed_data';
 
 /// Turns a photo the camera just took into the only version that may be
 /// saved or sent (FR-23, PRD section 11 "שמירת תמונות"):
-/// upright, no metadata (EXIF/GPS removed), faces blurred, long side at
+/// upright, no metadata (EXIF/GPS removed), faces and license plates
+/// blurred, long side at
 /// most 1280 px, JPEG of about 300 KB and always below 900 KB.
 ///
 /// Camera-agnostic: it takes a file path, so any feature can use it
@@ -14,8 +15,8 @@ abstract class PhotoProcessor {
   /// The input file is ALWAYS deleted, on success and on failure, so the
   /// original photo never stays on the phone.
   ///
-  /// Fails closed: when anything goes wrong (for example face detection
-  /// fails) it throws a [PhotoProcessingException] and returns nothing, so
+  /// Fails closed: when anything goes wrong (for example face or plate
+  /// detection fails) it throws a [PhotoProcessingException] and returns nothing, so
   /// an unblurred photo can never be saved or sent by mistake.
   Future<Uint8List> process(String inputPath);
 }
@@ -27,6 +28,10 @@ enum PhotoProcessingFailure {
 
   /// On-device face detection did not work, so we cannot blur.
   faceDetectionFailed,
+
+  /// On-device text recognition (license plates) did not work, so we
+  /// cannot blur.
+  textDetectionFailed,
 
   /// Any other error (for example the photo could not be compressed).
   failed,

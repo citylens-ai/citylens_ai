@@ -10,7 +10,8 @@ import 'package:image/image.dart' as img;
 
 import '../models/photo.dart';
 
-/// A face rectangle in pixels of the prepared (upright, resized) image.
+/// A rectangle to blur (a face, or a license plate) in pixels of the
+/// prepared (upright, resized) image.
 class FaceBox {
   const FaceBox(this.left, this.top, this.width, this.height);
 
@@ -58,8 +59,18 @@ img.Image? prepareImage(
 /// Blurs every box in [faces] so a face cannot be recognized.
 /// Each box is grown by [margin] (25% on each side) to cover hair and chin,
 /// then pixelated into large blocks and blurred. Works in place.
-void blurFaces(img.Image image, List<FaceBox> faces, {double margin = 0.25}) {
-  for (final face in faces) {
+void blurFaces(img.Image image, List<FaceBox> faces, {double margin = 0.25}) =>
+    blurBoxes(image, faces, margin: margin);
+
+/// Blurs every license plate box so it cannot be read (FR-23). The box is
+/// grown by [margin] (20% on each side): OCR boxes hug the digits.
+void blurPlates(img.Image image, List<FaceBox> plates, {double margin = 0.2}) =>
+    blurBoxes(image, plates, margin: margin);
+
+/// Grows each box by [margin] on each side, then pixelates and blurs it.
+/// Works in place.
+void blurBoxes(img.Image image, List<FaceBox> boxes, {required double margin}) {
+  for (final face in boxes) {
     final growX = face.width * margin;
     final growY = face.height * margin;
     final left = max(0, (face.left - growX).floor());
