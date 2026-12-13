@@ -191,5 +191,14 @@
 
   "noReportsYet": "لا توجد لديك بلاغات بعد.",
   "reportsLoadError": "تعذّر تحميل البلاغات. تحقّقوا من الاتصال وحاولوا مرة أخرى.",
-  "waitingToSend": "بانتظار الإرسال"
+  "waitingToSend": "بانتظار الإرسال",
+
+  "routeTotals": "{tasks} مهام · {km} كم · {duration} ساعات",
+  "refreshRoute": "تحديث المسار",
+  "routeFromDepot": "لا يوجد موقع حالي داخل البلدة، لذلك يُحسب المسار من مستودع المجلس.",
+  "noOpenTasks": "لا توجد مهام مفتوحة",
+  "mapLoadFailed": "تعذّر تحميل الخريطة. القائمة أدناه محدَّثة.",
+  "routeStartLabel": "نقطة الانطلاق",
+  "navigationUnavailable": "لم يُعثر على تطبيق ملاحة. الإحداثيات: {coordinates}",
+  "copyCoordinates": "نسخ"
 }

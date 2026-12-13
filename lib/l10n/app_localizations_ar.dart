@@ -629,4 +629,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get waitingToSend => 'بانتظار الإرسال';
+
+  @override
+  String routeTotals(int tasks, String km, String duration) {
+    return '$tasks مهام · $km كم · $duration ساعات';
+  }
+
+  @override
+  String get refreshRoute => 'تحديث المسار';
+
+  @override
+  String get routeFromDepot =>
+      'لا يوجد موقع حالي داخل البلدة، لذلك يُحسب المسار من مستودع المجلس.';
+
+  @override
+  String get noOpenTasks => 'لا توجد مهام مفتوحة';
+
+  @override
+  String get mapLoadFailed => 'تعذّر تحميل الخريطة. القائمة أدناه محدَّثة.';
+
+  @override
+  String get routeStartLabel => 'نقطة الانطلاق';
+
+  @override
+  String navigationUnavailable(String coordinates) {
+    return 'لم يُعثر على تطبيق ملاحة. الإحداثيات: $coordinates';
+  }
+
+  @override
+  String get copyCoordinates => 'نسخ';
 }

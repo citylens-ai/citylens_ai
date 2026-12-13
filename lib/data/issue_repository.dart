@@ -57,4 +57,12 @@ abstract class IssueRepository {
   /// Marks the issue urgent, or cancels it (FR-25). Only a manager may do
   /// this (firestore.rules); an urgent issue is first in the next route.
   Future<void> setUrgent(String issueId, {required bool urgent});
+
+  // ---------------------------------------------------------------- SF-4
+
+  /// The open issues (status "received" or "planned") now and after every
+  /// change, for the daily route (S-2, FR-12). Choosing the 15 stops and
+  /// their order happens on the device (lib/logic/route_planner.dart).
+  /// Offline, the last loaded list comes from the local cache (NFR-16).
+  Stream<List<Issue>> watchOpenIssues();
 }

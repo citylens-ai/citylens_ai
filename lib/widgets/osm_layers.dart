@@ -27,9 +27,13 @@ abstract final class OsmTiles {
 }
 
 /// The map background (OpenStreetMap tiles).
-TileLayer osmTileLayer() => TileLayer(
+///
+/// [errorTileCallback] (optional) is called when a tile fails to load, for
+/// example to show "the map did not load" with a retry button (S-2, US-4).
+TileLayer osmTileLayer({ErrorTileCallBack? errorTileCallback}) => TileLayer(
   urlTemplate: OsmTiles.urlTemplate,
   userAgentPackageName: OsmTiles.userAgentPackageName,
+  errorTileCallback: errorTileCallback,
 );
 
 /// The attribution the OpenStreetMap license requires. Put it LAST in the

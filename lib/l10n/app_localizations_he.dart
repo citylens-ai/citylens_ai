@@ -613,4 +613,33 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get waitingToSend => 'ממתין לשליחה';
+
+  @override
+  String routeTotals(int tasks, String km, String duration) {
+    return '$tasks משימות · $km ק\"מ · $duration שעות';
+  }
+
+  @override
+  String get refreshRoute => 'רענון המסלול';
+
+  @override
+  String get routeFromDepot =>
+      'אין מיקום נוכחי בכפר, ולכן המסלול מחושב ממחסן המועצה.';
+
+  @override
+  String get noOpenTasks => 'אין משימות פתוחות';
+
+  @override
+  String get mapLoadFailed => 'המפה לא נטענה. הרשימה למטה מעודכנת.';
+
+  @override
+  String get routeStartLabel => 'נקודת המוצא';
+
+  @override
+  String navigationUnavailable(String coordinates) {
+    return 'לא נמצא יישום ניווט. הקואורדינטות: $coordinates';
+  }
+
+  @override
+  String get copyCoordinates => 'העתק';
 }

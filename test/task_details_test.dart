@@ -7,6 +7,8 @@ import 'package:citylens_ai/media/photo_processor.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/models/issue_closure.dart';
 import 'package:citylens_ai/models/photo.dart';
+import 'package:citylens_ai/routes.dart';
+import 'package:citylens_ai/screens/task_details_screen.dart';
 import 'package:citylens_ai/widgets/task_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_issue_repository.dart';
+import 'fakes/fake_location_service.dart';
 import 'fakes/fake_photo_processor.dart';
 
 // S-5 task details and closing (SF-5, FR-20, FR-21), in Hebrew.
@@ -28,7 +31,6 @@ final Issue _task = mockRouteIssues.first;
 /// [takePhoto] stands in for the camera.
 Future<FakeIssueRepository> openFirstTask(
   WidgetTester tester, {
-  bool withTask = true,
   Issue? task,
   Photo? original,
   Uint8List? Function()? takePhoto,
@@ -38,7 +40,7 @@ Future<FakeIssueRepository> openFirstTask(
   addTearDown(tester.view.reset);
 
   final issues = FakeIssueRepository();
-  if (withTask) issues.put(task ?? _task);
+  issues.put(task ?? _task);
   if (original != null) issues.putPhoto(original);
 
   await tester.pumpWidget(
@@ -47,6 +49,7 @@ Future<FakeIssueRepository> openFirstTask(
       issueRepository: issues,
       photoProcessor: FakePhotoProcessor(),
       takeAfterPhoto: (context, {original}) async => takePhoto?.call(),
+      locationService: FakeLocationService(),
     ),
   );
   await tester.pumpAndSettle();
@@ -158,8 +161,10 @@ void main() {
     final after = issues.photos.values.single;
     expect(after.kind, PhotoKind.after);
     expect(after.jpeg, [1, 2, 3]);
-    // Back on S-2 with a message.
-    expect(find.byType(TaskCard), findsWidgets);
+    // Back on S-2 with a message. S-2 shows real open issues (SF-4), and
+    // the only one is now fixed, so the route is empty.
+    expect(find.byType(TaskCard), findsNothing);
+    expect(find.text('אין משימות פתוחות'), findsOneWidget);
     expect(find.text('המשימה נסגרה'), findsOneWidget);
   });
 
@@ -227,7 +232,15 @@ void main() {
   });
 
   testWidgets('an unknown task shows "not found"', (tester) async {
-    await openFirstTask(tester, withTask: false);
+    // S-2 lists only issues that exist (SF-4), so open S-5 directly with an
+    // id that is not in the repository (for example a deleted issue).
+    await openFirstTask(tester);
+    Navigator.pushNamed(
+      tester.element(find.byType(TaskDetailsScreen)),
+      AppRoutes.taskDetails,
+      arguments: 'no-such-issue',
+    );
+    await tester.pumpAndSettle();
     expect(
       find.text('המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.'),
       findsOneWidget,

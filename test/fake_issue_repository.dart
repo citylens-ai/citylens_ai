@@ -144,4 +144,17 @@ class FakeIssueRepository implements IssueRepository {
     verificationResult: verificationResult ?? issue.verificationResult,
     place: issue.place,
   );
+
+  // SF-4: the same filter as the Firestore query.
+  @override
+  Stream<List<Issue>> watchOpenIssues() async* {
+    List<Issue> open() => [
+      for (final issue in _issues.values)
+        if (issue.status != IssueStatus.fixed) issue,
+    ];
+    yield open();
+    await for (final _ in _changes.stream) {
+      yield open();
+    }
+  }
 }

@@ -237,6 +237,27 @@ void main() {
       expect((await issues.getIssue(ids.issueId))!.status, IssueStatus.planned);
     });
 
+    test('watchOpenIssues: received and planned only (SF-4)', () async {
+      final db = FakeFirebaseFirestore();
+      final reports = FirestoreReportRepository(db);
+      final issues = FirestoreIssueRepository(db);
+      final received = reports.newIds();
+      final planned = reports.newIds();
+      final fixed = reports.newIds();
+      for (final ids in [received, planned, fixed]) {
+        await reports.submit(newReport(ids));
+      }
+      final col = db.collection(Collections.issues);
+      await col.doc(planned.issueId).update({'status': 'planned'});
+      await col.doc(fixed.issueId).update({'status': 'fixed'});
+
+      final open = await issues.watchOpenIssues().first;
+      expect(open.map((i) => i.id).toSet(), {
+        received.issueId,
+        planned.issueId,
+      });
+    });
+
     test('getPhoto reads the report photo, null when missing', () async {
       final db = FakeFirebaseFirestore();
       final reports = FirestoreReportRepository(db);

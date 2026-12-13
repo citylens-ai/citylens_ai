@@ -1,0 +1,228 @@
+// S-2 daily route on real data (SF-4): the open issues of the repository,
+// ordered on the device, with live updates.
+import 'package:citylens_ai/app.dart';
+import 'package:citylens_ai/locale_controller.dart';
+import 'package:citylens_ai/location/location_service.dart';
+import 'package:citylens_ai/models/issue.dart';
+import 'package:citylens_ai/screens/task_details_screen.dart';
+import 'package:citylens_ai/widgets/navigate_button.dart';
+import 'package:citylens_ai/widgets/task_card.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_auth_repository.dart';
+import 'fake_issue_repository.dart';
+import 'fakes/fake_location_service.dart';
+import 'fakes/fake_photo_processor.dart';
+
+/// An open pothole at ([lat], [lng]); the crew starts at 32.7101, 35.5602.
+Issue _issue(
+  String id,
+  double lat,
+  double lng, {
+  IssueStatus status = IssueStatus.received,
+  bool urgent = false,
+}) => Issue(
+  id: id,
+  type: IssueType.pothole,
+  severity: 3,
+  status: status,
+  lat: lat,
+  lng: lng,
+  geohash: '',
+  priorityScore: 0,
+  reportersCount: 1,
+  createdAt: DateTime(2026, 12, 10),
+  descriptionHe: 'TEST $id',
+  descriptionAr: 'TEST $id',
+  isUrgent: urgent,
+);
+
+// Three stops on a line going away from the start: a, b, c.
+final _a = _issue('a', 32.7110, 35.5610);
+final _b = _issue('b', 32.7130, 35.5630);
+final _c = _issue('c', 32.7160, 35.5660);
+
+/// Logs in as crew and lands on S-2 with [issues] in the repository.
+Future<FakeIssueRepository> _openRoute(
+  WidgetTester tester, {
+  List<Issue> issues = const [],
+  FakeLocationService? location,
+  double textScale = 1.0,
+}) async {
+  // A tall phone, so the map, the summary and all cards fit on screen.
+  tester.view.physicalSize = const Size(1080, 4200);
+  tester.view.devicePixelRatio = 3.0;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+  final repository = FakeIssueRepository();
+  issues.forEach(repository.put);
+  await tester.pumpWidget(
+    CityLensApp(
+      authRepository: FakeAuthRepository(),
+      issueRepository: repository,
+      photoProcessor: FakePhotoProcessor(),
+      locationService: location ?? FakeLocationService(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextFormField).at(0), 'crew@test.com');
+  await tester.enterText(
+    find.byType(TextFormField).at(1),
+    FakeAuthRepository.testPassword,
+  );
+  await tester.tap(find.text('כניסה'));
+  await tester.pumpAndSettle();
+  return repository;
+}
+
+/// The issue ids of the task cards, in screen order.
+List<String> _stopIds(WidgetTester tester) => tester
+    .widgetList<TaskCard>(find.byType(TaskCard))
+    .map((card) => card.issue.id)
+    .toList();
+
+List<int> _stopNumbers(WidgetTester tester) => tester
+    .widgetList<TaskCard>(find.byType(TaskCard))
+    .map((card) => card.number)
+    .toList();
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    setAppLanguage('he');
+  });
+
+  testWidgets('shows the open issues as numbered stops with a summary', (
+    tester,
+  ) async {
+    await _openRoute(
+      tester,
+      // Given out of order, with a fixed issue that must not show.
+      issues: [
+        _c,
+        _a,
+        _issue('done', 32.7120, 35.5620, status: IssueStatus.fixed),
+        _b,
+      ],
+    );
+
+    expect(_stopIds(tester), ['a', 'b', 'c']);
+    expect(_stopNumbers(tester), [1, 2, 3]);
+    // "3 tasks · x km · h:mm hours" (FR-12).
+    expect(find.textContaining('3 משימות'), findsOneWidget);
+    expect(find.textContaining('ק"מ'), findsOneWidget);
+    // The device is in the village, so no depot notice.
+    expect(find.textContaining('מחסן המועצה'), findsNothing);
+  });
+
+  testWidgets('tapping a stop opens S-5 with that issue', (tester) async {
+    await _openRoute(tester, issues: [_a, _b]);
+
+    await tester.tap(find.byKey(const ValueKey('b')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TaskDetailsScreen), findsOneWidget);
+    expect(find.text('TEST b'), findsOneWidget);
+  });
+
+  testWidgets('S-5 of an open task has "Navigate to task" (FR-14)', (
+    tester,
+  ) async {
+    await _openRoute(tester, issues: [_a]);
+    await tester.tap(find.byKey(const ValueKey('a')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigateButton), findsOneWidget);
+  });
+
+  testWidgets('no open issues: an empty message, no map', (tester) async {
+    await _openRoute(tester);
+
+    expect(find.text('אין משימות פתוחות'), findsOneWidget);
+    expect(find.byType(TaskCard), findsNothing);
+  });
+
+  testWidgets('no location: the route starts at the depot, with a notice', (
+    tester,
+  ) async {
+    await _openRoute(
+      tester,
+      issues: [_a, _b],
+      location: FakeLocationService(
+        failure: LocationFailure.permissionDenied,
+      ),
+    );
+
+    expect(find.textContaining('מחסן המועצה'), findsOneWidget);
+    expect(_stopIds(tester), hasLength(2));
+  });
+
+  testWidgets('far from the village (over 20 km): starts at the depot', (
+    tester,
+  ) async {
+    await _openRoute(
+      tester,
+      issues: [_a],
+      // The emulator's default location, in California.
+      location: FakeLocationService(
+        location: const DeviceLocation(
+          LatLng(37.4220, -122.0841),
+          accuracyMeters: 5,
+        ),
+      ),
+    );
+
+    expect(find.textContaining('מחסן המועצה'), findsOneWidget);
+  });
+
+  testWidgets('live: a closed issue leaves, an urgent one becomes stop 1', (
+    tester,
+  ) async {
+    final repository = await _openRoute(tester, issues: [_a, _b, _c]);
+    expect(_stopIds(tester), ['a', 'b', 'c']);
+
+    // Someone closes b (another crew phone or S-5).
+    repository.put(_issue('b', 32.7130, 35.5630, status: IssueStatus.fixed));
+    await tester.pumpAndSettle();
+    expect(_stopIds(tester), ['a', 'c']);
+    expect(find.textContaining('2 משימות'), findsOneWidget);
+
+    // The manager marks c urgent (S-8): urgent issues come first.
+    await repository.setUrgent('c', urgent: true);
+    await tester.pumpAndSettle();
+    expect(_stopIds(tester), ['c', 'a']);
+    expect(_stopNumbers(tester), [1, 2]);
+  });
+
+  testWidgets('refresh reads the location again', (tester) async {
+    final location = FakeLocationService();
+    await _openRoute(tester, issues: [_a], location: location);
+    final before = location.calls;
+
+    await tester.tap(find.byTooltip('רענון המסלול'));
+    await tester.pumpAndSettle();
+
+    expect(location.calls, before + 1);
+  });
+
+  for (final language in ['he', 'ar', 'en']) {
+    testWidgets('S-2 at 130% text in $language', (tester) async {
+      await _openRoute(
+        tester,
+        issues: [_a, _b, _c],
+        location: FakeLocationService(failure: LocationFailure.timeout),
+        textScale: 1.3,
+      );
+      setAppLanguage(language);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TaskCard), findsNWidgets(3));
+      expect(tester.takeException(), isNull);
+    });
+  }
+}
