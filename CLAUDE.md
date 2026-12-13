@@ -107,13 +107,26 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
     first; distance = air distance x 1.3, ETA at 25 km/h + 15 min per stop (PRD section 11).
     Navigation opens Waze/Google Maps with url_launcher (FR-14).
   - AI -> Firebase AI Logic with the Gemini Developer API free tier (works on Spark and
-    keeps the API key out of the app). Which Gemini model is still open (question 1).
+    keeps the API key out of the app). Which Gemini model is still open (question 1);
+    Sprint 01 uses gemini-3.8-flash (one constant: lib/ai/classification_prompt.dart).
   - Push notifications on status change need a server -> status updates live in the app
     through Firestore listeners (FR-8).
 - The extra platform folders (linux, macos, web, windows) are kept on purpose. Do not delete them.
   Target platforms for the product are still Android and iOS.
 - TODO (M6, iOS build): replace the default iOS app icon with the CityLens logo
   (assets/branding/app_icon.svg). The Android adaptive icon is already done.
+- TODO (M6, iOS build): face detection (google_mlkit_face_detection, SwiftPM) needs
+  `GoogleMVFaceDetectorResources.bundle` added to the Xcode Runner target
+  (Build Phases > Copy Bundle Resources), from the d-date/google-mlkit-swiftpm release that
+  matches the plugin (see the plugin README). Without it face detection fails on iOS and the
+  photo is not saved (fails closed). iOS deployment target stays 15.0.
+- TODO (M6): App Check for release builds. Sprint 01: App Check is ENFORCED for Firebase AI Logic
+  only (not Firestore/Auth); debug builds use the debug provider with team debug tokens in the
+  console; release builds (Play Integrity / App Attest) are refused, so classification falls back
+  to manual. For M6: link the app in Play Console for Play Integrity; App Attest needs a paid Apple
+  Developer account (conflicts with NO PAYMENT - decide). Then consider enforcing Firestore too.
+  firebase_ai also sends the Firebase Auth ID token: AI Logic "authenticated-users mode" can be
+  turned on later.
 
 ## Keeping the PRD up to date (mandatory)
 `docs/PRD.md` is the living PRD (currently v1.3, Hebrew).
@@ -152,12 +165,16 @@ PRD 1.4 (unreleased). M2 is the course's Sprint 01; later dates are estimates (2
 - M2 = Sprint 01, by 15.12.2026: SF-1..SF-6 (login, roles, languages; resident report with AI;
   smart priority; daily route from real data; task details and closing; basic ops room).
 - M3 = Sprint 2, ~29.12.2026: drive mode, detections review, blurring (faces + plates), FR-37, FR-38.
-- M4 = Sprint 3, ~12.01.2027: merge, my reports, status updates, FR-36, FR-42, FR-47, FR-33, FR-34.
+- M4 = Sprint 3, ~12.01.2027: merge, edit/delete in my reports (the read-only S-7 list is in Sprint 01, SF-2), status notifications, FR-36, FR-42, FR-47, FR-33, FR-34.
 - M5 = Sprint 4, ~26.01.2027: metrics, offline mode, FR-48, Could items if time allows.
 - M6 ~09.02.2027: iOS build, testing, pilot.
 - M7: presentation and final submission.
 
 Build the end-to-end core flow first (report -> priority -> route -> close), then drive mode.
+
+## Open questions (not decided yet)
+- Which village is the pilot village (PRD open question 15)? Until it is chosen, the map centre is a TEMPORARY constant
+  (Kinneret Academic College area) in lib/location/village.dart. Set the real centre there.
 
 ## Known risks to keep in mind
 1. Never put an AI API key or any secret inside the Flutter app or in git.

@@ -75,7 +75,16 @@ abstract class ReportRepository {
   /// Safe to call twice with the same [NewReport.ids]: the report is saved
   /// only once. Throws an [ArgumentError] for invalid data.
   Future<void> submit(NewReport report);
+
+  /// The reports of [userId], newest first, updated live (S-7, FR-7).
+  /// A report that waits in the local queue (offline) is included, with
+  /// [Report.waitingToSend] true. Documents that cannot be read are skipped.
+  Stream<List<Report>> watchMyReports(String userId);
 }
+
+/// Newest first. Used by the real repository and the fake.
+List<Report> newestFirst(Iterable<Report> reports) =>
+    reports.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
 /// The issue, report and photo that [report] creates. Shared by the real
 /// repository and the fake, so both build exactly the same documents.

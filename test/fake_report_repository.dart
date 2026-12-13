@@ -28,6 +28,7 @@ class FakeReportRepository implements ReportRepository {
   /// When set, the next write throws this error once.
   Object? failNextWrite;
 
+  final StreamController<void> _changes = StreamController.broadcast();
   int _nextId = 0;
   final Map<String, Future<void>> _sending = {};
 
@@ -67,5 +68,27 @@ class FakeReportRepository implements ReportRepository {
     issues.put(docs.issue);
     reports[docs.report.id] = docs.report;
     writes++;
+    _changes.add(null);
+  }
+
+  /// Adds a report directly (for S-7 tests), like one sent earlier.
+  void putReport(Report report) {
+    reports[report.id] = report;
+    _changes.add(null);
+  }
+
+  /// When set, [watchMyReports] fails with this error (load error tests).
+  Object? watchError;
+
+  @override
+  Stream<List<Report>> watchMyReports(String userId) async* {
+    final error = watchError;
+    if (error != null) throw error;
+    List<Report> mine() =>
+        newestFirst(reports.values.where((r) => r.userId == userId));
+    yield mine();
+    await for (final _ in _changes.stream) {
+      yield mine();
+    }
   }
 }

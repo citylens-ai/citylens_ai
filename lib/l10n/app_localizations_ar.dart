@@ -392,6 +392,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLocation => 'تغيير';
 
   @override
+  String get pickLocationTitle => 'اختيار الموقع';
+
+  @override
+  String get pickLocationHint =>
+      'حرّك الخريطة حتى يكون الدبوس فوق المشكلة تمامًا';
+
+  @override
+  String get confirmLocation => 'تأكيد الموقع';
+
+  @override
   String get sendReport => 'أرسل البلاغ';
 
   @override
@@ -525,4 +535,98 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openByTypeTitle => 'الأعطال المفتوحة حسب النوع';
+
+  @override
+  String get takePhoto => 'التقط صورة';
+
+  @override
+  String get takePhotoHint =>
+      'صوّروا المشكلة. تُموَّه الوجوه على الجهاز قبل الحفظ والإرسال.';
+
+  @override
+  String get retakePhoto => 'التقط مرة أخرى';
+
+  @override
+  String get processingPhoto => 'جارٍ تمويه الصورة وضغطها…';
+
+  @override
+  String get classifyingPhoto => 'الذكاء الاصطناعي يتعرّف على المشكلة…';
+
+  @override
+  String get aiUnsure => 'الذكاء الاصطناعي غير متأكد (؟). تحقّقوا من النوع.';
+
+  @override
+  String get aiManual => 'لم يتعرّف الذكاء الاصطناعي بثقة. اختاروا النوع.';
+
+  @override
+  String get aiNoIssue =>
+      'لم يتم التعرّف على مشكلة في الصورة. التقطوا صورة أخرى أو اختاروا النوع.';
+
+  @override
+  String get aiUnavailable =>
+      'التصنيف التلقائي غير متاح الآن. اختاروا النوع وسيُرسل البلاغ «بانتظار التصنيف».';
+
+  @override
+  String get classificationPending => 'بانتظار التصنيف';
+
+  @override
+  String get chooseType => 'اختاروا نوع المشكلة';
+
+  @override
+  String get locating => 'جارٍ تحديد الموقع…';
+
+  @override
+  String get locationFromMap => 'تم اختيار الموقع على الخريطة';
+
+  @override
+  String locationLowAccuracy(int meters) {
+    return 'الموقع غير دقيق (±$meters م). يُفضَّل التحقق على الخريطة.';
+  }
+
+  @override
+  String get locationOff =>
+      'خدمات الموقع متوقفة. شغّلوها أو حدّدوا الموقع على الخريطة.';
+
+  @override
+  String get locationDenied => 'لا يوجد إذن للموقع. حدّدوا الموقع على الخريطة.';
+
+  @override
+  String get locationDeniedForever =>
+      'إذن الموقع محظور. يمكن السماح به في الإعدادات أو تحديد الموقع على الخريطة.';
+
+  @override
+  String get locationUnavailable =>
+      'تعذّر الحصول على الموقع. حاولوا مرة أخرى أو حدّدوا الموقع على الخريطة.';
+
+  @override
+  String get chooseOnMap => 'اختيار على الخريطة';
+
+  @override
+  String get openSettings => 'افتح الإعدادات';
+
+  @override
+  String get sending => 'جارٍ الإرسال…';
+
+  @override
+  String get reportSentTitle => 'تم إرسال البلاغ. شكرًا!';
+
+  @override
+  String get reportSavedOffline =>
+      'تم حفظ البلاغ على الجهاز، وسيُرسل عند عودة الاتصال.';
+
+  @override
+  String get sendFailed => 'فشل الإرسال. حاولوا مرة أخرى.';
+
+  @override
+  String get photoOfReport => 'صورة البلاغ (مموّهة)';
+
+  @override
+  String get noReportsYet => 'لا توجد لديك بلاغات بعد.';
+
+  @override
+  String get reportsLoadError =>
+      'تعذّر تحميل البلاغات. تحقّقوا من الاتصال وحاولوا مرة أخرى.';
+
+  @override
+  String get waitingToSend => 'بانتظار الإرسال';
 }

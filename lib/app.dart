@@ -1,15 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'ai/classification_service.dart';
 import 'auth/auth_controller.dart';
 import 'auth/auth_gate.dart';
 import 'auth/auth_repository.dart';
 import 'auth/route_access.dart';
 import 'data/app_services.dart';
+import 'data/firestore_report_repository.dart';
 import 'data/issue_repository.dart';
+import 'data/report_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
+import 'location/location_service.dart';
 import 'logic/after_photo.dart';
 import 'media/photo_processor.dart';
+import 'media/report_photo.dart';
 import 'models/app_user.dart';
 import 'models/user_role.dart';
 import 'routes.dart';
@@ -34,6 +39,10 @@ class CityLensApp extends StatefulWidget {
     required this.issueRepository,
     required this.photoProcessor,
     this.takeAfterPhoto = takeAfterPhotoWithCamera,
+    this.locationService = const GeolocatorLocationService(),
+    this.classificationService,
+    this.reportRepository,
+    this.takeReportPhoto = takeReportPhotoWithCamera,
   });
 
   final AuthRepository authRepository;
@@ -45,6 +54,19 @@ class CityLensApp extends StatefulWidget {
   /// The camera for the "after" photo (SF-5). Tests pass a fake one.
   final AfterPhotoTaker takeAfterPhoto;
 
+  /// The device location (SF-2). Tests pass a fake one.
+  final LocationService locationService;
+
+  /// AI classification (SF-2). Null: Gemini (created on first use, so
+  /// tests that never classify do not need Firebase).
+  final ClassificationService? classificationService;
+
+  /// Resident reports (SF-2). Null: Firestore (connects on first use).
+  final ReportRepository? reportRepository;
+
+  /// The camera for the report photo (SF-2). Tests pass a fake one.
+  final ReportPhotoTaker takeReportPhoto;
+
   @override
   State<CityLensApp> createState() => _CityLensAppState();
 }
@@ -52,6 +74,10 @@ class CityLensApp extends StatefulWidget {
 class _CityLensAppState extends State<CityLensApp> {
   // Created once for the whole life of the app.
   late final AuthController _auth = AuthController(widget.authRepository);
+  late final ClassificationService _classifier =
+      widget.classificationService ?? GeminiClassificationService();
+  late final ReportRepository _reports =
+      widget.reportRepository ?? FirestoreReportRepository();
 
   /// Lets us use the Navigator from here, outside of any screen.
   final _navigatorKey = GlobalKey<NavigatorState>();
@@ -148,6 +174,10 @@ class _CityLensAppState extends State<CityLensApp> {
         issues: widget.issueRepository,
         photoProcessor: widget.photoProcessor,
         takeAfterPhoto: widget.takeAfterPhoto,
+        location: widget.locationService,
+        classifier: _classifier,
+        reports: _reports,
+        takeReportPhoto: widget.takeReportPhoto,
         // Rebuilds MaterialApp every time the language changes.
         child: ValueListenableBuilder<Locale>(
           valueListenable: appLocale,

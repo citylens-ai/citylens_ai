@@ -131,11 +131,13 @@ Map<String, Object?> reportToFirestore(Report report) => {
   'createdAt': Timestamp.fromDate(report.createdAt),
 };
 
-/// [status] comes from the linked issue (it is not stored in the report).
+/// [status] comes from the linked issue and [waitingToSend] from the
+/// snapshot metadata (neither is stored in the report).
 Report reportFromFirestore(
   String id,
   Map<String, Object?> data, {
   IssueStatus status = IssueStatus.received,
+  bool waitingToSend = false,
 }) {
   final reader = _Reader('reports/$id', data);
   return Report(
@@ -147,6 +149,7 @@ Report reportFromFirestore(
     description: reader.string('description'),
     createdAt: reader.dateTime('createdAt'),
     status: status,
+    waitingToSend: waitingToSend,
   );
 }
 

@@ -4,13 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/data/mock_data.dart';
 import 'package:citylens_ai/locale_controller.dart';
+import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/models/report.dart';
+import 'package:citylens_ai/routes.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
 import 'package:citylens_ai/widgets/task_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_issue_repository.dart';
+import 'fake_report_repository.dart';
 import 'fakes/fake_photo_processor.dart';
 
 /// Starts the app on a phone-size screen with text scaled to [textScale].
@@ -34,6 +37,7 @@ Future<FakeAuthRepository> startApp(
       authRepository: auth,
       issueRepository: issues,
       photoProcessor: FakePhotoProcessor(),
+      reportRepository: FakeReportRepository(issues: issues),
     ),
   );
   await tester.pumpAndSettle();
@@ -108,14 +112,13 @@ Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
   await tester.pumpAndSettle();
   await tapText(tester, t['logout']!);
 
-  // Resident: S-6 -> S-7
+  // Resident: S-6 -> S-7 -> S-6 (the full S-6 flow: new_report_test.dart)
   await logIn(tester, 'resident@test.com', loginLabel: t['login']!);
-  await tapText(tester, t['sendReport']!);
+  expect(find.text(t['sendReport']!), findsOneWidget); // disabled: no photo
+  await tapText(tester, t['myReports']!);
   expect(find.text(t['myReports']!), findsWidgets);
   await tapText(tester, t['newReport']!); // "+ New report" returns to S-6
-  // Wait until the "report sent" SnackBar closes (it lasts 4 seconds).
-  await tester.pump(const Duration(seconds: 5));
-  await tester.pumpAndSettle();
+  expect(find.text(t['sendReport']!), findsOneWidget);
 
   // Manager: S-8
   await tester.tap(find.byIcon(Icons.menu));
@@ -253,35 +256,33 @@ void main() {
     await visitAllScreens(tester, english);
   });
 
-  testWidgets('Delete a received report, then Undo brings it back', (
+  testWidgets('S-7 is read-only in Sprint 01: no edit or delete menu', (
     tester,
   ) async {
     await openMyReports(tester);
-    // r3 "waste" is the only report with status "received".
-    expect(find.text('פסולת'), findsOneWidget);
-    expect(find.byIcon(Icons.more_vert), findsOneWidget);
-    expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
-
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    await tapText(tester, 'מחיקה'); // menu item
-    expect(find.text('למחוק את הדיווח?'), findsOneWidget);
-    await tapText(tester, 'מחיקה'); // confirm button in the dialog
-    expect(find.text('פסולת'), findsNothing);
-    expect(find.text('הדיווח נמחק'), findsOneWidget);
-
-    await tester.tap(find.text('שחזר'));
-    await tester.pumpAndSettle();
-    expect(find.text('פסולת'), findsOneWidget);
+    expect(find.text('עדיין אין לך דיווחים.'), findsOneWidget);
+    expect(find.byIcon(Icons.more_vert), findsNothing);
   });
 
-  testWidgets('Edit a received report: Save only after a change', (
-    tester,
-  ) async {
-    await openMyReports(tester);
-    await tester.tap(find.byIcon(Icons.more_vert));
+  // S-7 has no entry to edit mode until M4 (FR-31); the view stays tested.
+  testWidgets('S-6 edit mode: Save only after a change', (tester) async {
+    await startApp(tester);
+    await logIn(tester, 'resident@test.com');
+    final report = Report(
+      id: 'r3',
+      userId: 'resident@test.com',
+      issueId: 'i3',
+      photoId: 'p3',
+      type: IssueType.waste,
+      description: 'שקיות זבל ליד הפח הירוק',
+      createdAt: DateTime(2026, 12, 10),
+    );
+    Navigator.pushNamed(
+      tester.element(find.text('שלח דיווח')),
+      AppRoutes.newReport,
+      arguments: report,
+    );
     await tester.pumpAndSettle();
-    await tapText(tester, 'עריכה');
 
     expect(find.text('עריכת דיווח'), findsOneWidget);
     // Nothing changed yet -> Save is disabled.
@@ -304,10 +305,10 @@ void main() {
     await tester.pump();
     expect(isButtonEnabled(tester, 'שמור שינויים'), isTrue);
 
+    // Save closes the edit view and returns to S-6.
     await tapText(tester, 'שמור שינויים');
-    expect(find.text('הדיווחים שלי'), findsWidgets);
-    expect(find.textContaining('פסולת בניין'), findsOneWidget);
-    expect(find.text('השינויים נשמרו'), findsOneWidget);
+    expect(find.text('עריכת דיווח'), findsNothing);
+    expect(find.text('שלח דיווח'), findsOneWidget);
   });
 
   testWidgets('End drive asks first: Cancel stays on S-3', (tester) async {
