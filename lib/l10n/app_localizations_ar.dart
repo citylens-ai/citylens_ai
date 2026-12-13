@@ -658,4 +658,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get copyCoordinates => 'نسخ';
+
+  @override
+  String priorityTotal(int score) {
+    return 'الأولوية $score:';
+  }
+
+  @override
+  String priorityPoints(int points) {
+    return '($points)';
+  }
+
+  @override
+  String prioritySeverity(int severity) {
+    return 'الخطورة $severity';
+  }
+
+  @override
+  String priorityWaiting(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يومًا واحدًا',
+    );
+    return 'تنتظر $_temp0';
+  }
+
+  @override
+  String priorityNearSchool(int meters) {
+    return '$meters م من مدرسة';
+  }
+
+  @override
+  String priorityNearKindergarten(int meters) {
+    return '$meters م من روضة أطفال';
+  }
+
+  @override
+  String priorityNearClinic(int meters) {
+    return '$meters م من عيادة أو مستشفى';
+  }
+
+  @override
+  String priorityNearWorship(int meters) {
+    return '$meters م من مكان عبادة';
+  }
+
+  @override
+  String get priorityRain => 'مطر غدًا';
+
+  @override
+  String get weatherDataCredit => 'بيانات الطقس: Open-Meteo.com';
 }

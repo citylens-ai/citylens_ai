@@ -53,6 +53,7 @@ dependencies:
   firebase_app_check: ^0.5.2
   image_picker: ^1.2.4
   url_launcher: ^6.3.3
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:
@@ -82,6 +83,8 @@ flutter:
   # App logo (SVG, drawn with flutter_svg).
   assets:
     - assets/branding/
+    # SF-3: sensitive places of the village, used until Overpass answers.
+    - assets/data/sensitive_places.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

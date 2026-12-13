@@ -6,6 +6,7 @@ import '../../l10n/labels.dart';
 import '../../models/issue.dart';
 import '../../routes.dart';
 import '../../widgets/issue_type_icon.dart';
+import '../../widgets/priority_line.dart';
 import '../../widgets/severity_label.dart';
 import '../../widgets/urgent_badge.dart';
 
@@ -108,6 +109,11 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
                 if (issue.isUrgent) const UrgentBadge(),
               ],
             ),
+            // SF-3, FR-41: why this issue has its priority. Open ones only.
+            if (isOpen) ...[
+              const SizedBox(height: 8),
+              IssuePriorityLine(issue: issue),
+            ],
             const SizedBox(height: 8),
             Text(
               issue.descriptionFor(languageCode),

@@ -17,6 +17,7 @@ import 'media/photo_processor.dart';
 import 'media/report_photo.dart';
 import 'models/app_user.dart';
 import 'models/user_role.dart';
+import 'priority/priority_context.dart';
 import 'routes.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/daily_route_screen.dart';
@@ -43,6 +44,7 @@ class CityLensApp extends StatefulWidget {
     this.classificationService,
     this.reportRepository,
     this.takeReportPhoto = takeReportPhotoWithCamera,
+    this.priorityContext,
   });
 
   final AuthRepository authRepository;
@@ -67,6 +69,10 @@ class CityLensApp extends StatefulWidget {
   /// The camera for the report photo (SF-2). Tests pass a fake one.
   final ReportPhotoTaker takeReportPhoto;
 
+  /// The priority boosts (SF-3). Null: no boosts are ever loaded (tests);
+  /// main.dart passes the real services.
+  final PriorityContext? priorityContext;
+
   @override
   State<CityLensApp> createState() => _CityLensAppState();
 }
@@ -81,6 +87,8 @@ class _CityLensAppState extends State<CityLensApp> {
 
   /// Lets us use the Navigator from here, outside of any screen.
   final _navigatorKey = GlobalKey<NavigatorState>();
+  late final PriorityContext _priority =
+      widget.priorityContext ?? PriorityContext();
 
   /// The screen of each route name. Which roles may open it is decided by
   /// [canOpenRoute], not here.
@@ -115,6 +123,8 @@ class _CityLensAppState extends State<CityLensApp> {
     appLocale.removeListener(_onLanguageChanged);
     _auth.removeListener(_onAuthChanged);
     _auth.dispose();
+    // Only the one created here; a given one belongs to whoever made it.
+    if (widget.priorityContext == null) _priority.dispose();
     super.dispose();
   }
 
@@ -178,6 +188,7 @@ class _CityLensAppState extends State<CityLensApp> {
         classifier: _classifier,
         reports: _reports,
         takeReportPhoto: widget.takeReportPhoto,
+        priority: _priority,
         // Rebuilds MaterialApp every time the language changes.
         child: ValueListenableBuilder<Locale>(
           valueListenable: appLocale,

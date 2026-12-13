@@ -8,13 +8,14 @@
 // Pure Dart: no Flutter, no Firestore, no clock (the time is a parameter),
 // so every rule here is unit tested.
 
-import 'dart:math';
-
 import 'package:latlong2/latlong.dart';
 
 import '../location/village.dart';
 import '../models/issue.dart';
-import 'priority.dart';
+import 'geo.dart';
+import 'priority_breakdown.dart';
+
+export 'geo.dart' show haversineMeters;
 
 /// At most this many stops in the daily route (FR-13).
 const int maxRouteStops = 15;
@@ -28,18 +29,6 @@ const double averageSpeedKmh = 25;
 /// Work time at each stop.
 const int minutesPerStop = 15;
 
-/// Air distance between two points in metres (Haversine formula).
-double haversineMeters(LatLng a, LatLng b) {
-  const earthRadiusMeters = 6371000.0;
-  double rad(double degrees) => degrees * pi / 180;
-  final dLat = rad(b.latitude - a.latitude);
-  final dLng = rad(b.longitude - a.longitude);
-  final h =
-      pow(sin(dLat / 2), 2) +
-      cos(rad(a.latitude)) * cos(rad(b.latitude)) * pow(sin(dLng / 2), 2);
-  return 2 * earthRadiusMeters * asin(min(1.0, sqrt(h)));
-}
-
 /// The issue's location as a map point.
 LatLng issuePoint(Issue issue) => LatLng(issue.lat, issue.lng);
 
@@ -49,14 +38,12 @@ bool isOpenIssue(Issue issue) =>
 
 /// The priority score of [issue] on [now] (PRD formula, FR-13). Computed
 /// here and not read from the stored field, because the waiting days
-/// change every day.
-int routeScore(Issue issue, DateTime now) => priorityScore(
-  severity: issue.severity,
-  reportersCount: issue.reportersCount,
-  waitingDays: issue.waitingDaysOn(now),
-  nearSensitivePlace: issue.nearSensitivePlace,
-  rainTomorrow: issue.rainTomorrow,
-);
+/// change every day. The boosts the device knows come in [boosts] (SF-3).
+int routeScore(
+  Issue issue,
+  DateTime now, [
+  PriorityBoosts boosts = PriorityBoosts.none,
+]) => boosts.breakdown(issue, now).total;
 
 /// The issues for today's route: only open ones; urgent first, then the
 /// highest score; at most [maxStops]. Ties: the older issue first, then the
@@ -65,9 +52,12 @@ List<Issue> selectRouteIssues(
   Iterable<Issue> issues,
   DateTime now, {
   int maxStops = maxRouteStops,
+  PriorityBoosts boosts = PriorityBoosts.none,
 }) {
   final open = issues.where(isOpenIssue).toList();
-  final scores = {for (final issue in open) issue.id: routeScore(issue, now)};
+  final scores = {
+    for (final issue in open) issue.id: routeScore(issue, now, boosts),
+  };
   open.sort((a, b) {
     if (a.isUrgent != b.isUrgent) return a.isUrgent ? -1 : 1;
     final byScore = scores[b.id]!.compareTo(scores[a.id]!);

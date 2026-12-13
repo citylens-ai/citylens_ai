@@ -5,6 +5,7 @@ import '../location/location_service.dart';
 import '../logic/after_photo.dart';
 import '../media/photo_processor.dart';
 import '../media/report_photo.dart';
+import '../priority/priority_context.dart';
 import 'issue_repository.dart';
 import 'report_repository.dart';
 
@@ -25,6 +26,7 @@ class AppServices extends InheritedWidget {
     required this.classifier,
     required this.reports,
     required this.takeReportPhoto,
+    required this.priority,
     required super.child,
   });
 
@@ -48,6 +50,9 @@ class AppServices extends InheritedWidget {
   /// Opens the camera for the report photo (SF-2, FR-4).
   final ReportPhotoTaker takeReportPhoto;
 
+  /// The priority boosts this device knows (SF-3, FR-39, FR-40).
+  final PriorityContext priority;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -62,5 +67,6 @@ class AppServices extends InheritedWidget {
       location != oldWidget.location ||
       classifier != oldWidget.classifier ||
       reports != oldWidget.reports ||
-      takeReportPhoto != oldWidget.takeReportPhoto;
+      takeReportPhoto != oldWidget.takeReportPhoto ||
+      priority != oldWidget.priority;
 }

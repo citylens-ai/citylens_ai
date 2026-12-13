@@ -36,6 +36,7 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
     _controller = DailyRouteController(
       issues: services.issues,
       location: services.location,
+      priority: services.priority,
     )..start();
   }
 
@@ -104,6 +105,7 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
                     key: ValueKey(stop.issue.id),
                     number: stop.number,
                     issue: stop.issue,
+                    priority: controller.priorityOf(stop.issue),
                     onTap: () => _openTask(stop),
                   ),
               ],

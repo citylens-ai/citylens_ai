@@ -16,6 +16,14 @@ saved or sent.
 Course: "Smart Mobile App Development with AI", Kinneret College,
 2026-27, Semester A.
 
+## Credits
+
+- Map tiles and map data: © [OpenStreetMap](https://www.openstreetmap.org/copyright)
+  contributors (ODbL). Sensitive places (schools, kindergartens, clinics and
+  hospitals, places of worship) are read from OpenStreetMap through the
+  [Overpass API](https://overpass-api.de).
+- Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+
 ## Documents
 
 - Main PRD (Hebrew): [docs/PRD.md](docs/PRD.md)
@@ -26,9 +34,9 @@ Course: "Smart Mobile App Development with AI", Kinneret College,
 | ID | Feature | Owner | Doc | Status |
 |---|---|---|---|---|
 | SF-1 | Login, roles and saved language | Adham Safadi | [SF-1](docs/product/A0-platform/SF-1-login-roles-language.md) | Done |
-| SF-2 | Resident report with AI classification | Ali Tlawi | [SF-2](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.md) | Planned |
-| SF-3 | Smart, explained priority | Ali Tlawi | [SF-3](docs/product/A4-smart-shift/SF-3-smart-priority.md) | Planned |
-| SF-4 | Daily route from real data | Ali Tlawi | [SF-4](docs/product/A4-smart-shift/SF-4-daily-route.md) | Planned |
+| SF-2 | Resident report with AI classification | Ali Tlawi | [SF-2](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.md) | In progress (S-6, S-7 work) |
+| SF-3 | Smart, explained priority | Ali Tlawi | [SF-3](docs/product/A4-smart-shift/SF-3-smart-priority.md) | In progress |
+| SF-4 | Daily route from real data | Ali Tlawi | [SF-4](docs/product/A4-smart-shift/SF-4-daily-route.md) | In progress (S-2 works; S-10 not yet) |
 | SF-5 | Task details and closing with a ghost photo | Adham Safadi | [SF-5](docs/product/A4-smart-shift/SF-5-task-close-ghost.md) | Planned |
 | SF-6 | Ops room for the manager | Adham Safadi | [SF-6](docs/product/A5-ops-room/SF-6-ops-room.md) | Planned |
 

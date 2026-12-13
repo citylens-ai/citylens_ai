@@ -31,8 +31,7 @@ class NavigateButton extends StatelessWidget {
         content: Text(l10n.navigationUnavailable(coordinates)),
         action: SnackBarAction(
           label: l10n.copyCoordinates,
-          onPressed: () =>
-              Clipboard.setData(ClipboardData(text: coordinates)),
+          onPressed: () => Clipboard.setData(ClipboardData(text: coordinates)),
         ),
       ),
     );

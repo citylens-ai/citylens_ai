@@ -184,6 +184,11 @@ Build the end-to-end core flow first (report -> priority -> route -> close), the
 ## Open questions (not decided yet)
 - Which village is the pilot village (PRD open question 15)? Until it is chosen, the map centre is a TEMPORARY constant
   (Kinneret Academic College area) in lib/location/village.dart. Set the real centre there.
+  When the village is chosen, also update in the same file `depot` and `villageBounds` (the
+  Overpass search box, SF-3), and regenerate `assets/data/sensitive_places.json` (the bundled
+  snapshot of sensitive places, built from the Kinneret area on 13.12.2026): run the query from
+  `overpassQuery()` in lib/priority/places_source.dart, keep only the four PRD types (same tag
+  mapping as `placeTypeOf`), drop the names, and set `fetchedAt` to the answer's OSM timestamp.
 
 ## Known risks to keep in mind
 1. Never put an AI API key or any secret inside the Flutter app or in git.
