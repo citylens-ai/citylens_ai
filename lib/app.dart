@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'ai/classification_service.dart';
 import 'auth/auth_controller.dart';
 import 'auth/auth_gate.dart';
 import 'auth/auth_repository.dart';
@@ -36,6 +37,7 @@ class CityLensApp extends StatefulWidget {
     required this.photoProcessor,
     this.takeAfterPhoto = takeAfterPhotoWithCamera,
     this.locationService = const GeolocatorLocationService(),
+    this.classificationService,
   });
 
   final AuthRepository authRepository;
@@ -50,6 +52,10 @@ class CityLensApp extends StatefulWidget {
   /// The device location (SF-2). Tests pass a fake one.
   final LocationService locationService;
 
+  /// AI classification (SF-2). Null: Gemini (created on first use, so
+  /// tests that never classify do not need Firebase).
+  final ClassificationService? classificationService;
+
   @override
   State<CityLensApp> createState() => _CityLensAppState();
 }
@@ -57,6 +63,8 @@ class CityLensApp extends StatefulWidget {
 class _CityLensAppState extends State<CityLensApp> {
   // Created once for the whole life of the app.
   late final AuthController _auth = AuthController(widget.authRepository);
+  late final ClassificationService _classifier =
+      widget.classificationService ?? GeminiClassificationService();
 
   /// Lets us use the Navigator from here, outside of any screen.
   final _navigatorKey = GlobalKey<NavigatorState>();
@@ -154,6 +162,7 @@ class _CityLensAppState extends State<CityLensApp> {
         photoProcessor: widget.photoProcessor,
         takeAfterPhoto: widget.takeAfterPhoto,
         location: widget.locationService,
+        classifier: _classifier,
         // Rebuilds MaterialApp every time the language changes.
         child: ValueListenableBuilder<Locale>(
           valueListenable: appLocale,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ai/classification_service.dart';
 import '../location/location_service.dart';
 import '../logic/after_photo.dart';
 import '../media/photo_processor.dart';
@@ -19,6 +20,7 @@ class AppServices extends InheritedWidget {
     required this.photoProcessor,
     required this.takeAfterPhoto,
     required this.location,
+    required this.classifier,
     required super.child,
   });
 
@@ -33,6 +35,9 @@ class AppServices extends InheritedWidget {
   /// The device location for a resident report (SF-2, FR-4).
   final LocationService location;
 
+  /// AI classification of a report photo (SF-2, FR-5).
+  final ClassificationService classifier;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -44,5 +49,6 @@ class AppServices extends InheritedWidget {
       issues != oldWidget.issues ||
       photoProcessor != oldWidget.photoProcessor ||
       takeAfterPhoto != oldWidget.takeAfterPhoto ||
-      location != oldWidget.location;
+      location != oldWidget.location ||
+      classifier != oldWidget.classifier;
 }

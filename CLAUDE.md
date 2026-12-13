@@ -107,7 +107,8 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
     first; distance = air distance x 1.3, ETA at 25 km/h + 15 min per stop (PRD section 11).
     Navigation opens Waze/Google Maps with url_launcher (FR-14).
   - AI -> Firebase AI Logic with the Gemini Developer API free tier (works on Spark and
-    keeps the API key out of the app). Which Gemini model is still open (question 1).
+    keeps the API key out of the app). Which Gemini model is still open (question 1);
+    Sprint 01 uses gemini-3.8-flash (one constant: lib/ai/classification_prompt.dart).
   - Push notifications on status change need a server -> status updates live in the app
     through Firestore listeners (FR-8).
 - The extra platform folders (linux, macos, web, windows) are kept on purpose. Do not delete them.
@@ -119,6 +120,13 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   (Build Phases > Copy Bundle Resources), from the d-date/google-mlkit-swiftpm release that
   matches the plugin (see the plugin README). Without it face detection fails on iOS and the
   photo is not saved (fails closed). iOS deployment target stays 15.0.
+- TODO (M6): App Check for release builds. Sprint 01: App Check is ENFORCED for Firebase AI Logic
+  only (not Firestore/Auth); debug builds use the debug provider with team debug tokens in the
+  console; release builds (Play Integrity / App Attest) are refused, so classification falls back
+  to manual. For M6: link the app in Play Console for Play Integrity; App Attest needs a paid Apple
+  Developer account (conflicts with NO PAYMENT - decide). Then consider enforcing Firestore too.
+  firebase_ai also sends the Firebase Auth ID token: AI Logic "authenticated-users mode" can be
+  turned on later.
 
 ## Keeping the PRD up to date (mandatory)
 `docs/PRD.md` is the living PRD (currently v1.3, Hebrew).

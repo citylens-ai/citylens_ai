@@ -49,6 +49,8 @@ dependencies:
   google_mlkit_face_detection: ^1.0.3
   image: ^4.13.1
   geolocator: ^14.2.0
+  firebase_ai: ^5.2.0
+  firebase_app_check: ^0.5.2
 
 dev_dependencies:
   flutter_test:
