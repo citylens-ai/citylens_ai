@@ -187,5 +187,9 @@
   "reportSentTitle": "Report sent. Thank you!",
   "reportSavedOffline": "The report is saved on the device and will be sent when the connection returns.",
   "sendFailed": "Sending failed. Try again.",
-  "photoOfReport": "Report photo (blurred)"
+  "photoOfReport": "Report photo (blurred)",
+
+  "noReportsYet": "You have no reports yet.",
+  "reportsLoadError": "Could not load your reports. Check the connection and try again.",
+  "waitingToSend": "Waiting to send"
 }

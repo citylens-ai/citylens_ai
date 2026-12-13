@@ -189,6 +189,28 @@ void main() {
       expect(await count('issues'), 0);
       expect(await count('photos'), 0);
     });
+
+    test('watchMyReports: only my reports, newest first (S-7)', () async {
+      Future<void> add(String id, String userId, DateTime createdAt) =>
+          db.collection('reports').doc(id).set({
+            'userId': userId,
+            'issueId': 'issue-$id',
+            'photoId': 'photo-$id',
+            'type': 'waste',
+            'description': '',
+            'createdAt': Timestamp.fromDate(createdAt),
+          });
+      await add('old', 'uid1', DateTime(2026, 12, 1));
+      await add('new', 'uid1', DateTime(2026, 12, 12));
+      await add('theirs', 'uid2', DateTime(2026, 12, 13));
+      // A broken document is skipped, not an error for the whole list.
+      await db.collection('reports').doc('broken').set({'userId': 'uid1'});
+
+      final mine = await repository.watchMyReports('uid1').first;
+      expect(mine.map((r) => r.id), ['new', 'old']);
+      expect(mine.first.type, IssueType.waste);
+      expect(mine.first.waitingToSend, isFalse);
+    });
   });
 
   group('FirestoreIssueRepository', () {

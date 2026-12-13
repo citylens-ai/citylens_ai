@@ -613,4 +613,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoOfReport => 'Report photo (blurred)';
+
+  @override
+  String get noReportsYet => 'You have no reports yet.';
+
+  @override
+  String get reportsLoadError =>
+      'Could not load your reports. Check the connection and try again.';
+
+  @override
+  String get waitingToSend => 'Waiting to send';
 }

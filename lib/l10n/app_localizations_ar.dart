@@ -619,4 +619,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get photoOfReport => 'صورة البلاغ (مموّهة)';
+
+  @override
+  String get noReportsYet => 'لا توجد لديك بلاغات بعد.';
+
+  @override
+  String get reportsLoadError =>
+      'تعذّر تحميل البلاغات. تحقّقوا من الاتصال وحاولوا مرة أخرى.';
+
+  @override
+  String get waitingToSend => 'بانتظار الإرسال';
 }

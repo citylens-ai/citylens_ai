@@ -165,7 +165,7 @@ PRD 1.4 (unreleased). M2 is the course's Sprint 01; later dates are estimates (2
 - M2 = Sprint 01, by 15.12.2026: SF-1..SF-6 (login, roles, languages; resident report with AI;
   smart priority; daily route from real data; task details and closing; basic ops room).
 - M3 = Sprint 2, ~29.12.2026: drive mode, detections review, blurring (faces + plates), FR-37, FR-38.
-- M4 = Sprint 3, ~12.01.2027: merge, my reports, status updates, FR-36, FR-42, FR-47, FR-33, FR-34.
+- M4 = Sprint 3, ~12.01.2027: merge, edit/delete in my reports (the read-only S-7 list is in Sprint 01, SF-2), status notifications, FR-36, FR-42, FR-47, FR-33, FR-34.
 - M5 = Sprint 4, ~26.01.2027: metrics, offline mode, FR-48, Could items if time allows.
 - M6 ~09.02.2027: iOS build, testing, pilot.
 - M7: presentation and final submission.

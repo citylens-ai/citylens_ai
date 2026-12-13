@@ -272,5 +272,9 @@
   "reportSentTitle": "הדיווח נשלח. תודה!",
   "reportSavedOffline": "הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.",
   "sendFailed": "השליחה נכשלה. נסו שוב.",
-  "photoOfReport": "תמונת הדיווח (מטושטשת)"
+  "photoOfReport": "תמונת הדיווח (מטושטשת)",
+
+  "noReportsYet": "עדיין אין לך דיווחים.",
+  "reportsLoadError": "לא ניתן לטעון את הדיווחים. בדקו את החיבור ונסו שוב.",
+  "waitingToSend": "ממתין לשליחה"
 }

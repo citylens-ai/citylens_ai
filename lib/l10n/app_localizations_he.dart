@@ -603,4 +603,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get photoOfReport => 'תמונת הדיווח (מטושטשת)';
+
+  @override
+  String get noReportsYet => 'עדיין אין לך דיווחים.';
+
+  @override
+  String get reportsLoadError =>
+      'לא ניתן לטעון את הדיווחים. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get waitingToSend => 'ממתין לשליחה';
 }

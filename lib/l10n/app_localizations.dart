@@ -1158,6 +1158,24 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'תמונת הדיווח (מטושטשת)'**
   String get photoOfReport;
+
+  /// No description provided for @noReportsYet.
+  ///
+  /// In he, this message translates to:
+  /// **'עדיין אין לך דיווחים.'**
+  String get noReportsYet;
+
+  /// No description provided for @reportsLoadError.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את הדיווחים. בדקו את החיבור ונסו שוב.'**
+  String get reportsLoadError;
+
+  /// No description provided for @waitingToSend.
+  ///
+  /// In he, this message translates to:
+  /// **'ממתין לשליחה'**
+  String get waitingToSend;
 }
 
 class _AppLocalizationsDelegate
