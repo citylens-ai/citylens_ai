@@ -521,4 +521,86 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get openByTypeTitle => 'תקלות פתוחות לפי סוג';
+
+  @override
+  String get takePhoto => 'צלם תמונה';
+
+  @override
+  String get takePhotoHint =>
+      'צלמו את התקלה. פנים מטושטשות במכשיר לפני השמירה והשליחה.';
+
+  @override
+  String get retakePhoto => 'צלם שוב';
+
+  @override
+  String get processingPhoto => 'מטשטש ודוחס את התמונה…';
+
+  @override
+  String get classifyingPhoto => 'ה-AI מזהה את התקלה…';
+
+  @override
+  String get aiUnsure => 'ה-AI לא בטוח (?). בדקו את הסוג.';
+
+  @override
+  String get aiManual => 'ה-AI לא זיהה בביטחון. בחרו סוג.';
+
+  @override
+  String get aiNoIssue => 'לא זוהתה תקלה בתמונה. צלמו שוב או בחרו סוג.';
+
+  @override
+  String get aiUnavailable =>
+      'הסיווג האוטומטי אינו זמין כרגע. בחרו סוג, והדיווח יישלח כ\"ממתין לסיווג\".';
+
+  @override
+  String get classificationPending => 'ממתין לסיווג';
+
+  @override
+  String get chooseType => 'בחרו סוג תקלה';
+
+  @override
+  String get locating => 'מאתר מיקום…';
+
+  @override
+  String get locationFromMap => 'המיקום נבחר על המפה';
+
+  @override
+  String locationLowAccuracy(int meters) {
+    return 'המיקום לא מדויק (±$meters מ\'). כדאי לבדוק על המפה.';
+  }
+
+  @override
+  String get locationOff =>
+      'שירותי המיקום כבויים. הפעילו אותם או סמנו את המיקום על המפה.';
+
+  @override
+  String get locationDenied => 'אין הרשאת מיקום. סמנו את המיקום על המפה.';
+
+  @override
+  String get locationDeniedForever =>
+      'הרשאת המיקום חסומה. אפשר לאשר אותה בהגדרות, או לסמן את המיקום על המפה.';
+
+  @override
+  String get locationUnavailable =>
+      'לא התקבל מיקום. נסו שוב או סמנו את המיקום על המפה.';
+
+  @override
+  String get chooseOnMap => 'בחירה על המפה';
+
+  @override
+  String get openSettings => 'פתח הגדרות';
+
+  @override
+  String get sending => 'שולח…';
+
+  @override
+  String get reportSentTitle => 'הדיווח נשלח. תודה!';
+
+  @override
+  String get reportSavedOffline => 'הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.';
+
+  @override
+  String get sendFailed => 'השליחה נכשלה. נסו שוב.';
+
+  @override
+  String get photoOfReport => 'תמונת הדיווח (מטושטשת)';
 }

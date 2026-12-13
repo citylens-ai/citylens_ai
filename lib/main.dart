@@ -6,6 +6,7 @@ import 'app.dart';
 import 'app_check.dart';
 import 'auth/firebase_auth_repository.dart';
 import 'data/firestore_issue_repository.dart';
+import 'data/firestore_report_repository.dart';
 import 'media/on_device_photo_processor.dart';
 import 'firebase_options.dart';
 import 'locale_controller.dart';
@@ -27,6 +28,7 @@ Future<void> main() async {
       issueRepository: FirestoreIssueRepository(),
       photoProcessor: OnDevicePhotoProcessor(),
       classificationService: GeminiClassificationService(),
+      reportRepository: FirestoreReportRepository(),
     ),
   );
 }

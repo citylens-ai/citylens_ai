@@ -4,7 +4,9 @@ import '../ai/classification_service.dart';
 import '../location/location_service.dart';
 import '../logic/after_photo.dart';
 import '../media/photo_processor.dart';
+import '../media/report_photo.dart';
 import 'issue_repository.dart';
+import 'report_repository.dart';
 
 /// The data services every screen can use, given once above MaterialApp.
 ///
@@ -21,6 +23,8 @@ class AppServices extends InheritedWidget {
     required this.takeAfterPhoto,
     required this.location,
     required this.classifier,
+    required this.reports,
+    required this.takeReportPhoto,
     required super.child,
   });
 
@@ -38,6 +42,12 @@ class AppServices extends InheritedWidget {
   /// AI classification of a report photo (SF-2, FR-5).
   final ClassificationService classifier;
 
+  /// Saves a resident report: photo, issue and report (SF-2, FR-4).
+  final ReportRepository reports;
+
+  /// Opens the camera for the report photo (SF-2, FR-4).
+  final ReportPhotoTaker takeReportPhoto;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -50,5 +60,7 @@ class AppServices extends InheritedWidget {
       photoProcessor != oldWidget.photoProcessor ||
       takeAfterPhoto != oldWidget.takeAfterPhoto ||
       location != oldWidget.location ||
-      classifier != oldWidget.classifier;
+      classifier != oldWidget.classifier ||
+      reports != oldWidget.reports ||
+      takeReportPhoto != oldWidget.takeReportPhoto;
 }

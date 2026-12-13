@@ -5,10 +5,16 @@ import 'report_repository.dart';
 
 /// [ReportRepository] on Cloud Firestore.
 class FirestoreReportRepository implements ReportRepository {
-  FirestoreReportRepository([FirebaseFirestore? firestore])
-    : _db = firestore ?? FirebaseFirestore.instance;
+  FirestoreReportRepository([this._firestore]);
 
-  final FirebaseFirestore _db;
+  final FirebaseFirestore? _firestore;
+
+  /// Created on first use (`late`), so the app can create this repository
+  /// in tests that never send a report, without Firebase.
+  late final FirebaseFirestore _db = _firestore ?? FirebaseFirestore.instance;
+
+  /// Report ids that were already sent once from this device session.
+  final Set<String> _tried = {};
 
   /// Sends that are still running, by report id. A second call with the
   /// same ids gets the same Future instead of a second write.
@@ -41,7 +47,9 @@ class FirestoreReportRepository implements ReportRepository {
 
     // A retry after an earlier send that did reach the server: done.
     // (The rules allow create only, so writing again would be refused.)
-    if (await _exists(reportRef)) return;
+    // Only on a retry: the first send goes straight to the batch, so that
+    // offline it is queued at once instead of waiting for this read.
+    if (!_tried.add(docs.report.id) && await _exists(reportRef)) return;
 
     // The security rules require createdAt / takenAt == request.time, so
     // the server writes the time, not the phone.

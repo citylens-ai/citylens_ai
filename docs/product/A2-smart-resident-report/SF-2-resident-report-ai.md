@@ -13,7 +13,7 @@
 | דרישות בסיס | FR-4, FR-5, FR-6, FR-23 (טשטוש פנים; לוחיות רישוי נדחות לספרינט הבא) |
 | תוספת | – |
 | תאריך | 11.12.2026 · מועד סיום הספרינט: 15.12.2026 |
-| סטטוס | מתוכנן |
+| סטטוס | בתהליך |
 | מקור | [PRD, סעיף 15: Sprint 01](../../PRD.md#sprint-01-חלוקת-פיצרים-ותחומי-אחריות-חדש-ב-14) |
 
 ## 2. הבעיה
@@ -141,4 +141,19 @@
 
 ## 12. סטטוס מימוש
 
-יעודכן לאחר המימוש.
+**בתהליך (13.12.2026).** הדיווח החדש ב-S-6 עובד מקצה לקצה עם בדיקות אוטומטיות. בדיקה בטלפון אמיתי (סעיף 11) טרם נעשתה.
+
+| דרישה | מה מומש | קבצים עיקריים | בדיקות |
+|---|---|---|---|
+| FR-4 | צילום תמונה אחת במצלמת הטלפון (בלי גלריה), וקליטת מיקום המכשיר אחרי הצילום. בלי הרשאת מצלמה: הודעה וכפתור להגדרות. | `lib/media/report_photo.dart`, `lib/location/location_service.dart`, `lib/report/new_report_controller.dart` | `test/new_report_test.dart`, `test/location_test.dart` |
+| FR-23 (פנים) | טשטוש פנים במכשיר, הסרת EXIF, הקטנה ל-1280 פיקסלים ודחיסה, לפני השליחה לסיווג ולפני השמירה. קובץ המקור נמחק תמיד. כשהעיבוד נכשל, שום דבר לא נשמר ולא נשלח. | `lib/media/on_device_photo_processor.dart`, `lib/media/image_ops.dart` | `test/photo_processing_test.dart`, `test/new_report_test.dart` |
+| FR-5 | סיווג דרך Firebase AI Logic (בלי מפתח באפליקציה, App Check), עד 2 קריאות ו-10 שניות. סוגים כרשימה פתוחה תמיד; "?" לביטחון בינוני; בחירה ידנית לביטחון נמוך; תיאור עד 120 תווים שהתושב יכול לשנות. | `lib/ai/`, `lib/app_check.dart`, `lib/widgets/report_classification_card.dart` | `test/classification_test.dart`, `test/new_report_test.dart` |
+| US-1 (חריגים) | אין תשובה בתוך 10 שניות או "לא זוהתה תקלה": בחירה ידנית, "ממתין לסיווג", חומרה 3. אפשר לצלם שוב. | `lib/report/new_report_controller.dart` | `test/new_report_test.dart` |
+| FR-6 | בחירת מיקום על מפה (OpenStreetMap). בלי מיקום מהמכשיר, השליחה נפתחת רק אחרי סימון. מיקום לא מדויק (מעל 50 מטר) מציג המלצה לבדוק במפה. | `lib/screens/location_picker_screen.dart`, `lib/widgets/report_location_card.dart` | `test/location_test.dart`, `test/new_report_test.dart` |
+| שמירה | כתיבה אחת של Photo, Issue חדש בסטטוס "התקבל" ו-Report. מזהים נוצרים פעם אחת לכל טיוטה, ולכן לחיצה כפולה או ניסיון חוזר שומרים דיווח אחד. בלי אישור מהשרת בתוך 10 שניות: הודעה שהדיווח נשמר במכשיר ויישלח כשהחיבור יחזור. כללי האבטחה ב-`firestore.rules`. | `lib/data/firestore_report_repository.dart`, `lib/data/report_repository.dart` | `test/repositories_test.dart`, `test/new_report_test.dart` |
+| נגישות ושפות | עברית, ערבית ואנגלית; מימין לשמאל; טקסט מוגדל ל-130% בלי גלישה. | `lib/l10n/`, `lib/screens/new_report_screen.dart` | `test/new_report_test.dart`, `test/widget_test.dart` |
+
+נשאר:
+- בדיקה בטלפון אמיתי של כל צעדי סעיף 11, כולל App Check ו-Gemini.
+- "הדיווחים שלי" מנתונים אמיתיים: רשימה לקריאה בלבד, אם יישאר זמן לפני סוף הספרינט. אחרת ב-M4 (סעיף 10).
+- טשטוש לוחיות רישוי: בספרינט הבא (R-3).

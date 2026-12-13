@@ -108,14 +108,13 @@ Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
   await tester.pumpAndSettle();
   await tapText(tester, t['logout']!);
 
-  // Resident: S-6 -> S-7
+  // Resident: S-6 -> S-7 -> S-6 (the full S-6 flow: new_report_test.dart)
   await logIn(tester, 'resident@test.com', loginLabel: t['login']!);
-  await tapText(tester, t['sendReport']!);
+  expect(find.text(t['sendReport']!), findsOneWidget); // disabled: no photo
+  await tapText(tester, t['myReports']!);
   expect(find.text(t['myReports']!), findsWidgets);
   await tapText(tester, t['newReport']!); // "+ New report" returns to S-6
-  // Wait until the "report sent" SnackBar closes (it lasts 4 seconds).
-  await tester.pump(const Duration(seconds: 5));
-  await tester.pumpAndSettle();
+  expect(find.text(t['sendReport']!), findsOneWidget);
 
   // Manager: S-8
   await tester.tap(find.byIcon(Icons.menu));

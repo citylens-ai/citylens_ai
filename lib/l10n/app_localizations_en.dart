@@ -527,4 +527,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openByTypeTitle => 'Open issues by type';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get takePhotoHint =>
+      'Photograph the issue. Faces are blurred on the device before saving and sending.';
+
+  @override
+  String get retakePhoto => 'Retake photo';
+
+  @override
+  String get processingPhoto => 'Blurring and compressing the photo…';
+
+  @override
+  String get classifyingPhoto => 'AI is identifying the issue…';
+
+  @override
+  String get aiUnsure => 'AI is not sure (?). Check the type.';
+
+  @override
+  String get aiManual =>
+      'AI could not identify it with confidence. Choose the type.';
+
+  @override
+  String get aiNoIssue =>
+      'No issue found in the photo. Retake it or choose the type.';
+
+  @override
+  String get aiUnavailable =>
+      'Automatic classification is not available now. Choose the type; the report is sent as \"Awaiting classification\".';
+
+  @override
+  String get classificationPending => 'Awaiting classification';
+
+  @override
+  String get chooseType => 'Choose the issue type';
+
+  @override
+  String get locating => 'Finding your location…';
+
+  @override
+  String get locationFromMap => 'Location chosen on the map';
+
+  @override
+  String locationLowAccuracy(int meters) {
+    return 'The location is not accurate (±$meters m). Check it on the map.';
+  }
+
+  @override
+  String get locationOff =>
+      'Location services are off. Turn them on or mark the location on the map.';
+
+  @override
+  String get locationDenied =>
+      'No location permission. Mark the location on the map.';
+
+  @override
+  String get locationDeniedForever =>
+      'Location permission is blocked. Allow it in Settings, or mark the location on the map.';
+
+  @override
+  String get locationUnavailable =>
+      'Could not get your location. Try again or mark it on the map.';
+
+  @override
+  String get chooseOnMap => 'Choose on map';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get sending => 'Sending…';
+
+  @override
+  String get reportSentTitle => 'Report sent. Thank you!';
+
+  @override
+  String get reportSavedOffline =>
+      'The report is saved on the device and will be sent when the connection returns.';
+
+  @override
+  String get sendFailed => 'Sending failed. Try again.';
+
+  @override
+  String get photoOfReport => 'Report photo (blurred)';
 }
