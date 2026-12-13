@@ -108,7 +108,10 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
     Navigation opens Waze/Google Maps with url_launcher (FR-14).
   - AI -> Firebase AI Logic with the Gemini Developer API free tier (works on Spark and
     keeps the API key out of the app). Which Gemini model is still open (question 1);
-    Sprint 01 uses gemini-3.8-flash (one constant: lib/ai/classification_prompt.dart).
+    Sprint 01 uses gemini-3.5-flash-lite with MINIMAL thinking, for speed (US-1: 10 s).
+    Measured on a real phone 13.12.2026: gemini-3.8-flash ~60 s (default thinking),
+    15.5 s (LOW; it refuses MINIMAL); gemini-3.5-flash-lite 4.6 s. Model and thinking
+    level are constants in lib/ai/classification_prompt.dart.
   - Push notifications on status change need a server -> status updates live in the app
     through Firestore listeners (FR-8).
 - The extra platform folders (linux, macos, web, windows) are kept on purpose. Do not delete them.
@@ -125,7 +128,10 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   Check REST API, since the console has no "Unenforce" button), so AI classification works on any
   phone. Instead, AI Logic "Enforce authenticated-users mode" is ON: Gemini answers only signed-in
   users (firebase_ai sends the Firebase Auth ID token). The App Check SDK stays in the app (debug
-  provider in debug builds). Risk: a signed-in user could use up the free daily Gemini quota (no
+  provider in debug builds), but the Gemini calls ask for no App Check token
+  (lib/ai/lenient_app_check.dart, realTokensEnabled = false): firebase_ai does not catch a
+  failing token request, so on an unregistered phone the call was never sent. M6: set
+  realTokensEnabled = true. Risk: a signed-in user could use up the free daily Gemini quota (no
   cost on Spark; classification then falls back to manual). Play Integrity registration failed:
   it needs the app to come from Google Play. For M6: link the app in Play Console for Play
   Integrity; App Attest needs a paid Apple Developer account (conflicts with NO PAYMENT - decide);

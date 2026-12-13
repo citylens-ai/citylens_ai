@@ -8,9 +8,18 @@ import 'package:firebase_ai/firebase_ai.dart';
 import '../models/issue.dart';
 
 /// The Gemini model for classification. One constant, so it is easy to
-/// change (PRD open question 1). gemini-3.8-flash: stable, free tier,
-/// image input and JSON output (Firebase AI Logic docs, 13.12.2026).
-const String classificationModel = 'gemini-3.8-flash';
+/// change (PRD open question 1). gemini-3.5-flash-lite: the light model,
+/// chosen for speed (US-1: an answer within 10 seconds). On a real phone
+/// (13.12.2026) gemini-3.8-flash took about 60 s with default thinking and
+/// 15.5 s with LOW thinking (it refuses MINIMAL).
+const String classificationModel = 'gemini-3.5-flash-lite';
+
+/// How much the model "thinks" before it answers: as little as possible,
+/// since choosing from a closed list into a fixed JSON schema does not need
+/// long reasoning.
+final ThinkingConfig classificationThinking = ThinkingConfig.withThinkingLevel(
+  ThinkingLevel.minimal,
+);
 
 /// The rules for the model. Sent as the system instruction of every call.
 const String classificationSystemInstruction = '''
