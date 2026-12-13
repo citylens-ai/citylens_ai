@@ -3,15 +3,20 @@ import 'package:flutter/foundation.dart';
 
 /// Turns on Firebase App Check: every request to Firebase AI Logic carries
 /// a token that proves it comes from our app, so nobody can use our Gemini
-/// quota with a copied config. App Check is ENFORCED for AI Logic only;
-/// Firestore and Auth are not enforced (Sprint 01, PRD section 11).
+/// quota with a copied config.
 ///
-/// - Debug builds use the DEBUG provider: on first start the phone prints a
-///   debug token in the log, and we add it in the Firebase console
-///   ("Manage debug tokens"). Only team phones are on that list.
+/// Sprint 01 (PRD section 11): App Check is NOT enforced for any service,
+/// so AI classification works on every phone. AI Logic instead answers only
+/// signed-in users (authenticated-users mode), and the Gemini calls send no
+/// App Check token (lib/ai/lenient_app_check.dart). M6: set
+/// LenientAppCheck.realTokensEnabled to true and enforce AI Logic.
+///
+/// - Debug builds use the DEBUG provider: the phone prints a debug token in
+///   the log, which can be added in the Firebase console
+///   ("Manage debug tokens").
 /// - Release builds use Play Integrity (Android) and App Attest (iOS).
-///   They do not pass yet (no Play Console app, no paid Apple account), so
-///   classification falls back to manual choice there. Full setup in M6.
+///   They do not pass yet (no Play Console app, no paid Apple account).
+///   Full setup in M6.
 ///
 /// Must run after Firebase.initializeApp and before any AI call. It never
 /// throws: without App Check the app works, only the AI is refused.
