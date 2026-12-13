@@ -140,17 +140,66 @@ void main() {
       expect(requests, hasLength(2)); // older than 30 days: refreshed
     });
 
-    test('a failure without a cache gives null, and waits an hour before '
-        'the next try', () async {
+    test('every server fails, no cache: null; the next try waits 15 '
+        'minutes', () async {
       reply = () => http.Response('busy', 429);
       expect(await source().load(), isNull);
+      expect(requests, hasLength(overpassEndpoints.length));
       expect(await source().load(), isNull);
-      expect(requests, hasLength(1));
+      expect(requests, hasLength(overpassEndpoints.length)); // waiting
 
-      now = now.add(const Duration(hours: 1));
+      now = now.add(const Duration(minutes: 15));
       reply = () => http.Response.bytes(utf8.encode(_answer), 200);
       expect(await source().load(), hasLength(4));
-      expect(requests, hasLength(2));
+      expect(requests, hasLength(overpassEndpoints.length + 1));
+    });
+
+    // The bug found on the emulator (13.12.2026): overpass-api.de took about
+    // 38 s to answer (busy), the app gave up after 30 s, and the other
+    // servers answer "200" with an HTML error page. The places never loaded.
+    test('a slow main server: the next server is used', () async {
+      final asked = <String>[];
+      final places = await OverpassPlacesSource(
+        clock: () => now,
+        timeout: const Duration(milliseconds: 50),
+        client: MockClient((request) async {
+          asked.add(request.url.host);
+          if (request.url.host == 'overpass-api.de') {
+            await Future<void>.delayed(const Duration(milliseconds: 300));
+          }
+          return http.Response.bytes(utf8.encode(_answer), 200);
+        }),
+      ).load();
+      expect(places, hasLength(4));
+      expect(asked, ['overpass-api.de', 'overpass.kumi.systems']);
+    });
+
+    test('"200" with an HTML error page is a failure: next server', () async {
+      final asked = <String>[];
+      final places = await OverpassPlacesSource(
+        clock: () => now,
+        client: MockClient((request) async {
+          asked.add(request.url.host);
+          return switch (request.url.host) {
+            'overpass-api.de' => http.Response('# 502 at capacity', 502),
+            'overpass.kumi.systems' => http.Response(
+              '<?xml version="1.0"?><html>runtime error</html>',
+              200,
+            ),
+            _ => http.Response.bytes(utf8.encode(_answer), 200),
+          };
+        }),
+      ).load();
+      expect(places, hasLength(4));
+      expect(asked, hasLength(3));
+    });
+
+    test('the query lets a busy server wait up to 60 s', () {
+      expect(overpassQuery(), startsWith('[out:json][timeout:60];'));
+      expect(
+        OverpassPlacesSource().timeout,
+        greaterThan(const Duration(seconds: 60)),
+      );
     });
 
     test('a failed refresh keeps the old places', () async {

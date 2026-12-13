@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../location/village.dart';
-import 'places_source.dart' show serviceUserAgent;
+import 'places_source.dart' show logService, serviceUserAgent;
 
 /// From this much rain in the next 24 hours, potholes get the boost
 /// (FR-40, PRD: 2 mm or more).
@@ -88,13 +88,16 @@ class OpenMeteoRainSource implements RainSource {
       final response = await _client
           .get(forecastUri(), headers: {'User-Agent': serviceUserAgent})
           .timeout(timeout);
+      logService('rain: HTTP ${response.statusCode}');
       if (response.statusCode != 200) return null;
       final mm = sumNext24Hours(response.body, now.toUtc());
+      logService('rain: $mm mm in the next 24 hours');
       await prefs.setDouble(_mmKey, mm);
       await prefs.setString(_fetchedAtKey, now.toIso8601String());
       return mm;
-    } catch (_) {
+    } catch (error) {
       // Every failure counts as no rain (FR-40, NFR-21).
+      logService('rain: failed: $error');
       return null;
     }
   }

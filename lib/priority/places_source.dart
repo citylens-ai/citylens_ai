@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,7 +40,8 @@ SensitivePlaceType? placeTypeOf(Map<String, dynamic> tags) {
 String overpassQuery() {
   final b = villageBounds;
   final box = '(${b.south},${b.west},${b.north},${b.east})';
-  return '[out:json][timeout:25];'
+  // The server may wait for a free slot when it is busy: allow it 60 s.
+  return '[out:json][timeout:60];'
       '('
       'nwr["amenity"~"^(school|kindergarten|clinic|doctors|hospital|place_of_worship)\$"]$box;'
       'nwr["healthcare"~"^(clinic|hospital)\$"]$box;'
@@ -79,23 +81,44 @@ List<SensitivePlace> parseOverpassPlaces(String body) {
   return places;
 }
 
+/// Public Overpass servers, tried in this order until one answers with
+/// valid data. The main one is often busy and can take 40 s to answer.
+const List<String> overpassEndpoints = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+];
+
+/// Prints a debug-build log line about a free service (never shown to
+/// users, NFR-21; nothing is printed in release builds).
+void logService(String message) {
+  if (kDebugMode) debugPrint('[SF-3] $message');
+}
+
 /// The places from Overpass API, cached on the device (shared_preferences).
 /// In Sprint 01 they are not saved in Firestore (PRD 1.4).
 ///
 /// Few requests (R-18): the cache is used for [maxAge]; after a failure the
 /// next try waits [retryAfter]. A stale cache is better than nothing, so it
-/// is still used when a refresh fails.
+/// is still used when a refresh fails. Runs in the background: the route
+/// never waits for it.
 class OverpassPlacesSource implements PlacesSource {
   OverpassPlacesSource({
     http.Client? client,
     DateTime Function()? clock,
-    this.endpoint = 'https://overpass-api.de/api/interpreter',
+    this.endpoints = overpassEndpoints,
+    this.timeout = const Duration(seconds: 90),
   }) : _client = client ?? http.Client(),
        _clock = clock ?? DateTime.now;
 
   static const Duration maxAge = Duration(days: 30);
-  static const Duration retryAfter = Duration(hours: 1);
-  static const Duration timeout = Duration(seconds: 30);
+  static const Duration retryAfter = Duration(minutes: 15);
+
+  /// The servers to try, in order.
+  final List<String> endpoints;
+
+  /// How long to wait for one server (longer than the query's 60 s).
+  final Duration timeout;
 
   static const _placesKey = 'sensitivePlaces.places';
   static const _fetchedAtKey = 'sensitivePlaces.fetchedAt';
@@ -103,7 +126,6 @@ class OverpassPlacesSource implements PlacesSource {
 
   final http.Client _client;
   final DateTime Function() _clock;
-  final String endpoint;
 
   @override
   Future<List<SensitivePlace>?> load() async {
@@ -118,10 +140,30 @@ class OverpassPlacesSource implements PlacesSource {
     }
     final triedAt = _time(prefs, _triedAtKey);
     if (triedAt != null && now.difference(triedAt) < retryAfter) {
+      logService('places: last try failed at $triedAt, waiting');
       return cached;
     }
 
     await prefs.setString(_triedAtKey, now.toIso8601String());
+    for (final endpoint in endpoints) {
+      final places = await _fetch(endpoint);
+      if (places == null) continue;
+      await prefs.setString(
+        _placesKey,
+        jsonEncode(places.map(_toJson).toList()),
+      );
+      await prefs.setString(_fetchedAtKey, now.toIso8601String());
+      logService('places: ${places.length} cached');
+      return places;
+    }
+    logService('places: every server failed; boost 0 until the next try');
+    return cached;
+  }
+
+  /// One server. Null when it fails: offline, timeout, an HTTP error, or a
+  /// "200" that is not Overpass JSON (busy servers send HTML pages).
+  Future<List<SensitivePlace>?> _fetch(String endpoint) async {
+    final started = DateTime.now();
     try {
       final response = await _client
           .post(
@@ -130,17 +172,17 @@ class OverpassPlacesSource implements PlacesSource {
             body: {'data': overpassQuery()},
           )
           .timeout(timeout);
-      if (response.statusCode != 200) return cached;
-      final places = parseOverpassPlaces(utf8.decode(response.bodyBytes));
-      await prefs.setString(
-        _placesKey,
-        jsonEncode(places.map(_toJson).toList()),
+      final ms = DateTime.now().difference(started).inMilliseconds;
+      logService(
+        'places: $endpoint -> HTTP ${response.statusCode}, '
+        '${response.bodyBytes.length} bytes, $ms ms',
       );
-      await prefs.setString(_fetchedAtKey, now.toIso8601String());
-      return places;
-    } catch (_) {
-      // Offline, timeout, server error or a bad answer: never block (NFR-21).
-      return cached;
+      if (response.statusCode != 200) return null;
+      return parseOverpassPlaces(utf8.decode(response.bodyBytes));
+    } catch (error) {
+      // Never block the route (NFR-21); the log helps us in debug builds.
+      logService('places: $endpoint failed: $error');
+      return null;
     }
   }
 
