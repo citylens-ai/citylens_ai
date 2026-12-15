@@ -142,6 +142,11 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   it needs the app to come from Google Play. For M6: link the app in Play Console for Play
   Integrity; App Attest needs a paid Apple Developer account (conflicts with NO PAYMENT - decide);
   then set AI Logic back to ENFORCED and consider Firestore too.
+- TODO (after the Sprint 01 grade): rewrite the git history with `git filter-repo` to remove the
+  students' ID numbers (removed from the files on 15.12.2026, but still in old commits, including
+  old versions of docs/PRD.md, docs/PRD.pdf and docs/product/archive/feature1.*). Coordinate with
+  Adham first: it needs a force-push, a fresh clone on both computers, and a check of the release
+  tag. Never write the numbers themselves in the repo, commits or PRs.
 
 ## Keeping the PRD up to date (mandatory)
 `docs/PRD.md` is the living PRD (currently v1.4, Hebrew).
