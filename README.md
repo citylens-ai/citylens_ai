@@ -22,7 +22,7 @@ Semester A.
 | SF-2 | Resident report with AI | Ali Tlawi | A2 Resident report | Photo, on-device blur, AI suggestion, location, send; "My reports" with live status | [md](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.md) · [PDF](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.pdf) | Done |
 | SF-3 | Smart, explained priority | Ali Tlawi | A4 Smart shift | Priority score from severity, reporters, waiting time, nearby schools and other sensitive places, and expected rain, with a line that explains it | [md](docs/product/A4-smart-shift/SF-3-smart-priority.md) · [PDF](docs/product/A4-smart-shift/SF-3-smart-priority.pdf) | Done |
 | SF-4 | Daily route from real data | Ali Tlawi | A4 Smart shift | Up to 15 tasks in driving order on a map, urgent ones first, navigation to a task | [md](docs/product/A4-smart-shift/SF-4-daily-route.md) · [PDF](docs/product/A4-smart-shift/SF-4-daily-route.pdf) | Done (the shift start screen, S-10, moved to a later sprint) |
-| SF-5 | Task details and closing | Adham Safadi | A4 Smart shift | Full details of one issue, and closing it with an "after" photo | [md](docs/product/A4-smart-shift/SF-5-task-close-ghost.md) · [PDF](docs/product/A4-smart-shift/SF-5-task-close-ghost.pdf) | Base done; ghost photo overlay in progress |
+| SF-5 | Task details and closing | Adham Safadi | A4 Smart shift | Full details of one issue, and closing it with an "after" photo; a transparent ghost of the original photo helps take it from the same spot | [md](docs/product/A4-smart-shift/SF-5-task-close-ghost.md) · [PDF](docs/product/A4-smart-shift/SF-5-task-close-ghost.pdf) | Done |
 | SF-6 | Ops room for the manager | Adham Safadi | A5 Ops room | Live map of all issues with filters, "urgent" marking, metrics | [md](docs/product/A5-ops-room/SF-6-ops-room.md) · [PDF](docs/product/A5-ops-room/SF-6-ops-room.pdf) | Base done |
 
 Not part of Sprint 01: drive mode (automatic photos from the crew vehicle) is
@@ -33,13 +33,17 @@ app. Merging duplicate reports and the resident village map come later.
 
 Taken on 15.12.2026 from the running app, with test data.
 
-| Resident: report with an AI suggestion (S-6) | Crew: daily route (S-2) | Crew: task details (S-5) |
-|---|---|---|
-| <img src="docs/screenshots/sprint01_S-6_ai_suggestion.png" width="240" alt="New report with a pothole photo and the AI suggestion"> | <img src="docs/screenshots/sprint01_S-2_daily_route_map.png" width="240" alt="Daily route with a map, totals and priority lines"> | <img src="docs/screenshots/sprint01_S-5_task_details.png" width="240" alt="Task details with the priority line and the photo"> |
+| Resident: report with an AI suggestion (S-6) | Resident: my reports with status (S-7) |
+|---|---|
+| <img src="docs/screenshots/sprint01_S-6_ai_suggestion.png" width="240" alt="New report with a pothole photo and the AI suggestion"> | <img src="docs/screenshots/sprint01_S-7_my_reports.png" width="240" alt="List of my reports with the status of each one"> |
 
-| Crew: priority lines, with a nearby school (S-2) | Manager: live map (S-8) | Manager: metrics (S-8) |
+| Crew: daily route (S-2) | Crew: priority lines, with a nearby school (S-2) | Crew: task details (S-5) |
 |---|---|---|
-| <img src="docs/screenshots/sprint01_S-2_priority_lines.png" width="240" alt="Tasks with lines that explain their priority"> | <img src="docs/screenshots/sprint01_S-8_live_map.png" width="240" alt="Ops room map with all open issues and filters"> | <img src="docs/screenshots/sprint01_S-8_metrics.png" width="240" alt="Ops room metrics"> |
+| <img src="docs/screenshots/sprint01_S-2_daily_route_map.png" width="240" alt="Daily route with a map, totals and priority lines"> | <img src="docs/screenshots/sprint01_S-2_priority_lines.png" width="240" alt="Tasks with lines that explain their priority"> | <img src="docs/screenshots/sprint01_S-5_task_details.png" width="240" alt="Task details with the priority line and the photo"> |
+
+| Manager: live map (S-8) | Manager: metrics (S-8) |
+|---|---|
+| <img src="docs/screenshots/sprint01_S-8_live_map.png" width="240" alt="Ops room map with all open issues and filters"> | <img src="docs/screenshots/sprint01_S-8_metrics.png" width="240" alt="Ops room metrics"> |
 
 The current images in [docs/screenshots](docs/screenshots) start with `sprint01_`.
 Most of the older, numbered ones show the early UI prototype.
@@ -48,9 +52,14 @@ Most of the older, numbered ones show the early UI prototype.
 
 ### Option A: install the APK (easiest)
 
-1. On a phone with Android 9 or newer, download the APK from
-   [GitHub Releases](https://github.com/citylens-ai/citylens_ai/releases).
-2. Open the file and allow installing from this source when Android asks.
+1. On a phone with Android 9 or newer, download the
+   [**arm64-v8a APK**](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-arm64-v8a.apk)
+   (49 MB). It fits most phones since about 2017. If it does not install, use the
+   [universal APK](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-universal.apk)
+   (125 MB). Both are on the
+   [Sprint 01 release page](https://github.com/citylens-ai/citylens_ai/releases/tag/v0.1-sprint01).
+2. Open the file and allow installing from this source when Android asks. If
+   another version of CityLens AI is already installed, uninstall it first.
 3. Tap "אין לך חשבון? הרשמה" (No account? Sign up) and create an account. Every
    new account is a **resident**.
 4. Allow the camera and the location when the app asks.
