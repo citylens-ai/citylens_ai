@@ -74,8 +74,8 @@ Crew/manager roles are set only in the Firebase console. Tests use test/fake_aut
 ## Sprint 01 (due 15.12.2026)
 Each student must spec AND fully implement at least 3 new features (6 total), one feature PRD per
 SF in its parent area folder under `docs/product/` with the responsible student's name, and commit
-from their own GitHub account. Mock screens do not count. The repo needs a README; it is private
-now and becomes public before the Sprint 01 submission.
+from their own GitHub account. Mock screens do not count. The repo has a README and is
+PUBLIC (since 15.12.2026): anything pushed is visible to everyone.
 
 ## Team decisions (recorded in PRD v1.2, 8.12.2026)
 These decisions changed PRD v1.1 and are now part of `docs/PRD.md` v1.2.
@@ -223,8 +223,8 @@ Build the end-to-end core flow first (report -> priority -> route -> close), the
 3. Explain new Flutter/Dart concepts briefly when you use them for the first time.
 4. Once a feature works, suggest practical improvements that fit the scope.
 5. Do not delete files without asking.
-6. Git: the project is on a GitHub repo shared with Adham: private now, public before the
-   Sprint 01 submission (the lecturer gets access).
+6. Git: the project is on a GitHub repo shared with Adham. It is PUBLIC (since 15.12.2026), so
+   check every commit, PR and release for secrets, passwords and personal data.
    Suggest a commit after each feature that works and passes `flutter analyze`.
    Commit messages in English, short and clear. Never commit secrets.
    Do not push or force-push without asking.
