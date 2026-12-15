@@ -23,7 +23,7 @@ Semester A.
 | SF-3 | Smart, explained priority | Ali Tlawi | A4 Smart shift | Priority score from severity, reporters, waiting time, nearby schools and other sensitive places, and expected rain, with a line that explains it | [md](docs/product/A4-smart-shift/SF-3-smart-priority.md) · [PDF](docs/product/A4-smart-shift/SF-3-smart-priority.pdf) | Done |
 | SF-4 | Daily route from real data | Ali Tlawi | A4 Smart shift | Up to 15 tasks in driving order on a map, urgent ones first, navigation to a task | [md](docs/product/A4-smart-shift/SF-4-daily-route.md) · [PDF](docs/product/A4-smart-shift/SF-4-daily-route.pdf) | Done (the shift start screen, S-10, moved to a later sprint) |
 | SF-5 | Task details and closing | Adham Safadi | A4 Smart shift | Full details of one issue, and closing it with an "after" photo; a transparent ghost of the original photo helps take it from the same spot | [md](docs/product/A4-smart-shift/SF-5-task-close-ghost.md) · [PDF](docs/product/A4-smart-shift/SF-5-task-close-ghost.pdf) | Done |
-| SF-6 | Ops room for the manager | Adham Safadi | A5 Ops room | Live map of all issues with filters, "urgent" marking, metrics | [md](docs/product/A5-ops-room/SF-6-ops-room.md) · [PDF](docs/product/A5-ops-room/SF-6-ops-room.pdf) | Base done |
+| SF-6 | Ops room for the manager | Adham Safadi | A5 Ops room | Live map of all issues with filters, "urgent" marking, metrics | [md](docs/product/A5-ops-room/SF-6-ops-room.md) · [PDF](docs/product/A5-ops-room/SF-6-ops-room.pdf) | Done (FR-43 addition later, needs S-10) |
 
 Not part of Sprint 01: drive mode (automatic photos from the crew vehicle) is
 planned for Sprint 2. Its prototype screens are in the code but hidden in the
