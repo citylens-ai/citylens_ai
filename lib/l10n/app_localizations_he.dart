@@ -527,7 +527,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get takePhotoHint =>
-      'צלמו את התקלה. פנים מטושטשות במכשיר לפני השמירה והשליחה.';
+      'צלמו את התקלה. פנים ולוחיות רישוי מטושטשות במכשיר לפני השמירה והשליחה.';
 
   @override
   String get retakePhoto => 'צלם שוב';

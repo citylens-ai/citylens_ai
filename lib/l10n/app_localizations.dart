@@ -1018,7 +1018,7 @@ abstract class AppLocalizations {
   /// No description provided for @takePhotoHint.
   ///
   /// In he, this message translates to:
-  /// **'צלמו את התקלה. פנים מטושטשות במכשיר לפני השמירה והשליחה.'**
+  /// **'צלמו את התקלה. פנים ולוחיות רישוי מטושטשות במכשיר לפני השמירה והשליחה.'**
   String get takePhotoHint;
 
   /// No description provided for @retakePhoto.

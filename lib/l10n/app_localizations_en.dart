@@ -533,7 +533,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get takePhotoHint =>
-      'Photograph the issue. Faces are blurred on the device before saving and sending.';
+      'Photograph the issue. Faces and license plates are blurred on the device before saving and sending.';
 
   @override
   String get retakePhoto => 'Retake photo';
