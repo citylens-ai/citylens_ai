@@ -16,10 +16,11 @@ bool canOpenRoute(String? route, UserRole? role) => switch (route) {
   AppRoutes.newReport || AppRoutes.myReports => role == UserRole.resident,
   // The manager can also do everything the crew can (PRD section 4).
   AppRoutes.dailyRoute ||
-  AppRoutes.driveMode ||
-  AppRoutes.detectionsReview ||
   AppRoutes.taskDetails => role == UserRole.crew || role == UserRole.manager,
   AppRoutes.dashboard => role == UserRole.manager,
+  // S-3 and S-4 are still a prototype with mock data, so nobody can open
+  // them. Sprint 2: allow crew and manager, like the daily route.
+  AppRoutes.driveMode || AppRoutes.detectionsReview => false,
   // Unknown route names are never allowed.
   _ => false,
 };

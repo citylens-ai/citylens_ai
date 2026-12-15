@@ -44,6 +44,9 @@ and the route still works (NFR-21).
 | Resident (default for every new account) | S-6 New report, S-7 My reports, S-9 Village map (PRD 1.3, FR-33) |
 | Crew | S-10 Shift start (PRD 1.4, FR-44), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
 | Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details |
+S-3 and S-4 are HIDDEN in Sprint 01 (prototype with mock data): no "Start drive" button on S-2, and
+`canOpenRoute` blocks both routes for every role. Sprint 2: reopen them in lib/auth/route_access.dart
+and lib/screens/daily_route_screen.dart once they work on real data.
 S-1 is login and language choice; S-11 is sign-up (PRD 1.4; was S-9 in the login branch).
 Role comes from the account, never from user choice.
 Login: email + password (decided 11.12.2026); Google Sign-In later.
