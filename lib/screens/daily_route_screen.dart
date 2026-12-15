@@ -74,44 +74,48 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
         ],
       ),
       drawer: const AppDrawer(),
-      body: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) {
-          final plan = controller.plan;
-          if (plan == null) {
-            return controller.loadFailed
-                ? _Message(text: l10n.issuesLoadError, icon: Icons.cloud_off)
-                : const Center(child: CircularProgressIndicator());
-          }
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (controller.loadFailed)
-                _Notice(text: l10n.issuesLoadError, icon: Icons.cloud_off),
-              if (plan.start.fromDepot)
-                _Notice(
-                  text: l10n.routeFromDepot,
-                  icon: Icons.warehouse_outlined,
-                ),
-              if (plan.stops.isEmpty)
-                _Message(text: l10n.noOpenTasks, icon: Icons.task_alt)
-              else ...[
-                RouteMap(plan: plan, onStopTap: _openTask),
-                const SizedBox(height: 12),
-                _SummaryCard(plan: plan),
-                const SizedBox(height: 4),
-                for (final stop in plan.stops)
-                  TaskCard(
-                    key: ValueKey(stop.issue.id),
-                    number: stop.number,
-                    issue: stop.issue,
-                    priority: controller.priorityOf(stop.issue),
-                    onTap: () => _openTask(stop),
+      // SafeArea keeps the last task above the phone's navigation bar.
+      body: SafeArea(
+        top: false, // the AppBar already handles the status bar
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final plan = controller.plan;
+            if (plan == null) {
+              return controller.loadFailed
+                  ? _Message(text: l10n.issuesLoadError, icon: Icons.cloud_off)
+                  : const Center(child: CircularProgressIndicator());
+            }
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (controller.loadFailed)
+                  _Notice(text: l10n.issuesLoadError, icon: Icons.cloud_off),
+                if (plan.start.fromDepot)
+                  _Notice(
+                    text: l10n.routeFromDepot,
+                    icon: Icons.warehouse_outlined,
                   ),
+                if (plan.stops.isEmpty)
+                  _Message(text: l10n.noOpenTasks, icon: Icons.task_alt)
+                else ...[
+                  RouteMap(plan: plan, onStopTap: _openTask),
+                  const SizedBox(height: 12),
+                  _SummaryCard(plan: plan),
+                  const SizedBox(height: 4),
+                  for (final stop in plan.stops)
+                    TaskCard(
+                      key: ValueKey(stop.issue.id),
+                      number: stop.number,
+                      issue: stop.issue,
+                      priority: controller.priorityOf(stop.issue),
+                      onTap: () => _openTask(stop),
+                    ),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
       // Sprint 2: the "Start drive" button (l10n.startDrive) goes here, when
       // drive mode (S-3) works on real data. See route_access.dart.
