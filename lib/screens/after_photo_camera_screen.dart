@@ -29,6 +29,9 @@ class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
   _CameraProblem _problem = _CameraProblem.none;
   bool _capturing = false;
 
+  /// The camera start that is running now, or null.
+  Future<void>? _starting;
+
   @override
   void initState() {
     super.initState();
@@ -58,7 +61,16 @@ class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
     }
   }
 
-  Future<void> _start() async {
+  /// Opens the camera, at most once at a time.
+  ///
+  /// The permission dialog makes the app inactive and then resumed while
+  /// the first start is still waiting, so [didChangeAppLifecycleState] sees
+  /// no controller yet and asks again. A second start then ran in parallel
+  /// and crashed ("camera opens twice"). Now it joins the running one.
+  Future<void> _start() =>
+      _starting ??= _open().whenComplete(() => _starting = null);
+
+  Future<void> _open() async {
     setState(() => _problem = _CameraProblem.none);
     try {
       final cameras = await availableCameras();
