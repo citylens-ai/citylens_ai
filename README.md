@@ -31,12 +31,18 @@ app. Merging duplicate reports and the resident village map come later.
 
 ## Screenshots
 
-| Login (S-1) | Sign-up (S-11) |
-|---|---|
-| <img src="docs/screenshots/01_S-1_login.png" width="240" alt="Login screen"> | <img src="docs/screenshots/17_S-11_sign_up.png" width="240" alt="Sign-up screen"> |
+Taken on 15.12.2026 from the running app, with test data.
 
-The other images in [docs/screenshots](docs/screenshots) show the early UI
-prototype, not the current app.
+| Resident: report with an AI suggestion (S-6) | Crew: daily route (S-2) | Crew: task details (S-5) |
+|---|---|---|
+| <img src="docs/screenshots/sprint01_S-6_ai_suggestion.png" width="240" alt="New report with a pothole photo and the AI suggestion"> | <img src="docs/screenshots/sprint01_S-2_daily_route_map.png" width="240" alt="Daily route with a map, totals and priority lines"> | <img src="docs/screenshots/sprint01_S-5_task_details.png" width="240" alt="Task details with the priority line and the photo"> |
+
+| Crew: priority lines, with a nearby school (S-2) | Manager: live map (S-8) | Manager: metrics (S-8) |
+|---|---|---|
+| <img src="docs/screenshots/sprint01_S-2_priority_lines.png" width="240" alt="Tasks with lines that explain their priority"> | <img src="docs/screenshots/sprint01_S-8_live_map.png" width="240" alt="Ops room map with all open issues and filters"> | <img src="docs/screenshots/sprint01_S-8_metrics.png" width="240" alt="Ops room metrics"> |
+
+The current images in [docs/screenshots](docs/screenshots) start with `sprint01_`.
+Most of the older, numbered ones show the early UI prototype.
 
 ## How to run
 
