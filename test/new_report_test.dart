@@ -46,10 +46,19 @@ class ReportRig {
 
   /// When true, the resident closes the camera without a photo.
   bool cancelCamera = false;
+
+  /// When set, the camera "stays open" (or the permission dialog is still
+  /// shown) until this completes.
+  Completer<void>? holdCamera;
+
+  /// How many times the app asked for the camera.
+  int cameraLaunches = 0;
   int photosTaken = 0;
 
   /// The fake camera: writes a small "original" file, like the real one.
   Future<String?> takePhoto() async {
+    cameraLaunches++;
+    await holdCamera?.future;
     final error = cameraError;
     if (error != null) throw error;
     if (cancelCamera) return null;
@@ -432,6 +441,26 @@ void main() {
       expect(rig.location.appSettingsOpened, 1);
     });
 
+    testWidgets('two taps while the camera opens launch it once', (
+      tester,
+    ) async {
+      rig.holdCamera = Completer<void>();
+      await openNewReport(tester, rig);
+      await tapButton(tester, 'צלם תמונה');
+      // The permission dialog closes: the app is paused and resumed.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(rig.cameraLaunches, 1);
+      await tapButton(tester, 'צלם תמונה'); // ignored: still opening
+      expect(rig.cameraLaunches, 1);
+
+      rig.holdCamera!.complete();
+      await tester.pumpAndSettle();
+      expect(rig.photosTaken, 1);
+      expect(isEnabled(tester, sendLabel), isTrue);
+    });
+
     testWidgets('closing the camera without a photo changes nothing', (
       tester,
     ) async {
@@ -517,6 +546,23 @@ void main() {
       expect(rig.reports.submitCalls, 1);
       expect(rig.reports.writes, 1);
       expect(controller.step, ReportStep.sent);
+    });
+
+    test('the camera can be opened again after it closed or failed', () async {
+      final controller = rig.controller();
+      addTearDown(controller.dispose);
+      rig.cancelCamera = true;
+      await controller.takePhoto();
+      rig.cameraError = const CameraAccessDeniedException();
+      await controller.takePhoto();
+      expect(controller.error, ReportError.cameraDenied);
+
+      rig
+        ..cancelCamera = false
+        ..cameraError = null;
+      await controller.takePhoto();
+      expect(rig.cameraLaunches, 3);
+      expect(controller.photo, isNotNull);
     });
 
     test('a new photo is a new draft with new ids', () async {

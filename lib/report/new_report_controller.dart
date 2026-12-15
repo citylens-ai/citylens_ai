@@ -163,21 +163,32 @@ class NewReportController extends ChangeNotifier {
 
   /// Counts [reset] calls, so a late location for an old draft is ignored.
   int _draftNumber = 0;
+
+  /// True from the tap until the camera closes, including the time the
+  /// permission dialog is shown. [step] does not change in that time.
+  bool _cameraOpen = false;
   bool _disposed = false;
 
   // ----- Actions -----
 
   /// Camera -> blur and compress -> AI and location together.
+  /// One tap opens the camera at most once: a tap while it is already
+  /// opening does nothing.
   Future<void> takePhoto() async {
+    if (_cameraOpen) return;
     if (_step == ReportStep.processing || _step == ReportStep.sending) return;
     _error = null;
     final String? path;
+    _cameraOpen = true;
     try {
       path = await takePhotoFile();
     } on CameraAccessDeniedException {
       return _fail(ReportError.cameraDenied);
     } catch (_) {
       return _fail(ReportError.cameraFailed);
+    } finally {
+      // Always, also after an error, so the resident can try again.
+      _cameraOpen = false;
     }
     if (path == null) return _notify(); // closed the camera: keep the old one
 
