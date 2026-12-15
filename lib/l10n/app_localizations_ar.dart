@@ -550,7 +550,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get takePhotoHint =>
-      'صوّروا المشكلة. تُموَّه الوجوه على الجهاز قبل الحفظ والإرسال.';
+      'صوّروا المشكلة. تُموَّه الوجوه ولوحات السيارات على الجهاز قبل الحفظ والإرسال.';
 
   @override
   String get retakePhoto => 'التقط مرة أخرى';

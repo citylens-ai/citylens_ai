@@ -167,7 +167,7 @@
   "openByTypeTitle": "Open issues by type",
 
   "takePhoto": "Take photo",
-  "takePhotoHint": "Photograph the issue. Faces are blurred on the device before saving and sending.",
+  "takePhotoHint": "Photograph the issue. Faces and license plates are blurred on the device before saving and sending.",
   "retakePhoto": "Retake photo",
   "processingPhoto": "Blurring and compressing the photo…",
   "classifyingPhoto": "AI is identifying the issue…",

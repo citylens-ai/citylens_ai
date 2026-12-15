@@ -208,6 +208,30 @@ void main() {
     expect(find.byType(NavigateButton), findsOneWidget);
   });
 
+  testWidgets('the last task stays above the navigation bar', (tester) async {
+    await _openRoute(
+      tester,
+      issues: [
+        for (var i = 0; i < 8; i++)
+          _issue('n$i', 32.7110 + i * 0.001, 35.5610 + i * 0.001),
+      ],
+    );
+    // A normal phone with a 48 px three-button bar over the app.
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.padding = const FakeViewPadding(bottom: 48 * 3);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48 * 3);
+    await tester.pumpAndSettle();
+    // The list builds its cards lazily, so its end moves: drag a few times.
+    for (var i = 0; i < 4; i++) {
+      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      await tester.pumpAndSettle();
+    }
+
+    final last = find.byType(TaskCard).last;
+    expect(tester.widget<TaskCard>(last).number, 8);
+    expect(tester.getRect(last).bottom, lessThanOrEqualTo(2340 / 3 - 48));
+  });
+
   testWidgets('no open issues: an empty message, no map', (tester) async {
     await _openRoute(tester);
 
