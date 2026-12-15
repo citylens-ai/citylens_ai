@@ -349,6 +349,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capturePhoto => 'Take photo';
 
   @override
+  String get hideGhostPhoto => 'Hide photo';
+
+  @override
+  String get showGhostPhoto => 'Show photo';
+
+  @override
+  String get noGhostPhoto => 'No original photo to compare';
+
+  @override
   String get cameraPermissionDenied =>
       'No camera permission. You can allow it in the phone settings.';
 
@@ -533,7 +542,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get takePhotoHint =>
-      'Photograph the issue. Faces are blurred on the device before saving and sending.';
+      'Photograph the issue. Faces and license plates are blurred on the device before saving and sending.';
 
   @override
   String get retakePhoto => 'Retake photo';

@@ -163,6 +163,9 @@
   },
   "afterPhotoCameraTitle": "צילום תמונת \"אחרי\"",
   "capturePhoto": "צלם",
+  "hideGhostPhoto": "הסתר תמונה",
+  "showGhostPhoto": "הצג תמונה",
+  "noGhostPhoto": "אין תמונה מקורית להשוואה",
   "cameraPermissionDenied": "אין הרשאה למצלמה. אפשר לתת אותה בהגדרות הטלפון.",
   "cameraFailed": "לא ניתן לפתוח את המצלמה",
   "tryAgain": "נסה שוב",
@@ -246,7 +249,7 @@
   "openByTypeTitle": "תקלות פתוחות לפי סוג",
 
   "takePhoto": "צלם תמונה",
-  "takePhotoHint": "צלמו את התקלה. פנים מטושטשות במכשיר לפני השמירה והשליחה.",
+  "takePhotoHint": "צלמו את התקלה. פנים ולוחיות רישוי מטושטשות במכשיר לפני השמירה והשליחה.",
   "retakePhoto": "צלם שוב",
   "processingPhoto": "מטשטש ודוחס את התמונה…",
   "classifyingPhoto": "ה-AI מזהה את התקלה…",

@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../widgets/ghost_camera_view.dart';
 import '../widgets/gradient_app_bar.dart';
 
 /// Camera for the "after" photo of a task (SF-5, FR-21).
@@ -27,6 +28,9 @@ class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
   CameraController? _controller;
   _CameraProblem _problem = _CameraProblem.none;
   bool _capturing = false;
+
+  /// The camera start that is running now, or null.
+  Future<void>? _starting;
 
   @override
   void initState() {
@@ -57,7 +61,16 @@ class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
     }
   }
 
-  Future<void> _start() async {
+  /// Opens the camera, at most once at a time.
+  ///
+  /// The permission dialog makes the app inactive and then resumed while
+  /// the first start is still waiting, so [didChangeAppLifecycleState] sees
+  /// no controller yet and asks again. A second start then ran in parallel
+  /// and crashed ("camera opens twice"). Now it joins the running one.
+  Future<void> _start() =>
+      _starting ??= _open().whenComplete(() => _starting = null);
+
+  Future<void> _open() async {
     setState(() => _problem = _CameraProblem.none);
     try {
       final cameras = await availableCameras();
@@ -121,7 +134,11 @@ class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
       _CameraProblem.none
           when controller == null || !controller.value.isInitialized =>
         const Center(child: CircularProgressIndicator()),
-      _CameraProblem.none => Center(child: CameraPreview(controller!)),
+      // The original photo as a ghost over the preview (FR-45).
+      _CameraProblem.none => GhostCameraView(
+        preview: CameraPreview(controller!),
+        original: widget.original,
+      ),
     };
 
     return Scaffold(

@@ -685,6 +685,24 @@ abstract class AppLocalizations {
   /// **'צלם'**
   String get capturePhoto;
 
+  /// No description provided for @hideGhostPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'הסתר תמונה'**
+  String get hideGhostPhoto;
+
+  /// No description provided for @showGhostPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'הצג תמונה'**
+  String get showGhostPhoto;
+
+  /// No description provided for @noGhostPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תמונה מקורית להשוואה'**
+  String get noGhostPhoto;
+
   /// No description provided for @cameraPermissionDenied.
   ///
   /// In he, this message translates to:
@@ -1018,7 +1036,7 @@ abstract class AppLocalizations {
   /// No description provided for @takePhotoHint.
   ///
   /// In he, this message translates to:
-  /// **'צלמו את התקלה. פנים מטושטשות במכשיר לפני השמירה והשליחה.'**
+  /// **'צלמו את התקלה. פנים ולוחיות רישוי מטושטשות במכשיר לפני השמירה והשליחה.'**
   String get takePhotoHint;
 
   /// No description provided for @retakePhoto.

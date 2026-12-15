@@ -1,88 +1,92 @@
 # CityLens AI
 
-CityLens AI turns the village maintenance crew into a "moving sensor". A phone in
-the crew vehicle takes a photo every 50 m, and a multimodal AI model classifies
-each photo (issue type, severity, short description). Residents can also report
-an issue with one photo. Reports of the same issue nearby are merged, every open
-issue gets a priority score, and the most urgent ones form the crew's daily
-route. Faces and license plates are blurred on the device before a photo is
+CityLens AI helps a village maintenance department find, prioritize and fix
+street problems: potholes, broken street lights, waste and broken sidewalks.
+The **manager and the maintenance crew** are at the center. The manager sees
+every open issue on one map and marks what is urgent. The crew gets a daily
+route, with a line under each task that explains its priority, and closes a task
+with an "after" photo. **Residents** are a second source of reports: one photo is
+enough, and an AI model suggests the issue type, the severity and a short
+description. Faces and license plates are blurred on the device before a photo is
 saved or sent.
 
-## Team
-
-- Adham Safadi
-- Ali Tlawi
-
-Course: "Smart Mobile App Development with AI", Kinneret College,
-2026-27, Semester A.
-
-## Credits
-
-- Map tiles and map data: © [OpenStreetMap](https://www.openstreetmap.org/copyright)
-  contributors (ODbL). Sensitive places (schools, kindergartens, clinics and
-  hospitals, places of worship) are read from OpenStreetMap through the
-  [Overpass API](https://overpass-api.de).
-- Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
-
-## Documents
-
-- Main PRD (Hebrew): [docs/PRD.md](docs/PRD.md)
-- Product areas and Sprint 01 feature docs (Hebrew): [docs/product/README.md](docs/product/README.md)
+**Course:** "Smart Mobile App Development with AI", Kinneret College, 2026-27,
+Semester A.
+**Team:** Ali Tlawi and Adham Safadi.
 
 ## Sprint 01 features
 
-| ID | Feature | Owner | Doc | Status |
-|---|---|---|---|---|
-| SF-1 | Login, roles and saved language | Adham Safadi | [SF-1](docs/product/A0-platform/SF-1-login-roles-language.md) | Done |
-| SF-2 | Resident report with AI classification | Ali Tlawi | [SF-2](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.md) | In progress (S-6, S-7 work) |
-| SF-3 | Smart, explained priority | Ali Tlawi | [SF-3](docs/product/A4-smart-shift/SF-3-smart-priority.md) | In progress |
-| SF-4 | Daily route from real data | Ali Tlawi | [SF-4](docs/product/A4-smart-shift/SF-4-daily-route.md) | In progress (S-2 works; S-10 not yet) |
-| SF-5 | Task details and closing with a ghost photo | Adham Safadi | [SF-5](docs/product/A4-smart-shift/SF-5-task-close-ghost.md) | Planned |
-| SF-6 | Ops room for the manager | Adham Safadi | [SF-6](docs/product/A5-ops-room/SF-6-ops-room.md) | Planned |
+| ID | Feature | Owner | Area | What it does | Feature PRD (Hebrew) | Status |
+|---|---|---|---|---|---|---|
+| SF-1 | Login, roles and saved language | Adham Safadi | A0 Platform | Email and password login, sign-up, password reset, a home screen per role, three languages | [md](docs/product/A0-platform/SF-1-login-roles-language.md) · [PDF](docs/product/A0-platform/SF-1-login-roles-language.pdf) | Done |
+| SF-2 | Resident report with AI | Ali Tlawi | A2 Resident report | Photo, on-device blur, AI suggestion, location, send; "My reports" with live status | [md](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.md) · [PDF](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.pdf) | Done |
+| SF-3 | Smart, explained priority | Ali Tlawi | A4 Smart shift | Priority score from severity, reporters, waiting time, nearby schools and other sensitive places, and expected rain, with a line that explains it | [md](docs/product/A4-smart-shift/SF-3-smart-priority.md) · [PDF](docs/product/A4-smart-shift/SF-3-smart-priority.pdf) | Done |
+| SF-4 | Daily route from real data | Ali Tlawi | A4 Smart shift | Up to 15 tasks in driving order on a map, urgent ones first, navigation to a task | [md](docs/product/A4-smart-shift/SF-4-daily-route.md) · [PDF](docs/product/A4-smart-shift/SF-4-daily-route.pdf) | Done (the shift start screen, S-10, moved to a later sprint) |
+| SF-5 | Task details and closing | Adham Safadi | A4 Smart shift | Full details of one issue, and closing it with an "after" photo; a transparent ghost of the original photo helps take it from the same spot | [md](docs/product/A4-smart-shift/SF-5-task-close-ghost.md) · [PDF](docs/product/A4-smart-shift/SF-5-task-close-ghost.pdf) | Done |
+| SF-6 | Ops room for the manager | Adham Safadi | A5 Ops room | Live map of all issues with filters, "urgent" marking, metrics | [md](docs/product/A5-ops-room/SF-6-ops-room.md) · [PDF](docs/product/A5-ops-room/SF-6-ops-room.pdf) | Base done |
 
-## Current status
+Not part of Sprint 01: drive mode (automatic photos from the crew vehicle) is
+planned for Sprint 2. Its prototype screens are in the code but hidden in the
+app. Merging duplicate reports and the resident village map come later.
 
-- **Login is real** (Firebase Authentication, email + password). The role
-  (resident / crew / manager) comes from the account document `users/{uid}` in
-  Cloud Firestore and decides the home screen. Every screen opens only for
-  the roles allowed to use it, and the chosen language is saved on the
-  device and in the account.
-- The other screens (S-2 to S-8) are still a UI prototype with mock data.
-  Buttons that need a backend show a short "demo only" message.
-- Languages: Hebrew (default), Arabic and English. Hebrew and Arabic are
-  right-to-left.
-- Everything runs on the free Firebase Spark plan (no billing account).
+## Screenshots
 
-| Screen | Role |
+Taken on 15.12.2026 from the running app, with test data.
+
+| Resident: report with an AI suggestion (S-6) | Resident: my reports with status (S-7) |
 |---|---|
-| S-1 Login and language, S-11 Sign-up | everyone |
-| S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details | crew |
-| S-6 New report, S-7 My reports | resident |
-| S-8 Ops room (was Dashboard) | manager |
+| <img src="docs/screenshots/sprint01_S-6_ai_suggestion.png" width="240" alt="New report with a pothole photo and the AI suggestion"> | <img src="docs/screenshots/sprint01_S-7_my_reports.png" width="240" alt="List of my reports with the status of each one"> |
+
+| Crew: daily route (S-2) | Crew: priority lines, with a nearby school (S-2) | Crew: task details (S-5) |
+|---|---|---|
+| <img src="docs/screenshots/sprint01_S-2_daily_route_map.png" width="240" alt="Daily route with a map, totals and priority lines"> | <img src="docs/screenshots/sprint01_S-2_priority_lines.png" width="240" alt="Tasks with lines that explain their priority"> | <img src="docs/screenshots/sprint01_S-5_task_details.png" width="240" alt="Task details with the priority line and the photo"> |
+
+| Manager: live map (S-8) | Manager: metrics (S-8) |
+|---|---|
+| <img src="docs/screenshots/sprint01_S-8_live_map.png" width="240" alt="Ops room map with all open issues and filters"> | <img src="docs/screenshots/sprint01_S-8_metrics.png" width="240" alt="Ops room metrics"> |
+
+The current images in [docs/screenshots](docs/screenshots) start with `sprint01_`.
+Most of the older, numbered ones show the early UI prototype.
 
 ## How to run
 
-Requirements: Flutter 3.50 or newer, an Android device or emulator
-(Android 8.0+). iOS 15+ is supported by the code but needs a Mac to build.
+### Option A: install the APK (easiest)
+
+1. On a phone with Android 9 or newer, download the
+   [**arm64-v8a APK**](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-arm64-v8a.apk)
+   (49 MB). It fits most phones since about 2017. If it does not install, use the
+   [universal APK](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-universal.apk)
+   (125 MB). Both are on the
+   [Sprint 01 release page](https://github.com/citylens-ai/citylens_ai/releases/tag/v0.1-sprint01).
+2. Open the file and allow installing from this source when Android asks. If
+   another version of CityLens AI is already installed, uninstall it first.
+3. Tap "אין לך חשבון? הרשמה" (No account? Sign up) and create an account. Every
+   new account is a **resident**.
+4. Allow the camera and the location when the app asks.
+
+To see the crew and manager screens, use the test accounts in our Moodle
+submission. They are not in this repository.
+
+### Option B: run from source
+
+Requirements: Flutter 3.50 or newer (Dart 3.14) and an Android device or emulator.
 
 ```
+git clone https://github.com/citylens-ai/citylens_ai.git
+cd citylens_ai
 flutter pub get
 flutter run
 ```
 
-The app is already connected to our Firebase project (`citylens-338cc`), so no
-extra setup is needed to run it.
+No extra setup is needed: the app is already connected to our Firebase project.
+`lib/firebase_options.dart` and `android/app/google-services.json` are in the
+repository on purpose. They identify the Firebase project and are not secrets;
+access to the data is protected by login and by the Firestore security rules.
+Real secrets (service account keys, `.env` files, signing keys) are never
+committed.
 
-### Accounts and roles
-
-- Tap **"No account? Sign up"** on the login screen to create an account.
-  Every new account is a **resident**.
-- Crew and manager roles are given in the Firebase console only (the app can
-  never raise its own role; see `firestore.rules`):
-  Firestore Database -> `users` -> the user's document -> set `role` to
-  `crew` or `manager`. The app switches screens at once.
-- Demo accounts for each role are given with the course submission, not in
-  this repository.
+iOS is a target platform, but building it needs a Mac. It is planned for
+milestone M6 and has not been tested yet.
 
 ### Checks
 
@@ -91,40 +95,83 @@ flutter analyze
 flutter test
 ```
 
-The tests use a fake login backend (`test/fake_auth_repository.dart`), so
-they run without a network or Firebase.
+The tests use fakes for Firebase, the camera, the AI and the location, so they
+run without a network.
 
-### Firestore security rules
+## How it works
 
-The rules are in [firestore.rules](firestore.rules). To deploy them
-(needs the Firebase CLI and access to the project):
+| Part | Technology |
+|---|---|
+| App | Flutter and Dart; Hebrew (default), Arabic and English, right-to-left and left-to-right |
+| Login and data | Firebase Authentication and Cloud Firestore. Compressed photos are stored in Firestore too |
+| AI classification | Gemini through Firebase AI Logic. There is no Gemini key in the code, and only signed-in users get an answer |
+| Privacy | Google ML Kit on the device finds faces and license plates, and the app blurs them. If this step fails, the photo is not saved or sent |
+| Maps | OpenStreetMap with flutter_map |
+| Priority | A fixed formula on the device, not AI. Sensitive places come from OpenStreetMap through the Overpass API, and the rain forecast from Open-Meteo. If a service fails, its boost is 0 and the route still works |
+| Daily route | Stop order is computed on the device (nearest neighbour, then 2-opt) |
 
-```
-firebase deploy --only firestore:rules
-```
+Everything runs on free plans: Firebase Spark, with no billing account.
 
-### About the Firebase config files
+### Roles
 
-`lib/firebase_options.dart` and `android/app/google-services.json` are in the
-repository on purpose: the app cannot run without them. They identify the
-Firebase project and are not secrets. Access to data is protected by the
-Firestore security rules. Real secrets (service account keys, `.env` files,
-signing keys) are blocked by `.gitignore` and are never committed.
+| Role | Screens |
+|---|---|
+| Resident | S-6 New report, S-7 My reports |
+| Crew | S-2 Daily route, S-5 Task details |
+| Manager | S-8 Ops room, and everything the crew can open |
 
-## Folder structure of `lib/`
+The role is saved in the account (`users/{uid}.role` in Firestore) and decides
+the home screen. Crew and manager roles are given only in the Firebase console;
+the app can never raise its own role. The permissions are enforced in
+[firestore.rules](firestore.rules).
+
+### Code structure
 
 ```
 lib/
-  main.dart               Firebase init + runApp
-  app.dart                MaterialApp: auth scope, theme, routes, localization
-  firebase_options.dart   Firebase project settings (generated by flutterfire)
-  routes.dart             route name constants (AppRoutes)
-  theme.dart              the app theme (ThemeData)
-  locale_controller.dart  current app language, saved on the device
-  auth/                   login logic: repository, controller, gate, route access, validators
-  l10n/                   translations (.arb) and generated AppLocalizations
-  data/mock_data.dart     fake issues, reports and detections
-  models/                 AppUser, UserRole, Issue, Report, Detection
-  screens/                one file per screen
-  widgets/                shared widgets (drawer, form fields, cards, chips)
+  ai/          AI prompt, classification and fallbacks
+  auth/        login, roles and route access
+  data/        Firestore repositories and app services
+  l10n/        translations (.arb) and generated code
+  location/    device location and the village area
+  logic/       priority score, route planning, filters and metrics
+  media/       photo processing: face and plate blur, compression
+  models/      Issue, Report, AppUser and other entities
+  navigation/  opening the phone's navigation app
+  priority/    sensitive places and rain forecast
+  report/      logic of the new report screen
+  route/       logic of the daily route screen
+  screens/     one file per screen
+  widgets/     shared widgets
+test/          unit and widget tests
 ```
+
+## Documents
+
+The documents are in Hebrew.
+
+- Main PRD: [docs/PRD.md](docs/PRD.md) · [PDF](docs/PRD.pdf)
+- Product areas and feature docs: [docs/product/README.md](docs/product/README.md)
+
+## Known limits
+
+- **Village:** the pilot village is not chosen yet. The map center and the depot
+  are a temporary point near Kinneret College, and sensitive places are loaded
+  only for that area.
+- **Blur:** a face that is partly outside the photo can be missed. So can a plate
+  that is small, far away, at a sharp angle or not Israeli.
+- **AI quota:** the free daily Gemini quota is shared by all users. When it runs
+  out, the resident chooses the issue type by hand and can still send the report.
+- **App Check** is in the app but not enforced yet. Full enforcement is planned
+  for milestone M6.
+- **Route:** distance and time are estimates from straight-line distance, not from
+  real roads.
+
+## Credits and licenses
+
+- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
+  under the ODbL. Sensitive places are read through the
+  [Overpass API](https://overpass-api.de).
+- Weather data by [Open-Meteo.com](https://open-meteo.com/), under CC BY 4.0.
+- Face detection and text recognition by [Google ML Kit](https://developers.google.com/ml-kit),
+  under the [ML Kit terms](https://developers.google.com/ml-kit/terms).

@@ -355,6 +355,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get capturePhoto => 'التقط';
 
   @override
+  String get hideGhostPhoto => 'إخفاء الصورة';
+
+  @override
+  String get showGhostPhoto => 'إظهار الصورة';
+
+  @override
+  String get noGhostPhoto => 'لا توجد صورة أصلية للمقارنة';
+
+  @override
   String get cameraPermissionDenied =>
       'لا يوجد إذن للكاميرا. يمكن منحه من إعدادات الهاتف.';
 
@@ -541,7 +550,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get takePhotoHint =>
-      'صوّروا المشكلة. تُموَّه الوجوه على الجهاز قبل الحفظ والإرسال.';
+      'صوّروا المشكلة. تُموَّه الوجوه ولوحات السيارات على الجهاز قبل الحفظ والإرسال.';
 
   @override
   String get retakePhoto => 'التقط مرة أخرى';
