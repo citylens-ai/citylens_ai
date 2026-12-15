@@ -7,6 +7,8 @@ import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/models/report.dart';
 import 'package:citylens_ai/routes.dart';
+import 'package:citylens_ai/screens/detections_review_screen.dart';
+import 'package:citylens_ai/screens/drive_mode_screen.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
 import 'package:citylens_ai/widgets/task_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -89,9 +91,10 @@ Future<void> goBack(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Visits every screen. Any layout overflow fails the test.
+/// Visits every screen a user can open. Any layout overflow fails the test.
+/// S-3 and S-4 are closed until Sprint 2: see prototype_screens_test.dart.
 Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
-  // Crew: S-2 -> S-5 -> back -> S-3 -> S-4 -> S-2
+  // Crew: S-2 -> S-5 -> back
   await logIn(tester, 'crew@test.com', loginLabel: t['login']!);
   expect(find.text(t['dailyRoute']!), findsWidgets);
   // The cards are below the map; at 130% the first one may be off screen.
@@ -101,16 +104,7 @@ Future<void> visitAllScreens(WidgetTester tester, Map<String, String> t) async {
   await tester.pumpAndSettle();
   expect(find.text(t['taskDetails']!), findsOneWidget);
   await goBack(tester);
-  await tapText(tester, t['startDrive']!);
-  await tapText(tester, t['endDrive']!);
-  // Confirmation dialog: its "End drive" button is the last match.
-  await tester.tap(find.text(t['endDrive']!).last);
-  await tester.pumpAndSettle();
-  expect(find.text(t['oneOfThree']!), findsOneWidget);
-  await tapText(tester, t['next']!);
-  expect(find.text(t['twoOfThree']!), findsOneWidget);
-  await tapText(tester, t['finish']!);
-  expect(find.text(t['startDrive']!), findsOneWidget);
+  expect(find.text(t['dailyRoute']!), findsWidgets);
 
   // Log out through the Drawer.
   await tester.tap(find.byIcon(Icons.menu));
@@ -145,12 +139,6 @@ const hebrew = {
   'manager': 'מנהל',
   'dailyRoute': 'מסלול היום',
   'taskDetails': 'פרטי משימה',
-  'startDrive': 'התחל נסיעה',
-  'endDrive': 'סיום נסיעה',
-  'oneOfThree': '1 מתוך 3',
-  'twoOfThree': '2 מתוך 3',
-  'next': 'הממצא הבא',
-  'finish': 'סיום וחזרה למסלול',
   'logout': 'התנתקות',
   'sendReport': 'שלח דיווח',
   'myReports': 'הדיווחים שלי',
@@ -165,12 +153,6 @@ const arabic = {
   'manager': 'مدير',
   'dailyRoute': 'مسار اليوم',
   'taskDetails': 'تفاصيل المهمة',
-  'startDrive': 'ابدأ القيادة',
-  'endDrive': 'إنهاء القيادة',
-  'oneOfThree': '1 من 3',
-  'twoOfThree': '2 من 3',
-  'next': 'الاكتشاف التالي',
-  'finish': 'إنهاء والعودة إلى المسار',
   'logout': 'تسجيل الخروج',
   'sendReport': 'أرسل البلاغ',
   'myReports': 'بلاغاتي',
@@ -185,12 +167,6 @@ const english = {
   'manager': 'Manager',
   'dailyRoute': "Today's route",
   'taskDetails': 'Task details',
-  'startDrive': 'Start drive',
-  'endDrive': 'End drive',
-  'oneOfThree': '1 of 3',
-  'twoOfThree': '2 of 3',
-  'next': 'Next detection',
-  'finish': 'Finish and return to route',
   'logout': 'Log out',
   'sendReport': 'Send report',
   'myReports': 'My reports',
@@ -316,20 +292,30 @@ void main() {
     expect(find.text('שלח דיווח'), findsOneWidget);
   });
 
-  testWidgets('End drive asks first: Cancel stays on S-3', (tester) async {
+  testWidgets('Sprint 01: crew and manager cannot reach S-3 or S-4', (
+    tester,
+  ) async {
     await startApp(tester);
-    await logIn(tester, 'crew@test.com');
-    await tapText(tester, 'התחל נסיעה');
+    for (final (email, home) in [
+      ('crew@test.com', 'מסלול היום'),
+      ('manager@test.com', 'חדר מצב'),
+    ]) {
+      await logIn(tester, email);
+      expect(find.text(home), findsWidgets);
+      expect(find.text('התחל נסיעה'), findsNothing); // no button
 
-    await tapText(tester, 'סיום נסיעה');
-    expect(find.text('לסיים את הנסיעה?'), findsOneWidget);
-    await tapText(tester, 'ביטול');
-    expect(find.text('מצב נסיעה'), findsOneWidget); // still on S-3
+      for (final route in [AppRoutes.driveMode, AppRoutes.detectionsReview]) {
+        Navigator.pushNamed(tester.element(find.text(home).first), route);
+        await tester.pumpAndSettle();
+        expect(find.byType(DriveModeScreen), findsNothing);
+        expect(find.byType(DetectionsReviewScreen), findsNothing);
+        expect(find.text(home), findsWidgets); // the home screen instead
+      }
 
-    // The AppBar back arrow asks too.
-    await goBack(tester);
-    expect(find.text('לסיים את הנסיעה?'), findsOneWidget);
-    await tapText(tester, 'ביטול');
-    expect(find.text('מצב נסיעה'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.menu).last);
+      await tester.pumpAndSettle();
+      expect(find.text('מצב נסיעה'), findsNothing); // not in the menu
+      await tapText(tester, 'התנתקות');
+    }
   });
 }

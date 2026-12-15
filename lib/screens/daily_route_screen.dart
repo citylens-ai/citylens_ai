@@ -113,18 +113,8 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
           );
         },
       ),
-      // Fixed at the bottom of the screen, outside the scrolling list.
-      // Drive mode (S-3) is still the prototype (Sprint 2).
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ElevatedButton.icon(
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.driveMode),
-            icon: const Icon(Icons.directions_car),
-            label: Text(l10n.startDrive),
-          ),
-        ),
-      ),
+      // Sprint 2: the "Start drive" button (l10n.startDrive) goes here, when
+      // drive mode (S-3) works on real data. See route_access.dart.
     );
   }
 }
