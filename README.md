@@ -52,14 +52,19 @@ Most of the older, numbered ones show the early UI prototype.
 
 ### Option A: install the APK (easiest)
 
-1. On a phone with Android 9 or newer, download the
-   [**arm64-v8a APK**](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-arm64-v8a.apk)
-   (49 MB). It fits most phones since about 2017. If it does not install, use the
-   [universal APK](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-universal.apk)
-   (125 MB). Both are on the
-   [Sprint 01 release page](https://github.com/citylens-ai/citylens_ai/releases/tag/v0.1-sprint01).
-2. Open the file and allow installing from this source when Android asks. If
-   another version of CityLens AI is already installed, uninstall it first.
+1. On a phone with Android 9 or newer, download one APK from the
+   [Sprint 01 release](https://github.com/citylens-ai/citylens_ai/releases/tag/v0.1-sprint01):
+   - If you are not sure, download the
+     [**universal APK**](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-universal.apk)
+     (125 MB). It works on every Android phone.
+   - Smaller files:
+     [arm64-v8a](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-arm64-v8a.apk)
+     (49 MB) for most phones since ~2019,
+     [armeabi-v7a](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-armeabi-v7a.apk)
+     (40 MB) for older 32-bit phones.
+2. Open the file and allow installing from this source when Android asks. If you
+   see "App not installed", uninstall any older CityLens AI and try the universal
+   APK.
 3. Tap "אין לך חשבון? הרשמה" (No account? Sign up) and create an account. Every
    new account is a **resident**.
 4. Allow the camera and the location when the app asks.
