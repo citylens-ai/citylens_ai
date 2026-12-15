@@ -99,4 +99,19 @@ class FirestoreIssueRepository implements IssueRepository {
   @override
   Future<void> setUrgent(String issueId, {required bool urgent}) =>
       _issues.doc(issueId).update(issueUrgentFields(urgent: urgent));
+
+  @override
+  Stream<List<Issue>> watchOpenIssues() => _issues
+      // One field only: Firestore indexes it automatically, so this query
+      // needs no composite index. Fixed issues are never read.
+      .where(
+        'status',
+        whereIn: [IssueStatus.received.code, IssueStatus.planned.code],
+      )
+      .snapshots()
+      .map(
+        (query) => [
+          for (final doc in query.docs) issueFromFirestore(doc.id, doc.data()),
+        ],
+      );
 }

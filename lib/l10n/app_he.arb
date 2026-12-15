@@ -179,6 +179,9 @@
   "editDescription": "ערוך תיאור",
   "locationDetected": "המיקום זוהה",
   "changeLocation": "שינוי",
+  "pickLocationTitle": "בחירת מיקום",
+  "pickLocationHint": "הזיזו את המפה כך שהסיכה תהיה בדיוק על התקלה",
+  "confirmLocation": "אישור המיקום",
   "sendReport": "שלח דיווח",
   "reportSent": "הדיווח נשלח (הדגמה)",
   "myReportsTitle": "הדיווחים שלי",
@@ -243,5 +246,97 @@
   "metricUrgent": "דחופות",
   "metricFixed7Days": "תוקנו ב-7 הימים האחרונים",
   "metricAvgWaiting": "ימי המתנה בממוצע",
-  "openByTypeTitle": "תקלות פתוחות לפי סוג"
+  "openByTypeTitle": "תקלות פתוחות לפי סוג",
+
+  "takePhoto": "צלם תמונה",
+  "takePhotoHint": "צלמו את התקלה. פנים מטושטשות במכשיר לפני השמירה והשליחה.",
+  "retakePhoto": "צלם שוב",
+  "processingPhoto": "מטשטש ודוחס את התמונה…",
+  "classifyingPhoto": "ה-AI מזהה את התקלה…",
+  "aiUnsure": "ה-AI לא בטוח (?). בדקו את הסוג.",
+  "aiManual": "ה-AI לא זיהה בביטחון. בחרו סוג.",
+  "aiNoIssue": "לא זוהתה תקלה בתמונה. צלמו שוב או בחרו סוג.",
+  "aiUnavailable": "הסיווג האוטומטי אינו זמין כרגע. בחרו סוג, והדיווח יישלח כ\"ממתין לסיווג\".",
+  "classificationPending": "ממתין לסיווג",
+  "chooseType": "בחרו סוג תקלה",
+  "locating": "מאתר מיקום…",
+  "locationFromMap": "המיקום נבחר על המפה",
+  "locationLowAccuracy": "המיקום לא מדויק (±{meters} מ'). כדאי לבדוק על המפה.",
+  "@locationLowAccuracy": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "locationOff": "שירותי המיקום כבויים. הפעילו אותם או סמנו את המיקום על המפה.",
+  "locationDenied": "אין הרשאת מיקום. סמנו את המיקום על המפה.",
+  "locationDeniedForever": "הרשאת המיקום חסומה. אפשר לאשר אותה בהגדרות, או לסמן את המיקום על המפה.",
+  "locationUnavailable": "לא התקבל מיקום. נסו שוב או סמנו את המיקום על המפה.",
+  "chooseOnMap": "בחירה על המפה",
+  "openSettings": "פתח הגדרות",
+  "sending": "שולח…",
+  "reportSentTitle": "הדיווח נשלח. תודה!",
+  "reportSavedOffline": "הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.",
+  "sendFailed": "השליחה נכשלה. נסו שוב.",
+  "photoOfReport": "תמונת הדיווח (מטושטשת)",
+
+  "noReportsYet": "עדיין אין לך דיווחים.",
+  "reportsLoadError": "לא ניתן לטעון את הדיווחים. בדקו את החיבור ונסו שוב.",
+  "waitingToSend": "ממתין לשליחה",
+
+  "routeTotals": "{tasks} משימות · {km} ק\"מ · {duration} שעות",
+  "@routeTotals": {
+    "description": "S-2 route summary. km is already formatted, for example 2.4.",
+    "placeholders": {
+      "tasks": { "type": "int" },
+      "km": { "type": "String" },
+      "duration": { "type": "String" }
+    }
+  },
+  "refreshRoute": "רענון המסלול",
+  "routeFromDepot": "אין מיקום נוכחי בכפר, ולכן המסלול מחושב ממחסן המועצה.",
+  "noOpenTasks": "אין משימות פתוחות",
+  "mapLoadFailed": "המפה לא נטענה. הרשימה למטה מעודכנת.",
+  "routeStartLabel": "נקודת המוצא",
+  "navigationUnavailable": "לא נמצא יישום ניווט. הקואורדינטות: {coordinates}",
+  "@navigationUnavailable": {
+    "placeholders": {
+      "coordinates": {"type": "String"}
+    }
+  },
+  "copyCoordinates": "העתק",
+
+  "priorityTotal": "עדיפות {score}:",
+  "@priorityTotal": {
+    "description": "FR-41 explanation line: the total score, before the parts.",
+    "placeholders": { "score": { "type": "int" } }
+  },
+  "priorityPoints": "({points})",
+  "@priorityPoints": {
+    "description": "FR-41: the points one part adds, after the part.",
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "prioritySeverity": "חומרה {severity}",
+  "@prioritySeverity": {
+    "placeholders": { "severity": { "type": "int" } }
+  },
+  "priorityWaiting": "ממתינה {days, plural, =1{יום אחד} other{{days} ימים}}",
+  "@priorityWaiting": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "priorityNearSchool": "{meters} מ' מבית ספר",
+  "@priorityNearSchool": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "priorityNearKindergarten": "{meters} מ' מגן ילדים",
+  "@priorityNearKindergarten": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "priorityNearClinic": "{meters} מ' ממרפאה או בית חולים",
+  "@priorityNearClinic": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "priorityNearWorship": "{meters} מ' ממקום תפילה",
+  "@priorityNearWorship": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "priorityRain": "גשם מחר",
+  "weatherDataCredit": "נתוני מזג אוויר: Open-Meteo.com"
 }

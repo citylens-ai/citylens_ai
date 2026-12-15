@@ -14,6 +14,7 @@ class Report {
     required this.description,
     required this.createdAt,
     this.status = IssueStatus.received,
+    this.waitingToSend = false,
   });
 
   /// Max length of a report description (PRD FR-5 and FR-31).
@@ -39,6 +40,10 @@ class Report {
   /// stored in the report document, it is read from the linked issue.
   final IssueStatus status;
 
+  /// True while the report is saved only on this device and not yet on the
+  /// server (no connection). Display only: it is NOT stored.
+  final bool waitingToSend;
+
   /// Team decision (08.12.2026): the resident may edit or delete a report
   /// only while it is "received". After that the crew is working on it.
   bool get isEditable => status == IssueStatus.received;
@@ -54,5 +59,6 @@ class Report {
     description: description ?? this.description,
     createdAt: createdAt,
     status: status,
+    waitingToSend: waitingToSend,
   );
 }

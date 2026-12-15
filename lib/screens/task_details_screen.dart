@@ -16,6 +16,8 @@ import '../widgets/gradient_app_bar.dart';
 import '../widgets/issue_location_map.dart';
 import '../widgets/issue_type_icon.dart';
 import '../widgets/language_menu_button.dart';
+import '../widgets/navigate_button.dart';
+import '../widgets/priority_line.dart';
 import '../widgets/severity_label.dart';
 
 /// S-5: details of one task, and closing it (SF-5, FR-20, FR-21).
@@ -224,6 +226,11 @@ class _TaskDetailsState extends State<_TaskDetails> {
           title: l10n.map,
           child: IssueLocationMap(lat: issue.lat, lng: issue.lng),
         ),
+        if (isOpen) ...[
+          const SizedBox(height: 8),
+          // FR-14 (SF-4): Waze or Google Maps to the task.
+          NavigateButton(lat: issue.lat, lng: issue.lng),
+        ],
       ],
     );
 
@@ -520,6 +527,11 @@ class _IssueHeaderCard extends StatelessWidget {
                 info(Icons.schedule, l10n.openedDaysAgo(issue.waitingDays)),
               ],
             ),
+            // FR-41 (SF-3): why this task has its priority. Open tasks only.
+            if (issue.status != IssueStatus.fixed) ...[
+              const SizedBox(height: 8),
+              IssuePriorityLine(issue: issue),
+            ],
             const Divider(height: 24),
             // place is optional (display only); real issues may not have it.
             if (issue.place case final place?) ...[

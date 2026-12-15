@@ -393,6 +393,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLocation => 'שינוי';
 
   @override
+  String get pickLocationTitle => 'בחירת מיקום';
+
+  @override
+  String get pickLocationHint => 'הזיזו את המפה כך שהסיכה תהיה בדיוק על התקלה';
+
+  @override
+  String get confirmLocation => 'אישור המיקום';
+
+  @override
   String get sendReport => 'שלח דיווח';
 
   @override
@@ -521,4 +530,177 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get openByTypeTitle => 'תקלות פתוחות לפי סוג';
+
+  @override
+  String get takePhoto => 'צלם תמונה';
+
+  @override
+  String get takePhotoHint =>
+      'צלמו את התקלה. פנים מטושטשות במכשיר לפני השמירה והשליחה.';
+
+  @override
+  String get retakePhoto => 'צלם שוב';
+
+  @override
+  String get processingPhoto => 'מטשטש ודוחס את התמונה…';
+
+  @override
+  String get classifyingPhoto => 'ה-AI מזהה את התקלה…';
+
+  @override
+  String get aiUnsure => 'ה-AI לא בטוח (?). בדקו את הסוג.';
+
+  @override
+  String get aiManual => 'ה-AI לא זיהה בביטחון. בחרו סוג.';
+
+  @override
+  String get aiNoIssue => 'לא זוהתה תקלה בתמונה. צלמו שוב או בחרו סוג.';
+
+  @override
+  String get aiUnavailable =>
+      'הסיווג האוטומטי אינו זמין כרגע. בחרו סוג, והדיווח יישלח כ\"ממתין לסיווג\".';
+
+  @override
+  String get classificationPending => 'ממתין לסיווג';
+
+  @override
+  String get chooseType => 'בחרו סוג תקלה';
+
+  @override
+  String get locating => 'מאתר מיקום…';
+
+  @override
+  String get locationFromMap => 'המיקום נבחר על המפה';
+
+  @override
+  String locationLowAccuracy(int meters) {
+    return 'המיקום לא מדויק (±$meters מ\'). כדאי לבדוק על המפה.';
+  }
+
+  @override
+  String get locationOff =>
+      'שירותי המיקום כבויים. הפעילו אותם או סמנו את המיקום על המפה.';
+
+  @override
+  String get locationDenied => 'אין הרשאת מיקום. סמנו את המיקום על המפה.';
+
+  @override
+  String get locationDeniedForever =>
+      'הרשאת המיקום חסומה. אפשר לאשר אותה בהגדרות, או לסמן את המיקום על המפה.';
+
+  @override
+  String get locationUnavailable =>
+      'לא התקבל מיקום. נסו שוב או סמנו את המיקום על המפה.';
+
+  @override
+  String get chooseOnMap => 'בחירה על המפה';
+
+  @override
+  String get openSettings => 'פתח הגדרות';
+
+  @override
+  String get sending => 'שולח…';
+
+  @override
+  String get reportSentTitle => 'הדיווח נשלח. תודה!';
+
+  @override
+  String get reportSavedOffline => 'הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.';
+
+  @override
+  String get sendFailed => 'השליחה נכשלה. נסו שוב.';
+
+  @override
+  String get photoOfReport => 'תמונת הדיווח (מטושטשת)';
+
+  @override
+  String get noReportsYet => 'עדיין אין לך דיווחים.';
+
+  @override
+  String get reportsLoadError =>
+      'לא ניתן לטעון את הדיווחים. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get waitingToSend => 'ממתין לשליחה';
+
+  @override
+  String routeTotals(int tasks, String km, String duration) {
+    return '$tasks משימות · $km ק\"מ · $duration שעות';
+  }
+
+  @override
+  String get refreshRoute => 'רענון המסלול';
+
+  @override
+  String get routeFromDepot =>
+      'אין מיקום נוכחי בכפר, ולכן המסלול מחושב ממחסן המועצה.';
+
+  @override
+  String get noOpenTasks => 'אין משימות פתוחות';
+
+  @override
+  String get mapLoadFailed => 'המפה לא נטענה. הרשימה למטה מעודכנת.';
+
+  @override
+  String get routeStartLabel => 'נקודת המוצא';
+
+  @override
+  String navigationUnavailable(String coordinates) {
+    return 'לא נמצא יישום ניווט. הקואורדינטות: $coordinates';
+  }
+
+  @override
+  String get copyCoordinates => 'העתק';
+
+  @override
+  String priorityTotal(int score) {
+    return 'עדיפות $score:';
+  }
+
+  @override
+  String priorityPoints(int points) {
+    return '($points)';
+  }
+
+  @override
+  String prioritySeverity(int severity) {
+    return 'חומרה $severity';
+  }
+
+  @override
+  String priorityWaiting(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days ימים',
+      one: 'יום אחד',
+    );
+    return 'ממתינה $_temp0';
+  }
+
+  @override
+  String priorityNearSchool(int meters) {
+    return '$meters מ\' מבית ספר';
+  }
+
+  @override
+  String priorityNearKindergarten(int meters) {
+    return '$meters מ\' מגן ילדים';
+  }
+
+  @override
+  String priorityNearClinic(int meters) {
+    return '$meters מ\' ממרפאה או בית חולים';
+  }
+
+  @override
+  String priorityNearWorship(int meters) {
+    return '$meters מ\' ממקום תפילה';
+  }
+
+  @override
+  String get priorityRain => 'גשם מחר';
+
+  @override
+  String get weatherDataCredit => 'נתוני מזג אוויר: Open-Meteo.com';
 }

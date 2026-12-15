@@ -775,6 +775,24 @@ abstract class AppLocalizations {
   /// **'שינוי'**
   String get changeLocation;
 
+  /// No description provided for @pickLocationTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'בחירת מיקום'**
+  String get pickLocationTitle;
+
+  /// No description provided for @pickLocationHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הזיזו את המפה כך שהסיכה תהיה בדיוק על התקלה'**
+  String get pickLocationHint;
+
+  /// No description provided for @confirmLocation.
+  ///
+  /// In he, this message translates to:
+  /// **'אישור המיקום'**
+  String get confirmLocation;
+
   /// No description provided for @sendReport.
   ///
   /// In he, this message translates to:
@@ -1008,6 +1026,282 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'תקלות פתוחות לפי סוג'**
   String get openByTypeTitle;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'צלם תמונה'**
+  String get takePhoto;
+
+  /// No description provided for @takePhotoHint.
+  ///
+  /// In he, this message translates to:
+  /// **'צלמו את התקלה. פנים מטושטשות במכשיר לפני השמירה והשליחה.'**
+  String get takePhotoHint;
+
+  /// No description provided for @retakePhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'צלם שוב'**
+  String get retakePhoto;
+
+  /// No description provided for @processingPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'מטשטש ודוחס את התמונה…'**
+  String get processingPhoto;
+
+  /// No description provided for @classifyingPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'ה-AI מזהה את התקלה…'**
+  String get classifyingPhoto;
+
+  /// No description provided for @aiUnsure.
+  ///
+  /// In he, this message translates to:
+  /// **'ה-AI לא בטוח (?). בדקו את הסוג.'**
+  String get aiUnsure;
+
+  /// No description provided for @aiManual.
+  ///
+  /// In he, this message translates to:
+  /// **'ה-AI לא זיהה בביטחון. בחרו סוג.'**
+  String get aiManual;
+
+  /// No description provided for @aiNoIssue.
+  ///
+  /// In he, this message translates to:
+  /// **'לא זוהתה תקלה בתמונה. צלמו שוב או בחרו סוג.'**
+  String get aiNoIssue;
+
+  /// No description provided for @aiUnavailable.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיווג האוטומטי אינו זמין כרגע. בחרו סוג, והדיווח יישלח כ\"ממתין לסיווג\".'**
+  String get aiUnavailable;
+
+  /// No description provided for @classificationPending.
+  ///
+  /// In he, this message translates to:
+  /// **'ממתין לסיווג'**
+  String get classificationPending;
+
+  /// No description provided for @chooseType.
+  ///
+  /// In he, this message translates to:
+  /// **'בחרו סוג תקלה'**
+  String get chooseType;
+
+  /// No description provided for @locating.
+  ///
+  /// In he, this message translates to:
+  /// **'מאתר מיקום…'**
+  String get locating;
+
+  /// No description provided for @locationFromMap.
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום נבחר על המפה'**
+  String get locationFromMap;
+
+  /// No description provided for @locationLowAccuracy.
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום לא מדויק (±{meters} מ\'). כדאי לבדוק על המפה.'**
+  String locationLowAccuracy(int meters);
+
+  /// No description provided for @locationOff.
+  ///
+  /// In he, this message translates to:
+  /// **'שירותי המיקום כבויים. הפעילו אותם או סמנו את המיקום על המפה.'**
+  String get locationOff;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In he, this message translates to:
+  /// **'אין הרשאת מיקום. סמנו את המיקום על המפה.'**
+  String get locationDenied;
+
+  /// No description provided for @locationDeniedForever.
+  ///
+  /// In he, this message translates to:
+  /// **'הרשאת המיקום חסומה. אפשר לאשר אותה בהגדרות, או לסמן את המיקום על המפה.'**
+  String get locationDeniedForever;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In he, this message translates to:
+  /// **'לא התקבל מיקום. נסו שוב או סמנו את המיקום על המפה.'**
+  String get locationUnavailable;
+
+  /// No description provided for @chooseOnMap.
+  ///
+  /// In he, this message translates to:
+  /// **'בחירה על המפה'**
+  String get chooseOnMap;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In he, this message translates to:
+  /// **'פתח הגדרות'**
+  String get openSettings;
+
+  /// No description provided for @sending.
+  ///
+  /// In he, this message translates to:
+  /// **'שולח…'**
+  String get sending;
+
+  /// No description provided for @reportSentTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הדיווח נשלח. תודה!'**
+  String get reportSentTitle;
+
+  /// No description provided for @reportSavedOffline.
+  ///
+  /// In he, this message translates to:
+  /// **'הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.'**
+  String get reportSavedOffline;
+
+  /// No description provided for @sendFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'השליחה נכשלה. נסו שוב.'**
+  String get sendFailed;
+
+  /// No description provided for @photoOfReport.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת הדיווח (מטושטשת)'**
+  String get photoOfReport;
+
+  /// No description provided for @noReportsYet.
+  ///
+  /// In he, this message translates to:
+  /// **'עדיין אין לך דיווחים.'**
+  String get noReportsYet;
+
+  /// No description provided for @reportsLoadError.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את הדיווחים. בדקו את החיבור ונסו שוב.'**
+  String get reportsLoadError;
+
+  /// No description provided for @waitingToSend.
+  ///
+  /// In he, this message translates to:
+  /// **'ממתין לשליחה'**
+  String get waitingToSend;
+
+  /// S-2 route summary. km is already formatted, for example 2.4.
+  ///
+  /// In he, this message translates to:
+  /// **'{tasks} משימות · {km} ק\"מ · {duration} שעות'**
+  String routeTotals(int tasks, String km, String duration);
+
+  /// No description provided for @refreshRoute.
+  ///
+  /// In he, this message translates to:
+  /// **'רענון המסלול'**
+  String get refreshRoute;
+
+  /// No description provided for @routeFromDepot.
+  ///
+  /// In he, this message translates to:
+  /// **'אין מיקום נוכחי בכפר, ולכן המסלול מחושב ממחסן המועצה.'**
+  String get routeFromDepot;
+
+  /// No description provided for @noOpenTasks.
+  ///
+  /// In he, this message translates to:
+  /// **'אין משימות פתוחות'**
+  String get noOpenTasks;
+
+  /// No description provided for @mapLoadFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'המפה לא נטענה. הרשימה למטה מעודכנת.'**
+  String get mapLoadFailed;
+
+  /// No description provided for @routeStartLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'נקודת המוצא'**
+  String get routeStartLabel;
+
+  /// No description provided for @navigationUnavailable.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נמצא יישום ניווט. הקואורדינטות: {coordinates}'**
+  String navigationUnavailable(String coordinates);
+
+  /// No description provided for @copyCoordinates.
+  ///
+  /// In he, this message translates to:
+  /// **'העתק'**
+  String get copyCoordinates;
+
+  /// FR-41 explanation line: the total score, before the parts.
+  ///
+  /// In he, this message translates to:
+  /// **'עדיפות {score}:'**
+  String priorityTotal(int score);
+
+  /// FR-41: the points one part adds, after the part.
+  ///
+  /// In he, this message translates to:
+  /// **'({points})'**
+  String priorityPoints(int points);
+
+  /// No description provided for @prioritySeverity.
+  ///
+  /// In he, this message translates to:
+  /// **'חומרה {severity}'**
+  String prioritySeverity(int severity);
+
+  /// No description provided for @priorityWaiting.
+  ///
+  /// In he, this message translates to:
+  /// **'ממתינה {days, plural, =1{יום אחד} other{{days} ימים}}'**
+  String priorityWaiting(int days);
+
+  /// No description provided for @priorityNearSchool.
+  ///
+  /// In he, this message translates to:
+  /// **'{meters} מ\' מבית ספר'**
+  String priorityNearSchool(int meters);
+
+  /// No description provided for @priorityNearKindergarten.
+  ///
+  /// In he, this message translates to:
+  /// **'{meters} מ\' מגן ילדים'**
+  String priorityNearKindergarten(int meters);
+
+  /// No description provided for @priorityNearClinic.
+  ///
+  /// In he, this message translates to:
+  /// **'{meters} מ\' ממרפאה או בית חולים'**
+  String priorityNearClinic(int meters);
+
+  /// No description provided for @priorityNearWorship.
+  ///
+  /// In he, this message translates to:
+  /// **'{meters} מ\' ממקום תפילה'**
+  String priorityNearWorship(int meters);
+
+  /// No description provided for @priorityRain.
+  ///
+  /// In he, this message translates to:
+  /// **'גשם מחר'**
+  String get priorityRain;
+
+  /// No description provided for @weatherDataCredit.
+  ///
+  /// In he, this message translates to:
+  /// **'נתוני מזג אוויר: Open-Meteo.com'**
+  String get weatherDataCredit;
 }
 
 class _AppLocalizationsDelegate

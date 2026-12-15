@@ -1,14 +1,21 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../models/report.dart';
 import 'firestore_mappers.dart';
 import 'report_repository.dart';
 
 /// [ReportRepository] on Cloud Firestore.
 class FirestoreReportRepository implements ReportRepository {
-  FirestoreReportRepository([FirebaseFirestore? firestore])
-    : _db = firestore ?? FirebaseFirestore.instance;
+  FirestoreReportRepository([this._firestore]);
 
-  final FirebaseFirestore _db;
+  final FirebaseFirestore? _firestore;
+
+  /// Created on first use (`late`), so the app can create this repository
+  /// in tests that never send a report, without Firebase.
+  late final FirebaseFirestore _db = _firestore ?? FirebaseFirestore.instance;
+
+  /// Report ids that were already sent once from this device session.
+  final Set<String> _tried = {};
 
   /// Sends that are still running, by report id. A second call with the
   /// same ids gets the same Future instead of a second write.
@@ -41,7 +48,9 @@ class FirestoreReportRepository implements ReportRepository {
 
     // A retry after an earlier send that did reach the server: done.
     // (The rules allow create only, so writing again would be refused.)
-    if (await _exists(reportRef)) return;
+    // Only on a retry: the first send goes straight to the batch, so that
+    // offline it is queued at once instead of waiting for this read.
+    if (!_tried.add(docs.report.id) && await _exists(reportRef)) return;
 
     // The security rules require createdAt / takenAt == request.time, so
     // the server writes the time, not the phone.
@@ -64,6 +73,33 @@ class FirestoreReportRepository implements ReportRepository {
     // the local cache and is sent when the connection returns, so this
     // Future completes only after the server confirmed the write.
     await batch.commit();
+  }
+
+  @override
+  Stream<List<Report>> watchMyReports(String userId) => _db
+      .collection(Collections.reports)
+      // Only an equality filter: Firestore indexes it automatically, so no
+      // composite index is needed. A resident has few reports, so they are
+      // sorted on the device. The security rules allow exactly this query.
+      .where('userId', isEqualTo: userId)
+      // Metadata changes too: "waiting to send" goes away when the server
+      // confirms the write.
+      .snapshots(includeMetadataChanges: true)
+      .map((query) => newestFirst(query.docs.map(_reportOrNull).nonNulls));
+
+  Report? _reportOrNull(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+    final pending = doc.metadata.hasPendingWrites;
+    final data = Map<String, Object?>.of(doc.data());
+    // A report sent offline has no server time yet (createdAt is null in
+    // the local copy): show it with the device time until the server's.
+    if (pending && data['createdAt'] == null) {
+      data['createdAt'] = Timestamp.now();
+    }
+    try {
+      return reportFromFirestore(doc.id, data, waitingToSend: pending);
+    } on FormatException {
+      return null; // a broken document must not hide the other reports
+    }
   }
 
   /// Whether the document exists. Offline and not cached: false.

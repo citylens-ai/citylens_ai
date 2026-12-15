@@ -81,6 +81,18 @@ class AppDrawer extends StatelessWidget {
             title: Text(l10n.logout),
             onTap: () => _logout(context),
           ),
+          // Open-Meteo's licence (CC BY 4.0) asks for this credit. Only crew
+          // and manager devices load the forecast (SF-3, FR-40).
+          if (role == UserRole.crew || role == UserRole.manager)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              child: Text(
+                l10n.weatherDataCredit,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
         ],
       ),
     );

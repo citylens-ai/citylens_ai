@@ -6,6 +6,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>CityLens AI uses the camera to photograph issues and repairs.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>CityLens AI uses your location only to mark where the issue in your report is.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

@@ -28,6 +28,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Created once: a new stream on every build would restart the listener.
+    if (_issues == null) {
+      // SF-3: load the priority boosts in the background (FR-39, FR-40).
+      AppServices.of(context).priority.ensureLoaded();
+    }
     _issues ??= AppServices.of(context).issues.watchIssues();
   }
 

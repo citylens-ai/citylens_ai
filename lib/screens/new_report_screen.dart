@@ -1,245 +1,311 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/mock_data.dart';
+import '../auth/auth_controller.dart';
+import '../data/app_services.dart';
 import '../l10n/app_localizations.dart';
-import '../l10n/labels.dart';
-import '../models/issue.dart';
+import '../locale_controller.dart';
 import '../models/report.dart';
+import '../report/new_report_controller.dart';
 import '../routes.dart';
-import '../widgets/ai_badge.dart';
 import '../widgets/app_drawer.dart';
-import '../widgets/demo_snack_bar.dart';
 import '../widgets/gradient_app_bar.dart';
-import '../widgets/issue_type_icon.dart';
 import '../widgets/language_menu_button.dart';
-import '../widgets/placeholder_box.dart';
+import '../widgets/report_classification_card.dart';
+import '../widgets/report_location_card.dart';
+import 'edit_report_view.dart';
 
-/// S-6: a resident reports an issue with one photo (resident home).
-/// The type and description are the AI suggestion; the resident can change them.
+/// S-6: a resident reports an issue with one photo (resident home, SF-2).
 ///
-/// Edit mode: when S-7 opens this screen with a [Report] as route `arguments`,
-/// the resident edits that report (type and description only) and
-/// "Save changes" returns the updated report with Navigator.pop.
-///
-/// StatefulWidget: the screen keeps data that changes while it is open
-/// (the chosen type and the description text field).
-class NewReportScreen extends StatefulWidget {
+/// With a [Report] as route `arguments` (from S-7) it is the edit screen
+/// instead ([EditReportView], FR-31).
+class NewReportScreen extends StatelessWidget {
   const NewReportScreen({super.key});
 
   @override
-  State<NewReportScreen> createState() => _NewReportScreenState();
+  Widget build(BuildContext context) {
+    final original = ModalRoute.of(context)?.settings.arguments;
+    return original is Report
+        ? EditReportView(original: original)
+        : const _NewReportView();
+  }
 }
 
-class _NewReportScreenState extends State<NewReportScreen> {
-  /// The report being edited, or null for a new report.
-  Report? _original;
-  late IssueType _type;
+/// The new report: photo -> AI suggestion and location -> send.
+/// All the logic is in [NewReportController]; this widget only shows it.
+class _NewReportView extends StatefulWidget {
+  const _NewReportView();
 
-  /// Holds the text of the description field. It must be disposed.
-  final TextEditingController _descriptionController = TextEditingController();
-  bool _initialized = false;
+  @override
+  State<_NewReportView> createState() => _NewReportViewState();
+}
 
-  bool get _isEditMode => _original != null;
+class _NewReportViewState extends State<_NewReportView> {
+  NewReportController? _controller;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Route arguments need `context`, which is not ready in initState.
-    // didChangeDependencies runs right after it (and again later), so the
-    // flag makes sure we read the arguments only once.
-    if (_initialized) return;
-    _initialized = true;
-    _original = ModalRoute.of(context)?.settings.arguments as Report?;
-    _type = _original?.type ?? mockSuggestedType;
-    _descriptionController.text = _original?.description ?? '';
+    // The services need `context`, which is not ready in initState, so the
+    // controller is created here, once.
+    if (_controller != null) return;
+    final services = AppServices.of(context);
+    _controller = NewReportController(
+      takePhotoFile: services.takeReportPhoto,
+      processor: services.photoProcessor,
+      classifier: services.classifier,
+      location: services.location,
+      reports: services.reports,
+      // S-6 opens only for a signed-in resident (the route guard, FR-3).
+      userId: AuthScope.read(context).user!.uid,
+      languageCode: () => appLocale.value.languageCode,
+    );
   }
 
   @override
   void dispose() {
-    _descriptionController.dispose();
+    _controller?.dispose();
     super.dispose();
-  }
-
-  /// Save is enabled only when the description is not empty AND something
-  /// really changed (type or trimmed description).
-  bool get _canSave {
-    final original = _original;
-    if (original == null) return false;
-    final text = _descriptionController.text.trim();
-    final changed =
-        _type != original.type || text != original.description.trim();
-    return text.isNotEmpty && changed;
-  }
-
-  void _sendReport() {
-    showDemoSnackBar(context, AppLocalizations.of(context).reportSent);
-    Navigator.pushNamed(context, AppRoutes.myReports);
-  }
-
-  /// Closes the screen and returns the updated report to S-7.
-  void _saveChanges() {
-    Navigator.pop(
-      context,
-      _original!.copyWith(
-        type: _type,
-        description: _descriptionController.text.trim(),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final languageCode = Localizations.localeOf(context).languageCode;
+    final controller = _controller!;
 
     return Scaffold(
       appBar: GradientAppBar(
-        title: Text(_isEditMode ? l10n.editReportTitle : l10n.newReportTitle),
+        title: Text(l10n.newReportTitle),
         actions: const [LanguageMenuButton()],
       ),
-      // Edit mode is a sub-screen: no Drawer, so the AppBar shows a back arrow.
-      drawer: _isEditMode ? null : const AppDrawer(),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      drawer: const AppDrawer(),
+      // Rebuilds everything below each time the controller notifies.
+      body: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.all(16),
+          children: switch (controller.step) {
+            ReportStep.sent ||
+            ReportStep.savedOffline => [_ResultCard(controller: controller)],
+            _ => [
+              _PhotoCard(controller: controller),
+              if (controller.photo != null &&
+                  controller.step != ReportStep.processing) ...[
+                const SizedBox(height: 12),
+                ReportClassificationCard(controller: controller),
+                ReportLocationCard(controller: controller),
+              ],
+            ],
+          },
+        ),
+      ),
+      bottomNavigationBar: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => _BottomBar(controller: controller),
+      ),
+    );
+  }
+}
+
+/// The photo, or the button that takes it.
+class _PhotoCard extends StatelessWidget {
+  const _PhotoCard({required this.controller});
+
+  final NewReportController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final photo = controller.photo;
+
+    if (controller.step == ReportStep.processing) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(
+                l10n.processingPhoto,
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (photo == null) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Icon(
+                Icons.photo_camera_outlined,
+                size: 64,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.takePhotoHint,
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: controller.takePhoto,
+                icon: const Icon(Icons.photo_camera),
+                label: Text(l10n.takePhoto),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PlaceholderBox(
-            label: _isEditMode ? l10n.issuePhotos : l10n.cameraPreview,
-            icon: _isEditMode ? Icons.photo : Icons.photo_camera,
-            minHeight: _isEditMode ? 160 : 220,
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // In edit mode the values are the resident's, not the AI's.
-                  if (!_isEditMode) ...[
-                    AiBadge(label: l10n.aiSuggestion),
-                    const SizedBox(height: 12),
-                  ],
-                  DropdownButtonFormField<IssueType>(
-                    isExpanded: true,
-                    initialValue: _type,
-                    decoration: InputDecoration(labelText: l10n.typeLabel),
-                    items: [
-                      for (final type in IssueType.values)
-                        DropdownMenuItem(
-                          value: type,
-                          child: Row(
-                            children: [
-                              Icon(type.icon, color: theme.colorScheme.primary),
-                              const SizedBox(width: 8),
-                              Flexible(child: Text(type.label(l10n))),
-                            ],
-                          ),
-                        ),
-                    ],
-                    // setState rebuilds the screen, so the Save button
-                    // re-checks whether something changed.
-                    onChanged: (value) => setState(() => _type = value!),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_isEditMode)
-                    TextField(
-                      controller: _descriptionController,
-                      maxLength: Report.maxDescriptionLength,
-                      minLines: 1,
-                      maxLines: 4,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: l10n.descriptionLabel,
-                      ),
-                      onChanged: (_) => setState(() {}),
-                    )
-                  else
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        l10n.descriptionLabel,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      subtitle: Text(
-                        mockSuggestedDescription(languageCode),
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.edit),
-                        color: theme.colorScheme.primary,
-                        tooltip: l10n.editDescription,
-                        onPressed: () =>
-                            showDemoSnackBar(context, l10n.demoNoBackend),
-                      ),
-                    ),
-                ],
-              ),
+          // The blurred photo, the same bytes that will be saved.
+          Image.memory(
+            photo,
+            height: 220,
+            fit: BoxFit.cover,
+            semanticLabel: l10n.photoOfReport,
+            errorBuilder: (context, error, stack) => SizedBox(
+              height: 220,
+              child: Icon(Icons.broken_image_outlined, size: 48),
             ),
           ),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.location_on),
-              title: Text(l10n.locationDetected),
-              // Location is read-only in edit mode (the 30 m merge uses it).
-              trailing: _isEditMode
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: controller.step == ReportStep.sending
                   ? null
-                  : TextButton(
-                      onPressed: () =>
-                          showDemoSnackBar(context, l10n.demoNoBackend),
-                      child: Text(l10n.changeLocation),
-                    ),
+                  : controller.takePhoto,
+              icon: const Icon(Icons.replay),
+              label: Text(l10n.retakePhoto),
             ),
           ),
-          if (_isEditMode)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.fixedFieldsHint,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: _isEditMode
-              ? ElevatedButton.icon(
-                  // null onPressed = disabled button.
-                  onPressed: _canSave ? _saveChanges : null,
-                  icon: const Icon(Icons.save_outlined),
-                  label: Text(l10n.saveChanges),
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: _sendReport,
-                      icon: const Icon(Icons.send),
-                      label: Text(l10n.sendReport),
-                    ),
-                    TextButton(
-                      onPressed: () =>
-                          Navigator.pushNamed(context, AppRoutes.myReports),
-                      child: Text(l10n.myReportsTitle),
-                    ),
-                  ],
+    );
+  }
+}
+
+/// After "Send": sent, or saved on the device until the connection returns.
+class _ResultCard extends StatelessWidget {
+  const _ResultCard({required this.controller});
+
+  final NewReportController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final sent = controller.step == ReportStep.sent;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Icon(
+              sent ? Icons.check_circle_outline : Icons.cloud_upload_outlined,
+              size: 64,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              sent ? l10n.reportSentTitle : l10n.reportSavedOffline,
+              style: theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: controller.reset,
+              icon: const Icon(Icons.add_a_photo_outlined),
+              label: Text(l10n.newReportTitle),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Error message, "Send report" and "My reports", always visible.
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.controller});
+
+  final NewReportController controller;
+
+  String _message(AppLocalizations l10n, ReportError error) => switch (error) {
+    ReportError.cameraDenied => l10n.cameraPermissionDenied,
+    ReportError.cameraFailed => l10n.cameraFailed,
+    ReportError.photoFailed => l10n.photoProcessingFailed,
+    ReportError.sendFailed => l10n.sendFailed,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final error = controller.error;
+    final step = controller.step;
+    final sending = step == ReportStep.sending;
+    final done = step == ReportStep.sent || step == ReportStep.savedOffline;
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (error != null) ...[
+              // liveRegion: a screen reader reads the message at once.
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _message(l10n, error),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
+              ),
+              if (error == ReportError.cameraDenied)
+                TextButton(
+                  onPressed: controller.location.openAppSettings,
+                  child: Text(l10n.openSettings),
+                ),
+              const SizedBox(height: 8),
+            ],
+            if (!done)
+              ElevatedButton.icon(
+                // null = disabled. While sending it stays disabled, so a
+                // second tap cannot send the report twice.
+                onPressed: controller.canSend ? controller.submit : null,
+                icon: sending
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.send),
+                label: Text(sending ? l10n.sending : l10n.sendReport),
+              ),
+            TextButton(
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRoutes.myReports),
+              child: Text(l10n.myReportsTitle),
+            ),
+          ],
         ),
       ),
     );

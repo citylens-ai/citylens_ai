@@ -141,6 +141,18 @@ void main() {
     expect(repo.issues['light']!.isUrgent, isFalse);
   });
 
+  testWidgets('the issue sheet explains the priority (SF-3, FR-41)', (
+    tester,
+  ) async {
+    await openOpsRoom(tester);
+    await tapText(tester, 'בור בכביש');
+    // Severity 5, one reporter, opened 2 days ago.
+    expect(
+      find.text('עדיפות 54: חומרה 5 (50) · מדווח אחד (2) · ממתינה 2 ימים (2)'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a failed urgent change shows a message', (tester) async {
     final repo = await openOpsRoom(tester);
     repo.urgentError = StateError('permission-denied');

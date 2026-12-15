@@ -396,6 +396,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLocation => 'Change';
 
   @override
+  String get pickLocationTitle => 'Choose the location';
+
+  @override
+  String get pickLocationHint =>
+      'Move the map so the pin is exactly on the issue';
+
+  @override
+  String get confirmLocation => 'Confirm location';
+
+  @override
   String get sendReport => 'Send report';
 
   @override
@@ -526,4 +536,182 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openByTypeTitle => 'Open issues by type';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get takePhotoHint =>
+      'Photograph the issue. Faces are blurred on the device before saving and sending.';
+
+  @override
+  String get retakePhoto => 'Retake photo';
+
+  @override
+  String get processingPhoto => 'Blurring and compressing the photo…';
+
+  @override
+  String get classifyingPhoto => 'AI is identifying the issue…';
+
+  @override
+  String get aiUnsure => 'AI is not sure (?). Check the type.';
+
+  @override
+  String get aiManual =>
+      'AI could not identify it with confidence. Choose the type.';
+
+  @override
+  String get aiNoIssue =>
+      'No issue found in the photo. Retake it or choose the type.';
+
+  @override
+  String get aiUnavailable =>
+      'Automatic classification is not available now. Choose the type; the report is sent as \"Awaiting classification\".';
+
+  @override
+  String get classificationPending => 'Awaiting classification';
+
+  @override
+  String get chooseType => 'Choose the issue type';
+
+  @override
+  String get locating => 'Finding your location…';
+
+  @override
+  String get locationFromMap => 'Location chosen on the map';
+
+  @override
+  String locationLowAccuracy(int meters) {
+    return 'The location is not accurate (±$meters m). Check it on the map.';
+  }
+
+  @override
+  String get locationOff =>
+      'Location services are off. Turn them on or mark the location on the map.';
+
+  @override
+  String get locationDenied =>
+      'No location permission. Mark the location on the map.';
+
+  @override
+  String get locationDeniedForever =>
+      'Location permission is blocked. Allow it in Settings, or mark the location on the map.';
+
+  @override
+  String get locationUnavailable =>
+      'Could not get your location. Try again or mark it on the map.';
+
+  @override
+  String get chooseOnMap => 'Choose on map';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get sending => 'Sending…';
+
+  @override
+  String get reportSentTitle => 'Report sent. Thank you!';
+
+  @override
+  String get reportSavedOffline =>
+      'The report is saved on the device and will be sent when the connection returns.';
+
+  @override
+  String get sendFailed => 'Sending failed. Try again.';
+
+  @override
+  String get photoOfReport => 'Report photo (blurred)';
+
+  @override
+  String get noReportsYet => 'You have no reports yet.';
+
+  @override
+  String get reportsLoadError =>
+      'Could not load your reports. Check the connection and try again.';
+
+  @override
+  String get waitingToSend => 'Waiting to send';
+
+  @override
+  String routeTotals(int tasks, String km, String duration) {
+    return '$tasks tasks · $km km · $duration hours';
+  }
+
+  @override
+  String get refreshRoute => 'Refresh route';
+
+  @override
+  String get routeFromDepot =>
+      'No current location in the village, so the route starts at the council depot.';
+
+  @override
+  String get noOpenTasks => 'No open tasks';
+
+  @override
+  String get mapLoadFailed =>
+      'The map did not load. The list below is up to date.';
+
+  @override
+  String get routeStartLabel => 'Starting point';
+
+  @override
+  String navigationUnavailable(String coordinates) {
+    return 'No navigation app found. Coordinates: $coordinates';
+  }
+
+  @override
+  String get copyCoordinates => 'Copy';
+
+  @override
+  String priorityTotal(int score) {
+    return 'Priority $score:';
+  }
+
+  @override
+  String priorityPoints(int points) {
+    return '($points)';
+  }
+
+  @override
+  String prioritySeverity(int severity) {
+    return 'Severity $severity';
+  }
+
+  @override
+  String priorityWaiting(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'waiting $_temp0';
+  }
+
+  @override
+  String priorityNearSchool(int meters) {
+    return '$meters m from a school';
+  }
+
+  @override
+  String priorityNearKindergarten(int meters) {
+    return '$meters m from a kindergarten';
+  }
+
+  @override
+  String priorityNearClinic(int meters) {
+    return '$meters m from a clinic or hospital';
+  }
+
+  @override
+  String priorityNearWorship(int meters) {
+    return '$meters m from a place of worship';
+  }
+
+  @override
+  String get priorityRain => 'rain tomorrow';
+
+  @override
+  String get weatherDataCredit => 'Weather data by Open-Meteo.com';
 }

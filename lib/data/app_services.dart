@@ -1,8 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ai/classification_service.dart';
+import '../location/location_service.dart';
 import '../logic/after_photo.dart';
 import '../media/photo_processor.dart';
+import '../media/report_photo.dart';
+import '../priority/priority_context.dart';
 import 'issue_repository.dart';
+import 'report_repository.dart';
 
 /// The data services every screen can use, given once above MaterialApp.
 ///
@@ -17,6 +22,11 @@ class AppServices extends InheritedWidget {
     required this.issues,
     required this.photoProcessor,
     required this.takeAfterPhoto,
+    required this.location,
+    required this.classifier,
+    required this.reports,
+    required this.takeReportPhoto,
+    required this.priority,
     required super.child,
   });
 
@@ -28,6 +38,21 @@ class AppServices extends InheritedWidget {
   /// Opens the camera for the "after" photo of a task (SF-5, FR-21).
   final AfterPhotoTaker takeAfterPhoto;
 
+  /// The device location for a resident report (SF-2, FR-4).
+  final LocationService location;
+
+  /// AI classification of a report photo (SF-2, FR-5).
+  final ClassificationService classifier;
+
+  /// Saves a resident report: photo, issue and report (SF-2, FR-4).
+  final ReportRepository reports;
+
+  /// Opens the camera for the report photo (SF-2, FR-4).
+  final ReportPhotoTaker takeReportPhoto;
+
+  /// The priority boosts this device knows (SF-3, FR-39, FR-40).
+  final PriorityContext priority;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -38,5 +63,10 @@ class AppServices extends InheritedWidget {
   bool updateShouldNotify(AppServices oldWidget) =>
       issues != oldWidget.issues ||
       photoProcessor != oldWidget.photoProcessor ||
-      takeAfterPhoto != oldWidget.takeAfterPhoto;
+      takeAfterPhoto != oldWidget.takeAfterPhoto ||
+      location != oldWidget.location ||
+      classifier != oldWidget.classifier ||
+      reports != oldWidget.reports ||
+      takeReportPhoto != oldWidget.takeReportPhoto ||
+      priority != oldWidget.priority;
 }

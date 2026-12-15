@@ -6,6 +6,7 @@ import 'package:citylens_ai/media/face_box_detector.dart';
 import 'package:citylens_ai/media/image_ops.dart';
 import 'package:citylens_ai/media/on_device_photo_processor.dart';
 import 'package:citylens_ai/media/photo_processor.dart';
+import 'package:citylens_ai/media/plate_detector.dart';
 import 'package:citylens_ai/models/photo.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -62,6 +63,25 @@ class FakeFaceBoxDetector implements FaceBoxDetector {
     seenImage = img.decodeJpg(File(imagePath).readAsBytesSync());
     if (error != null) throw error!;
     return faces;
+  }
+
+  @override
+  Future<void> close() async {}
+}
+
+/// Returns [plates], or throws [error] (SF-2 plate blur, FR-23).
+class FakePlateBoxDetector implements PlateBoxDetector {
+  FakePlateBoxDetector({this.plates = const [], this.error});
+
+  final List<FaceBox> plates;
+  final Object? error;
+  final List<String> paths = [];
+
+  @override
+  Future<List<FaceBox>> detect(String imagePath) async {
+    paths.add(imagePath);
+    if (error != null) throw error!;
+    return plates;
   }
 
   @override
@@ -169,6 +189,7 @@ void main() {
         );
         final processor = OnDevicePhotoProcessor(
           faceDetector: detector,
+          plateDetector: FakePlateBoxDetector(),
           tempRoot: workRoot,
         );
 
@@ -204,6 +225,7 @@ void main() {
           faceDetector: FakeFaceBoxDetector(
             error: StateError('ML Kit missing'),
           ),
+          plateDetector: FakePlateBoxDetector(),
           tempRoot: workRoot,
         );
         await expectLater(
@@ -228,6 +250,7 @@ void main() {
         final detector = FakeFaceBoxDetector();
         final processor = OnDevicePhotoProcessor(
           faceDetector: detector,
+          plateDetector: FakePlateBoxDetector(),
           tempRoot: workRoot,
         );
         await expectLater(
@@ -248,6 +271,7 @@ void main() {
     test('a missing file is "unreadable"', () async {
       final processor = OnDevicePhotoProcessor(
         faceDetector: FakeFaceBoxDetector(),
+        plateDetector: FakePlateBoxDetector(),
         tempRoot: workRoot,
       );
       await expectLater(
