@@ -98,8 +98,10 @@ class GeminiClassificationService implements ClassificationService {
   static ModelCall _geminiCall() {
     // A failing App Check token must not block the call (Sprint 01: App
     // Check is not enforced for AI Logic). See LenientAppCheck.
-    final ai = FirebaseAI.googleAI()
-      ..appCheck = LenientAppCheck(FirebaseAppCheck.instance);
+    final ai = FirebaseAI.googleAI(
+      // Explicit (it is also the default): only getToken() is lenient.
+      useLimitedUseAppCheckTokens: LenientAppCheck.limitedUseTokens,
+    )..appCheck = LenientAppCheck(FirebaseAppCheck.instance);
     final model = ai.generativeModel(
       model: classificationModel,
       systemInstruction: Content.system(classificationSystemInstruction),

@@ -26,6 +26,13 @@ class _FakeAppCheck implements FirebaseAppCheck {
   }
 
   @override
+  Future<String> getLimitedUseToken() async {
+    calls++;
+    if (error != null) throw error!;
+    return token!;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       fail('Unexpected call: ${invocation.memberName}');
 }
@@ -87,6 +94,25 @@ void main() {
       expect(
         await LenientAppCheck(inner, useRealTokens: true).getTokenResult(),
         isNull,
+      );
+    });
+
+    // getLimitedUseToken() cannot return null (its type is Future<String>),
+    // so it stays a plain forward. That is safe only while firebase_ai never
+    // calls it, i.e. while we do not ask for limited-use tokens.
+    test('the Gemini calls do not ask for limited-use tokens', () {
+      expect(LenientAppCheck.limitedUseTokens, isFalse);
+    });
+
+    test('getLimitedUseToken forwards, and is NOT lenient', () async {
+      final ok = _FakeAppCheck(token: 'limited-token');
+      expect(await LenientAppCheck(ok).getLimitedUseToken(), 'limited-token');
+      expect(ok.calls, 1);
+
+      final failing = _FakeAppCheck(error: Exception('no provider'));
+      await expectLater(
+        LenientAppCheck(failing).getLimitedUseToken(),
+        throwsException,
       );
     });
   });
