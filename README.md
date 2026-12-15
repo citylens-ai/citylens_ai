@@ -25,9 +25,9 @@ Semester A.
 | SF-5 | Task details and closing | Adham Safadi | A4 Smart shift | Full details of one issue, and closing it with an "after" photo | [md](docs/product/A4-smart-shift/SF-5-task-close-ghost.md) · [PDF](docs/product/A4-smart-shift/SF-5-task-close-ghost.pdf) | Base done; ghost photo overlay in progress |
 | SF-6 | Ops room for the manager | Adham Safadi | A5 Ops room | Live map of all issues with filters, "urgent" marking, metrics | [md](docs/product/A5-ops-room/SF-6-ops-room.md) · [PDF](docs/product/A5-ops-room/SF-6-ops-room.pdf) | Base done |
 
-Not part of Sprint 01: drive mode (S-3) and detections review (S-4) are still a
-prototype with mock data and are planned for Sprint 2. Merging duplicate
-reports and the resident village map come later.
+Not part of Sprint 01: drive mode (automatic photos from the crew vehicle) is
+planned for Sprint 2. Its prototype screens are in the code but hidden in the
+app. Merging duplicate reports and the resident village map come later.
 
 ## Screenshots
 
@@ -102,7 +102,7 @@ Everything runs on free plans: Firebase Spark, with no billing account.
 | Role | Screens |
 |---|---|
 | Resident | S-6 New report, S-7 My reports |
-| Crew | S-2 Daily route, S-5 Task details, S-3 and S-4 (prototype) |
+| Crew | S-2 Daily route, S-5 Task details |
 | Manager | S-8 Ops room, and everything the crew can open |
 
 The role is saved in the account (`users/{uid}.role` in Firestore) and decides
@@ -144,7 +144,7 @@ The documents are in Hebrew.
   are a temporary point near Kinneret College, and sensitive places are loaded
   only for that area.
 - **Blur:** a face that is partly outside the photo can be missed. So can a plate
-  that is small, far away, at a sharp angle or not Israeli. Use test photos only.
+  that is small, far away, at a sharp angle or not Israeli.
 - **AI quota:** the free daily Gemini quota is shared by all users. When it runs
   out, the resident chooses the issue type by hand and can still send the report.
 - **App Check** is in the app but not enforced yet. Full enforcement is planned
