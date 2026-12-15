@@ -2,7 +2,7 @@
 
 ## About this project
 CityLens AI is a student project for the course "Smart Mobile App Development with AI"
-(Kinneret College, 2026-27, Semester A). Students: Adham Safadi and Ali Tlawi.
+(Kinneret College, 2026-27, Semester A). Students: Adham Safadi and Ali Tellawi.
 Both students work on all parts (app, backend, AI). The work split written in the PRD is for the lecturer only.
 
 The user (Ali) is a software engineering student and is new to Flutter and Dart.
