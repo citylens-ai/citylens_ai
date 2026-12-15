@@ -1,6 +1,6 @@
 # CityLens AI – תחומי המוצר והפיצ'רים
 
-גרסה 1.3, עם תוספות שטרם פורסמו (יפורסמו כגרסה 1.4) · 11.12.2026
+גרסה 1.4 · 15.12.2026
 
 > **מינוח.** **תחום מוצר** (A0 עד A5) הוא חלק גדול של המוצר, שמתואר ב-PRD. **פיצ'ר** (SF-1 עד SF-6) הוא יחידת עבודה של ספרינט, עם אחראי אחד, שמממשת חלק מתחום. המילה "פיצ'ר" משמשת רק לפיצ'רים של ספרינט.
 
@@ -36,8 +36,8 @@
 | SF-2 | דיווח תושב עם סיווג AI | עלי תלאוי | [תחום 2](A2-smart-resident-report/A2-smart-resident-report.md) | FR-4, FR-5, FR-6, FR-7 (לקריאה בלבד), FR-23 (פנים ולוחיות רישוי) | – | מומש | [SF-2-resident-report-ai.md](A2-smart-resident-report/SF-2-resident-report-ai.md) |
 | SF-3 | עדיפות חכמה ומוסברת | עלי תלאוי | [תחום 4](A4-smart-shift/A4-smart-shift.md) | FR-13 (ציון העדיפות) | FR-39, FR-40, FR-41 | מומש | [SF-3-smart-priority.md](A4-smart-shift/SF-3-smart-priority.md) |
 | SF-4 | מסלול היום מנתונים אמיתיים | עלי תלאוי | [תחום 4](A4-smart-shift/A4-smart-shift.md) | FR-12, FR-13 (סדר העצירות) | FR-14; FR-44 נדחה | מומש (בלי FR-44) | [SF-4-daily-route.md](A4-smart-shift/SF-4-daily-route.md) |
-| SF-5 | פרטי משימה וסגירה עם תמונת רפאים | אדהם ספדי | [תחום 4](A4-smart-shift/A4-smart-shift.md) | FR-20, FR-21 | FR-45 | מתוכנן | [SF-5-task-close-ghost.md](A4-smart-shift/SF-5-task-close-ghost.md) |
-| SF-6 | חדר מצב למנהל | אדהם ספדי | [תחום 5](A5-ops-room/A5-ops-room.md) | FR-24, FR-25 | FR-43 | מתוכנן | [SF-6-ops-room.md](A5-ops-room/SF-6-ops-room.md) |
+| SF-5 | פרטי משימה וסגירה עם תמונת רפאים | אדהם ספדי | [תחום 4](A4-smart-shift/A4-smart-shift.md) | FR-20, FR-21 | FR-45 | מומש | [SF-5-task-close-ghost.md](A4-smart-shift/SF-5-task-close-ghost.md) |
+| SF-6 | חדר מצב למנהל | אדהם ספדי | [תחום 5](A5-ops-room/A5-ops-room.md) | FR-24, FR-25 | FR-43 נדחה | מומש (בלי FR-43) | [SF-6-ops-room.md](A5-ops-room/SF-6-ops-room.md) |
 
 **כלל העבודה בכל פיצ'ר:** קודם הבסיס מה-PRD המקורי, ורק אחר כך התוספת (R-19). תוספת שלא הושלמה עוברת לספרינט הבא, ואינה עוצרת את הבסיס.
 
