@@ -12,16 +12,16 @@ saved or sent.
 
 **Course:** "Smart Mobile App Development with AI", Kinneret College, 2026-27,
 Semester A.
-**Team:** Ali Tlawi and Adham Safadi.
+**Team:** Ali Tellawi and Adham Safadi.
 
 ## Sprint 01 features
 
 | ID | Feature | Owner | Area | What it does | Feature PRD (Hebrew) | Status |
 |---|---|---|---|---|---|---|
 | SF-1 | Login, roles and saved language | Adham Safadi | A0 Platform | Email and password login, sign-up, password reset, a home screen per role, three languages | [md](docs/product/A0-platform/SF-1-login-roles-language.md) · [PDF](docs/product/A0-platform/SF-1-login-roles-language.pdf) | Done |
-| SF-2 | Resident report with AI | Ali Tlawi | A2 Resident report | Photo, on-device blur, AI suggestion, location, send; "My reports" with live status | [md](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.md) · [PDF](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.pdf) | Done |
-| SF-3 | Smart, explained priority | Ali Tlawi | A4 Smart shift | Priority score from severity, reporters, waiting time, nearby schools and other sensitive places, and expected rain, with a line that explains it | [md](docs/product/A4-smart-shift/SF-3-smart-priority.md) · [PDF](docs/product/A4-smart-shift/SF-3-smart-priority.pdf) | Done |
-| SF-4 | Daily route from real data | Ali Tlawi | A4 Smart shift | Up to 15 tasks in driving order on a map, urgent ones first, navigation to a task | [md](docs/product/A4-smart-shift/SF-4-daily-route.md) · [PDF](docs/product/A4-smart-shift/SF-4-daily-route.pdf) | Done (the shift start screen, S-10, moved to a later sprint) |
+| SF-2 | Resident report with AI | Ali Tellawi | A2 Resident report | Photo, on-device blur, AI suggestion, location, send; "My reports" with live status | [md](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.md) · [PDF](docs/product/A2-smart-resident-report/SF-2-resident-report-ai.pdf) | Done |
+| SF-3 | Smart, explained priority | Ali Tellawi | A4 Smart shift | Priority score from severity, reporters, waiting time, nearby schools and other sensitive places, and expected rain, with a line that explains it | [md](docs/product/A4-smart-shift/SF-3-smart-priority.md) · [PDF](docs/product/A4-smart-shift/SF-3-smart-priority.pdf) | Done |
+| SF-4 | Daily route from real data | Ali Tellawi | A4 Smart shift | Up to 15 tasks in driving order on a map, urgent ones first, navigation to a task | [md](docs/product/A4-smart-shift/SF-4-daily-route.md) · [PDF](docs/product/A4-smart-shift/SF-4-daily-route.pdf) | Done (the shift start screen, S-10, moved to a later sprint) |
 | SF-5 | Task details and closing | Adham Safadi | A4 Smart shift | Full details of one issue, and closing it with an "after" photo; a transparent ghost of the original photo helps take it from the same spot | [md](docs/product/A4-smart-shift/SF-5-task-close-ghost.md) · [PDF](docs/product/A4-smart-shift/SF-5-task-close-ghost.pdf) | Done |
 | SF-6 | Ops room for the manager | Adham Safadi | A5 Ops room | Live map of all issues with filters, "urgent" marking, metrics | [md](docs/product/A5-ops-room/SF-6-ops-room.md) · [PDF](docs/product/A5-ops-room/SF-6-ops-room.pdf) | Done (FR-43 addition later, needs S-10) |
 
