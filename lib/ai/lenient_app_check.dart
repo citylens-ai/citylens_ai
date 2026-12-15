@@ -14,6 +14,9 @@ import 'package:flutter/foundation.dart';
 /// Sprint 01 (PRD section 11); AI Logic still answers only signed-in users.
 /// In Sprint 01 it does not ask for a token at all ([realTokensEnabled]).
 /// M6: set [realTokensEnabled] to true and enforce AI Logic in the console.
+///
+/// `implements FirebaseAppCheck`: a firebase_app_check update that adds
+/// members will break the build; add them here (forwarding to [_inner]).
 class LenientAppCheck implements FirebaseAppCheck {
   LenientAppCheck(this._inner, {this.useRealTokens = realTokensEnabled});
 
@@ -21,6 +24,12 @@ class LenientAppCheck implements FirebaseAppCheck {
   /// token request can take seconds). Set to true in M6, together with
   /// enforcing App Check for AI Logic in the console.
   static const bool realTokensEnabled = false;
+
+  /// Whether firebase_ai asks for limited-use tokens. Must stay false while
+  /// this class is used: firebase_ai then calls [getToken] (lenient) and
+  /// never [getLimitedUseToken] (not lenient, see there). The Gemini call
+  /// passes this value, so it cannot drift from what this class assumes.
+  static const bool limitedUseTokens = false;
 
   final FirebaseAppCheck _inner;
 
@@ -55,8 +64,11 @@ class LenientAppCheck implements FirebaseAppCheck {
     }
   }
 
-  // Not used by our calls (we do not ask for limited-use tokens); its
-  // return type cannot be null, so it simply forwards.
+  /// NOT lenient: a failure is passed on. Its return type is a non-null
+  /// String, so it cannot return null like [getToken], and an empty string
+  /// would be a fake token. It is never called, because we do not ask for
+  /// limited-use tokens ([limitedUseTokens] is false); if that changes, this
+  /// method must be made lenient first.
   @override
   Future<String> getLimitedUseToken() => _inner.getLimitedUseToken();
 
