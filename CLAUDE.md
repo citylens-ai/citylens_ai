@@ -9,7 +9,7 @@ The user (Ali) is a software engineering student and is new to Flutter and Dart.
 Act as a senior mentor: explain what the code does and why, not only what to type.
 
 The full requirements are in the PRD, a living document in this repo: `docs/PRD.md`
-(v1.3, 8.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (PRD v1.2 is in git history).
+(v1.4, 15.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (older versions are in git history).
 Each product area has one folder `docs/product/A<n>-<name>/` with its .md, its .pdf and its
 Sprint feature docs (SF-*.md); `A0-platform/` holds platform features. Index: `docs/product/README.md`.
 Glossary: Feature (פיצ'ר) = SF-x only. Product area (תחום) = A0–A5.
@@ -32,7 +32,7 @@ The village maintenance crew becomes a "moving sensor":
 Issue types (closed list): pothole, broken_light, waste, broken_sidewalk, other.
 Issue status: received -> planned -> fixed. A rejected detection never becomes an issue.
 
-Priority score (PRD 1.4, unreleased):
+Priority score (PRD 1.4):
 `priorityScore = 10 * severity + 2 * min(reportersCount, 10) + min(waitingDays, 14)
                  + 8 * nearSensitivePlace + 5 * rainTomorrow` (both 0/1; weights tuned in the pilot)
 Issues marked urgent by the manager always come first. If Overpass/Open-Meteo fail, the boost is 0
@@ -55,7 +55,7 @@ password reset by email. Firebase project `citylens-338cc`, app ID `com.citylens
 role in Firestore `users/{uid}.role`, AuthGate at "/" picks the home screen, rules in `firestore.rules`.
 Crew/manager roles are set only in the Firebase console. Tests use test/fake_auth_repository.dart.
 
-## Team decisions 11.12.2026 (PRD 1.4, unreleased - listed under "שינויים שטרם פורסמו")
+## Team decisions 11.12.2026 (published in PRD 1.4, 15.12.2026)
 - Product direction: the manager and the crew are the center ("עיניים, מוח וידיים"):
   A1 drive mode = eyes, A5 = brain, A4 = hands. The resident is a second source of reports.
 - Product areas (not "features"): A1 drive mode, A2 resident report, A3 village map, A4 smart shift
@@ -144,14 +144,14 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   then set AI Logic back to ENFORCED and consider Firestore too.
 
 ## Keeping the PRD up to date (mandatory)
-`docs/PRD.md` is the living PRD (currently v1.3, Hebrew).
+`docs/PRD.md` is the living PRD (currently v1.4, Hebrew).
 - Every change to requirements, team decisions, screens or app behavior must update
   `docs/PRD.md` IN THE SAME COMMIT as the code change.
 - Write the PRD text in Hebrew only. No Arabic characters anywhere in the PRD
   (not even example UI strings).
 - Add each change as a short line under "שינויים שטרם פורסמו" in section 1, and mark
   changed or new items in the relevant sections with "(עודכן ב-1.x)" / "(חדש ב-1.x)",
-  where x is the next version number (the next one is 1.4).
+  where x is the next version number (the next one is 1.5).
 - Keep FR/US/NFR/R IDs stable. Never renumber; new items get the next free number.
 - Do not regenerate the PDF. It is built separately before each submission.
 - Published PDFs live next to their .md (docs/PRD.pdf, docs/product/A<n>-<name>/A<n>-<name>.pdf);
@@ -176,7 +176,7 @@ IssueClosure, IssueConfirmation; new in PRD 1.4: CrewShift, CoverageCell, Sensit
 IssueTypeCost, TaskNote.
 
 ## Milestones
-PRD 1.4 (unreleased). M2 is the course's Sprint 01; later dates are estimates (2-week sprints).
+PRD 1.4. M2 is the course's Sprint 01; later dates are estimates (2-week sprints).
 - M2 = Sprint 01, by 15.12.2026: SF-1..SF-6 (login, roles, languages; resident report with AI;
   smart priority; daily route from real data; task details and closing; basic ops room).
 - M3 = Sprint 2, ~29.12.2026: drive mode, detections review, blurring (faces + plates), FR-37, FR-38.
