@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/issue.dart';
 import '../models/user_role.dart';
+import '../screens/daily_route_screen.dart';
 import '../screens/location_picker_overlay.dart';
 import '../screens/login_screen.dart';
 import '../screens/my_reports_screen.dart';
 import '../screens/new_report_screen.dart';
 import '../screens/role_selection_screen.dart';
 import '../screens/sign_up_screen.dart';
+import '../screens/task_details_screen.dart';
 import '../theme.dart';
 import '../widgets/ai_badge.dart';
 import '../widgets/ai_corner_frame.dart';
@@ -232,7 +234,11 @@ class _UiPreviewSandboxScreenState extends State<UiPreviewSandboxScreen> {
               onLoginSuccess: () {
                 // TODO(integration): connect mock login success to real Firebase Auth / AuthGate routing
                 setState(() {
-                  _selectedPage = previewPages[4]; // S-6 New Report
+                  _selectedPage = switch (_sandboxRole) {
+                    UserRole.resident => previewPages[4], // S-6 New Report
+                    UserRole.crew => previewPages[7], // S-2 Daily Route
+                    UserRole.manager => previewPages[9], // S-8 Ops Room
+                  };
                   _selectedStateIndex = 0;
                 });
               },
@@ -339,6 +345,43 @@ class _UiPreviewSandboxScreenState extends State<UiPreviewSandboxScreen> {
               ),
               onBackToNewReport: () => setState(() {
                 _selectedPage = previewPages[4]; // Return to S-6 New Report
+                _selectedStateIndex = 0;
+              }),
+            ),
+            PreviewPageId.s2DailyRoute => DailyRouteScreen(
+              useMockPreview: true,
+              previewState: DailyRoutePreviewState.values[_selectedStateIndex
+                  .clamp(0, DailyRoutePreviewState.values.length - 1)],
+              currentLanguageCode: widget.locale.languageCode,
+              onLanguageSelected: (code) =>
+                  widget.onLocaleChanged(Locale(code)),
+              onThemeModeToggle: () => widget.onThemeModeChanged(
+                Theme.of(context).brightness == Brightness.dark
+                    ? ThemeMode.light
+                    : ThemeMode.dark,
+              ),
+              onTaskTap: (taskId) {
+                // TODO(integration): connect task tap to S-5 TaskDetailsScreen
+                setState(() {
+                  _selectedPage = previewPages[8]; // S-5 Task Details
+                  _selectedStateIndex = 0;
+                });
+              },
+            ),
+            PreviewPageId.s5TaskDetails => TaskDetailsScreen(
+              useMockPreview: true,
+              previewState: TaskDetailsPreviewState.values[_selectedStateIndex
+                  .clamp(0, TaskDetailsPreviewState.values.length - 1)],
+              currentLanguageCode: widget.locale.languageCode,
+              onLanguageSelected: (code) =>
+                  widget.onLocaleChanged(Locale(code)),
+              onThemeModeToggle: () => widget.onThemeModeChanged(
+                Theme.of(context).brightness == Brightness.dark
+                    ? ThemeMode.light
+                    : ThemeMode.dark,
+              ),
+              onBack: () => setState(() {
+                _selectedPage = previewPages[7]; // Return to S-2 Daily Route
                 _selectedStateIndex = 0;
               }),
             ),
