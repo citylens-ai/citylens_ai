@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// Draws amber "AI detection" corner brackets on top of [child]
-/// (the same corners as in the app logo).
+/// Draws soft warm terracotta (#D67D53) AI corner accents on top of [child].
 class AiCornerFrame extends StatelessWidget {
   const AiCornerFrame({super.key, required this.child});
 
@@ -18,7 +17,7 @@ class AiCornerFrame extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: CustomPaint(
-              painter: _CornersPainter(color: context.appColors.amber),
+              painter: _CornersPainter(color: context.appColors.urgentAccent),
             ),
           ),
         ),
@@ -27,21 +26,21 @@ class AiCornerFrame extends StatelessWidget {
   }
 }
 
-/// CustomPainter = drawing with code on a Canvas (lines, shapes).
 class _CornersPainter extends CustomPainter {
   const _CornersPainter({required this.color});
 
   final Color color;
 
   static const double _inset = 10;
-  static const double _length = 28;
+  static const double _length = 26;
+  static const double _radius = 12;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
+      ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
@@ -50,24 +49,42 @@ class _CornersPainter extends CustomPainter {
     const t = _inset;
     final b = size.height - _inset;
 
-    // Each corner is one "L": start on one edge, go to the corner, then along
-    // the other edge.
-    void corner(Offset a, Offset corner, Offset c) => canvas.drawPath(
+    // Top-left
+    canvas.drawPath(
       Path()
-        ..moveTo(a.dx, a.dy)
-        ..lineTo(corner.dx, corner.dy)
-        ..lineTo(c.dx, c.dy),
+        ..moveTo(l, t + _length)
+        ..lineTo(l, t + _radius)
+        ..quadraticBezierTo(l, t, l + _radius, t)
+        ..lineTo(l + _length, t),
       paint,
     );
-
-    corner(
-      const Offset(l, t + _length),
-      const Offset(l, t),
-      const Offset(l + _length, t),
+    // Top-right
+    canvas.drawPath(
+      Path()
+        ..moveTo(r - _length, t)
+        ..lineTo(r - _radius, t)
+        ..quadraticBezierTo(r, t, r, t + _radius)
+        ..lineTo(r, t + _length),
+      paint,
     );
-    corner(Offset(r - _length, t), Offset(r, t), Offset(r, t + _length));
-    corner(Offset(r, b - _length), Offset(r, b), Offset(r - _length, b));
-    corner(Offset(l + _length, b), Offset(l, b), Offset(l, b - _length));
+    // Bottom-right
+    canvas.drawPath(
+      Path()
+        ..moveTo(r, b - _length)
+        ..lineTo(r, b - _radius)
+        ..quadraticBezierTo(r, b, r - _radius, b)
+        ..lineTo(r - _length, b),
+      paint,
+    );
+    // Bottom-left
+    canvas.drawPath(
+      Path()
+        ..moveTo(l + _length, b)
+        ..lineTo(l + _radius, b)
+        ..quadraticBezierTo(l, b, l, b - _radius)
+        ..lineTo(l, b - _length),
+      paint,
+    );
   }
 
   @override

@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// Amber "AI" pill (auto_awesome icon + [label]). Marks values that come
-/// from the AI model, so the user knows they can check and change them.
+/// Warm terracotta (#D67D53) AI pill badge ("הצעת AI" by default).
+/// Marks values suggested by the AI model with >= 4.5:1 text contrast.
 class AiBadge extends StatelessWidget {
-  const AiBadge({super.key, required this.label});
+  const AiBadge({super.key, this.label = 'הצעת AI'});
 
   final String label;
 
@@ -14,21 +14,21 @@ class AiBadge extends StatelessWidget {
     final colors = context.appColors;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: ShapeDecoration(
-        color: colors.aiBadge,
-        shape: StadiumBorder(side: BorderSide(color: colors.amber)),
+        color: colors.urgentBadge,
+        shape: StadiumBorder(side: BorderSide(color: colors.urgentAccent)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.auto_awesome, size: 18, color: colors.onAiBadge),
+          Icon(Icons.auto_awesome, size: 17, color: colors.onUrgentBadge),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: colors.onAiBadge,
+                color: colors.onUrgentBadge,
                 fontWeight: FontWeight.w700,
               ),
             ),
