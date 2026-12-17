@@ -7,6 +7,7 @@ import '../screens/location_picker_overlay.dart';
 import '../screens/login_screen.dart';
 import '../screens/my_reports_screen.dart';
 import '../screens/new_report_screen.dart';
+import '../screens/ops_dashboard_screen.dart';
 import '../screens/role_selection_screen.dart';
 import '../screens/sign_up_screen.dart';
 import '../screens/task_details_screen.dart';
@@ -385,9 +386,24 @@ class _UiPreviewSandboxScreenState extends State<UiPreviewSandboxScreen> {
                 _selectedStateIndex = 0;
               }),
             ),
-            _ => _ScreenPlaceholderPreview(
-              spec: _selectedPage,
-              activeState: _selectedPage.states[_selectedStateIndex],
+            PreviewPageId.s8OpsRoom => OpsDashboardScreen(
+              previewState: OpsDashboardPreviewState.values[_selectedStateIndex
+                  .clamp(0, OpsDashboardPreviewState.values.length - 1)],
+              currentLanguageCode: widget.locale.languageCode,
+              onLanguageSelected: (code) =>
+                  widget.onLocaleChanged(Locale(code)),
+              onThemeModeToggle: () => widget.onThemeModeChanged(
+                Theme.of(context).brightness == Brightness.dark
+                    ? ThemeMode.light
+                    : ThemeMode.dark,
+              ),
+              onOpenTaskDetails: (issueId) {
+                // TODO(integration): pass issueId to S-5 TaskDetailsScreen
+                setState(() {
+                  _selectedPage = previewPages[8]; // S-5 Task Details
+                  _selectedStateIndex = 0;
+                });
+              },
             ),
           },
         ),
@@ -759,70 +775,6 @@ class _TokenGalleryView extends StatelessWidget {
   }
 }
 
-class _ScreenPlaceholderPreview extends StatelessWidget {
-  const _ScreenPlaceholderPreview({
-    required this.spec,
-    required this.activeState,
-  });
-
-  final PreviewPageSpec spec;
-  final String activeState;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final text = Theme.of(context).textTheme;
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _PreviewBadge(
-                  label: '${spec.code} • ${spec.roleLabel}',
-                  background: colors.calmTint,
-                  foreground: colors.onCalmTint,
-                  border: colors.calmAccent,
-                ),
-                const SizedBox(height: 12),
-                Text(spec.title, style: text.headlineSmall),
-                const SizedBox(height: 8),
-                Text('Active Preview State: $activeState', style: text.bodyLarge),
-                const SizedBox(height: 8),
-                Text(
-                  'Ready for Step 2–3 UI implementation using local mock state.',
-                  style: text.bodySmall,
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: colors.urgentBadge,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: colors.urgentAccent),
-                  ),
-                  child: Text(
-                    '// TODO(integration): connect to ${spec.integrationTarget}',
-                    style: text.bodySmall?.copyWith(
-                      color: colors.onUrgentBadge,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _ColorSwatchPill extends StatelessWidget {
   const _ColorSwatchPill({
     required this.label,
@@ -849,39 +801,6 @@ class _ColorSwatchPill extends StatelessWidget {
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
           color: textColor,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-}
-
-class _PreviewBadge extends StatelessWidget {
-  const _PreviewBadge({
-    required this.label,
-    required this.background,
-    required this.foreground,
-    required this.border,
-  });
-
-  final String label;
-  final Color background;
-  final Color foreground;
-  final Color border;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: border),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: foreground,
           fontWeight: FontWeight.w700,
         ),
       ),

@@ -179,6 +179,8 @@ const List<PreviewPageSpec> previewPages = [
       'Live Map + List',
       'Empty Filter Match',
       'Urgent Toggle Active',
+      'Offline Map Notice',
+      'Status & Queue Tab',
       'Metrics Tab',
     ],
     integrationTarget: 'IssueRepository.watchAll + PriorityContext',
