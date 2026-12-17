@@ -9,37 +9,66 @@ import '../routes.dart';
 import '../theme.dart';
 import 'app_logo.dart';
 
-/// Side menu for the home screens: role screens and log out.
-/// The language menu is in the AppBar, not here.
+/// Role-aware side menu showing logo, role badge, allowed screens only,
+/// sign-out button, and weather credit for crew/manager.
 class AppDrawer extends StatelessWidget {
-  const AppDrawer({super.key});
+  const AppDrawer({
+    super.key,
+    this.previewRole,
+    this.onPreviewNavigate,
+    this.onPreviewSignOut,
+  });
+
+  /// Optional role override for the standalone UI Sandbox.
+  final UserRole? previewRole;
+  final ValueChanged<String>? onPreviewNavigate;
+  final VoidCallback? onPreviewSignOut;
 
   /// Menu entries per role: (icon, title, route).
   List<(IconData, String, String)> _itemsFor(
     UserRole role,
-    AppLocalizations l10n,
+    AppLocalizations? l10n,
   ) => switch (role) {
     UserRole.resident => [
-      (Icons.add_a_photo, l10n.newReportTitle, AppRoutes.newReport),
-      (Icons.list_alt, l10n.myReportsTitle, AppRoutes.myReports),
+      (
+        Icons.add_a_photo,
+        l10n?.newReportTitle ?? 'דיווח חדש',
+        AppRoutes.newReport,
+      ),
+      (
+        Icons.list_alt,
+        l10n?.myReportsTitle ?? 'הדיווחים שלי',
+        AppRoutes.myReports,
+      ),
     ],
     UserRole.crew => [
-      (Icons.route, l10n.dailyRouteTitle, AppRoutes.dailyRoute),
+      (
+        Icons.route,
+        l10n?.dailyRouteTitle ?? 'מסלול יומי',
+        AppRoutes.dailyRoute,
+      ),
     ],
     UserRole.manager => [
-      (Icons.dashboard, l10n.dashboardTitle, AppRoutes.dashboard),
-      (Icons.route, l10n.dailyRouteTitle, AppRoutes.dailyRoute),
+      (
+        Icons.dashboard,
+        l10n?.dashboardTitle ?? 'חדר מצב',
+        AppRoutes.dashboard,
+      ),
+      (
+        Icons.route,
+        l10n?.dailyRouteTitle ?? 'מסלול יומי',
+        AppRoutes.dailyRoute,
+      ),
     ],
   };
 
-  /// Opens a menu section. "/" (AuthGate) always stays at the bottom of the
-  /// stack, so a sign-out or a role change can still replace what it shows.
-  /// - The role's home screen is "/" itself: go back to it.
-  /// - Any other section: one screen above "/", so Back returns home and
-  ///   does not jump between menu sections.
   void _openSection(BuildContext context, UserRole role, String route) {
     final navigator = Navigator.of(context);
-    navigator.pop(); // close the drawer
+    navigator.pop();
+    if (onPreviewNavigate != null) {
+      onPreviewNavigate!(route);
+      return;
+    }
     if (route == homeRouteFor(role)) {
       navigator.popUntil((r) => r.isFirst);
     } else {
@@ -47,23 +76,30 @@ class AppDrawer extends StatelessWidget {
     }
   }
 
-  /// Signs out. The app then closes every screen above "/" by itself, and
-  /// AuthGate shows S-1 (see CityLensApp), so Back cannot return.
   Future<void> _logout(BuildContext context) async {
+    if (onPreviewSignOut != null) {
+      Navigator.pop(context);
+      onPreviewSignOut!();
+      return;
+    }
     final auth = AuthScope.read(context);
-    Navigator.pop(context); // close the drawer
+    Navigator.pop(context);
     await auth.signOut();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    // Null for a moment during logout, before the screens are removed.
-    final role = AuthScope.of(context).user?.role;
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final role = previewRole ?? AuthScope.of(context).user?.role;
+    final colors = context.appColors;
 
     return Drawer(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadiusDirectional.horizontal(
+          end: Radius.circular(24),
+        ),
+      ),
       child: ListView(
-        // The header paints behind the status bar itself.
         padding: EdgeInsets.zero,
         children: [
           _DrawerHeader(role: role),
@@ -71,14 +107,16 @@ class AppDrawer extends StatelessWidget {
           if (role != null)
             for (final (icon, title, route) in _itemsFor(role, l10n))
               ListTile(
+                minTileHeight: 52,
                 leading: Icon(icon),
                 title: Text(title),
                 onTap: () => _openSection(context, role, route),
               ),
-          const Divider(),
+          Divider(color: colors.cardBorder),
           ListTile(
-            leading: const Icon(Icons.logout),
-            title: Text(l10n.logout),
+            minTileHeight: 52,
+            leading: Icon(Icons.logout, color: colors.urgentAccent),
+            title: Text(l10n?.logout ?? 'התנתקות'),
             onTap: () => _logout(context),
           ),
           // Open-Meteo's licence (CC BY 4.0) asks for this credit. Only crew
@@ -87,10 +125,8 @@ class AppDrawer extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Text(
-                l10n.weatherDataCredit,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                l10n?.weatherDataCredit ?? 'Weather data by Open-Meteo.com',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
         ],
@@ -99,26 +135,36 @@ class AppDrawer extends StatelessWidget {
   }
 }
 
-/// Gradient header: small logo, app name and the current role as a chip.
 class _DrawerHeader extends StatelessWidget {
   const _DrawerHeader({required this.role});
 
   final UserRole? role;
 
+  static String _fallbackRoleLabel(UserRole role) => switch (role) {
+    UserRole.resident => 'תושב/ת',
+    UserRole.crew => 'עובד/ת תחזוקה',
+    UserRole.manager => 'מנהל/ת',
+  };
+
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     final theme = Theme.of(context);
-    final onBrand = theme.colorScheme.onPrimary;
+    final colors = context.appColors;
 
     return DecoratedBox(
-      decoration: BoxDecoration(gradient: context.appColors.brandGradient),
+      decoration: BoxDecoration(
+        gradient: colors.brandGradient,
+        borderRadius: const BorderRadiusDirectional.only(
+          topEnd: Radius.circular(24),
+        ),
+      ),
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           16,
-          MediaQuery.paddingOf(context).top + 16,
+          MediaQuery.paddingOf(context).top + 20,
           16,
-          16,
+          20,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,8 +172,8 @@ class _DrawerHeader extends StatelessWidget {
             const AppLogo(size: 56),
             const SizedBox(height: 12),
             Text(
-              l10n.appName,
-              style: theme.textTheme.titleLarge?.copyWith(color: onBrand),
+              l10n?.appName ?? 'CityLens AI',
+              style: theme.textTheme.titleLarge?.copyWith(color: colors.onNavy),
             ),
             const SizedBox(height: 8),
             if (role case final role?)
@@ -137,13 +183,15 @@ class _DrawerHeader extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: ShapeDecoration(
-                  color: onBrand.withValues(alpha: 0.18),
-                  shape: const StadiumBorder(),
+                  color: colors.calmTint,
+                  shape: StadiumBorder(
+                    side: BorderSide(color: colors.calmAccent),
+                  ),
                 ),
                 child: Text(
-                  role.label(l10n),
+                  l10n != null ? role.label(l10n) : _fallbackRoleLabel(role),
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: onBrand,
+                    color: colors.onCalmTint,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

@@ -5,12 +5,9 @@ import '../l10n/app_localizations.dart';
 import '../logic/priority_breakdown.dart';
 import '../models/issue.dart';
 import '../models/sensitive_place.dart';
+import '../theme.dart';
 
-/// The explanation line of a priority score (FR-41), in the app language:
-/// "עדיפות 86: חומרה 5 (50) · 14 מדווחים (20) · ממתינה 3 ימים (3) ·
-/// 40 מ' מבית ספר (8) · גשם מחר (5)".
-/// Only the parts that add points are shown; urgent issues start with
-/// "דחופה".
+/// The explanation line of a priority score (FR-41), in the app language.
 String priorityExplanation(AppLocalizations l10n, PriorityBreakdown p) {
   String part(String text, int points) =>
       '$text ${l10n.priorityPoints(points)}';
@@ -43,8 +40,7 @@ String _nearPlaceText(
   SensitivePlaceType.placeOfWorship => l10n.priorityNearWorship(place.meters),
 };
 
-/// [priorityExplanation] as a line of text. It wraps at large text sizes
-/// instead of being cut (NFR-11).
+/// [priorityExplanation] as a wrapping line of text (safe at 130% text scale).
 class PriorityLine extends StatelessWidget {
   const PriorityLine({super.key, required this.priority});
 
@@ -52,20 +48,45 @@ class PriorityLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return PriorityBreakdownText(
+      text: priorityExplanation(AppLocalizations.of(context), priority),
+      isUrgent: priority.isUrgent,
+    );
+  }
+}
+
+/// Pure presentation widget for a readable priority breakdown line.
+/// Used by [PriorityLine] and the standalone UI Sandbox.
+class PriorityBreakdownText extends StatelessWidget {
+  const PriorityBreakdownText({
+    super.key,
+    required this.text,
+    this.isUrgent = false,
+  });
+
+  final String text;
+  final bool isUrgent;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
     final theme = Theme.of(context);
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
           Icons.insights,
-          size: 20,
-          color: theme.colorScheme.onSurfaceVariant,
+          size: 18,
+          color: isUrgent ? colors.urgentAccent : colors.mutedText,
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 6),
         Expanded(
           child: Text(
-            priorityExplanation(AppLocalizations.of(context), priority),
-            style: theme.textTheme.bodyMedium,
+            text,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.mutedText,
+            ),
           ),
         ),
       ],
@@ -73,8 +94,7 @@ class PriorityLine extends StatelessWidget {
   }
 }
 
-/// The [PriorityLine] of one issue with the boosts this device knows. It
-/// updates by itself when they finish loading (S-5, S-8).
+/// The [PriorityLine] of one issue with the boosts this device knows.
 class IssuePriorityLine extends StatelessWidget {
   const IssuePriorityLine({super.key, required this.issue});
 
