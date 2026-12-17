@@ -1,21 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0E7490"/>
-      <stop offset="1" stop-color="#0B2E4F"/>
+      <stop offset="0" stop-color="#133533"/>
+      <stop offset="1" stop-color="#261C24"/>
     </linearGradient>
     <radialGradient id="lens" cx="0.4" cy="0.35" r="0.75">
-      <stop offset="0" stop-color="#155E75"/>
-      <stop offset="1" stop-color="#0B2E4F"/>
+      <stop offset="0" stop-color="#1F4A47"/>
+      <stop offset="1" stop-color="#133533"/>
     </radialGradient>
   </defs>
-  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
-  <path d="M512 880 L297.4 566.9 A260 260 0 1 1 726.6 566.9 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="24" stroke-linejoin="round"/>
-  <circle cx="512" cy="420" r="150" fill="url(#lens)"/>
-  <circle cx="512" cy="420" r="98" fill="none" stroke="#22D3EE" stroke-width="20"/>
-  <circle cx="512" cy="420" r="52" fill="#0B2E4F"/>
-  <circle cx="478" cy="386" r="17" fill="#FFFFFF" opacity="0.9"/>
-  <g fill="none" stroke="#F59E0B" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Soft rounded squircle with subtle calm rim so it stays legible on both #FFF2F3 and #133533 -->
+  <rect x="24" y="24" width="976" height="976" rx="236" fill="url(#bg)" stroke="#8AB5B2" stroke-opacity="0.45" stroke-width="18"/>
+  <!-- Soft blush map pin -->
+  <path d="M512 872 L298 564 A256 256 0 1 1 726 564 Z" fill="#FFF2F3" stroke="#FFF2F3" stroke-width="24" stroke-linejoin="round"/>
+  <!-- Camera aperture -->
+  <circle cx="512" cy="420" r="148" fill="url(#lens)"/>
+  <circle cx="512" cy="420" r="98" fill="none" stroke="#8AB5B2" stroke-width="22"/>
+  <circle cx="512" cy="420" r="50" fill="#133533"/>
+  <circle cx="478" cy="386" r="17" fill="#FFF2F3" opacity="0.92"/>
+  <!-- Warm terracotta AI corner accents -->
+  <g fill="none" stroke="#D67D53" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
     <path d="M318 302 V246 H374"/>
     <path d="M650 246 H706 V302"/>
     <path d="M706 538 V594 H650"/>
