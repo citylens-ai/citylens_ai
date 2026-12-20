@@ -1,29 +1,42 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 
-/// The CityLens AI logo (map pin with a camera lens and AI corners),
-/// drawn from assets/branding/app_icon.svg.
-///
-/// SVG is a vector format, so one file is sharp at every [size]
-/// (the flutter_svg package draws it; Flutter cannot do this by itself).
+/// The approved CityLens AI logo, automatically switching between Light Mode
+/// (`citylens_logo.png`) and Dark Mode (`citylens_logo_dark.png`) with a smooth
+/// crossfade and zero border or enclosing box.
 class AppLogo extends StatelessWidget {
-  const AppLogo({super.key, this.size = 96});
+  const AppLogo({super.key, this.size = 112});
 
   /// Width and height in logical pixels.
   final double size;
 
-  static const String assetPath = 'assets/branding/app_icon.svg';
+  static const String lightAssetPath = 'assets/branding/citylens_logo.png';
+  static const String darkAssetPath = 'assets/branding/citylens_logo_dark.png';
 
   @override
   Widget build(BuildContext context) {
-    return SvgPicture.asset(
-      assetPath,
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final path = isDark ? darkAssetPath : lightAssetPath;
+
+    return SizedBox(
       width: size,
       height: size,
-      // Read aloud by screen readers (TalkBack / VoiceOver).
-      semanticsLabel: AppLocalizations.of(context).appLogoLabel,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeOutCubic,
+        child: Image.asset(
+          path,
+          key: ValueKey<bool>(isDark),
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          semanticLabel: l10n?.appLogoLabel ?? 'CityLens AI',
+        ),
+      ),
     );
   }
 }
