@@ -5,8 +5,8 @@ import '../../l10n/labels.dart';
 import '../../models/issue.dart';
 import '../../theme.dart';
 
-/// Pill that shows an issue status: received (blue), planned (amber),
-/// fixed (green). Light background, strong text, colored dot and border.
+/// Pill that shows an issue status: received (teal), planned (terracotta),
+/// fixed (green). Soft background, strong text, colored dot and border.
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.status});
 

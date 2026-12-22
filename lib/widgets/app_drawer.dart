@@ -62,6 +62,11 @@ class AppDrawer extends StatelessWidget {
     final role = AuthScope.of(context).user?.role;
 
     return Drawer(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadiusDirectional.horizontal(
+          end: Radius.circular(24),
+        ),
+      ),
       child: ListView(
         // The header paints behind the status bar itself.
         padding: EdgeInsets.zero,
@@ -71,12 +76,14 @@ class AppDrawer extends StatelessWidget {
           if (role != null)
             for (final (icon, title, route) in _itemsFor(role, l10n))
               ListTile(
+                minTileHeight: 52,
                 leading: Icon(icon),
                 title: Text(title),
                 onTap: () => _openSection(context, role, route),
               ),
           const Divider(),
           ListTile(
+            minTileHeight: 52,
             leading: const Icon(Icons.logout),
             title: Text(l10n.logout),
             onTap: () => _logout(context),
@@ -109,10 +116,10 @@ class _DrawerHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final onBrand = theme.colorScheme.onPrimary;
+    final colors = context.appColors;
 
     return DecoratedBox(
-      decoration: BoxDecoration(gradient: context.appColors.brandGradient),
+      decoration: BoxDecoration(gradient: colors.brandGradient),
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           16,
@@ -127,7 +134,7 @@ class _DrawerHeader extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               l10n.appName,
-              style: theme.textTheme.titleLarge?.copyWith(color: onBrand),
+              style: theme.textTheme.titleLarge?.copyWith(color: colors.onNavy),
             ),
             const SizedBox(height: 8),
             if (role case final role?)
@@ -137,13 +144,15 @@ class _DrawerHeader extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: ShapeDecoration(
-                  color: onBrand.withValues(alpha: 0.18),
-                  shape: const StadiumBorder(),
+                  color: colors.calmTint,
+                  shape: StadiumBorder(
+                    side: BorderSide(color: colors.calmAccent),
+                  ),
                 ),
                 child: Text(
                   role.label(l10n),
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: onBrand,
+                    color: colors.onCalmTint,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

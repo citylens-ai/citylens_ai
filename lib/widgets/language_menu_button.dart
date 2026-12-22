@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../locale_controller.dart';
+import '../theme.dart';
 
 /// Compact language switch: shows the current language and opens a small
 /// dropdown menu with all app languages. Used on S-1 and in AppBar actions.
@@ -23,10 +24,22 @@ class LanguageMenuButton extends StatelessWidget {
     // Same color as the icons around it (white in a gradient AppBar).
     final foreground = IconTheme.of(context).color;
 
+    final colors = context.appColors;
+
     return MenuAnchor(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(colors.surfaceCard),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colors.cardBorder),
+          ),
+        ),
+      ),
       menuChildren: [
         for (final code in appLanguageCodes)
           MenuItemButton(
+            style: MenuItemButton.styleFrom(minimumSize: const Size(140, 48)),
             onPressed: () => setAppLanguage(code),
             // A fixed-width slot keeps all names aligned, with or without
             // the check mark.
@@ -45,14 +58,14 @@ class LanguageMenuButton extends StatelessWidget {
         child: TextButton(
           style: TextButton.styleFrom(
             foregroundColor: foreground,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
           ),
           onPressed: () =>
               controller.isOpen ? controller.close() : controller.open(),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.language),
+              const Icon(Icons.language, size: 20),
               const SizedBox(width: 6),
               Text(_nativeName(current)),
               const Icon(Icons.arrow_drop_down),

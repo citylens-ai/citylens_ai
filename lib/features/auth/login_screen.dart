@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../routes.dart';
 import '../../theme.dart';
+import '../../widgets/app_buttons.dart';
 import '../../widgets/app_logo.dart';
 import 'auth_fields.dart';
 import '../../widgets/demo_snack_bar.dart';
@@ -17,7 +18,7 @@ import 'remembered_email.dart';
 import 'reset_password_dialog.dart';
 
 /// S-1: login with email + password (FR-1), and language choice (top corner).
-/// Top: brand gradient with the logo. Bottom: a white rounded sheet
+/// Top: brand gradient with the logo. Bottom: a rounded sheet
 /// with the form.
 ///
 /// This screen does not navigate after a successful login: [AuthGate]
@@ -34,7 +35,7 @@ class LoginScreen extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        // White below the form sheet, down to the bottom of the screen.
+        // The sheet's color below the form, down to the bottom of the screen.
         backgroundColor: colorScheme.surface,
         body: Stack(
           children: [
@@ -59,7 +60,7 @@ class LoginScreen extends StatelessWidget {
               left: 0,
               right: 0,
               height: MediaQuery.paddingOf(context).top,
-              child: ColoredBox(color: colorScheme.primary),
+              child: ColoredBox(color: context.appColors.navy),
             ),
           ],
         ),
@@ -73,13 +74,11 @@ class LoginScreen extends StatelessWidget {
 class _BrandHeader extends StatelessWidget {
   const _BrandHeader();
 
-  static const double _logoSize = 96;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final onBrand = theme.colorScheme.onPrimary;
+    final onBrand = context.appColors.onNavy;
 
     return Padding(
       // Leave room for the status bar (no AppBar on this screen).
@@ -93,7 +92,7 @@ class _BrandHeader extends StatelessWidget {
         children: [
           // No AppBar on S-1: the language menu sits in the top corner at the
           // physical right (Alignment.topRight, not the "start" side), and
-          // scrolls with the header. IconTheme makes it white on the gradient.
+          // scrolls with the header. IconTheme makes it light on the gradient.
           Align(
             alignment: Alignment.topRight,
             child: IconTheme(
@@ -101,22 +100,7 @@ class _BrandHeader extends StatelessWidget {
               child: const LanguageMenuButton(),
             ),
           ),
-          // A soft shadow and a thin white ring lift the logo off the
-          // gradient (the logo has the same colors).
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(_logoSize * 0.225),
-              border: Border.all(color: onBrand.withValues(alpha: 0.35)),
-              boxShadow: [
-                BoxShadow(
-                  color: theme.colorScheme.shadow.withValues(alpha: 0.15),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: const AppLogo(size: _logoSize),
-          ),
+          const AppLogo(size: 112),
           const SizedBox(height: 12),
           Text(
             l10n.appName,
@@ -138,7 +122,7 @@ class _BrandHeader extends StatelessWidget {
   }
 }
 
-/// The white sheet with the email / password form.
+/// The sheet with the email / password form.
 class _LoginForm extends StatefulWidget {
   const _LoginForm();
 
@@ -277,9 +261,10 @@ class _LoginFormState extends State<_LoginForm> {
                 AuthErrorBanner(_failure!.message(l10n)),
                 const SizedBox(height: 12),
               ],
-              ElevatedButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy ? const ButtonSpinner() : Text(l10n.login),
+              PrimaryButton(
+                label: l10n.login,
+                isLoading: _busy,
+                onPressed: _submit,
               ),
               const SizedBox(height: 4),
               TextButton(

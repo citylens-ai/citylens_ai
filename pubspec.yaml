@@ -38,7 +38,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  flutter_svg: ^2.5.1
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
   cloud_firestore: ^7.2.0
@@ -82,9 +81,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # App logo (SVG, drawn with flutter_svg).
+  # App logo (made by simadokhan for the redesign).
   assets:
-    - assets/branding/
+    - assets/branding/citylens_logo_dark.png
     # SF-3: sensitive places of the village, used until Overpass answers.
     - assets/data/sensitive_places.json
 

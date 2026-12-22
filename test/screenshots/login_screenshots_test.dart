@@ -119,7 +119,7 @@ Future<void> _startApp(WidgetTester tester) async {
   await _settle(tester);
 }
 
-/// Lets real async work finish (the SVG logo is decoded outside the fake
+/// Lets real async work finish (the logo image is decoded outside the fake
 /// clock), then settles animations.
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 3; i++) {

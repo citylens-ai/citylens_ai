@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// Soft teal box that stands in for a map, camera preview or photo in the prototype.
+/// Soft box that stands in for a map, camera preview or photo in the prototype.
 class PlaceholderBox extends StatelessWidget {
   const PlaceholderBox({
     super.key,

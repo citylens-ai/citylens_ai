@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 
-/// "Severity N" as a colored pill: green (1) ... red (5).
+/// "Severity N" as a colored pill: calm teal (1) ... red (5).
 class SeverityLabel extends StatelessWidget {
   const SeverityLabel({super.key, required this.severity});
 
@@ -14,7 +14,7 @@ class SeverityLabel extends StatelessWidget {
     final colors = context.appColors;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: ShapeDecoration(
         color: colors.severityColor(severity),
         shape: const StadiumBorder(),

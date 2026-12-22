@@ -12,6 +12,7 @@ import '../../media/photo_processor.dart';
 import '../../models/issue.dart';
 import '../../models/photo.dart';
 import '../../theme.dart';
+import '../../widgets/app_buttons.dart';
 import '../../widgets/gradient_app_bar.dart';
 import 'issue_location_map.dart';
 import '../../widgets/issue_type_icon.dart';
@@ -319,10 +320,10 @@ class _AfterPhoto extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final jpeg = this.jpeg;
     if (jpeg == null) {
-      return OutlinedButton.icon(
+      return SecondaryButton(
         onPressed: onTake,
-        icon: const Icon(Icons.photo_camera),
-        label: Text(l10n.takeAfterPhoto),
+        icon: Icons.photo_camera,
+        label: l10n.takeAfterPhoto,
       );
     }
     return Column(
