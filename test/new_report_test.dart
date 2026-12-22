@@ -9,15 +9,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
-import 'package:citylens_ai/ai/classification.dart';
+import 'package:citylens_ai/features/report/classification.dart';
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/location/location_service.dart';
 import 'package:citylens_ai/location/village.dart';
 import 'package:citylens_ai/media/photo_processor.dart';
-import 'package:citylens_ai/media/report_photo.dart';
+import 'package:citylens_ai/features/report/report_photo.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/report/new_report_controller.dart';
+import 'package:citylens_ai/features/report/new_report_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';

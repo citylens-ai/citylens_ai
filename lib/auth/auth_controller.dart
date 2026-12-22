@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../models/app_user.dart';
-import 'auth_repository.dart';
+import '../features/auth/app_user.dart';
+import '../features/auth/auth_repository.dart';
 
 enum AuthStatus {
   /// App start: we do not know yet if someone is signed in.

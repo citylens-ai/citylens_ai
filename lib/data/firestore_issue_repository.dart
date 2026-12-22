@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/issue.dart';
-import '../models/issue_closure.dart';
+import '../features/close_task/issue_closure.dart';
 import '../models/photo.dart';
 import 'firestore_mappers.dart';
 import 'issue_repository.dart';

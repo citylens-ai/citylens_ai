@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
-import '../auth/route_access.dart';
+import '../features/auth/route_access.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
-import '../models/user_role.dart';
+import '../features/auth/user_role.dart';
 import '../routes.dart';
 import '../theme.dart';
 import 'app_logo.dart';

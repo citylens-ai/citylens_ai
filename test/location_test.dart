@@ -1,7 +1,7 @@
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/location/location_service.dart';
 import 'package:citylens_ai/location/village.dart';
-import 'package:citylens_ai/screens/location_picker_screen.dart';
+import 'package:citylens_ai/features/report/location_picker_screen.dart';
 import 'package:citylens_ai/theme.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,4 +1,4 @@
-import 'package:citylens_ai/ai/lenient_app_check.dart';
+import 'package:citylens_ai/features/report/lenient_app_check.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -3,7 +3,7 @@
 
 import '../models/detection.dart';
 import '../models/issue.dart';
-import '../models/report.dart';
+import '../features/report/report.dart';
 
 /// Mock issues have no real location. "s00000000" is the geohash of 0, 0.
 const String _mockGeohash = 's00000000';

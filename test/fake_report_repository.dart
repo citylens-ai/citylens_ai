@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:citylens_ai/data/report_repository.dart';
+import 'package:citylens_ai/features/report/report_repository.dart';
 import 'package:citylens_ai/models/photo.dart';
-import 'package:citylens_ai/models/report.dart';
+import 'package:citylens_ai/features/report/report.dart';
 
 import 'fake_issue_repository.dart';
 

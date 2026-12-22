@@ -1,5 +1,5 @@
-import 'package:citylens_ai/logic/issue_filter.dart';
-import 'package:citylens_ai/logic/ops_metrics.dart';
+import 'package:citylens_ai/features/ops_room/issue_filter.dart';
+import 'package:citylens_ai/features/ops_room/ops_metrics.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:flutter_test/flutter_test.dart';
 

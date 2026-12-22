@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../ai/classification_service.dart';
+import '../features/report/classification_service.dart';
 import '../location/location_service.dart';
-import '../logic/after_photo.dart';
+import '../features/close_task/after_photo.dart';
 import '../media/photo_processor.dart';
-import '../media/report_photo.dart';
-import '../priority/priority_context.dart';
+import '../features/report/report_photo.dart';
+import '../features/priority/priority_context.dart';
 import 'issue_repository.dart';
-import 'report_repository.dart';
+import '../features/report/report_repository.dart';
 
 /// The data services every screen can use, given once above MaterialApp.
 ///

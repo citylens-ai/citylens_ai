@@ -1,6 +1,6 @@
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/widgets/ops_issues_map.dart';
+import 'package:citylens_ai/features/ops_room/ops_issues_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

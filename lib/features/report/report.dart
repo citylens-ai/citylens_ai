@@ -1,0 +1,64 @@
+import '../../models/issue.dart';
+
+/// A report that a resident sent (S-6, shown in S-7 My reports).
+///
+/// The stored fields follow the Report entity in the PRD data model
+/// (section 11, figure 7). Every report belongs to exactly one issue.
+class Report {
+  const Report({
+    required this.id,
+    required this.userId,
+    required this.issueId,
+    required this.photoId,
+    required this.type,
+    required this.description,
+    required this.createdAt,
+    this.status = IssueStatus.received,
+    this.waitingToSend = false,
+  });
+
+  /// Max length of a report description (PRD FR-5 and FR-31).
+  /// Use this constant everywhere the limit matters (UI, validation, AI prompt).
+  static const int maxDescriptionLength = 120;
+
+  /// The Firestore document id (reportId in the PRD).
+  final String id;
+
+  /// The resident who sent the report.
+  final String userId;
+  final String issueId;
+
+  /// The blurred photo of this report (a document in `photos`).
+  final String photoId;
+  final IssueType type;
+
+  /// The resident's own description (one language, as typed).
+  final String description;
+  final DateTime createdAt;
+
+  /// Status of the issue this report belongs to. Display only: it is NOT
+  /// stored in the report document, it is read from the linked issue.
+  final IssueStatus status;
+
+  /// True while the report is saved only on this device and not yet on the
+  /// server (no connection). Display only: it is NOT stored.
+  final bool waitingToSend;
+
+  /// Team decision (08.12.2026): the resident may edit or delete a report
+  /// only while it is "received". After that the crew is working on it.
+  bool get isEditable => status == IssueStatus.received;
+
+  /// Returns a copy with some fields changed. Only type and description can
+  /// be edited: photo and location are fixed (the 30 m merge depends on them).
+  Report copyWith({IssueType? type, String? description}) => Report(
+    id: id,
+    userId: userId,
+    issueId: issueId,
+    photoId: photoId,
+    type: type ?? this.type,
+    description: description ?? this.description,
+    createdAt: createdAt,
+    status: status,
+    waitingToSend: waitingToSend,
+  );
+}

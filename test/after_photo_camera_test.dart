@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
-import 'package:citylens_ai/screens/after_photo_camera_screen.dart';
+import 'package:citylens_ai/features/close_task/after_photo_camera_screen.dart';
 import 'package:citylens_ai/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

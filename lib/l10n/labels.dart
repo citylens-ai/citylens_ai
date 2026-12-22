@@ -1,7 +1,7 @@
-import '../auth/auth_repository.dart';
-import '../auth/auth_validators.dart';
+import '../features/auth/auth_repository.dart';
+import '../features/auth/auth_validators.dart';
 import '../models/issue.dart';
-import '../models/user_role.dart';
+import '../features/auth/user_role.dart';
 import 'app_localizations.dart';
 
 // Translated labels for enums. Enums stay language-free in the models;

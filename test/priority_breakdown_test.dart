@@ -1,11 +1,11 @@
 // SF-3: the parts of the priority score (FR-13) and the explanation line
 // (FR-41). PRD section 11, "חישוב ציון העדיפות".
 import 'package:citylens_ai/l10n/app_localizations.dart';
-import 'package:citylens_ai/logic/priority_breakdown.dart';
-import 'package:citylens_ai/logic/route_planner.dart';
+import 'package:citylens_ai/features/priority/priority_breakdown.dart';
+import 'package:citylens_ai/features/daily_route/route_planner.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/models/sensitive_place.dart';
-import 'package:citylens_ai/widgets/priority_line.dart';
+import 'package:citylens_ai/features/priority/sensitive_place.dart';
+import 'package:citylens_ai/features/priority/priority_line.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
