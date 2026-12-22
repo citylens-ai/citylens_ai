@@ -19,7 +19,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:latlong2/latlong.dart';
 
 // SF-9 (duplicate merge) with the app's own FirestoreReportRepository, the
-// real Firestore SDK and the test-only security rules.
+// real Firestore SDK and the security rules of firestore.rules.
 //
 // Two residents send a report at the same moment. A barrier holds both until
 // each one has done all its reads, so the race happens every time. The late

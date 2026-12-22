@@ -8,14 +8,13 @@ import 'emulator_api.dart';
 //   dart run tool/emulator/merge_race.dart [emulator-5554 [rules file]]
 //
 // It DELETES all data of the demo project, loads the rules into the running
-// Firestore emulator (by default the test-only merge_race.rules; pass
-// firestore.rules to test the final ones), runs
-// integration_test/merge_race_test.dart, and loads firestore.rules again.
+// Firestore emulator (by default firestore.rules; pass another file to test a
+// draft), runs integration_test/merge_race_test.dart, and loads
+// firestore.rules again.
 
 Future<void> main(List<String> arguments) async {
   final device = arguments.firstOrNull ?? 'emulator-5554';
-  final rules =
-      arguments.elementAtOrNull(1) ?? 'tool/emulator/merge_race.rules';
+  final rules = arguments.elementAtOrNull(1) ?? 'firestore.rules';
   // "emulator-<port>" is the serial of an Android emulator, never of a phone.
   if (!RegExp(r'^emulator-\d+$').hasMatch(device)) {
     stderr.writeln('REFUSED: "$device" is not an Android emulator.');

@@ -3,9 +3,9 @@
 //
 //   dart run tool/emulator/check_merge_rules.dart [rules file]
 //
-// It DELETES all data of the demo project, loads the rules (by default the
-// test-only merge_race.rules; pass firestore.rules to check the final ones),
-// and at the end deletes its data and loads firestore.rules again.
+// It DELETES all data of the demo project, loads the rules (by default
+// firestore.rules; pass another file to check a draft), and at the end deletes
+// its data and loads firestore.rules again.
 
 import 'dart:io';
 import 'dart:typed_data';
@@ -46,7 +46,7 @@ _Data _issue({
 Future<void> main(List<String> arguments) async {
   await requireEmulator();
   await resetEmulator();
-  await loadRules(arguments.firstOrNull ?? 'tool/emulator/merge_race.rules');
+  await loadRules(arguments.firstOrNull ?? 'firestore.rules');
   try {
     exitCode = await _check() ? 0 : 1;
   } finally {

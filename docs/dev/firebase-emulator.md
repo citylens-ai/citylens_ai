@@ -146,16 +146,15 @@ dart run tool/emulator/seed.dart
 Two more tools **delete all data** of the demo project, and load `firestore.rules` again when they end:
 
 ```powershell
-dart run tool/emulator/check_merge_rules.dart firestore.rules
+dart run tool/emulator/check_merge_rules.dart
 ```
 
 ```powershell
-dart run tool/emulator/merge_race.dart emulator-5554 firestore.rules
+dart run tool/emulator/merge_race.dart emulator-5554
 ```
 
 The first one checks what the rules allow and block. The second one sends reports at the same moment from an Android
-emulator and takes about six minutes. Without `firestore.rules` at the end, both test the first proposal
-(`tool/emulator/merge_race.rules`); the first tool then reports 5 failures, the holes that the final rules close.
+emulator and takes six to ten minutes. Both use `firestore.rules`. To test a draft, add its path at the end of the command.
 
 ## 4. Start an Android emulator
 
