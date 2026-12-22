@@ -7,11 +7,12 @@ duplicate merge (FR-9) are tested **only** on the local emulators, never on the 
 
 - The emulators run with the project ID `demo-citylens`. Firebase reserves the `demo-` prefix for projects that do not
   exist in the cloud, so a request that misses the emulator has no real data to reach.
-- Emulator mode is a compile-time flag. It works only in **debug** builds; release and profile builds ignore it.
+- Emulator mode is a compile-time flag that works only in **debug** builds. A release or profile build with the flag stops
+  at startup with a message, before it connects to Firebase, so it can never use the real project by mistake.
 - In emulator mode the app uses a separate, named Firebase app. The default app cannot be reused: on Android it is created
   from `google-services.json` before any Dart code runs, and a different project ID passed to it is silently ignored.
 - Only `lib/firebase/default_firebase.dart` may touch the default app, and in emulator mode it throws.
-  `test/firebase_isolation_test.dart` fails if another file goes around it.
+  `test/firebase_isolation_test.dart` fails if another file goes around it, also with the short form `?? .instance`.
 - All emulators listen on `127.0.0.1` only.
 
 Never run `firebase deploy` for this work.
@@ -19,10 +20,54 @@ Never run `firebase deploy` for this work.
 ## Prerequisites
 
 - Firebase CLI (`firebase --version`; tested with 15.38.1).
-- Java 21 or newer (`java -version`), needed by the Firestore emulator.
+- Java (`java -version`), needed by the Firestore emulator. The version depends on the Firebase CLI:
+
+  | firebase-tools | Java |
+  |---|---|
+  | 15.38.1 | 21 or newer |
+  | 16.0.1 | 25 or newer |
+
 - The first start downloads the emulators (about 140 MB). No Firebase login is needed.
 
 Run every command from the repo root, in PowerShell.
+
+### Java from Android Studio, for one terminal only
+
+If `java` is missing or too old, use the Java that comes with Android Studio. These lines change only the current terminal
+window; close it and everything is as before. If Android Studio is installed elsewhere, `flutter doctor -v` shows the path
+in the line "Java binary at" (without `\bin\java`).
+
+```powershell
+$env:JAVA_HOME = "$env:ProgramFiles\Android\Android Studio\jbr"
+```
+
+```powershell
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+```
+
+```powershell
+java -version
+```
+
+Compare the version with the table above, then start the emulators in the **same** window.
+
+### adb and emulator, for one terminal only
+
+`adb` and `emulator` are part of the Android SDK and are often not on PATH. The SDK can be in different places, so read its
+location from `android/local.properties`, which Flutter writes on the first build (`flutter doctor -v` also shows it, in
+the line "Android SDK at"):
+
+```powershell
+$sdk = (Select-String -Path android/local.properties -Pattern '^sdk\.dir=(.+)$').Matches[0].Groups[1].Value -replace '\\(.)', '$1'
+```
+
+```powershell
+$env:Path = "$sdk\platform-tools;$sdk\emulator;$env:Path"
+```
+
+```powershell
+adb devices
+```
 
 ## 1. Start the emulators
 
@@ -35,6 +80,9 @@ Wait for "All emulators ready", keep the window open, and stop with Ctrl+C. The 
 
 Every start is empty. Add `-Persist` to keep the data between runs, in `.emulator-data/` (git-ignored). It is saved only
 on a clean stop (Ctrl+C).
+
+Use a normal terminal (Windows Terminal, or the terminal of VS Code or Android Studio). Inside Claude Code's own shell, Java
+may fail with "Unable to establish loopback connection".
 
 ## 2. Seed the test data
 
@@ -80,14 +128,43 @@ dart run tool/emulator/check_rules.dart
 ```
 
 It signs in as the seeded users (not as administrator), tries operations that must be allowed and operations that must be
-denied, and compares the rules loaded in the emulator with the file. It adds one report; seed again to remove it.
+denied, and compares the rules loaded in the emulator with the file.
 
-## 4. Run the app
+**Then run the seed again.** The check leaves a test report behind (a pothole at the same place as `seed-dup-base`), which
+would disturb tests of FR-9:
+
+```powershell
+dart run tool/emulator/seed.dart
+```
+
+## 4. Start an Android emulator
+
+List the devices you have, then start one by its id:
+
+```powershell
+flutter emulators
+```
+
+```powershell
+flutter emulators --launch Pixel_10_Pro
+```
+
+No device in the list: create one in Android Studio, Device Manager.
+
+**Use a device whose back camera is simulated, not the webcam.** A webcam takes real photos of you and your room. In Android
+Studio: Device Manager > Edit > Additional settings > Camera > Back: **VirtualScene** or **Emulated**, not Webcam0. To force
+it for one start, without changing the device:
+
+```powershell
+emulator -avd Pixel_10_Pro -camera-back emulated
+```
+
+## 5. Run the app
 
 **Before the first emulator-mode run, clear the app's data on the Android emulator.** The default Firebase app still
 exists in the background, and the SDK could refresh a real login that was saved there. Clear only the Android emulator,
-never a physical phone: a phone may hold your real session and unsent reports. `adb` is in
-`%LOCALAPPDATA%\Android\Sdk\platform-tools`; `adb devices` lists the emulator as `emulator-5554`.
+never a physical phone: a phone may hold your real session and unsent reports. `adb devices` lists the emulator, usually as
+`emulator-5554` (if `adb` is not found, see Prerequisites).
 
 ```powershell
 adb -s emulator-5554 shell pm clear com.citylensai.app
@@ -115,18 +192,21 @@ flutter run --dart-define=USE_FIREBASE_EMULATOR=true --dart-define=FIREBASE_EMUL
 
 A ribbon with "EMULATOR" in the bottom corner shows that you are in emulator mode. No ribbon: you are on the real project.
 
+**Location.** The app asks for the location permission. After that, Google may ask to turn on "Location Accuracy". You can
+decline ("No thanks"): the daily route then starts from the depot, and in a new report you choose the place on the map.
+
 What is different in emulator mode:
 
 - **AI:** Firebase AI Logic has no emulator. Every photo gets the same answer (pothole, severity 3), and its descriptions
   start with `[EMULATOR - FAKE AI]`.
-- **App Check** is not activated.
+- **App Check** is not activated, so the log shows the warning "No AppCheckProvider installed". This is expected.
 - **Firestore** keeps no local copy on disk, so data of an earlier run does not come back. Reports waiting to be sent are
   lost when the app closes; test offline behaviour without emulator mode.
 - The map, Overpass and Open-Meteo are still the real public services (read only).
 
 To go back to the real project, run the app without the flags.
 
-## 5. Reset
+## 6. Reset
 
 Delete everything and seed again:
 
@@ -147,10 +227,14 @@ To forget data saved with `-Persist`, stop the emulators and delete the folder `
 | Problem | What to do |
 |---|---|
 | The app stays on the start screen; the log says "No Firebase emulator at ..." | Start the emulators, then the app again. On a phone, run both `adb reverse` commands (again after every reconnect). |
+| "USE_FIREBASE_EMULATOR=true works only in debug builds" on the screen | The app was built with `--release` or `--profile` and the flag. Remove one of them. |
+| "Unable to establish loopback connection" when starting | Start the emulators from a normal terminal, not from Claude Code's shell. |
+| The Firebase CLI says that the Java version is not supported | See "Java from Android Studio" in Prerequisites. |
+| `adb` or `emulator` is not recognized | See "adb and emulator" in Prerequisites. |
 | "Port ... is not open" when starting | Another program, or an earlier run, uses the port. Close it. Do not change the ports: they are fixed in the app too. |
 | The seed says "REFUSED" | The emulators were started without the script. Stop them and use `start.ps1`. |
 | Login fails with a seeded account | The emulators were restarted and are empty. Seed again. |
-| The app is signed in, but as an account that no longer exists | Sign out in the app, or clear its data on the Android emulator (step 4). |
+| The app is signed in, but as an account that no longer exists | Sign out in the app, or clear its data on the Android emulator (step 5). |
 | "Cleartext HTTP traffic not permitted" | Only a debug build on `10.0.2.2` or `127.0.0.1` may use HTTP. |
 
 Not tested on iOS (we have no Mac).
