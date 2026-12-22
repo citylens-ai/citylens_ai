@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'features/report/classification_service.dart';
@@ -40,6 +41,7 @@ Future<void> main() async {
   // The last language chosen on this device (FR-2), so the first frame is
   // already in that language.
   await loadSavedLanguage();
+  final FirebaseFirestore firestore = emulator?.firestore ?? defaultFirestore();
   final app = CityLensApp(
     authRepository: FirebaseAuthRepository(
       auth: emulator?.auth,
@@ -57,6 +59,8 @@ Future<void> main() async {
       places: OverpassPlacesSource(),
       rain: OpenMeteoRainSource(),
     ),
+    // FR-65: before an automatic sign-out, the reports saved offline are sent.
+    sendWaitingReports: firestore.waitForPendingWrites,
   );
   runApp(emulator == null ? app : EmulatorBanner(child: app));
 }

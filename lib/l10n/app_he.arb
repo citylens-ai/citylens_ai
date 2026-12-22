@@ -24,6 +24,11 @@
   "showPassword": "הצג סיסמה",
   "hidePassword": "הסתר סיסמה",
   "rememberMe": "זכור אותי",
+  "signedOutInactive": "לא השתמשת באפליקציה במשך {days} יום, לכן יש להיכנס שוב.",
+  "@signedOutInactive": {
+    "description": "S-1, after an automatic sign-out (FR-65).",
+    "placeholders": { "days": { "type": "int" } }
+  },
   "forgotPassword": "שכחתי סיסמה",
   "createAccount": "אין לך חשבון? הרשמה",
   "emailRequired": "יש להזין דוא\"ל",

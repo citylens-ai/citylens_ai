@@ -49,6 +49,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rememberMe => 'זכור אותי';
 
   @override
+  String signedOutInactive(int days) {
+    return 'לא השתמשת באפליקציה במשך $days יום, לכן יש להיכנס שוב.';
+  }
+
+  @override
   String get forgotPassword => 'שכחתי סיסמה';
 
   @override

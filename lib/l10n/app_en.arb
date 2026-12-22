@@ -15,6 +15,7 @@
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "rememberMe": "Remember me",
+  "signedOutInactive": "You have not used the app for {days} days, so please log in again.",
   "forgotPassword": "Forgot password?",
   "createAccount": "No account? Sign up",
   "emailRequired": "Enter your email",

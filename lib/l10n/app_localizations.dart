@@ -175,6 +175,12 @@ abstract class AppLocalizations {
   /// **'זכור אותי'**
   String get rememberMe;
 
+  /// S-1, after an automatic sign-out (FR-65).
+  ///
+  /// In he, this message translates to:
+  /// **'לא השתמשת באפליקציה במשך {days} יום, לכן יש להיכנס שוב.'**
+  String signedOutInactive(int days);
+
   /// No description provided for @forgotPassword.
   ///
   /// In he, this message translates to:
