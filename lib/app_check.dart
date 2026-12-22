@@ -1,6 +1,8 @@
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 
+import 'firebase/default_firebase.dart';
+
 /// Turns on Firebase App Check: every request to Firebase AI Logic carries
 /// a token that proves it comes from our app, so nobody can use our Gemini
 /// quota with a copied config.
@@ -22,7 +24,7 @@ import 'package:flutter/foundation.dart';
 /// throws: without App Check the app works, only the AI is refused.
 Future<void> activateAppCheck() async {
   try {
-    await FirebaseAppCheck.instance.activate(
+    await defaultAppCheck().activate(
       providerAndroid: kDebugMode
           ? const AndroidDebugProvider()
           : const AndroidPlayIntegrityProvider(),

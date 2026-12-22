@@ -72,3 +72,7 @@ secrets.dart
 functions/.env*
 functions/.secret.local
 .runtimeconfig.json
+
+# Firebase Emulator Suite: saved local data (tool/emulator/start.ps1 -Persist)
+.emulator-data/
+firebase-export-*/

@@ -1,1 +1,50 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"citylens-338cc","appId":"1:355465083112:android:19c0cd958c4c2c3ba0315d","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"citylens-338cc","configurations":{"android":"1:355465083112:android:19c0cd958c4c2c3ba0315d","ios":"1:355465083112:ios:31c7da7957eb64e6a0315d"}}}}},"firestore":{"rules":"firestore.rules"}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "citylens-338cc",
+          "appId": "1:355465083112:android:19c0cd958c4c2c3ba0315d",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "citylens-338cc",
+          "configurations": {
+            "android": "1:355465083112:android:19c0cd958c4c2c3ba0315d",
+            "ios": "1:355465083112:ios:31c7da7957eb64e6a0315d"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "emulators": {
+    "singleProjectMode": true,
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9099
+    },
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8080,
+      "websocketPort": 9150
+    },
+    "ui": {
+      "enabled": true,
+      "host": "127.0.0.1",
+      "port": 4000
+    },
+    "hub": {
+      "host": "127.0.0.1",
+      "port": 4400
+    },
+    "logging": {
+      "host": "127.0.0.1",
+      "port": 4500
+    }
+  }
+}

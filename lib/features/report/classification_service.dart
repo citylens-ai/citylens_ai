@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:firebase_ai/firebase_ai.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../firebase/default_firebase.dart';
 import 'classification.dart';
 import 'classification_prompt.dart';
 import 'lenient_app_check.dart';
@@ -98,10 +98,10 @@ class GeminiClassificationService implements ClassificationService {
   static ModelCall _geminiCall() {
     // A failing App Check token must not block the call (Sprint 01: App
     // Check is not enforced for AI Logic). See LenientAppCheck.
-    final ai = FirebaseAI.googleAI(
+    final ai = defaultGoogleAI(
       // Explicit (it is also the default): only getToken() is lenient.
       useLimitedUseAppCheckTokens: LenientAppCheck.limitedUseTokens,
-    )..appCheck = LenientAppCheck(FirebaseAppCheck.instance);
+    )..appCheck = LenientAppCheck(defaultAppCheck());
     final model = ai.generativeModel(
       model: classificationModel,
       systemInstruction: Content.system(classificationSystemInstruction),

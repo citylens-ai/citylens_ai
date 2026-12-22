@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../firebase/default_firebase.dart';
 import 'report.dart';
 import '../../data/firestore_mappers.dart';
 import 'report_repository.dart';
@@ -12,7 +13,7 @@ class FirestoreReportRepository implements ReportRepository {
 
   /// Created on first use (`late`), so the app can create this repository
   /// in tests that never send a report, without Firebase.
-  late final FirebaseFirestore _db = _firestore ?? FirebaseFirestore.instance;
+  late final FirebaseFirestore _db = _firestore ?? defaultFirestore();
 
   /// Report ids that were already sent once from this device session.
   final Set<String> _tried = {};
