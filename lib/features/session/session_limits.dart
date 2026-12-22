@@ -5,7 +5,7 @@ import '../../firebase/emulator_config.dart';
 const int inactivityDays = 14;
 
 /// How long an automatic sign-out waits for reports that are still on the
-/// phone. The rest stays on the phone (see docs, SF-1).
+/// phone. The rest stays on the phone (see docs, SF-11).
 const Duration sendWaitingLimit = Duration(seconds: 10);
 
 /// `--dart-define=SESSION_TEST_SECONDS=30`: a short limit for a manual check.
