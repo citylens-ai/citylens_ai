@@ -46,6 +46,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hidePassword => 'Hide password';
 
   @override
+  String get rememberMe => 'Remember me';
+
+  @override
   String get forgotPassword => 'Forgot password?';
 
   @override

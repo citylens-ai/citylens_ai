@@ -14,6 +14,7 @@
   "passwordLabel": "كلمة المرور:",
   "showPassword": "إظهار كلمة المرور",
   "hidePassword": "إخفاء كلمة المرور",
+  "rememberMe": "تذكّرني",
   "forgotPassword": "نسيت كلمة المرور؟",
   "createAccount": "ليس لديك حساب؟ إنشاء حساب",
   "emailRequired": "أدخل البريد الإلكتروني",

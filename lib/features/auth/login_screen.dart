@@ -12,6 +12,7 @@ import '../../widgets/app_logo.dart';
 import 'auth_fields.dart';
 import '../../widgets/demo_snack_bar.dart';
 import '../../widgets/language_menu_button.dart';
+import 'remembered_email.dart';
 import 'reset_password_dialog.dart';
 
 /// S-1: login with email + password (FR-1), and language choice (top corner).
@@ -151,7 +152,25 @@ class _LoginFormState extends State<_LoginForm> {
   final _password = TextEditingController();
 
   bool _busy = false;
+  bool _rememberMe = false;
   AuthFailure? _failure;
+
+  @override
+  void initState() {
+    super.initState();
+    _fillRememberedEmail();
+  }
+
+  /// Fills the email saved by "Remember me", unless the user (or the password
+  /// manager) already filled the field while it was loading.
+  Future<void> _fillRememberedEmail() async {
+    final email = await loadRememberedEmail();
+    if (email == null || !mounted || _email.text.isNotEmpty) return;
+    setState(() {
+      _email.text = email;
+      _rememberMe = true;
+    });
+  }
 
   @override
   void dispose() {
@@ -167,6 +186,9 @@ class _LoginFormState extends State<_LoginForm> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _busy = true);
+    // Read before the await: after a login this screen is already gone.
+    final email = normalizeEmail(_email.text);
+    final rememberMe = _rememberMe;
     try {
       await AuthScope.read(context)
           .signIn(
@@ -175,6 +197,7 @@ class _LoginFormState extends State<_LoginForm> {
             language: Localizations.localeOf(context).languageCode,
           );
       // Success: AuthGate replaces this screen with the role's home screen.
+      await (rememberMe ? rememberEmail(email) : forgetEmail());
     } on AuthException catch (e) {
       if (mounted) setState(() => _failure = e.failure);
     } finally {
@@ -227,6 +250,20 @@ class _LoginFormState extends State<_LoginForm> {
                   checkLength: false,
                 )?.message(l10n),
                 onSubmitted: _submit,
+              ),
+              // The sheet has a background color, so the tile needs its own
+              // transparent Material to show the touch effect.
+              Material(
+                type: MaterialType.transparency,
+                child: CheckboxListTile(
+                  value: _rememberMe,
+                  onChanged: _busy
+                      ? null
+                      : (value) => setState(() => _rememberMe = value!),
+                  title: Text(l10n.rememberMe),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                ),
               ),
               Align(
                 alignment: AlignmentDirectional.centerEnd,

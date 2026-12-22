@@ -169,6 +169,12 @@ abstract class AppLocalizations {
   /// **'הסתר סיסמה'**
   String get hidePassword;
 
+  /// No description provided for @rememberMe.
+  ///
+  /// In he, this message translates to:
+  /// **'זכור אותי'**
+  String get rememberMe;
+
   /// No description provided for @forgotPassword.
   ///
   /// In he, this message translates to:

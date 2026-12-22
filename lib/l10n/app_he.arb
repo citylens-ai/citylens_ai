@@ -23,6 +23,7 @@
   "passwordLabel": "סיסמה:",
   "showPassword": "הצג סיסמה",
   "hidePassword": "הסתר סיסמה",
+  "rememberMe": "זכור אותי",
   "forgotPassword": "שכחתי סיסמה",
   "createAccount": "אין לך חשבון? הרשמה",
   "emailRequired": "יש להזין דוא\"ל",

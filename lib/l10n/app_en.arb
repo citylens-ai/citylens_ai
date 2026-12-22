@@ -14,6 +14,7 @@
   "passwordLabel": "Password:",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
+  "rememberMe": "Remember me",
   "forgotPassword": "Forgot password?",
   "createAccount": "No account? Sign up",
   "emailRequired": "Enter your email",
