@@ -47,7 +47,7 @@
 
 | מזהה | פיצ'ר | אחראי | תחום אב | דרישות בסיס | תוספת | סטטוס | מסמך |
 |---|---|---|---|---|---|---|---|
-| SF-9 | מיזוג כפולים אוטומטי | עלי תילאוי | [תחום 2](A2-smart-resident-report/A2-smart-resident-report.md) | FR-9, FR-10 | – | מתוכנן | [SF-9-duplicate-merge.md](A2-smart-resident-report/SF-9-duplicate-merge.md) |
+| SF-9 | מיזוג כפולים אוטומטי | עלי תילאוי | [תחום 2](A2-smart-resident-report/A2-smart-resident-report.md) | FR-9, FR-10 | – | בפיתוח | [SF-9-duplicate-merge.md](A2-smart-resident-report/SF-9-duplicate-merge.md) |
 
 ### איך כותבים מסמך פיצ'ר חדש
 

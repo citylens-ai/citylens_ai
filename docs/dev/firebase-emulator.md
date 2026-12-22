@@ -97,11 +97,12 @@ this computer with `demo-citylens`.
 
 | Account | Role |
 |---|---|
-| `resident@example.com` | resident |
+| `resident@example.com` | resident; sent all the seeded reports |
+| `resident2@example.com` | resident without reports, to join an issue of the first one |
 | `crew@example.com` | crew |
 | `manager@example.com` | manager |
 
-The password of all three is `seedPassword` in `tool/emulator/seed_data.dart`. The accounts exist only in the emulator.
+The password of all four is `seedPassword` in `tool/emulator/seed_data.dart`. The accounts exist only in the emulator.
 
 Issues for FR-9 (same type, open issue, up to 30 m), measured from `seed-dup-base`:
 
@@ -113,7 +114,7 @@ Issues for FR-9 (same type, open issue, up to 30 m), measured from `seed-dup-bas
 | `seed-dup-other-type` | 8 m | no, another type |
 | `seed-dup-fixed` | 6 m | no, already fixed |
 
-The merge itself is not implemented yet, so these are separate issues. There are also a planned street light and an urgent
+The seed writes them directly, not through the app, so they stay separate issues. There are also a planned street light and an urgent
 sidewalk.
 
 > **The seed bypasses the security rules.** It writes as an administrator, because the app itself cannot create crew or
@@ -136,6 +137,28 @@ would disturb tests of FR-9:
 ```powershell
 dart run tool/emulator/seed.dart
 ```
+
+### Rules for the duplicate merge (SF-9)
+
+Until `firestore.rules` has the SF-9 parts, it refuses every report of an app with SF-9. For trying the app, load the
+test-only proposal into the running emulator (a restart of the emulator goes back to `firestore.rules`):
+
+```powershell
+dart run tool/emulator/load_rules.dart merge
+```
+
+Two more tools **delete all data** of the demo project, and load `firestore.rules` again when they end:
+
+```powershell
+dart run tool/emulator/check_merge_rules.dart
+```
+
+```powershell
+dart run tool/emulator/merge_race.dart emulator-5554
+```
+
+The first one checks what the rules allow and block; add `firestore.rules` at the end of the command to check the final
+rules. The second one sends reports at the same moment from an Android emulator and takes about six minutes.
 
 ## 4. Start an Android emulator
 
