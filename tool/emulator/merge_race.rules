@@ -1,0 +1,82 @@
+rules_version = '2';
+
+// TEST ONLY, for integration_test/merge_race_test.dart (SF-9, duplicate
+// merge). Loaded into the LOCAL emulator by tool/emulator/merge_race.dart.
+// Never deploy this file: the real rules are in firestore.rules.
+//
+// It holds the SF-9 checks that can affect a race (section 7 of the SF-9
+// document), so a transaction that loses a race meets realistic rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function path(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function reporterPath(issueId) {
+      return /databases/$(database)/documents/issues/$(issueId)/reporters/$(uid());
+    }
+    function isOpen(issue) { return issue.status in ['received', 'planned']; }
+
+    match /issues/{issueId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.status == 'received'
+        && request.resource.data.reportersCount == 1
+        && request.resource.data.geohash.size() == 9
+        && request.resource.data.createdAt == request.time
+        && getAfter(path('photos', request.resource.data.photoId)).data.takenBy == uid();
+
+      // Join: only the count, only +1, once per resident.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportersCount'])
+        && request.resource.data.reportersCount == resource.data.reportersCount + 1
+        && isOpen(resource.data)
+        && resource.data.type != 'other'
+        && !exists(reporterPath(issueId))
+        && existsAfter(reporterPath(issueId));
+
+      match /reporters/{reporterId} {
+        allow get: if signedIn() && uid() == reporterId;
+        allow create: if signedIn() && uid() == reporterId
+          && request.resource.data.keys().hasOnly(['reportId', 'createdAt'])
+          && request.resource.data.createdAt == request.time
+          && getAfter(path('reports', request.resource.data.reportId)).data.userId == uid()
+          && getAfter(path('reports', request.resource.data.reportId)).data.issueId == issueId
+          && (!exists(path('issues', issueId))
+              || getAfter(path('issues', issueId)).data.reportersCount
+                   == get(path('issues', issueId)).data.reportersCount + 1);
+      }
+    }
+
+    match /reports/{reportId} {
+      allow get: if signedIn() && (resource == null || resource.data.userId == uid());
+      allow list: if signedIn() && resource.data.userId == uid();
+      allow create: if signedIn()
+        && request.resource.data.userId == uid()
+        && request.resource.data.createdAt == request.time
+        && isOpen(getAfter(path('issues', request.resource.data.issueId)).data)
+        && getAfter(path('issues', request.resource.data.issueId)).data.type == request.resource.data.type
+        && existsAfter(reporterPath(request.resource.data.issueId))
+        && getAfter(path('photos', request.resource.data.photoId)).data.reportId == reportId;
+    }
+
+    match /photos/{photoId} {
+      allow create: if signedIn()
+        && request.resource.data.takenBy == uid()
+        && request.resource.data.takenAt == request.time
+        && getAfter(path('reports', request.resource.data.reportId)).data.photoId == photoId
+        && getAfter(path('reports', request.resource.data.reportId)).data.issueId
+             == request.resource.data.issueId;
+    }
+
+    match /mergeGuards/{guardId} {
+      allow get: if signedIn();
+      // Only together with the new issue it points to, in its own cell.
+      allow create, update: if signedIn()
+        && request.resource.data.updatedAt == request.time
+        && !exists(path('issues', request.resource.data.issueId))
+        && guardId == getAfter(path('issues', request.resource.data.issueId)).data.type
+             + '_' + getAfter(path('issues', request.resource.data.issueId)).data.geohash[0:7];
+    }
+  }
+}
