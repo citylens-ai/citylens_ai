@@ -112,17 +112,14 @@ class _Client {
   /// Sends one report like the SF-9 design (section 5). [barrier] is used in
   /// the first attempt only. [guards] false is the control without guards.
   ///
-  /// [increment] and [rerunDenied] are possible fixes for the failure of
-  /// cases 7 and 8, not part of the design yet:
-  /// - [increment] lets the server add 1 instead of writing "old value + 1".
-  /// - [rerunDenied] starts the transaction again after "permission denied",
-  ///   which the SDK never retries, within the same total of attempts.
+  /// The SDK retries conflicts, but never "permission denied". A client that
+  /// loses the race to join an existing issue gets exactly that, because the
+  /// rules compare its "count + 1" with the new count. So the whole
+  /// transaction starts again, within the same total of attempts.
   Future<_Result> send(
     LatLng point, {
     _Barrier? barrier,
     bool guards = true,
-    bool increment = false,
-    bool rerunDenied = false,
   }) async {
     final result = _Result();
     final clock = Stopwatch()..start();
@@ -221,9 +218,7 @@ class _Client {
         if (target != null) {
           if (!counted) {
             tx.update(issue, {
-              'reportersCount': increment
-                  ? FieldValue.increment(1)
-                  : (target.data()!['reportersCount'] as int) + 1,
+              'reportersCount': (target.data()!['reportersCount'] as int) + 1,
             });
           }
         } else {
@@ -259,7 +254,7 @@ class _Client {
         await save();
       } on FirebaseException catch (e) {
         final denied = e.code == 'permission-denied';
-        if (denied && rerunDenied && result.attempts < _maxAttempts) {
+        if (denied && result.attempts < _maxAttempts) {
           result.denied++;
           continue;
         }
@@ -525,17 +520,10 @@ void main() {
     (_Client, LatLng) first,
     (_Client, LatLng) second, {
     bool guards = true,
-    bool increment = false,
-    bool rerunDenied = false,
   }) {
     final barrier = _Barrier(2);
-    Future<_Result> send((_Client, LatLng) one) => one.$1.send(
-      one.$2,
-      barrier: barrier,
-      guards: guards,
-      increment: increment,
-      rerunDenied: rerunDenied,
-    );
+    Future<_Result> send((_Client, LatLng) one) =>
+        one.$1.send(one.$2, barrier: barrier, guards: guards);
     return Future.wait([send(first), send(second)]);
   }
 
@@ -663,57 +651,33 @@ void main() {
   );
 
   // Not only new issues race: two reports can join the same open issue.
-  // The first line is the design as specified, the others are possible fixes.
-  for (final (name, increment, rerunDenied) in [
-    ('as designed', false, false),
-    ('fix A: increment', true, false),
-    ('fix B: rerun when denied', false, true),
-    ('fixes A + B', true, true),
-  ]) {
-    testWidgets(
-      '7. two residents join an existing issue, $name',
-      (_) => _case(
-        '7 two join an existing issue, $name',
-        times: _repeats,
-        expected: '1 issue(s): count=3 reports=3 photos=3 reporters=3',
-        body: (_) async {
-          final p = _newPlace();
-          expect((await c.send(p)).error, isNull);
-          return (
-            await race(
-              (a, p),
-              (b, p),
-              increment: increment,
-              rerunDenied: rerunDenied,
-            ),
-            [p],
-          );
-        },
-      ),
-      timeout: limit,
-    );
+  testWidgets(
+    '7. two residents join an existing issue at once',
+    (_) => _case(
+      '7 two join an existing issue',
+      times: _repeats,
+      expected: '1 issue(s): count=3 reports=3 photos=3 reporters=3',
+      body: (_) async {
+        final p = _newPlace();
+        expect((await c.send(p)).error, isNull);
+        return (await race((a, p), (b, p)), [p]);
+      },
+    ),
+    timeout: limit,
+  );
 
-    testWidgets(
-      '8. one resident joins on two phones, $name',
-      (_) => _case(
-        '8 same resident joins on two phones, $name',
-        times: _repeats,
-        expected: '1 issue(s): count=2 reports=3 photos=3 reporters=2',
-        body: (_) async {
-          final p = _newPlace();
-          expect((await c.send(p)).error, isNull);
-          return (
-            await race(
-              (a, p),
-              (a2, p),
-              increment: increment,
-              rerunDenied: rerunDenied,
-            ),
-            [p],
-          );
-        },
-      ),
-      timeout: limit,
-    );
-  }
+  testWidgets(
+    '8. one resident joins an existing issue on two phones',
+    (_) => _case(
+      '8 same resident joins on two phones',
+      times: _repeats,
+      expected: '1 issue(s): count=2 reports=3 photos=3 reporters=2',
+      body: (_) async {
+        final p = _newPlace();
+        expect((await c.send(p)).error, isNull);
+        return (await race((a, p), (a2, p)), [p]);
+      },
+    ),
+    timeout: limit,
+  );
 }
