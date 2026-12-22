@@ -225,13 +225,18 @@ class FirestoreReportRepository implements ReportRepository {
     // alone would miss an issue that another phone is creating right now.
     // Every new issue writes the guard of its cell. Reading the guards
     // BEFORE the query makes Firestore run this attempt again when one of
-    // them changed in the meantime.
+    // them changed in the meantime. They are read together, because one after
+    // another costs nine round trips on a slow network. The query must still
+    // wait for ALL of them, so never move it into this Future.wait.
     if (!hooks.withoutGuards) {
-      for (final cell in mergeCellsAround(point.latitude, point.longitude)) {
-        await tx.get(
-          _db.collection(Collections.mergeGuards).doc(mergeGuardId(type, cell)),
-        );
-      }
+      await Future.wait([
+        for (final cell in mergeCellsAround(point.latitude, point.longitude))
+          tx.get(
+            _db
+                .collection(Collections.mergeGuards)
+                .doc(mergeGuardId(type, cell)),
+          ),
+      ]);
     }
 
     final found = await Future.wait([
