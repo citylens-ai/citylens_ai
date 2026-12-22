@@ -2,9 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:citylens_ai/features/report/firestore_report_repository.dart';
 import 'package:citylens_ai/features/report/geohash.dart';
+import 'package:citylens_ai/features/report/report_repository.dart';
 import 'package:citylens_ai/firebase/emulator_config.dart';
 import 'package:citylens_ai/logic/geo.dart';
+import 'package:citylens_ai/models/issue.dart';
+import 'package:citylens_ai/models/photo.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -14,48 +18,26 @@ import 'package:http/http.dart' as http;
 import 'package:integration_test/integration_test.dart';
 import 'package:latlong2/latlong.dart';
 
-// SF-9 (duplicate merge), proof of the concurrency design.
+// SF-9 (duplicate merge) with the app's own FirestoreReportRepository, the
+// real Firestore SDK and the test-only security rules.
 //
-// Two Firestore clients send a report at the same moment. A barrier holds
-// both until each one has read the guards and run the nearby query, so the
-// race happens every time. Run it with tool/emulator/merge_race.dart, which
-// loads the test-only rules first. The transaction here is a prototype: the
-// app does not use it yet.
+// Two residents send a report at the same moment. A barrier holds both until
+// each one has done all its reads, so the race happens every time. The late
+// cases hold a transaction until the app has given up on it. Run it with
+// tool/emulator/merge_race.dart, which loads the rules first.
 
 const int _repeats = 20;
-const int _maxAttempts = 3;
-const double _mergeMeters = 30;
-const String _type = 'pothole';
 
 /// Only the Android emulator reaches this computer at this address.
 const String _host = '10.0.2.2';
 const String _database = 'projects/$emulatorProjectId/databases/(default)';
 
-// ------------------------------------------------------------------ geohash
-
-/// Size of a geohash cell with 7 characters: 35 bits, 18 of them for the
-/// longitude and 17 for the latitude.
+/// Size of a merge cell in degrees.
 const double _cellLng = 360 / (1 << 18);
 const double _cellLat = 180 / (1 << 17);
 
 String _cellOf(LatLng p) =>
-    encodeGeohash(p.latitude, p.longitude, precision: 7);
-
-/// The cell of [p] and its 8 neighbours.
-Set<String> _cellsAround(LatLng p) => {
-  for (final dLat in [-1, 0, 1])
-    for (final dLng in [-1, 0, 1])
-      _cellOf(
-        LatLng(p.latitude + dLat * _cellLat, p.longitude + dLng * _cellLng),
-      ),
-};
-
-/// The 1 to 4 cells that the 30 m circle around [p] can touch.
-Set<String> _cellsInReach(LatLng p) => {
-  for (final north in [-_mergeMeters - 1, _mergeMeters + 1])
-    for (final east in [-_mergeMeters - 1, _mergeMeters + 1])
-      _cellOf(_move(p, north: north, east: east)),
-};
+    encodeGeohash(p.latitude, p.longitude, precision: mergeCellPrecision);
 
 LatLng _move(LatLng p, {double north = 0, double east = 0}) {
   const metersPerDegree = 6371000 * pi / 180;
@@ -86,206 +68,74 @@ class _Barrier {
   }
 }
 
-// ---------------------------------------------------------------- prototype
+// ------------------------------------------------------------------ clients
 
-class _Result {
+/// What one client saw.
+class _Sent {
   int attempts = 0;
-  int reads = 0;
   int milliseconds = 0;
-  int denied = 0;
-  String? issueId;
-  bool merged = false;
+  SubmitResult? result;
   Object? error;
-
-  @override
-  String toString() =>
-      'attempts=$attempts reads=$reads ms=$milliseconds '
-      '${error ?? (merged ? 'joined' : 'new issue')}';
 }
 
 class _Client {
-  _Client(this.name, this.db, this.uid);
-  final String name;
+  _Client(this.db, this.uid);
   final FirebaseFirestore db;
   final String uid;
 
-  /// Sends one report like the SF-9 design (section 5). [barrier] is used in
-  /// the first attempt only. [guards] false is the control without guards.
-  ///
-  /// The SDK retries conflicts, but never "permission denied". A client that
-  /// loses the race to join an existing issue gets exactly that, because the
-  /// rules compare its "count + 1" with the new count. So the whole
-  /// transaction starts again, within the same total of attempts.
-  Future<_Result> send(
+  /// Sends one report through the app's repository. [barrier] holds the
+  /// first attempt between its reads and its writes. [guards] false is the
+  /// control without guards.
+  Future<_Sent> send(
     LatLng point, {
+    IssueType type = IssueType.pothole,
     _Barrier? barrier,
     bool guards = true,
+    Duration answerTimeout = const Duration(seconds: 10),
+    Future<void> Function(int attempt)? beforeCommit,
+    Future<void> Function()? afterCommit,
   }) async {
-    final result = _Result();
+    final sent = _Sent();
+    final repository = FirestoreReportRepository(
+      db,
+      answerTimeout,
+      SaveHooks(
+        withoutGuards: !guards,
+        afterCommit: afterCommit,
+        beforeCommit: (attempt) async {
+          sent.attempts = attempt;
+          if (attempt == 1) await barrier?.arrive();
+          await beforeCommit?.call(attempt);
+        },
+      ),
+    );
     final clock = Stopwatch()..start();
-    final report = db.collection('reports').doc();
-    final photo = db.collection('photos').doc();
-    final newIssue = db.collection('issues').doc();
-    Future<void> save() async {
-      await db.runTransaction((tx) async {
-        result.attempts++;
-        Future<DocumentSnapshot<Map<String, dynamic>>> read(
-          DocumentReference<Map<String, dynamic>> ref,
-        ) {
-          result.reads++;
-          return tx.get(ref);
-        }
-
-        // 1. Already saved by an earlier send?
-        if ((await read(report)).exists) return;
-
-        // 2. The guards, BEFORE the query.
-        if (guards) {
-          for (final cell in _cellsAround(point)) {
-            await read(db.collection('mergeGuards').doc('${_type}_$cell'));
-          }
-        }
-
-        // 3. The nearby query, from the server.
-        final found = await Future.wait([
-          for (final cell in _cellsInReach(point))
-            db
-                .collection('issues')
-                .where('geohash', isGreaterThanOrEqualTo: cell)
-                .where('geohash', isLessThan: '$cell~')
-                .get(const GetOptions(source: Source.server)),
-        ]);
-        for (final part in found) {
-          result.reads += max(1, part.size);
-        }
-        final near = [
-          for (final part in found)
-            for (final doc in part.docs)
-              if (_matches(doc.data(), point)) doc,
-        ]..sort((a, b) => _compare(a.data(), b.data(), point));
-
-        if (result.attempts == 1) await barrier?.arrive();
-
-        // 4. Read the chosen issue again, inside the transaction.
-        DocumentSnapshot<Map<String, dynamic>>? target;
-        for (final candidate in near) {
-          final fresh = await read(candidate.reference);
-          final data = fresh.data();
-          if (data != null && _matches(data, point)) {
-            target = fresh;
-            break;
-          }
-        }
-
-        // 5. Was this resident counted already?
-        final issue = target?.reference ?? newIssue;
-        final reporter = issue.collection('reporters').doc(uid);
-        final counted = target != null && (await read(reporter)).exists;
-        if (target != null && !counted) {
-          final own = await db
-              .collection('reports')
-              .where('userId', isEqualTo: uid)
-              .where('issueId', isEqualTo: issue.id)
-              .limit(1)
-              .get(const GetOptions(source: Source.server));
-          result.reads += max(1, own.size);
-          expect(own.size, 0, reason: 'every issue here has reporters');
-        }
-
-        // 6. Write everything together.
-        final now = FieldValue.serverTimestamp();
-        tx.set(photo, {
-          'issueId': issue.id,
-          'reportId': report.id,
-          'takenBy': uid,
-          'kind': 'report',
-          'takenAt': now,
-          'jpeg': Blob(Uint8List(100 * 1024)),
-        });
-        tx.set(report, {
-          'userId': uid,
-          'issueId': issue.id,
-          'photoId': photo.id,
-          'type': _type,
-          'description': 'race test',
-          'lat': point.latitude,
-          'lng': point.longitude,
-          'createdAt': now,
-        });
-        if (!counted) {
-          tx.set(reporter, {'reportId': report.id, 'createdAt': now});
-        }
-        if (target != null) {
-          if (!counted) {
-            tx.update(issue, {
-              'reportersCount': (target.data()!['reportersCount'] as int) + 1,
-            });
-          }
-        } else {
-          tx.set(issue, {
-            'type': _type,
-            'severity': 3,
-            'status': 'received',
-            'lat': point.latitude,
-            'lng': point.longitude,
-            'geohash': encodeGeohash(point.latitude, point.longitude),
-            'reportersCount': 1,
-            'photoId': photo.id,
-            'createdAt': now,
-          });
-          if (guards) {
-            final cell = _cellOf(point);
-            tx.set(db.collection('mergeGuards').doc('${_type}_$cell'), {
-              'type': _type,
-              'geohash7': cell,
-              'issueId': issue.id,
-              'updatedAt': now,
-            });
-          }
-        }
-        result
-          ..issueId = issue.id
-          ..merged = target != null;
-      }, maxAttempts: _maxAttempts - result.attempts);
+    try {
+      sent.result = await repository.submit(
+        NewReport(
+          ids: repository.newIds(),
+          userId: uid,
+          type: type,
+          severity: 3,
+          lat: point.latitude,
+          lng: point.longitude,
+          description: 'race test',
+          descriptionHe: '',
+          descriptionAr: '',
+          classificationPending: false,
+          jpeg: _jpeg,
+        ),
+      );
+    } catch (e) {
+      sent.error = e;
     }
-
-    while (true) {
-      try {
-        await save();
-      } on FirebaseException catch (e) {
-        final denied = e.code == 'permission-denied';
-        if (denied && result.attempts < _maxAttempts) {
-          result.denied++;
-          continue;
-        }
-        result.error = e;
-      } catch (e) {
-        result.error = e;
-      }
-      break;
-    }
-    result.milliseconds = clock.elapsedMilliseconds;
-    return result;
+    sent.milliseconds = clock.elapsedMilliseconds;
+    return sent;
   }
 }
 
-LatLng _pointOf(Map<String, dynamic> issue) =>
-    LatLng((issue['lat'] as num).toDouble(), (issue['lng'] as num).toDouble());
-
-bool _matches(Map<String, dynamic> issue, LatLng point) =>
-    issue['type'] == _type &&
-    ['received', 'planned'].contains(issue['status']) &&
-    haversineMeters(_pointOf(issue), point) <= _mergeMeters;
-
-/// The nearest first, then the oldest.
-int _compare(Map<String, dynamic> a, Map<String, dynamic> b, LatLng point) {
-  final byDistance = haversineMeters(
-    _pointOf(a),
-    point,
-  ).compareTo(haversineMeters(_pointOf(b), point));
-  if (byDistance != 0) return byDistance;
-  return (a['createdAt'] as Timestamp).compareTo(b['createdAt'] as Timestamp);
-}
+/// As large as a real photo.
+final _jpeg = Uint8List(Photo.targetBytes);
 
 // ---------------------------------------------------------- what was stored
 
@@ -320,7 +170,9 @@ Map<String, Object?> _filter(String field, String op, String value) => {
 /// Issues near the points, and their counts, reports, photos and reporters.
 Future<String> _stored(Iterable<LatLng> points) async {
   const root = '$_database/documents';
-  final cells = {for (final p in points) ..._cellsAround(p)};
+  final cells = {
+    for (final p in points) ...mergeCellsAround(p.latitude, p.longitude),
+  };
   final parts = await Future.wait([
     for (final cell in cells)
       _query(root, {
@@ -379,12 +231,12 @@ Future<void> _putGuard(LatLng point) async {
   final response = await _http.patch(
     Uri.parse(
       'http://$_host:$firestoreEmulatorPort/v1/$_database/documents/'
-      'mergeGuards/${_type}_$cell',
+      'mergeGuards/pothole_$cell',
     ),
     headers: {'Authorization': 'Bearer owner'},
     body: jsonEncode({
       'fields': {
-        'type': {'stringValue': _type},
+        'type': {'stringValue': 'pothole'},
         'geohash7': {'stringValue': cell},
         'issueId': {'stringValue': 'an-old-issue'},
         'updatedAt': {'timestampValue': '2026-12-01T08:00:00Z'},
@@ -429,7 +281,7 @@ Future<_Client> _connect(String name, {String? email}) async {
           email: address,
           password: password,
         );
-  return _Client(name, db, user.user!.uid);
+  return _Client(db, user.user!.uid);
 }
 
 /// A new place for every run, 1 km from the others, so runs never meet.
@@ -451,44 +303,42 @@ String _spread(Iterable<int> values) {
   return '${sorted.first}/${sorted[sorted.length ~/ 2]}/${sorted.last}';
 }
 
-/// Runs [body] [times] times, prints one line of results, then checks that
-/// EVERY run stored exactly [expected] and that no client failed.
+/// Runs [body] [_repeats] times, prints one line of results, then checks that
+/// EVERY run stored one of [expected] and that no client failed.
 Future<void> _case(
   String name, {
-  required int times,
-  required String expected,
-  required Future<(List<_Result>, List<LatLng>)> Function(int run) body,
+  required Set<String> expected,
+  required Future<(List<_Sent>, List<LatLng>)> Function(int run) body,
 }) async {
-  final all = <_Result>[];
+  final all = <_Sent>[];
   final outcomes = <String, int>{};
   final errors = <String, int>{};
-  for (var run = 0; run < times; run++) {
+  void count(Map<String, int> map, String key) =>
+      map.update(key, (n) => n + 1, ifAbsent: () => 1);
+  final answers = <String, int>{};
+  final attempts = <String, int>{};
+  for (var run = 0; run < _repeats; run++) {
     final (results, points) = await body(run);
     all.addAll(results);
-    final stored = await _stored(points);
-    outcomes.update(stored, (n) => n + 1, ifAbsent: () => 1);
-    for (final result in results) {
-      if (result.error != null) {
-        errors.update(
-          '${result.error}'.replaceAll('\n', ' '),
-          (n) => n + 1,
-          ifAbsent: () => 1,
-        );
+    count(outcomes, await _stored(points));
+    for (final sent in results) {
+      count(attempts, '${sent.attempts}');
+      if (sent.error case final error?) {
+        count(errors, '$error'.replaceAll('\n', ' '));
+      }
+      if (sent.result case final result?) {
+        count(answers, '${result.outcome.name} ${result.reportersCount}');
       }
     }
   }
-  final attempts = <int, int>{};
-  for (final r in all) {
-    attempts.update(r.attempts, (n) => n + 1, ifAbsent: () => 1);
-  }
   debugPrint(
-    'RACE | $name | runs=$times | stored=$outcomes | errors=$errors | '
-    'attempts=$attempts | reruns=${all.fold(0, (total, r) => total + r.denied)} | ms min/median/max=${_spread(all.map((r) => r.milliseconds))} | '
-    'client reads min/median/max=${_spread(all.map((r) => r.reads))}',
+    'RACE | $name | runs=$_repeats | stored=$outcomes | answers=$answers | '
+    'errors=$errors | attempts=$attempts | '
+    'ms min/median/max=${_spread(all.map((r) => r.milliseconds))}',
     wrapWidth: 100000,
   );
   expect(errors, isEmpty, reason: name);
-  expect(outcomes, {expected: times}, reason: name);
+  expect(expected, containsAll(outcomes.keys), reason: name);
 }
 
 void main() {
@@ -502,8 +352,10 @@ void main() {
     );
   }
 
-  const together = '1 issue(s): count=2 reports=2 photos=2 reporters=2';
-  const single = 'count=1 reports=1 photos=1 reporters=1';
+  String issue({int count = 1, int reports = 1, int reporters = 1}) =>
+      'count=$count reports=$reports photos=$reports reporters=$reporters';
+  final together = {'1 issue(s): ${issue(count: 2, reports: 2, reporters: 2)}'};
+  final apart = {'2 issue(s): ${issue()} | ${issue()}'};
 
   late _Client a, b, c, a2;
   setUpAll(() async {
@@ -516,168 +368,215 @@ void main() {
     expect({a.uid, b.uid, c.uid}, hasLength(3));
   });
 
-  Future<List<_Result>> race(
+  Future<List<_Sent>> race(
     (_Client, LatLng) first,
     (_Client, LatLng) second, {
     bool guards = true,
+    IssueType type = IssueType.pothole,
   }) {
     final barrier = _Barrier(2);
-    Future<_Result> send((_Client, LatLng) one) =>
-        one.$1.send(one.$2, barrier: barrier, guards: guards);
+    Future<_Sent> send((_Client, LatLng) one) =>
+        one.$1.send(one.$2, type: type, barrier: barrier, guards: guards);
     return Future.wait([send(first), send(second)]);
   }
 
-  const limit = Timeout(Duration(minutes: 5));
-
-  testWidgets(
-    '6. control: without guards the race makes a duplicate',
-    (_) => _case(
-      '6 control, no guards',
-      times: _repeats,
-      expected: '2 issue(s): $single | $single',
-      body: (_) async {
-        final p = _newPlace();
-        return (await race((a, p), (b, p), guards: false), [p]);
-      },
-    ),
-    timeout: limit,
+  void raceTest(
+    String name,
+    Set<String> expected,
+    Future<(List<_Sent>, List<LatLng>)> Function(int run) body,
+  ) => testWidgets(
+    name,
+    (_) => _case(name, expected: expected, body: body),
+    timeout: const Timeout(Duration(minutes: 5)),
   );
 
-  testWidgets(
-    '1. same spot, no guard yet',
-    (_) => _case(
-      '1 same spot, no guard yet',
-      times: _repeats,
-      expected: together,
-      body: (_) async {
-        final p = _newPlace();
-        return (await race((a, p), (b, p)), [p]);
-      },
-    ),
-    timeout: limit,
-  );
+  raceTest('6 control, no guards: a duplicate', apart, (_) async {
+    final p = _newPlace();
+    return (await race((a, p), (b, p), guards: false), [p]);
+  });
 
-  testWidgets(
-    '2. same spot, the guard exists',
-    (_) => _case(
-      '2 same spot, guard exists',
-      times: _repeats,
-      expected: together,
-      body: (_) async {
-        final p = _newPlace();
-        await _putGuard(p);
-        return (await race((a, p), (b, p)), [p]);
-      },
-    ),
-    timeout: limit,
-  );
+  raceTest('1 same spot, no guard yet', together, (_) async {
+    final p = _newPlace();
+    return (await race((a, p), (b, p)), [p]);
+  });
 
-  testWidgets(
-    '3. neighbouring cells, up to 30 m apart',
-    (_) => _case(
-      '3 neighbouring cells',
-      times: _repeats,
-      expected: together,
-      body: (run) async {
-        final corner = _cornerOf(_newPlace());
-        // Across the east side, the north side and the corner of a cell,
-        // 10 m and 29.5 m apart.
-        final half = (run.isEven ? 10.0 : 29.5) / 2;
-        final (n, e) = [
-          (0.0, half),
-          (half, 0.0),
-          (half / sqrt2, half / sqrt2),
-        ][run % 3];
-        final from = _move(corner, north: -40, east: -40);
-        final middle = run % 3 == 2
-            ? corner
-            : run % 3 == 0
-            ? LatLng(from.latitude, corner.longitude)
-            : LatLng(corner.latitude, from.longitude);
-        final p = _move(middle, north: -n, east: -e);
-        final q = _move(middle, north: n, east: e);
-        expect(_cellOf(p), isNot(_cellOf(q)));
-        expect(haversineMeters(p, q), closeTo(2 * half, 0.1));
-        return (await race((a, p), (b, q)), [p, q]);
-      },
-    ),
-    timeout: limit,
-  );
+  raceTest('2 same spot, guard exists', together, (_) async {
+    final p = _newPlace();
+    await _putGuard(p);
+    return (await race((a, p), (b, p)), [p]);
+  });
 
-  testWidgets(
-    '4. far apart',
-    (_) => _case(
-      '4 far apart (500 m)',
-      times: _repeats,
-      expected: '2 issue(s): $single | $single',
-      body: (_) async {
-        final p = _newPlace();
-        final q = _move(p, east: 500);
-        final results = await race((a, p), (b, q));
-        expect(results.map((r) => r.attempts), [1, 1]);
-        return (results, [p, q]);
-      },
-    ),
-    timeout: limit,
-  );
+  raceTest('3 neighbouring cells', together, (run) async {
+    final corner = _cornerOf(_newPlace());
+    // Across the east side, the north side and the corner of a cell,
+    // 10 m and 29.5 m apart.
+    final half = (run.isEven ? 10.0 : 29.5) / 2;
+    final (n, e) = [
+      (0.0, half),
+      (half, 0.0),
+      (half / sqrt2, half / sqrt2),
+    ][run % 3];
+    final from = _move(corner, north: -40, east: -40);
+    final middle = run % 3 == 2
+        ? corner
+        : run % 3 == 0
+        ? LatLng(from.latitude, corner.longitude)
+        : LatLng(corner.latitude, from.longitude);
+    final p = _move(middle, north: -n, east: -e);
+    final q = _move(middle, north: n, east: e);
+    expect(_cellOf(p), isNot(_cellOf(q)));
+    expect(haversineMeters(p, q), closeTo(2 * half, 0.1));
+    return (await race((a, p), (b, q)), [p, q]);
+  });
 
-  const twiceBySame = '1 issue(s): count=1 reports=2 photos=2 reporters=1';
-  testWidgets(
-    '5a. the same resident twice, one after the other',
-    (_) => _case(
-      '5a same resident, in turn',
-      times: _repeats,
-      expected: twiceBySame,
-      body: (_) async {
-        final p = _newPlace();
-        return ([await a.send(p), await a.send(p)], [p]);
-      },
-    ),
-    timeout: limit,
-  );
+  raceTest('4 far apart (500 m)', apart, (_) async {
+    final p = _newPlace();
+    final q = _move(p, east: 500);
+    final results = await race((a, p), (b, q));
+    expect(results.map((r) => r.attempts), [1, 1]);
+    return (results, [p, q]);
+  });
 
-  testWidgets(
-    '5b. the same resident twice, at the same moment',
-    (_) => _case(
-      '5b same resident, two phones at once',
-      times: _repeats,
-      expected: twiceBySame,
-      body: (_) async {
-        final p = _newPlace();
-        return (await race((a, p), (a2, p)), [p]);
-      },
-    ),
-    timeout: limit,
-  );
+  final repeated = {'1 issue(s): ${issue(reports: 2)}'};
+  raceTest('5a same resident, in turn', repeated, (_) async {
+    final p = _newPlace();
+    return ([await a.send(p), await a.send(p)], [p]);
+  });
+
+  raceTest('5b same resident, two phones at once', repeated, (_) async {
+    final p = _newPlace();
+    return (await race((a, p), (a2, p)), [p]);
+  });
 
   // Not only new issues race: two reports can join the same open issue.
-  testWidgets(
-    '7. two residents join an existing issue at once',
-    (_) => _case(
-      '7 two join an existing issue',
-      times: _repeats,
-      expected: '1 issue(s): count=3 reports=3 photos=3 reporters=3',
-      body: (_) async {
-        final p = _newPlace();
-        expect((await c.send(p)).error, isNull);
-        return (await race((a, p), (b, p)), [p]);
-      },
-    ),
-    timeout: limit,
+  raceTest(
+    '7 two join an existing issue',
+    {'1 issue(s): ${issue(count: 3, reports: 3, reporters: 3)}'},
+    (_) async {
+      final p = _newPlace();
+      expect((await c.send(p)).error, isNull);
+      return (await race((a, p), (b, p)), [p]);
+    },
   );
 
-  testWidgets(
-    '8. one resident joins an existing issue on two phones',
-    (_) => _case(
-      '8 same resident joins on two phones',
-      times: _repeats,
-      expected: '1 issue(s): count=2 reports=3 photos=3 reporters=2',
-      body: (_) async {
-        final p = _newPlace();
-        expect((await c.send(p)).error, isNull);
-        return (await race((a, p), (a2, p)), [p]);
-      },
-    ),
-    timeout: limit,
+  raceTest(
+    '8 same resident joins on two phones',
+    {'1 issue(s): ${issue(count: 2, reports: 3, reporters: 2)}'},
+    (_) async {
+      final p = _newPlace();
+      expect((await c.send(p)).error, isNull);
+      return (await race((a, p), (a2, p)), [p]);
+    },
   );
+
+  raceTest('9 boundary: 29.5 m joins', together, (run) async {
+    final p = _newPlace();
+    final q = run.isEven ? _move(p, north: 29.5) : _move(p, east: 29.5);
+    final results = [await a.send(p), await b.send(q)];
+    expect(results.last.result?.outcome, SubmitOutcome.joined);
+    return (results, [p, q]);
+  });
+
+  raceTest('10 boundary: 30.5 m does not join', apart, (run) async {
+    final p = _newPlace();
+    final q = run.isEven ? _move(p, north: 30.5) : _move(p, east: 30.5);
+    return ([await a.send(p), await b.send(q)], [p, q]);
+  });
+
+  raceTest('11 "other" at the same spot', apart, (_) async {
+    final p = _newPlace();
+    return (await race((a, p), (b, p), type: IssueType.other), [p]);
+  });
+
+  // -------------------------------------------------- the late transaction
+  // The app gave up on the transaction and queued the batch with the same
+  // ids. Whichever reaches the server first, the report is saved once.
+
+  const patience = Duration(milliseconds: 1500);
+
+  /// The transaction commits, but its answer comes after the batch was sent.
+  Future<_Sent> transactionFirst(_Client client, LatLng p) async {
+    final committed = Completer<void>(), release = Completer<void>();
+    final sent = await client.send(
+      p,
+      answerTimeout: patience,
+      afterCommit: () {
+        committed.complete();
+        return release.future;
+      },
+    );
+    expect(committed.isCompleted, isTrue, reason: 'the transaction was first');
+    await client.db.waitForPendingWrites(); // the batch: refused
+    release.complete();
+    expect(sent.result?.outcome, SubmitOutcome.savedOffline);
+    return sent;
+  }
+
+  /// The batch reaches the server, and only then the transaction commits.
+  Future<_Sent> batchFirst(_Client client, LatLng p) async {
+    final release = Completer<void>();
+    final sent = await client.send(
+      p,
+      answerTimeout: patience,
+      beforeCommit: (attempt) async {
+        if (attempt == 1) await release.future;
+      },
+    );
+    await client.db.waitForPendingWrites(); // the batch: saved
+    release.complete();
+    await Future<void>.delayed(const Duration(seconds: 1)); // the late commit
+    expect(sent.result?.outcome, SubmitOutcome.savedOffline);
+    return sent;
+  }
+
+  final once = {'1 issue(s): ${issue()}'};
+  final joinedOnce = {
+    '1 issue(s): ${issue(count: 2, reports: 2, reporters: 2)}',
+  };
+
+  raceTest('12 late, new issue, transaction first', once, (_) async {
+    final p = _newPlace();
+    return ([await transactionFirst(a, p)], [p]);
+  });
+
+  raceTest('13 late, new issue, batch first', once, (_) async {
+    final p = _newPlace();
+    return ([await batchFirst(a, p)], [p]);
+  });
+
+  raceTest('14 late, joining, transaction first', joinedOnce, (_) async {
+    final p = _newPlace();
+    expect((await c.send(p)).error, isNull);
+    return ([await transactionFirst(a, p)], [p]);
+  });
+
+  // The batch opens a second issue (known limit, R-26), and the late
+  // transaction must not raise the count of the first one.
+  raceTest('15 late, joining, batch first', apart, (_) async {
+    final p = _newPlace();
+    expect((await c.send(p)).error, isNull);
+    return ([await batchFirst(a, p)], [p]);
+  });
+
+  // Both leave the phone at almost the same moment: either may win.
+  raceTest('16 late, joining, no fixed order', {...joinedOnce, ...apart}, (
+    run,
+  ) async {
+    final p = _newPlace();
+    expect((await c.send(p)).error, isNull);
+    final clock = Stopwatch()..start();
+    final sent = await a.send(
+      p,
+      answerTimeout: patience,
+      // Around the moment the app gives up, a little earlier or later.
+      beforeCommit: (attempt) => attempt > 1
+          ? Future.value()
+          : Future.delayed(
+              patience - clock.elapsed + Duration(milliseconds: 4 * run - 50),
+            ),
+    );
+    await a.db.waitForPendingWrites();
+    await Future<void>.delayed(const Duration(seconds: 1));
+    return ([sent], [p]);
+  });
 }
