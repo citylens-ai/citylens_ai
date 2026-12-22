@@ -12,6 +12,7 @@ import 'firebase/emulator_config.dart';
 import 'firebase/emulator_firebase.dart';
 import 'features/report/emulator_classification.dart';
 import 'widgets/emulator_banner.dart';
+import 'widgets/startup_error_screen.dart';
 import 'locale_controller.dart';
 import 'features/priority/places_source.dart';
 import 'features/priority/priority_context.dart';
@@ -20,6 +21,12 @@ import 'features/priority/rain_source.dart';
 Future<void> main() async {
   // Needed before any plugin call that happens before runApp.
   WidgetsFlutterBinding.ensureInitialized();
+  // Before anything touches Firebase. Null in every normal build.
+  final problem = emulatorFlagProblem();
+  if (problem != null) {
+    runApp(StartupErrorScreen(message: problem));
+    throw StateError(problem); // also in the log
+  }
   // Local development only (docs/dev/firebase-emulator.md). Null in every
   // normal build: then the repositories use the real project, as always.
   final emulator = useFirebaseEmulator ? await connectToEmulators() : null;

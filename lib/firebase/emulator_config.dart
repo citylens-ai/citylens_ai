@@ -3,11 +3,26 @@ import 'package:flutter/foundation.dart';
 
 // Settings of the local Firebase emulators (docs/dev/firebase-emulator.md).
 
-/// True only in a DEBUG build started with
-/// `--dart-define=USE_FIREBASE_EMULATOR=true`. Release and profile builds
-/// ignore the flag, so they always use the real project.
-const bool useFirebaseEmulator =
-    kDebugMode && bool.fromEnvironment('USE_FIREBASE_EMULATOR');
+/// Whether the app was built with `--dart-define=USE_FIREBASE_EMULATOR=true`,
+/// in any build mode.
+const bool emulatorFlag = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
+
+/// Emulator mode: the flag, in a DEBUG build.
+const bool useFirebaseEmulator = kDebugMode && emulatorFlag;
+
+/// Why this build must not start, or null when it may. Emulator mode needs a
+/// debug build. A release or profile build with the flag must stop: without
+/// this check it would use the real project, while the developer believes
+/// that it uses the emulators.
+String? emulatorFlagProblem({
+  bool flag = emulatorFlag,
+  bool isDebug = kDebugMode,
+}) => flag && !isDebug
+    ? 'USE_FIREBASE_EMULATOR=true works only in debug builds. This is a '
+          'release or profile build, so the app stopped before connecting '
+          'to Firebase. Build it again without the flag, or use a debug '
+          'build. See docs/dev/firebase-emulator.md.'
+    : null;
 
 /// The project of the emulators. Firebase reserves the "demo-" prefix for
 /// projects that do not exist in the cloud: a request that misses the
