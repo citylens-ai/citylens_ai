@@ -1,7 +1,4 @@
-import 'dart:convert';
 import 'dart:io';
-
-import 'package:http/http.dart' as http;
 
 import 'emulator_api.dart';
 
@@ -14,9 +11,6 @@ import 'emulator_api.dart';
 // merge_race.rules into the running Firestore emulator, runs
 // integration_test/merge_race_test.dart, and loads firestore.rules again.
 
-const String _rulesUrl =
-    'http://$host:$firestorePort/emulator/v1/projects/$projectId:securityRules';
-
 Future<void> main(List<String> arguments) async {
   final device = arguments.isEmpty ? 'emulator-5554' : arguments.single;
   // "emulator-<port>" is the serial of an Android emulator, never of a phone.
@@ -27,7 +21,7 @@ Future<void> main(List<String> arguments) async {
   }
   await requireEmulator();
   await resetEmulator();
-  await _loadRules('tool/emulator/merge_race.rules');
+  await loadRules('tool/emulator/merge_race.rules');
   try {
     final test = await Process.start(
       'flutter',
@@ -43,25 +37,8 @@ Future<void> main(List<String> arguments) async {
     );
     exitCode = await test.exitCode;
   } finally {
-    await _loadRules('firestore.rules');
+    await loadRules('firestore.rules');
     await resetEmulator();
     stdout.writeln('Loaded firestore.rules again and deleted the test data.');
-  }
-}
-
-Future<void> _loadRules(String path) async {
-  final response = await http.put(
-    Uri.parse(_rulesUrl),
-    headers: {'Content-Type': 'application/json'},
-    body: jsonEncode({
-      'rules': {
-        'files': [
-          {'name': path, 'content': File(path).readAsStringSync()},
-        ],
-      },
-    }),
-  );
-  if (response.statusCode != 200) {
-    throw StateError('Rules $path were not loaded: ${response.body}');
   }
 }
