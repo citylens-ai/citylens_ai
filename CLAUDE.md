@@ -45,8 +45,8 @@ and the route still works (NFR-21).
 | Crew | S-10 Shift start (PRD 1.4, FR-44), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
 | Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details |
 S-3 and S-4 are HIDDEN in Sprint 01 (prototype with mock data): no "Start drive" button on S-2, and
-`canOpenRoute` blocks both routes for every role. Sprint 2: reopen them in lib/auth/route_access.dart
-and lib/screens/daily_route_screen.dart once they work on real data.
+`canOpenRoute` blocks both routes for every role. Sprint 2: reopen them in lib/features/auth/route_access.dart
+and lib/features/daily_route/daily_route_screen.dart once they work on real data.
 S-1 is login and language choice; S-11 is sign-up (PRD 1.4; was S-9 in the login branch).
 Role comes from the account, never from user choice.
 Login: email + password (decided 11.12.2026); Google Sign-In later.
@@ -114,7 +114,7 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
     Sprint 01 uses gemini-3.5-flash-lite with MINIMAL thinking, for speed (US-1: 10 s).
     Measured on a real phone 13.12.2026: gemini-3.8-flash ~60 s (default thinking),
     15.5 s (LOW; it refuses MINIMAL); gemini-3.5-flash-lite 4.6 s. Model and thinking
-    level are constants in lib/ai/classification_prompt.dart.
+    level are constants in lib/features/report/classification_prompt.dart.
   - Push notifications on status change need a server -> status updates live in the app
     through Firestore listeners (FR-8).
 - The extra platform folders (linux, macos, web, windows) are kept on purpose. Do not delete them.
@@ -135,7 +135,7 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   phone. Instead, AI Logic "Enforce authenticated-users mode" is ON: Gemini answers only signed-in
   users (firebase_ai sends the Firebase Auth ID token). The App Check SDK stays in the app (debug
   provider in debug builds), but the Gemini calls ask for no App Check token
-  (lib/ai/lenient_app_check.dart, realTokensEnabled = false): firebase_ai does not catch a
+  (lib/features/report/lenient_app_check.dart, realTokensEnabled = false): firebase_ai does not catch a
   failing token request, so on an unregistered phone the call was never sent. M6: set
   realTokensEnabled = true. Risk: a signed-in user could use up the free daily Gemini quota (no
   cost on Spark; classification then falls back to manual). Play Integrity registration failed:
@@ -198,7 +198,7 @@ Build the end-to-end core flow first (report -> priority -> route -> close), the
   When the village is chosen, also update in the same file `depot` and `villageBounds` (the
   Overpass search box, SF-3), and regenerate `assets/data/sensitive_places.json` (the bundled
   snapshot of sensitive places, built from the Kinneret area on 13.12.2026): run the query from
-  `overpassQuery()` in lib/priority/places_source.dart, keep only the four PRD types (same tag
+  `overpassQuery()` in lib/features/priority/places_source.dart, keep only the four PRD types (same tag
   mapping as `placeTypeOf`), drop the names, and set `fetchedAt` to the answer's OSM timestamp.
 
 ## Known risks to keep in mind

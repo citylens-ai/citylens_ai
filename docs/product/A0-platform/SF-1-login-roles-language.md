@@ -187,13 +187,13 @@
 
 | דרישה | מה עובד | קוד | בדיקות |
 |---|---|---|---|
-| FR-1, S-1, S-11 | כניסה, הרשמה עצמית (תושב), "שכחתי סיסמה", התנתקות. הרשמה שנקטעה באמצע אפשר להשלים בניסיון חוזר (US-22). | `lib/auth/firebase_auth_repository.dart`, `lib/screens/login_screen.dart`, `lib/screens/sign_up_screen.dart`, `lib/widgets/reset_password_dialog.dart` | `test/auth_test.dart`: "S-1 login", "sign-up", "forgot password" |
+| FR-1, S-1, S-11 | כניסה, הרשמה עצמית (תושב), "שכחתי סיסמה", התנתקות. הרשמה שנקטעה באמצע אפשר להשלים בניסיון חוזר (US-22). | `lib/features/auth/firebase_auth_repository.dart`, `lib/features/auth/login_screen.dart`, `lib/features/auth/sign_up_screen.dart`, `lib/features/auth/reset_password_dialog.dart` | `test/auth_test.dart`: "S-1 login", "sign-up", "forgot password" |
 | FR-2, US-10 | שלוש שפות, עברית בהפעלה הראשונה. השפה נשמרת במכשיר וב-`users/{uid}.language`, ונטענת בכניסה. | `lib/locale_controller.dart`, `lib/app.dart`, `lib/widgets/language_menu_button.dart` | `test/auth_test.dart`: "language is saved"; `test/widget_test.dart`: כל המסכים בשלוש השפות |
-| FR-3, US-11, US-24 | מסך הבית לפי התפקיד. כל מסך נפתח רק לתפקיד שמותר לו, גם בניווט ישיר. התנתקות או שינוי תפקיד סוגרים את כל המסכים הפתוחים. | `lib/auth/auth_gate.dart`, `lib/auth/route_access.dart`, `lib/app.dart`, `lib/widgets/app_drawer.dart` | `test/auth_test.dart`: "route access per role", "navigation follows the account" |
+| FR-3, US-11, US-24 | מסך הבית לפי התפקיד. כל מסך נפתח רק לתפקיד שמותר לו, גם בניווט ישיר. התנתקות או שינוי תפקיד סוגרים את כל המסכים הפתוחים. | `lib/features/auth/auth_gate.dart`, `lib/features/auth/route_access.dart`, `lib/app.dart`, `lib/widgets/app_drawer.dart` | `test/auth_test.dart`: "route access per role", "navigation follows the account" |
 | FR-52 | המשתמש נשאר מחובר; התנתקות חוזרת ל-S-1 בלי דרך חזרה. | `lib/auth/auth_controller.dart`, `lib/app.dart` | `test/auth_test.dart`: "logout" |
-| FR-53 | הודעות שגיאה בשלוש השפות; כפתורים מושבתים בזמן שליחה. | `lib/auth/auth_validators.dart`, `lib/l10n/labels.dart`, `lib/widgets/auth_fields.dart` | `test/auth_test.dart`: "validators", "no network" |
-| FR-54 | התפקיד ב-`users/{uid}.role`, משתנה רק במסוף ומגיע לאפליקציה בזמן אמת. | `lib/auth/firebase_auth_repository.dart` | `test/auth_test.dart`: "a role change in the console" |
-| FR-55 | הצגה והסתרה של הסיסמה, מילוי אוטומטי. | `lib/widgets/auth_fields.dart` | – |
+| FR-53 | הודעות שגיאה בשלוש השפות; כפתורים מושבתים בזמן שליחה. | `lib/features/auth/auth_validators.dart`, `lib/l10n/labels.dart`, `lib/features/auth/auth_fields.dart` | `test/auth_test.dart`: "validators", "no network" |
+| FR-54 | התפקיד ב-`users/{uid}.role`, משתנה רק במסוף ומגיע לאפליקציה בזמן אמת. | `lib/features/auth/firebase_auth_repository.dart` | `test/auth_test.dart`: "a role change in the console" |
+| FR-55 | הצגה והסתרה של הסיסמה, מילוי אוטומטי. | `lib/features/auth/auth_fields.dart` | – |
 | NFR-5, NFR-22, R-21 | כללי האבטחה של `users` (סעיף 7), פרוסים בפרויקט Firebase. הודעה אחידה בשגיאת כניסה ובשחזור סיסמה. | `firestore.rules` | בדיקה ידנית מול הפרויקט |
 
 **נבדק בטלפון (Samsung SM-G611F, Android 9, 13.12.2026 ו-15.12.2026), מול פרויקט Firebase האמיתי:**
