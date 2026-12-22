@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../firebase/default_firebase.dart';
 import '../../locale_controller.dart' show appLanguageCodes;
 import 'app_user.dart';
 import 'user_role.dart';
@@ -19,8 +20,8 @@ import 'auth_validators.dart';
 /// role. The user may change only `name` and `language` (see firestore.rules).
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? firestore})
-    : _auth = auth ?? FirebaseAuth.instance,
-      _firestore = firestore ?? FirebaseFirestore.instance;
+    : _auth = auth ?? defaultAuth(),
+      _firestore = firestore ?? defaultFirestore();
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;

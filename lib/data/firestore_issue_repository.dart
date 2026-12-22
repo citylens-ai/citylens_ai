@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../firebase/default_firebase.dart';
 import '../models/issue.dart';
 import '../features/close_task/issue_closure.dart';
 import '../models/photo.dart';
@@ -11,7 +12,7 @@ import 'issue_repository.dart';
 /// [IssueRepository] on Cloud Firestore (collection `issues`).
 class FirestoreIssueRepository implements IssueRepository {
   FirestoreIssueRepository([FirebaseFirestore? firestore])
-    : _db = firestore ?? FirebaseFirestore.instance;
+    : _db = firestore ?? defaultFirestore();
 
   final FirebaseFirestore _db;
 
