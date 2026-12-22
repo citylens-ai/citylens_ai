@@ -60,7 +60,7 @@ Future<bool> _check() async {
   Future<void> expect(
     String name,
     bool allowed,
-    Future<Object?> Function() action,
+    Future<void> Function() action,
   ) async {
     checks++;
     String outcome;
@@ -273,6 +273,69 @@ Future<bool> _check() async {
     return getDocument('mergeGuards/pothole_$cell', tokenB);
   });
 
+  // Exactly the documents and the order of the Sprint 01 app (tag
+  // v0.1-sprint01), which must keep working with these rules.
+  List<Map<String, Object?>> sprint01Report(String id) => [
+    photo(id, '$id-r', b),
+    setWrite(
+      'issues/$id',
+      {
+        ..._issue(photoId: '$id-r-p'),
+        'descriptionHe': 'בור בכביש',
+        'descriptionEn': 'Pothole in the road',
+      },
+      serverTimes: ['createdAt'],
+    ),
+    report(id, '$id-r', b, place: false),
+  ];
+  List<Map<String, Object?>> close(String issueId, String uid) => [
+    setWrite(
+      'photos/$issueId-after',
+      {
+        'issueId': issueId,
+        'takenBy': uid,
+        'kind': 'after',
+        'jpeg': Uint8List(10),
+      },
+      serverTimes: ['takenAt'],
+    ),
+    {
+      ...updateWrite('issues/$issueId', {
+        'status': 'fixed',
+        'verificationResult': 'not_verified',
+      }),
+      'updateTransforms': [
+        {'fieldPath': 'closedAt', 'setToServerValue': 'REQUEST_TIME'},
+      ],
+    },
+    setWrite(
+      'issueClosures/$issueId',
+      {'issueId': issueId, 'closedBy': uid},
+      serverTimes: ['closedAt'],
+    ),
+  ];
+
+  stdout.writeln('--- must be allowed: the Sprint 01 app');
+  await expect('its report batch', true, () {
+    return commit(sprint01Report('sprint01-a'), tokenB);
+  });
+  await expect('crew closes its issue', true, () {
+    return commit(close('sprint01-a', seedCrew.uid), crew);
+  });
+  await expect('manager marks an issue urgent and cancels it', true, () async {
+    await commit([
+      updateWrite('issues/$received', {'isUrgent': true}),
+    ], manager);
+    await commit([
+      updateWrite('issues/$received', {'isUrgent': false}),
+    ], manager);
+  });
+  final joined = await existing();
+  await expect('crew closes an issue that a resident joined', true, () async {
+    await commit(join(joined), tokenB);
+    await commit(close(joined, seedCrew.uid), crew);
+  });
+
   stdout.writeln('--- must be blocked: the count');
   final open = await existing();
   await expect('+ 2', false, () {
@@ -286,6 +349,23 @@ Future<bool> _check() async {
     return commit([writes[0], writes[1], writes[3]], tokenB);
   });
   await expect('+ 1 alone', false, () => commit([count(open, 2)], tokenB));
+  await expect('+ 1 twice in one write, with one record', false, () {
+    return commit([...join(open), count(open, 3)], tokenB);
+  });
+  await expect('+ 1 with a record of a report on another issue', false, () {
+    final writes = join(open);
+    return commit([
+      writes[0],
+      writes[1],
+      record(received, 'report${next - 1}', b),
+      writes[3],
+    ], tokenB);
+  });
+  for (final (who, token) in [('crew', crew), ('manager', manager)]) {
+    await expect('+ 1 alone by the $who', false, () {
+      return commit([count(open, 2)], token);
+    });
+  }
   await expect('+ 1 a second time by the same resident', false, () {
     return commit([
       photo(received, 'twice', b, reportId: 'twice'),
@@ -346,6 +426,39 @@ Future<bool> _check() async {
   await expect('change a saved report (a second send)', false, () {
     return commit([report(received, 'again', b)], tokenB);
   });
+  // Only the first report may use the photo of the issue. Otherwise its
+  // photographer could add reports without any of the checks above.
+  Map<String, Object?> oldPhotoReport(String issueId, String type) => setWrite(
+    'reports/old-photo${next++}',
+    {
+      'userId': a,
+      'issueId': issueId,
+      'photoId': '$issueId-p',
+      'type': type,
+      'description': '',
+    },
+    serverTimes: ['createdAt'],
+  );
+  await expect('another report with the photo of the issue', false, () {
+    return commit([oldPhotoReport(open, 'waste')], tokenA);
+  });
+  await expect('the same on a fixed issue', false, () {
+    return commit([oldPhotoReport(fixed, 'pothole')], tokenA);
+  });
+  await expect('new issue with a report of another type', false, () {
+    final id = 'new${next++}';
+    return commit([
+      ...create(id)..removeAt(1),
+      report(id, '$id-r', b, type: 'waste', north: 0),
+    ], tokenB);
+  });
+  await expect('new issue with a report from another place', false, () {
+    final id = 'new${next++}';
+    return commit([
+      ...create(id)..removeAt(1),
+      report(id, '$id-r', b, north: 5000),
+    ], tokenB);
+  });
   await expect('photo without a report', false, () {
     return commit([photo(open, 'alone', b, reportId: 'alone')], tokenB);
   });
@@ -398,6 +511,30 @@ Future<bool> _check() async {
       return getDocument('issues/$received/reporters', token);
     });
   }
+  for (final (who, token) in [('a resident', tokenB), ('manager', manager)]) {
+    await expect('$who searches all reporter records', false, () {
+      return queryCollectionGroup('reporters', token);
+    });
+  }
+  await expect('a resident reads the report of another resident', false, () {
+    return getDocument('reports/$received-r', tokenB);
+  });
+  await expect('a resident reads the photo of an issue', false, () {
+    return getDocument('photos/$received-p', tokenB);
+  });
+  await expect('record with another field', false, () {
+    final writes = join(open);
+    return commit([
+      writes[0],
+      writes[1],
+      setWrite(
+        'issues/$open/reporters/$b',
+        {'reportId': 'report${next - 1}', 'note': 'x'},
+        serverTimes: ['createdAt'],
+      ),
+      writes[3],
+    ], tokenB);
+  });
   await expect('guard without a new issue', false, () {
     return commit([guard(open)], tokenB);
   });
@@ -419,6 +556,26 @@ Future<bool> _check() async {
   await expect('read a guard without signing in', false, () {
     final cell = encodeGeohash(_lat, _lng, precision: 7);
     return getDocument('mergeGuards/pothole_$cell', null);
+  });
+
+  // The original photo of an issue is gone. N1 (delete account) will do this.
+  stdout.writeln('--- the original photo is missing');
+  final noPhoto = await existing();
+  await commit([deleteWrite('photos/$noPhoto-p')], adminToken);
+  await expect('take over the missing photo', false, () {
+    return commit([photo(noPhoto, noPhoto, b)], tokenB);
+  });
+  await expect('KNOWN LIMIT, for N1: nobody new can join', false, () {
+    return commit(join(noPhoto), tokenB);
+  });
+  await expect('a resident who was counted can still report', true, () {
+    return commit([
+      photo(noPhoto, 'no-photo', a, reportId: 'no-photo'),
+      report(noPhoto, 'no-photo', a),
+    ], tokenA);
+  });
+  await expect('crew can still close it', true, () {
+    return commit(close(noPhoto, seedCrew.uid), crew);
   });
 
   stdout.writeln('${checks - failures} of $checks checks passed.');

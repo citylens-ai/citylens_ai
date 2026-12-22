@@ -5,14 +5,17 @@ import 'emulator_api.dart';
 // Runs the SF-9 race test on an Android emulator against the local Firebase
 // emulators:
 //
-//   dart run tool/emulator/merge_race.dart [emulator-5554]
+//   dart run tool/emulator/merge_race.dart [emulator-5554 [rules file]]
 //
-// It DELETES all data of the demo project, loads the test-only rules of
-// merge_race.rules into the running Firestore emulator, runs
+// It DELETES all data of the demo project, loads the rules into the running
+// Firestore emulator (by default the test-only merge_race.rules; pass
+// firestore.rules to test the final ones), runs
 // integration_test/merge_race_test.dart, and loads firestore.rules again.
 
 Future<void> main(List<String> arguments) async {
-  final device = arguments.isEmpty ? 'emulator-5554' : arguments.single;
+  final device = arguments.firstOrNull ?? 'emulator-5554';
+  final rules =
+      arguments.elementAtOrNull(1) ?? 'tool/emulator/merge_race.rules';
   // "emulator-<port>" is the serial of an Android emulator, never of a phone.
   if (!RegExp(r'^emulator-\d+$').hasMatch(device)) {
     stderr.writeln('REFUSED: "$device" is not an Android emulator.');
@@ -21,7 +24,8 @@ Future<void> main(List<String> arguments) async {
   }
   await requireEmulator();
   await resetEmulator();
-  await loadRules('tool/emulator/merge_race.rules');
+  await loadRules(rules);
+  stdout.writeln('Testing with $rules.');
   try {
     final test = await Process.start(
       'flutter',
