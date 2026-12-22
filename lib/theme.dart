@@ -1,29 +1,56 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Brand palette. theme.dart is the ONLY file with hard-coded colors:
-// screens and widgets read colors from Theme.of(context).
-const Color _teal = Color(0xFF0E7490); // primary (Civic Teal)
-const Color _navy = Color(0xFF0B2E4F); // dark / gradient end (Deep Navy)
-const Color _amber = Color(0xFFF59E0B); // accent: attention, urgent, AI
-const Color _cyan = Color(0xFF22D3EE); // small details only
-const Color _background = Color(0xFFF4F7FA); // scaffold background
-const Color _white = Color(0xFFFFFFFF); // cards and surfaces
-const Color _error = Color(0xFFDC2626);
-const Color _border = Color(0xFFE2E8F0); // 1px card / input border
-const Color _ink = Color(0xFF0F172A); // main text
-const Color _inkMuted = Color(0xFF475569); // secondary text (7:1 on white)
+// ---------------------------------------------------------------------------
+// CityLens AI — Approved Light & Dark Mode Palette Tokens
+// theme.dart is the ONLY file with hard-coded colors: screens and widgets
+// read colors from Theme.of(context) and context.appColors.
+// ---------------------------------------------------------------------------
 
-/// Extra, app-specific colors that ColorScheme has no slot for
-/// (severity, status, brand gradient...).
-///
-/// A ThemeExtension is Flutter's official way to add our own fields to
-/// ThemeData. It is still part of the ONE app theme: widgets read it with
-/// `Theme.of(context).extension<AppColors>()!` (or the shorter
-/// `context.appColors` below), and it changes together with the theme.
+// Light Mode Tokens
+const Color _lightCanvas = Color(0xFFFFF2F3);
+const Color _lightCard = Color(0xFFFAF3F3);
+const Color _lightBorder = Color(0xFFE8DCDF);
+const Color _lightInk = Color(0xFF133533);
+const Color _lightMuted = Color(0xFF4A5D5C);
+const Color _lightCalmTint = Color(0xFFDDF0EE);
+const Color _lightUrgentBadge = Color(0xFFFBEAE2);
+const Color _lightUrgentText = Color(0xFF6E3219);
+
+// Dark Mode Tokens
+const Color _darkCanvas = Color(0xFF133533);
+const Color _darkCard = Color(0xFF261C24);
+const Color _darkBorder = Color(0xFF3B2B37);
+const Color _darkInk = Color(0xFFFFF2F3);
+const Color _darkMuted = Color(0xFFCFC2C5);
+const Color _darkCalmTint = Color(0xFF1F4A47);
+const Color _darkUrgentBadge = Color(0xFF4B2B1E);
+const Color _darkUrgentText = Color(0xFFFFD7C2);
+
+// Shared Accents
+const Color _calmAccent = Color(0xFF8AB5B2);
+const Color _urgentAccent = Color(0xFFD67D53);
+const Color _subtleAccent = Color(0xFF3D212E);
+const Color _errorLight = Color(0xFFB91C1C);
+const Color _errorDark = Color(0xFFFCA5A5);
+
+/// Extra, app-specific colors that [ColorScheme] has no slot for
+/// (canvas/surface tokens, calm/urgent accents, severity, status, gradients).
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
+    required this.canvas,
+    required this.surfaceCard,
+    required this.primaryInk,
+    required this.mutedText,
+    required this.calmAccent,
+    required this.calmTint,
+    required this.onCalmTint,
+    required this.urgentAccent,
+    required this.urgentBadge,
+    required this.onUrgentBadge,
+    required this.subtleAccent,
+    required this.onSubtleAccent,
     required this.brandGradient,
     required this.navy,
     required this.onNavy,
@@ -46,11 +73,24 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.statusFixed,
   });
 
-  /// Teal -> navy, from the top-start corner to the bottom-end corner
-  /// (AlignmentDirectional follows RTL / LTR).
+  // New semantic design-system tokens
+  final Color canvas;
+  final Color surfaceCard;
+  final Color primaryInk;
+  final Color mutedText;
+  final Color calmAccent;
+  final Color calmTint;
+  final Color onCalmTint;
+  final Color urgentAccent;
+  final Color urgentBadge;
+  final Color onUrgentBadge;
+  final Color subtleAccent;
+  final Color onSubtleAccent;
+
+  /// Soft brand gradient, from top-start to bottom-end (RTL/LTR aware).
   final LinearGradient brandGradient;
 
-  /// Dark brand color (drive mode background) and text on it.
+  /// Dark brand color (drive mode background / headers) and text on it.
   final Color navy;
   final Color onNavy;
   final Color onNavyMuted;
@@ -59,10 +99,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color amber;
   final Color onAmber;
 
-  /// Light cyan accent, for small details only.
+  /// Soft calm accent for small details.
   final Color cyan;
 
-  /// "Approve" green (dark enough for white text, WCAG AA).
+  /// "Approve" green (WCAG AA compliant).
   final Color success;
   final Color onSuccess;
 
@@ -71,7 +111,7 @@ class AppColors extends ThemeExtension<AppColors> {
 
   final Color cardBorder;
 
-  /// Soft teal background for placeholders, and text/icons on it.
+  /// Soft calm background for placeholders, and text/icons on it.
   final Color tealTint;
   final Color onTealTint;
 
@@ -83,7 +123,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final List<Color> severity;
   final List<Color> onSeverity;
 
-  /// Status chip colors (light background, strong text, accent dot/border).
+  /// Status chip colors (soft background, strong text, accent dot/border).
   final StatusColors statusReceived;
   final StatusColors statusPlanned;
   final StatusColors statusFixed;
@@ -96,6 +136,18 @@ class AppColors extends ThemeExtension<AppColors> {
 
   @override
   AppColors copyWith({
+    Color? canvas,
+    Color? surfaceCard,
+    Color? primaryInk,
+    Color? mutedText,
+    Color? calmAccent,
+    Color? calmTint,
+    Color? onCalmTint,
+    Color? urgentAccent,
+    Color? urgentBadge,
+    Color? onUrgentBadge,
+    Color? subtleAccent,
+    Color? onSubtleAccent,
     LinearGradient? brandGradient,
     Color? navy,
     Color? onNavy,
@@ -117,6 +169,18 @@ class AppColors extends ThemeExtension<AppColors> {
     StatusColors? statusPlanned,
     StatusColors? statusFixed,
   }) => AppColors(
+    canvas: canvas ?? this.canvas,
+    surfaceCard: surfaceCard ?? this.surfaceCard,
+    primaryInk: primaryInk ?? this.primaryInk,
+    mutedText: mutedText ?? this.mutedText,
+    calmAccent: calmAccent ?? this.calmAccent,
+    calmTint: calmTint ?? this.calmTint,
+    onCalmTint: onCalmTint ?? this.onCalmTint,
+    urgentAccent: urgentAccent ?? this.urgentAccent,
+    urgentBadge: urgentBadge ?? this.urgentBadge,
+    onUrgentBadge: onUrgentBadge ?? this.onUrgentBadge,
+    subtleAccent: subtleAccent ?? this.subtleAccent,
+    onSubtleAccent: onSubtleAccent ?? this.onSubtleAccent,
     brandGradient: brandGradient ?? this.brandGradient,
     navy: navy ?? this.navy,
     onNavy: onNavy ?? this.onNavy,
@@ -139,11 +203,50 @@ class AppColors extends ThemeExtension<AppColors> {
     statusFixed: statusFixed ?? this.statusFixed,
   );
 
-  /// Used by animated theme changes. We have one fixed theme (no dark mode),
-  /// so switching at the half-way point is enough.
   @override
-  AppColors lerp(ThemeExtension<AppColors>? other, double t) =>
-      other is AppColors && t >= 0.5 ? other : this;
+  AppColors lerp(ThemeExtension<AppColors>? other, double t) {
+    if (other is! AppColors) return this;
+    return AppColors(
+      canvas: Color.lerp(canvas, other.canvas, t) ?? canvas,
+      surfaceCard: Color.lerp(surfaceCard, other.surfaceCard, t) ?? surfaceCard,
+      primaryInk: Color.lerp(primaryInk, other.primaryInk, t) ?? primaryInk,
+      mutedText: Color.lerp(mutedText, other.mutedText, t) ?? mutedText,
+      calmAccent: Color.lerp(calmAccent, other.calmAccent, t) ?? calmAccent,
+      calmTint: Color.lerp(calmTint, other.calmTint, t) ?? calmTint,
+      onCalmTint: Color.lerp(onCalmTint, other.onCalmTint, t) ?? onCalmTint,
+      urgentAccent:
+          Color.lerp(urgentAccent, other.urgentAccent, t) ?? urgentAccent,
+      urgentBadge: Color.lerp(urgentBadge, other.urgentBadge, t) ?? urgentBadge,
+      onUrgentBadge:
+          Color.lerp(onUrgentBadge, other.onUrgentBadge, t) ?? onUrgentBadge,
+      subtleAccent:
+          Color.lerp(subtleAccent, other.subtleAccent, t) ?? subtleAccent,
+      onSubtleAccent:
+          Color.lerp(onSubtleAccent, other.onSubtleAccent, t) ?? onSubtleAccent,
+      brandGradient:
+          LinearGradient.lerp(brandGradient, other.brandGradient, t) ??
+          brandGradient,
+      navy: Color.lerp(navy, other.navy, t) ?? navy,
+      onNavy: Color.lerp(onNavy, other.onNavy, t) ?? onNavy,
+      onNavyMuted: Color.lerp(onNavyMuted, other.onNavyMuted, t) ?? onNavyMuted,
+      amber: Color.lerp(amber, other.amber, t) ?? amber,
+      onAmber: Color.lerp(onAmber, other.onAmber, t) ?? onAmber,
+      cyan: Color.lerp(cyan, other.cyan, t) ?? cyan,
+      success: Color.lerp(success, other.success, t) ?? success,
+      onSuccess: Color.lerp(onSuccess, other.onSuccess, t) ?? onSuccess,
+      activeDot: Color.lerp(activeDot, other.activeDot, t) ?? activeDot,
+      cardBorder: Color.lerp(cardBorder, other.cardBorder, t) ?? cardBorder,
+      tealTint: Color.lerp(tealTint, other.tealTint, t) ?? tealTint,
+      onTealTint: Color.lerp(onTealTint, other.onTealTint, t) ?? onTealTint,
+      aiBadge: Color.lerp(aiBadge, other.aiBadge, t) ?? aiBadge,
+      onAiBadge: Color.lerp(onAiBadge, other.onAiBadge, t) ?? onAiBadge,
+      severity: t >= 0.5 ? other.severity : severity,
+      onSeverity: t >= 0.5 ? other.onSeverity : onSeverity,
+      statusReceived: StatusColors.lerp(statusReceived, other.statusReceived, t),
+      statusPlanned: StatusColors.lerp(statusPlanned, other.statusPlanned, t),
+      statusFixed: StatusColors.lerp(statusFixed, other.statusFixed, t),
+    );
+  }
 }
 
 /// Colors of one status chip.
@@ -155,98 +258,214 @@ class StatusColors {
     required this.accent,
   });
 
-  final Color background; // light tint
+  final Color background; // soft tint
   final Color foreground; // text (>= 4.5:1 on background)
-  final Color accent; // dot and border (the brand status color)
+  final Color accent; // dot and border
+
+  static StatusColors lerp(StatusColors a, StatusColors b, double t) =>
+      StatusColors(
+        background: Color.lerp(a.background, b.background, t) ?? a.background,
+        foreground: Color.lerp(a.foreground, b.foreground, t) ?? a.foreground,
+        accent: Color.lerp(a.accent, b.accent, t) ?? a.accent,
+      );
 }
 
-const AppColors _appColors = AppColors(
+const AppColors _lightAppColors = AppColors(
+  canvas: _lightCanvas,
+  surfaceCard: _lightCard,
+  primaryInk: _lightInk,
+  mutedText: _lightMuted,
+  calmAccent: _calmAccent,
+  calmTint: _lightCalmTint,
+  onCalmTint: _lightInk,
+  urgentAccent: _urgentAccent,
+  urgentBadge: _lightUrgentBadge,
+  onUrgentBadge: _lightUrgentText,
+  subtleAccent: _subtleAccent,
+  onSubtleAccent: _darkInk,
   brandGradient: LinearGradient(
     begin: AlignmentDirectional.topStart,
     end: AlignmentDirectional.bottomEnd,
-    colors: [_teal, _navy],
+    colors: [_lightInk, _subtleAccent],
   ),
-  navy: _navy,
-  onNavy: _white,
-  onNavyMuted: Color(0xFFB6C0CA),
-  amber: _amber,
-  onAmber: _navy, // white on amber is only 2.1:1
-  cyan: _cyan,
-  success: Color(0xFF15803D), // #16A34A is too light for white text
-  onSuccess: _white,
+  navy: _lightInk,
+  onNavy: _darkInk,
+  onNavyMuted: _darkMuted,
+  amber: _urgentAccent,
+  onAmber: _lightInk,
+  cyan: _calmAccent,
+  success: Color(0xFF166534),
+  onSuccess: _darkInk,
   activeDot: Color(0xFF22C55E),
-  cardBorder: _border,
-  tealTint: Color(0xFFE0F2F5),
-  onTealTint: Color(0xFF155E75),
-  aiBadge: Color(0xFFFEF3C7),
-  onAiBadge: Color(0xFF78350F),
+  cardBorder: _lightBorder,
+  tealTint: _lightCalmTint,
+  onTealTint: _lightInk,
+  aiBadge: _lightUrgentBadge,
+  onAiBadge: _lightUrgentText,
   severity: [
-    Color(0xFF22C55E), // 1
-    Color(0xFF84CC16), // 2
-    Color(0xFFF59E0B), // 3
-    Color(0xFFF97316), // 4
-    Color(0xFFDC2626), // 5
+    Color(0xFF8AB5B2), // 1 - calm
+    Color(0xFFA3C9A8), // 2 - mild
+    Color(0xFFE9C46A), // 3 - moderate
+    Color(0xFFD67D53), // 4 - urgent
+    Color(0xFFB91C1C), // 5 - critical
   ],
-  // Navy text on the light colors, white only on red (all >= 4.5:1).
-  onSeverity: [_navy, _navy, _navy, _navy, _white],
+  onSeverity: [_lightInk, _lightInk, _lightInk, _lightInk, _darkInk],
   statusReceived: StatusColors(
-    background: Color(0xFFEFF6FF),
-    foreground: Color(0xFF2563EB),
-    accent: Color(0xFF2563EB),
+    background: _lightCalmTint,
+    foreground: _lightInk,
+    accent: _calmAccent,
   ),
   statusPlanned: StatusColors(
-    background: Color(0xFFFFFBEB),
-    foreground: Color(0xFF92400E), // darker than #D97706 for contrast
-    accent: Color(0xFFD97706),
+    background: _lightUrgentBadge,
+    foreground: _lightUrgentText,
+    accent: _urgentAccent,
   ),
   statusFixed: StatusColors(
-    background: Color(0xFFF0FDF4),
-    foreground: Color(0xFF166534), // darker than #16A34A for contrast
-    accent: Color(0xFF16A34A),
+    background: Color(0xFFE7F5EC),
+    foreground: Color(0xFF166534),
+    accent: Color(0xFF15803D),
   ),
 );
 
-/// Short way to read [AppColors]: `context.appColors.navy`.
+const AppColors _darkAppColors = AppColors(
+  canvas: _darkCanvas,
+  surfaceCard: _darkCard,
+  primaryInk: _darkInk,
+  mutedText: _darkMuted,
+  calmAccent: _calmAccent,
+  calmTint: _darkCalmTint,
+  onCalmTint: _darkInk,
+  urgentAccent: _urgentAccent,
+  urgentBadge: _darkUrgentBadge,
+  onUrgentBadge: _darkUrgentText,
+  subtleAccent: _subtleAccent,
+  onSubtleAccent: _darkInk,
+  brandGradient: LinearGradient(
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+    colors: [_darkCard, _subtleAccent],
+  ),
+  navy: _darkCard,
+  onNavy: _darkInk,
+  onNavyMuted: _darkMuted,
+  amber: _urgentAccent,
+  onAmber: _lightInk,
+  cyan: _calmAccent,
+  success: Color(0xFF8AB5B2),
+  onSuccess: _lightInk,
+  activeDot: Color(0xFF4ADE80),
+  cardBorder: _darkBorder,
+  tealTint: _darkCalmTint,
+  onTealTint: _darkInk,
+  aiBadge: _darkUrgentBadge,
+  onAiBadge: _darkUrgentText,
+  severity: [
+    Color(0xFF8AB5B2), // 1 - calm
+    Color(0xFFA3C9A8), // 2 - mild
+    Color(0xFFE9C46A), // 3 - moderate
+    Color(0xFFD67D53), // 4 - urgent
+    Color(0xFFDC2626), // 5 - critical
+  ],
+  onSeverity: [_lightInk, _lightInk, _lightInk, _lightInk, _darkInk],
+  statusReceived: StatusColors(
+    background: _darkCalmTint,
+    foreground: _darkInk,
+    accent: _calmAccent,
+  ),
+  statusPlanned: StatusColors(
+    background: _darkUrgentBadge,
+    foreground: _darkUrgentText,
+    accent: _urgentAccent,
+  ),
+  statusFixed: StatusColors(
+    background: Color(0xFF1B3B2B),
+    foreground: Color(0xFFBBF7D0),
+    accent: Color(0xFF4ADE80),
+  ),
+);
+
+/// Short way to read [AppColors]: `context.appColors.canvas`.
 extension AppColorsContext on BuildContext {
   AppColors get appColors => Theme.of(this).extension<AppColors>()!;
 }
 
-/// The one theme of the app. Screens read it with Theme.of(context).
-ThemeData buildAppTheme() {
-  final colorScheme = ColorScheme.fromSeed(seedColor: _teal).copyWith(
-    primary: _teal,
-    onPrimary: _white,
-    primaryContainer: _appColors.tealTint,
-    onPrimaryContainer: _navy,
-    secondary: _amber,
-    onSecondary: _navy,
-    secondaryContainer: _appColors.aiBadge,
-    onSecondaryContainer: _appColors.onAiBadge,
-    surface: _white,
-    onSurface: _ink,
-    onSurfaceVariant: _inkMuted,
-    outline: _inkMuted,
-    outlineVariant: _border,
-    error: _error,
-    onError: _white,
-  );
-  final base = ThemeData(colorScheme: colorScheme);
-  final text = base.textTheme.apply(bodyColor: _ink, displayColor: _ink);
+/// Default Light Mode theme of the app (kept as `buildAppTheme` for
+/// compatibility with existing callers).
+ThemeData buildAppTheme() => buildLightTheme();
 
-  // Minimum size for all buttons: full width, 52 px high (touch target >= 48).
+/// Light Mode [ThemeData] using the CityLens AI soft blush & deep-teal palette.
+ThemeData buildLightTheme() => _buildTheme(
+  brightness: Brightness.light,
+  colors: _lightAppColors,
+  primary: _lightInk,
+  onPrimary: _darkInk,
+  error: _errorLight,
+  onError: _darkInk,
+);
+
+/// Dark Mode [ThemeData] using the CityLens AI deep-teal & plum palette.
+ThemeData buildDarkTheme() => _buildTheme(
+  brightness: Brightness.dark,
+  colors: _darkAppColors,
+  primary: _calmAccent,
+  onPrimary: _lightInk,
+  error: _errorDark,
+  onError: _lightInk,
+);
+
+ThemeData _buildTheme({
+  required Brightness brightness,
+  required AppColors colors,
+  required Color primary,
+  required Color onPrimary,
+  required Color error,
+  required Color onError,
+}) {
+  final isDark = brightness == Brightness.dark;
+  final colorScheme = ColorScheme(
+    brightness: brightness,
+    primary: primary,
+    onPrimary: onPrimary,
+    primaryContainer: colors.calmTint,
+    onPrimaryContainer: colors.onCalmTint,
+    secondary: colors.urgentAccent,
+    onSecondary: _lightInk,
+    secondaryContainer: isDark ? colors.subtleAccent : colors.urgentBadge,
+    onSecondaryContainer: isDark ? colors.primaryInk : colors.onUrgentBadge,
+    tertiary: colors.calmAccent,
+    onTertiary: _lightInk,
+    surface: colors.surfaceCard,
+    onSurface: colors.primaryInk,
+    onSurfaceVariant: colors.mutedText,
+    outline: colors.mutedText,
+    outlineVariant: colors.cardBorder,
+    error: error,
+    onError: onError,
+  );
+
+  final base = ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    colorScheme: colorScheme,
+  );
+  final text = base.textTheme.apply(
+    bodyColor: colors.primaryInk,
+    displayColor: colors.primaryInk,
+  );
+
+  // Touch targets >= 48 px; soft 14 px rounded pill-friendly buttons.
   const buttonSize = Size.fromHeight(52);
   final buttonShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(14),
   );
   final inputBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
-    borderSide: const BorderSide(color: _border),
+    borderRadius: BorderRadius.circular(16),
+    borderSide: BorderSide(color: colors.cardBorder),
   );
 
   return base.copyWith(
-    scaffoldBackgroundColor: _background,
-    extensions: const [_appColors],
-    // Clear hierarchy: titles bold, body regular. All text at least 16.
+    scaffoldBackgroundColor: colors.canvas,
+    extensions: [colors],
     textTheme: text.copyWith(
       headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
       titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
@@ -257,55 +476,73 @@ ThemeData buildAppTheme() {
       ),
       bodyLarge: text.bodyLarge?.copyWith(fontSize: 18),
       bodyMedium: text.bodyMedium?.copyWith(fontSize: 16),
-      bodySmall: text.bodySmall?.copyWith(fontSize: 16),
+      bodySmall: text.bodySmall?.copyWith(
+        fontSize: 15,
+        color: colors.mutedText,
+      ),
       labelLarge: text.labelLarge?.copyWith(fontSize: 16),
-      labelMedium: text.labelMedium?.copyWith(fontSize: 16),
+      labelMedium: text.labelMedium?.copyWith(fontSize: 15),
     ),
-    // Plain AppBar fallback; GradientAppBar paints the gradient on top.
     appBarTheme: AppBarTheme(
-      backgroundColor: _teal,
-      foregroundColor: _white,
+      backgroundColor: isDark ? colors.surfaceCard : _lightInk,
+      foregroundColor: _darkInk,
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
-      iconTheme: const IconThemeData(color: _white),
-      actionsIconTheme: const IconThemeData(color: _white),
+      iconTheme: const IconThemeData(color: _darkInk),
+      actionsIconTheme: const IconThemeData(color: _darkInk),
       titleTextStyle: text.titleLarge?.copyWith(
-        color: _white,
+        color: _darkInk,
         fontWeight: FontWeight.w700,
       ),
-      // Light status-bar icons on the dark gradient.
       systemOverlayStyle: SystemUiOverlayStyle.light,
     ),
     cardTheme: CardThemeData(
-      color: _white,
+      color: colors.surfaceCard,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       margin: const EdgeInsets.symmetric(vertical: 6),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: _border),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: colors.cardBorder),
       ),
     ),
-    listTileTheme: const ListTileThemeData(
-      iconColor: _teal,
-      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: colors.surfaceCard,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: primary,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         minimumSize: buttonSize,
-        backgroundColor: _teal,
-        foregroundColor: _white,
+        backgroundColor: primary,
+        foregroundColor: onPrimary,
         elevation: 0,
         shape: buttonShape,
-        textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: buttonSize,
+        backgroundColor: primary,
+        foregroundColor: onPrimary,
+        elevation: 0,
+        shape: buttonShape,
+        textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: buttonSize,
-        foregroundColor: _teal,
-        side: const BorderSide(color: _teal, width: 1.5),
+        foregroundColor: colors.primaryInk,
+        side: BorderSide(color: colors.cardBorder, width: 1.5),
         shape: buttonShape,
         textStyle: text.titleMedium,
       ),
@@ -313,50 +550,51 @@ ThemeData buildAppTheme() {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
-        foregroundColor: _teal,
+        foregroundColor: primary,
         textStyle: text.bodyLarge,
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: _white,
+      fillColor: colors.surfaceCard,
       border: inputBorder,
       enabledBorder: inputBorder,
       focusedBorder: inputBorder.copyWith(
-        borderSide: const BorderSide(color: _teal, width: 2),
+        borderSide: BorderSide(color: primary, width: 2),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: _white,
-      side: const BorderSide(color: _border),
+      backgroundColor: colors.surfaceCard,
+      selectedColor: colors.calmTint,
+      side: BorderSide(color: colors.cardBorder),
       shape: const StadiumBorder(),
-      labelStyle: text.labelLarge?.copyWith(color: _ink),
-      iconTheme: const IconThemeData(color: _teal),
+      labelStyle: text.labelLarge?.copyWith(color: colors.primaryInk),
+      iconTheme: IconThemeData(color: primary),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: _navy,
-      contentTextStyle: text.bodyLarge?.copyWith(color: _white),
-      actionTextColor: _cyan,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      backgroundColor: isDark ? colors.surfaceCard : _lightInk,
+      contentTextStyle: text.bodyLarge?.copyWith(color: _darkInk),
+      actionTextColor: colors.calmAccent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
-    drawerTheme: const DrawerThemeData(
-      backgroundColor: _white,
+    drawerTheme: DrawerThemeData(
+      backgroundColor: colors.surfaceCard,
       surfaceTintColor: Colors.transparent,
     ),
-    dividerTheme: const DividerThemeData(color: _border),
+    dividerTheme: DividerThemeData(color: colors.cardBorder),
     dialogTheme: DialogThemeData(
-      backgroundColor: _white,
+      backgroundColor: colors.surfaceCard,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       titleTextStyle: text.titleLarge,
       contentTextStyle: text.bodyLarge,
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: _white,
+      color: colors.surfaceCard,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       textStyle: text.bodyLarge,
     ),
   );
