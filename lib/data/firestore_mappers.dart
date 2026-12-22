@@ -10,9 +10,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/issue.dart';
-import '../models/issue_closure.dart';
+import '../features/close_task/issue_closure.dart';
 import '../models/photo.dart';
-import '../models/report.dart';
+import '../features/report/report.dart';
 
 /// Firestore collection names.
 abstract final class Collections {

@@ -1,18 +1,18 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'ai/classification_service.dart';
+import 'features/report/classification_service.dart';
 import 'app.dart';
 import 'app_check.dart';
-import 'auth/firebase_auth_repository.dart';
+import 'features/auth/firebase_auth_repository.dart';
 import 'data/firestore_issue_repository.dart';
-import 'data/firestore_report_repository.dart';
+import 'features/report/firestore_report_repository.dart';
 import 'media/on_device_photo_processor.dart';
 import 'firebase_options.dart';
 import 'locale_controller.dart';
-import 'priority/places_source.dart';
-import 'priority/priority_context.dart';
-import 'priority/rain_source.dart';
+import 'features/priority/places_source.dart';
+import 'features/priority/priority_context.dart';
+import 'features/priority/rain_source.dart';
 
 Future<void> main() async {
   // Needed before any plugin call that happens before runApp.

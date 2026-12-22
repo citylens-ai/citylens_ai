@@ -2,12 +2,12 @@
 // and the 50 m boost. No network: the HTTP client is a fake.
 import 'dart:convert';
 
-import 'package:citylens_ai/logic/priority_breakdown.dart';
-import 'package:citylens_ai/logic/route_planner.dart';
+import 'package:citylens_ai/features/priority/priority_breakdown.dart';
+import 'package:citylens_ai/features/daily_route/route_planner.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/models/sensitive_place.dart';
-import 'package:citylens_ai/priority/places_source.dart';
-import 'package:citylens_ai/priority/priority_context.dart';
+import 'package:citylens_ai/features/priority/sensitive_place.dart';
+import 'package:citylens_ai/features/priority/places_source.dart';
+import 'package:citylens_ai/features/priority/priority_context.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

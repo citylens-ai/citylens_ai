@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:citylens_ai/auth/auth_repository.dart';
-import 'package:citylens_ai/auth/auth_validators.dart';
-import 'package:citylens_ai/models/app_user.dart';
-import 'package:citylens_ai/models/user_role.dart';
+import 'package:citylens_ai/features/auth/auth_repository.dart';
+import 'package:citylens_ai/features/auth/auth_validators.dart';
+import 'package:citylens_ai/features/auth/app_user.dart';
+import 'package:citylens_ai/features/auth/user_role.dart';
 
 typedef _Account = ({
   String password,

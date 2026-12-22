@@ -1,4 +1,4 @@
-import 'package:citylens_ai/ai/classification_prompt.dart';
+import 'package:citylens_ai/features/report/classification_prompt.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter_test/flutter_test.dart';
 

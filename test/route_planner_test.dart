@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:citylens_ai/location/village.dart';
-import 'package:citylens_ai/logic/route_planner.dart';
+import 'package:citylens_ai/features/daily_route/route_planner.dart';
 import 'package:citylens_ai/models/issue.dart';
 
 final now = DateTime(2026, 12, 13, 8);

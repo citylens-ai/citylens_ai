@@ -1,8 +1,8 @@
 // FR-14: "Navigate to task" opens a navigation app; without one, the
 // coordinates are shown with a "Copy" action.
 import 'package:citylens_ai/l10n/app_localizations.dart';
-import 'package:citylens_ai/navigation/navigation_launcher.dart';
-import 'package:citylens_ai/widgets/navigate_button.dart';
+import 'package:citylens_ai/features/close_task/navigation_launcher.dart';
+import 'package:citylens_ai/features/close_task/navigate_button.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

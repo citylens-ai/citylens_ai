@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/models/report.dart';
+import 'package:citylens_ai/features/report/report.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'new_report_test.dart'

@@ -5,12 +5,12 @@ import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/data/mock_data.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/models/report.dart';
+import 'package:citylens_ai/features/report/report.dart';
 import 'package:citylens_ai/routes.dart';
 import 'package:citylens_ai/screens/detections_review_screen.dart';
 import 'package:citylens_ai/screens/drive_mode_screen.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
-import 'package:citylens_ai/widgets/task_card.dart';
+import 'package:citylens_ai/features/daily_route/task_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';

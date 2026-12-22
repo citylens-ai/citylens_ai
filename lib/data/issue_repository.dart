@@ -62,7 +62,7 @@ abstract class IssueRepository {
 
   /// The open issues (status "received" or "planned") now and after every
   /// change, for the daily route (S-2, FR-12). Choosing the 15 stops and
-  /// their order happens on the device (lib/logic/route_planner.dart).
+  /// their order happens on the device (lib/features/daily_route/route_planner.dart).
   /// Offline, the last loaded list comes from the local cache (NFR-16).
   Stream<List<Issue>> watchOpenIssues();
 }

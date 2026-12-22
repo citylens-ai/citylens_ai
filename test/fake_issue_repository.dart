@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:citylens_ai/data/issue_repository.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/models/issue_closure.dart';
+import 'package:citylens_ai/features/close_task/issue_closure.dart';
 import 'package:citylens_ai/models/photo.dart';
 
 /// In-memory [IssueRepository] for tests. No Firebase needed.

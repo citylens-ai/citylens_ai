@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:citylens_ai/data/firestore_issue_repository.dart';
 import 'package:citylens_ai/data/firestore_mappers.dart';
-import 'package:citylens_ai/data/firestore_report_repository.dart';
-import 'package:citylens_ai/data/report_repository.dart';
-import 'package:citylens_ai/location/geohash.dart';
+import 'package:citylens_ai/features/report/firestore_report_repository.dart';
+import 'package:citylens_ai/features/report/report_repository.dart';
+import 'package:citylens_ai/features/report/geohash.dart';
 import 'package:citylens_ai/logic/priority.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/models/issue_closure.dart';
+import 'package:citylens_ai/features/close_task/issue_closure.dart';
 import 'package:citylens_ai/models/photo.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';

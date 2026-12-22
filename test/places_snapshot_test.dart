@@ -4,10 +4,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:citylens_ai/logic/priority_breakdown.dart';
-import 'package:citylens_ai/models/sensitive_place.dart';
-import 'package:citylens_ai/priority/places_source.dart';
-import 'package:citylens_ai/priority/priority_context.dart';
+import 'package:citylens_ai/features/priority/priority_breakdown.dart';
+import 'package:citylens_ai/features/priority/sensitive_place.dart';
+import 'package:citylens_ai/features/priority/places_source.dart';
+import 'package:citylens_ai/features/priority/priority_context.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
