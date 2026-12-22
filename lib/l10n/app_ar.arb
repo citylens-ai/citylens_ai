@@ -189,6 +189,10 @@
   "sending": "جارٍ الإرسال…",
   "reportSentTitle": "تم إرسال البلاغ. شكرًا!",
   "reportSavedOffline": "تم حفظ البلاغ على الجهاز، وسيُرسل عند عودة الاتصال.",
+  "reportJoinedTitle": "العطل قيد المعالجة بالفعل",
+  "reportJoinedText": "أضفنا بلاغك إلى عطل قائم. الحالة: {status}. {count, plural, =1{أبلغ عنه ساكن واحد.} =2{أبلغ عنه ساكنان.} few{أبلغ عنه {count} سكان.} many{أبلغ عنه {count} ساكنًا.} other{أبلغ عنه {count} ساكن.}}",
+  "reportRepeatedTitle": "سبق أن أبلغت عن هذا العطل",
+  "reportRepeatedText": "حفظنا بلاغك الجديد أيضًا. الحالة: {status}. {count, plural, =1{أبلغ عنه ساكن واحد.} =2{أبلغ عنه ساكنان.} few{أبلغ عنه {count} سكان.} many{أبلغ عنه {count} ساكنًا.} other{أبلغ عنه {count} ساكن.}}",
   "sendFailed": "فشل الإرسال. حاولوا مرة أخرى.",
   "photoOfReport": "صورة البلاغ (مموّهة)",
 

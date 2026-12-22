@@ -624,6 +624,40 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم حفظ البلاغ على الجهاز، وسيُرسل عند عودة الاتصال.';
 
   @override
+  String get reportJoinedTitle => 'العطل قيد المعالجة بالفعل';
+
+  @override
+  String reportJoinedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أبلغ عنه $count ساكن.',
+      many: 'أبلغ عنه $count ساكنًا.',
+      few: 'أبلغ عنه $count سكان.',
+      two: 'أبلغ عنه ساكنان.',
+      one: 'أبلغ عنه ساكن واحد.',
+    );
+    return 'أضفنا بلاغك إلى عطل قائم. الحالة: $status. $_temp0';
+  }
+
+  @override
+  String get reportRepeatedTitle => 'سبق أن أبلغت عن هذا العطل';
+
+  @override
+  String reportRepeatedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أبلغ عنه $count ساكن.',
+      many: 'أبلغ عنه $count ساكنًا.',
+      few: 'أبلغ عنه $count سكان.',
+      two: 'أبلغ عنه ساكنان.',
+      one: 'أبلغ عنه ساكن واحد.',
+    );
+    return 'حفظنا بلاغك الجديد أيضًا. الحالة: $status. $_temp0';
+  }
+
+  @override
   String get sendFailed => 'فشل الإرسال. حاولوا مرة أخرى.';
 
   @override

@@ -1165,6 +1165,30 @@ abstract class AppLocalizations {
   /// **'הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.'**
   String get reportSavedOffline;
 
+  /// No description provided for @reportJoinedTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'התקלה כבר מטופלת'**
+  String get reportJoinedTitle;
+
+  /// No description provided for @reportJoinedText.
+  ///
+  /// In he, this message translates to:
+  /// **'צירפנו את הדיווח שלך לתקלה קיימת. סטטוס: {status}. {count, plural, =1{דיווח עליה תושב אחד.} =2{דיווחו עליה שני תושבים.} other{דיווחו עליה {count} תושבים.}}'**
+  String reportJoinedText(String status, int count);
+
+  /// No description provided for @reportRepeatedTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר דיווחת על התקלה הזו'**
+  String get reportRepeatedTitle;
+
+  /// No description provided for @reportRepeatedText.
+  ///
+  /// In he, this message translates to:
+  /// **'שמרנו גם את הדיווח החדש. סטטוס: {status}. {count, plural, =1{דיווח עליה תושב אחד.} =2{דיווחו עליה שני תושבים.} other{דיווחו עליה {count} תושבים.}}'**
+  String reportRepeatedText(String status, int count);
+
   /// No description provided for @sendFailed.
   ///
   /// In he, this message translates to:
