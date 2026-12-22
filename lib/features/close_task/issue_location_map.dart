@@ -30,6 +30,7 @@ class IssueLocationMap extends StatelessWidget {
         height: height,
         child: FlutterMap(
           options: MapOptions(
+            backgroundColor: mapBackground(context),
             initialCenter: point,
             initialZoom: 17,
             interactionOptions: const InteractionOptions(

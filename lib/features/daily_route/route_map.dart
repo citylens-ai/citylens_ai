@@ -65,6 +65,7 @@ class _RouteMapState extends State<RouteMap> {
             FlutterMap(
               key: ValueKey(_attempt),
               options: MapOptions(
+                backgroundColor: mapBackground(context),
                 // Everything on screen, with room for the markers.
                 initialCameraFit: points.length < 2
                     ? null

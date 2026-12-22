@@ -38,6 +38,7 @@ class OpsIssuesMap extends StatelessWidget {
         height: height,
         child: FlutterMap(
           options: MapOptions(
+            backgroundColor: mapBackground(context),
             // One issue: center on it. Several: fit them all on the map.
             initialCenter: points.first,
             initialZoom: 16,

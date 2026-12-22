@@ -52,6 +52,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         children: [
           FlutterMap(
             options: MapOptions(
+              backgroundColor: mapBackground(context),
               initialCenter: _center,
               // Close up on a known location; wider at the village centre.
               initialZoom: widget.initial == null ? 15 : 18,

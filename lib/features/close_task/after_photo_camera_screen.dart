@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../theme.dart';
 import 'ghost_camera_view.dart';
 import '../../widgets/gradient_app_bar.dart';
 
@@ -141,25 +142,31 @@ class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
       ),
     };
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: GradientAppBar(title: Text(l10n.afterPhotoCameraTitle)),
-      body: body,
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            heightFactor: 1,
-            // A large round shutter button (touch target 72 x 72).
-            child: SizedBox.square(
-              dimension: 72,
-              child: FloatingActionButton.large(
-                heroTag: null,
-                tooltip: l10n.capturePhoto,
-                onPressed: controller != null && !_capturing ? _capture : null,
-                child: _capturing
-                    ? const CircularProgressIndicator()
-                    : const Icon(Icons.camera_alt),
+    // Always dark, in both modes: a light screen makes the preview hard to see.
+    return Theme(
+      data: buildDarkTheme(),
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        appBar: GradientAppBar(title: Text(l10n.afterPhotoCameraTitle)),
+        body: body,
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Center(
+              heightFactor: 1,
+              // A large round shutter button (touch target 72 x 72).
+              child: SizedBox.square(
+                dimension: 72,
+                child: FloatingActionButton.large(
+                  heroTag: null,
+                  tooltip: l10n.capturePhoto,
+                  onPressed: controller != null && !_capturing
+                      ? _capture
+                      : null,
+                  child: _capturing
+                      ? const CircularProgressIndicator()
+                      : const Icon(Icons.camera_alt),
+                ),
               ),
             ),
           ),
