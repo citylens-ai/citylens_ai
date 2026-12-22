@@ -1,7 +1,8 @@
 # Local Firebase emulators (Auth + Firestore)
 
-Team decision (PRD 1.5, unreleased): until Sprint 01 is graded, new data structures, security rules and the
-duplicate merge (FR-9) are tested **only** on the local emulators, never on the real project `citylens-338cc`.
+Team decision of 22.12.2026 (PRD 1.5, unreleased): new security rules are published to the real project
+`citylens-338cc` only after they pass the tests on these local emulators and the other teammate's review, with a backup
+of the previous rules. They must keep the Sprint 01 APK working.
 
 ## How the real project is protected
 
