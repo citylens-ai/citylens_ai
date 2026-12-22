@@ -31,6 +31,9 @@ const Color _darkUrgentText = Color(0xFFFFD7C2);
 const Color _calmAccent = Color(0xFF8AB5B2);
 const Color _urgentAccent = Color(0xFFD67D53);
 const Color _subtleAccent = Color(0xFF3D212E);
+
+/// Text on terracotta. The normal ink reaches only 4.37:1 there.
+const Color _onUrgentAccent = Color(0xFF102D2B);
 const Color _errorLight = Color(0xFFB91C1C);
 const Color _errorDark = Color(0xFFFCA5A5);
 
@@ -242,7 +245,11 @@ class AppColors extends ThemeExtension<AppColors> {
       onAiBadge: Color.lerp(onAiBadge, other.onAiBadge, t) ?? onAiBadge,
       severity: t >= 0.5 ? other.severity : severity,
       onSeverity: t >= 0.5 ? other.onSeverity : onSeverity,
-      statusReceived: StatusColors.lerp(statusReceived, other.statusReceived, t),
+      statusReceived: StatusColors.lerp(
+        statusReceived,
+        other.statusReceived,
+        t,
+      ),
       statusPlanned: StatusColors.lerp(statusPlanned, other.statusPlanned, t),
       statusFixed: StatusColors.lerp(statusFixed, other.statusFixed, t),
     );
@@ -292,7 +299,7 @@ const AppColors _lightAppColors = AppColors(
   onNavy: _darkInk,
   onNavyMuted: _darkMuted,
   amber: _urgentAccent,
-  onAmber: _lightInk,
+  onAmber: _onUrgentAccent,
   cyan: _calmAccent,
   success: Color(0xFF166534),
   onSuccess: _darkInk,
@@ -309,7 +316,7 @@ const AppColors _lightAppColors = AppColors(
     Color(0xFFD67D53), // 4 - urgent
     Color(0xFFB91C1C), // 5 - critical
   ],
-  onSeverity: [_lightInk, _lightInk, _lightInk, _lightInk, _darkInk],
+  onSeverity: [_lightInk, _lightInk, _lightInk, _onUrgentAccent, _darkInk],
   statusReceived: StatusColors(
     background: _lightCalmTint,
     foreground: _lightInk,
@@ -349,7 +356,7 @@ const AppColors _darkAppColors = AppColors(
   onNavy: _darkInk,
   onNavyMuted: _darkMuted,
   amber: _urgentAccent,
-  onAmber: _lightInk,
+  onAmber: _onUrgentAccent,
   cyan: _calmAccent,
   success: Color(0xFF8AB5B2),
   onSuccess: _lightInk,
@@ -364,9 +371,9 @@ const AppColors _darkAppColors = AppColors(
     Color(0xFFA3C9A8), // 2 - mild
     Color(0xFFE9C46A), // 3 - moderate
     Color(0xFFD67D53), // 4 - urgent
-    Color(0xFFDC2626), // 5 - critical
+    Color(0xFFD62424), // 5 - critical
   ],
-  onSeverity: [_lightInk, _lightInk, _lightInk, _lightInk, _darkInk],
+  onSeverity: [_lightInk, _lightInk, _lightInk, _onUrgentAccent, _darkInk],
   statusReceived: StatusColors(
     background: _darkCalmTint,
     foreground: _darkInk,
@@ -429,7 +436,7 @@ ThemeData _buildTheme({
     primaryContainer: colors.calmTint,
     onPrimaryContainer: colors.onCalmTint,
     secondary: colors.urgentAccent,
-    onSecondary: _lightInk,
+    onSecondary: _onUrgentAccent,
     secondaryContainer: isDark ? colors.subtleAccent : colors.urgentBadge,
     onSecondaryContainer: isDark ? colors.primaryInk : colors.onUrgentBadge,
     tertiary: colors.calmAccent,
