@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:citylens_ai/features/auth/auth_repository.dart';
 import 'package:citylens_ai/features/auth/auth_validators.dart';
+import 'package:citylens_ai/features/auth/remembered_email.dart';
 import 'package:citylens_ai/features/auth/route_access.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/features/auth/user_role.dart';
 import 'package:citylens_ai/routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_auth_repository.dart';
 import 'widget_test.dart' show chooseLanguage, logIn, startApp, tapText;
 
 void main() {
@@ -92,6 +94,92 @@ void main() {
       await tapText(tester, 'התנתקות');
       expect(find.text('שכחתי סיסמה'), findsOneWidget);
       expect(find.byType(BackButton), findsNothing);
+    });
+  });
+
+  group('remember me (FR-1)', () {
+    const email = 'resident@test.com';
+    final savedAt = DateTime(2026, 12, 1, 8);
+
+    Finder emailField(String text) => find.widgetWithText(TextFormField, text);
+    bool isChecked(WidgetTester tester) =>
+        tester.widget<Checkbox>(find.byType(Checkbox)).value!;
+
+    Future<void> logOut(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'התנתקות');
+    }
+
+    test('kept for 30 days, then deleted from the device', () async {
+      await rememberEmail(email, now: savedAt);
+      final lastMoment = savedAt
+          .add(rememberedEmailLifetime)
+          .subtract(const Duration(minutes: 1));
+      expect(await loadRememberedEmail(now: lastMoment), email);
+
+      final after = savedAt.add(rememberedEmailLifetime);
+      expect(await loadRememberedEmail(now: after), isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getKeys().where((key) => key.startsWith('remembered_email')),
+        isEmpty,
+      );
+    });
+
+    test('a new login starts the 30 days again', () async {
+      await rememberEmail(email, now: savedAt);
+      await rememberEmail(email, now: savedAt.add(const Duration(days: 20)));
+      final day40 = savedAt.add(const Duration(days: 40));
+      expect(await loadRememberedEmail(now: day40), email);
+    });
+
+    test('a device clock that was moved back counts as too old', () async {
+      await rememberEmail(email, now: savedAt);
+      final before = savedAt.subtract(const Duration(days: 1));
+      expect(await loadRememberedEmail(now: before), isNull);
+    });
+
+    testWidgets('off by default, and then nothing is saved', (tester) async {
+      await startApp(tester);
+      expect(isChecked(tester), isFalse);
+      await logIn(tester, email);
+      await logOut(tester);
+      expect(emailField(email), findsNothing);
+      expect(await loadRememberedEmail(), isNull);
+    });
+
+    testWidgets('checked: the email is filled after logout, the password not', (
+      tester,
+    ) async {
+      await startApp(tester);
+      await tapText(tester, 'זכור אותי');
+      await logIn(tester, email);
+      await logOut(tester);
+      expect(emailField(email), findsOneWidget);
+      expect(isChecked(tester), isTrue);
+
+      final prefs = await SharedPreferences.getInstance();
+      final saved = [for (final key in prefs.getKeys()) '${prefs.get(key)}'];
+      expect(saved, isNot(contains(FakeAuthRepository.testPassword)));
+    });
+
+    testWidgets('a failed login saves nothing', (tester) async {
+      await startApp(tester);
+      await tapText(tester, 'זכור אותי');
+      await logIn(tester, email, password: 'wrong-pass');
+      expect(await loadRememberedEmail(), isNull);
+    });
+
+    testWidgets('login without the check deletes the saved email', (
+      tester,
+    ) async {
+      await rememberEmail(email);
+      await startApp(tester);
+      expect(emailField(email), findsOneWidget);
+      await tapText(tester, 'זכור אותי'); // uncheck
+      await logIn(tester, email);
+      expect(await loadRememberedEmail(), isNull);
     });
   });
 

@@ -46,6 +46,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get hidePassword => 'הסתר סיסמה';
 
   @override
+  String get rememberMe => 'זכור אותי';
+
+  @override
   String get forgotPassword => 'שכחתי סיסמה';
 
   @override
