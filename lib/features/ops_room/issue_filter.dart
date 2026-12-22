@@ -1,4 +1,5 @@
 import '../../models/issue.dart';
+import '../priority/priority_breakdown.dart';
 
 /// Which statuses the ops room shows (S-8, FR-24).
 enum StatusFilter {
@@ -46,10 +47,12 @@ class IssueFilter {
       issue.severity >= minSeverity &&
       status.matches(issue.status);
 
-  /// The matching issues, most important first: urgent, then the highest
-  /// priority, then the oldest.
-  List<Issue> apply(Iterable<Issue> issues) =>
-      issues.where(matches).toList()..sort(compareForOpsRoom);
+  /// The matching issues, most important first (see [sortForOpsRoom]).
+  List<Issue> apply(
+    Iterable<Issue> issues,
+    DateTime now, {
+    PriorityBoosts boosts = PriorityBoosts.none,
+  }) => sortForOpsRoom(issues.where(matches), now, boosts: boosts);
 
   // A copy with one field changed. [type] can be set back to null, so it
   // uses a function to tell "not given" from "null".
@@ -74,10 +77,28 @@ class IssueFilter {
   int get hashCode => Object.hash(type, minSeverity, status);
 }
 
-/// Urgent first (FR-25), then by priority score, then the oldest first.
-int compareForOpsRoom(Issue a, Issue b) {
-  if (a.isUrgent != b.isUrgent) return a.isUrgent ? -1 : 1;
-  final byPriority = b.priorityScore.compareTo(a.priorityScore);
-  if (byPriority != 0) return byPriority;
-  return a.createdAt.compareTo(b.createdAt);
+/// Urgent first (FR-25), then the highest live score, then the oldest.
+///
+/// The live score is the one in the explanation line and in the daily route
+/// (SF-3). The stored `priorityScore` stays as it was on the day the issue
+/// was opened, so new reporters (SF-9) and waiting days would not count.
+List<Issue> sortForOpsRoom(
+  Iterable<Issue> issues,
+  DateTime now, {
+  PriorityBoosts boosts = PriorityBoosts.none,
+}) {
+  // Each score once, not again in every comparison.
+  final scored = [
+    for (final issue in issues)
+      (issue: issue, score: boosts.breakdown(issue, now).total),
+  ];
+  scored.sort((a, b) {
+    if (a.issue.isUrgent != b.issue.isUrgent) return a.issue.isUrgent ? -1 : 1;
+    final byScore = b.score.compareTo(a.score);
+    if (byScore != 0) return byScore;
+    final byAge = a.issue.createdAt.compareTo(b.issue.createdAt);
+    // The id last, so the list never changes its order by itself.
+    return byAge != 0 ? byAge : a.issue.id.compareTo(b.issue.id);
+  });
+  return [for (final entry in scored) entry.issue];
 }

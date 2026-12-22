@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/app_services.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
+import '../priority/priority_breakdown.dart';
 import 'issue_filter.dart';
 import '../../models/issue.dart';
 import '../../theme.dart';
@@ -29,9 +31,15 @@ class _LiveMapTabState extends State<LiveMapTab> {
   IssueFilter _filter = IssueFilter.initial;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    // Sorts again when the places or the rain forecast arrive (SF-3).
+    valueListenable: AppServices.of(context).priority,
+    builder: (context, boosts, _) => _buildList(context, boosts),
+  );
+
+  Widget _buildList(BuildContext context, PriorityBoosts boosts) {
     final l10n = AppLocalizations.of(context);
-    final shown = _filter.apply(widget.issues);
+    final shown = _filter.apply(widget.issues, DateTime.now(), boosts: boosts);
 
     return ListView(
       padding: const EdgeInsets.all(16),

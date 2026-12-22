@@ -141,25 +141,21 @@ dart run tool/emulator/seed.dart
 
 ### Rules for the duplicate merge (SF-9)
 
-Until `firestore.rules` has the SF-9 parts, it refuses every report of an app with SF-9. For trying the app, load the
-test-only proposal into the running emulator (a restart of the emulator goes back to `firestore.rules`):
-
-```powershell
-dart run tool/emulator/load_rules.dart merge
-```
+`firestore.rules` has the SF-9 parts, so an app with SF-9 works on the emulator without loading other rules.
 
 Two more tools **delete all data** of the demo project, and load `firestore.rules` again when they end:
 
 ```powershell
-dart run tool/emulator/check_merge_rules.dart
+dart run tool/emulator/check_merge_rules.dart firestore.rules
 ```
 
 ```powershell
-dart run tool/emulator/merge_race.dart emulator-5554
+dart run tool/emulator/merge_race.dart emulator-5554 firestore.rules
 ```
 
-The first one checks what the rules allow and block; add `firestore.rules` at the end of the command to check the final
-rules. The second one sends reports at the same moment from an Android emulator and takes about six minutes.
+The first one checks what the rules allow and block. The second one sends reports at the same moment from an Android
+emulator and takes about six minutes. Without `firestore.rules` at the end, both test the first proposal
+(`tool/emulator/merge_race.rules`); the first tool then reports 5 failures, the holes that the final rules close.
 
 ## 4. Start an Android emulator
 

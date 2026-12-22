@@ -105,6 +105,16 @@ Future<String> signIn(String email, String password) async {
 Future<Object?> getDocument(String path, String? token) =>
     _send('GET', '$_firestoreApi/$path', token);
 
+/// Searches every collection called [collection], at any depth.
+Future<Object?> queryCollectionGroup(String collection, String? token) =>
+    _send('POST', '$_firestoreApi:runQuery', token, {
+      'structuredQuery': {
+        'from': [
+          {'collectionId': collection, 'allDescendants': true},
+        ],
+      },
+    });
+
 /// Writes documents in one atomic batch.
 Future<void> commit(List<Map<String, Object?>> writes, String token) =>
     _send('POST', '$_firestoreApi:commit', token, {'writes': writes});
