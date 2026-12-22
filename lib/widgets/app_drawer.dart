@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
+import '../features/appearance/appearance_choices.dart';
 import '../features/auth/route_access.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
@@ -9,7 +10,7 @@ import '../routes.dart';
 import '../theme.dart';
 import 'app_logo.dart';
 
-/// Side menu for the home screens: role screens and log out.
+/// Side menu for the home screens: role screens, appearance and log out.
 /// The language menu is in the AppBar, not here.
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -81,6 +82,8 @@ class AppDrawer extends StatelessWidget {
                 title: Text(title),
                 onTap: () => _openSection(context, role, route),
               ),
+          const Divider(),
+          const AppearanceChoices(),
           const Divider(),
           ListTile(
             minTileHeight: 52,

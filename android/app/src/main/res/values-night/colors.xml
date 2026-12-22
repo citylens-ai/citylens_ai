@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "canvas" of the dark theme in lib/theme.dart. -->
+    <color name="launch_background">#133533</color>
+</resources>

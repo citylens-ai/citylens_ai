@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../auth/auth_controller.dart';
+import '../appearance/appearance_button.dart';
 import 'auth_repository.dart';
 import 'auth_validators.dart';
 import '../../l10n/app_localizations.dart';
@@ -17,7 +18,8 @@ import '../session/session_notice.dart';
 import 'remembered_email.dart';
 import 'reset_password_dialog.dart';
 
-/// S-1: login with email + password (FR-1), and language choice (top corner).
+/// S-1: login with email + password (FR-1), and language and light / dark
+/// buttons (top corner).
 /// Top: brand gradient with the logo. Bottom: a rounded sheet
 /// with the form.
 ///
@@ -97,7 +99,12 @@ class _BrandHeader extends StatelessWidget {
             alignment: Alignment.topRight,
             child: IconTheme(
               data: IconThemeData(color: onBrand),
-              child: const LanguageMenuButton(),
+              // Left to right in every language, like the corner itself.
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                textDirection: TextDirection.ltr,
+                children: [AppearanceButton(), LanguageMenuButton()],
+              ),
             ),
           ),
           const AppLogo(size: 112),

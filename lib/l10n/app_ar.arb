@@ -45,6 +45,12 @@
   "roleManager": "مدير",
 
   "menuLanguage": "اللغة",
+  "appearanceTitle": "المظهر",
+  "appearanceLight": "فاتح",
+  "appearanceDark": "داكن",
+  "appearanceSystem": "حسب إعدادات الهاتف",
+  "switchToLight": "التبديل إلى الوضع الفاتح",
+  "switchToDark": "التبديل إلى الوضع الداكن",
   "logout": "تسجيل الخروج",
 
   "typePothole": "حفرة في الشارع",

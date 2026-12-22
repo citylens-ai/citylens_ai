@@ -147,6 +147,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuLanguage => 'Language';
 
   @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
+  String get appearanceSystem => 'Follow the phone';
+
+  @override
+  String get switchToLight => 'Switch to light mode';
+
+  @override
+  String get switchToDark => 'Switch to dark mode';
+
+  @override
   String get logout => 'Log out';
 
   @override

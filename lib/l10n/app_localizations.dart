@@ -349,6 +349,42 @@ abstract class AppLocalizations {
   /// **'שפה'**
   String get menuLanguage;
 
+  /// Side menu: title above the choices light, dark, follow the phone (FR-66).
+  ///
+  /// In he, this message translates to:
+  /// **'תצוגה'**
+  String get appearanceTitle;
+
+  /// No description provided for @appearanceLight.
+  ///
+  /// In he, this message translates to:
+  /// **'בהיר'**
+  String get appearanceLight;
+
+  /// No description provided for @appearanceDark.
+  ///
+  /// In he, this message translates to:
+  /// **'כהה'**
+  String get appearanceDark;
+
+  /// No description provided for @appearanceSystem.
+  ///
+  /// In he, this message translates to:
+  /// **'לפי הטלפון'**
+  String get appearanceSystem;
+
+  /// No description provided for @switchToLight.
+  ///
+  /// In he, this message translates to:
+  /// **'מעבר למצב בהיר'**
+  String get switchToLight;
+
+  /// No description provided for @switchToDark.
+  ///
+  /// In he, this message translates to:
+  /// **'מעבר למצב כהה'**
+  String get switchToDark;
+
   /// No description provided for @logout.
   ///
   /// In he, this message translates to:

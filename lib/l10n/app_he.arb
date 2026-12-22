@@ -64,6 +64,15 @@
   "roleManager": "מנהל",
 
   "menuLanguage": "שפה",
+  "appearanceTitle": "תצוגה",
+  "@appearanceTitle": {
+    "description": "Side menu: title above the choices light, dark, follow the phone (FR-66)."
+  },
+  "appearanceLight": "בהיר",
+  "appearanceDark": "כהה",
+  "appearanceSystem": "לפי הטלפון",
+  "switchToLight": "מעבר למצב בהיר",
+  "switchToDark": "מעבר למצב כהה",
   "logout": "התנתקות",
 
   "typePothole": "בור בכביש",

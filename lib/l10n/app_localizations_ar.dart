@@ -148,6 +148,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuLanguage => 'اللغة';
 
   @override
+  String get appearanceTitle => 'المظهر';
+
+  @override
+  String get appearanceLight => 'فاتح';
+
+  @override
+  String get appearanceDark => 'داكن';
+
+  @override
+  String get appearanceSystem => 'حسب إعدادات الهاتف';
+
+  @override
+  String get switchToLight => 'التبديل إلى الوضع الفاتح';
+
+  @override
+  String get switchToDark => 'التبديل إلى الوضع الداكن';
+
+  @override
   String get logout => 'تسجيل الخروج';
 
   @override

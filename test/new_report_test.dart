@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:citylens_ai/features/report/classification.dart';
 import 'package:citylens_ai/app.dart';
+import 'package:citylens_ai/features/appearance/appearance_controller.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/location/location_service.dart';
 import 'package:citylens_ai/location/village.dart';
@@ -213,6 +214,30 @@ void main() {
       await tapButton(tester, 'דיווח חדש');
       expect(find.text('צלם תמונה'), findsOneWidget);
       expect(isEnabled(tester, sendLabel), isFalse);
+    });
+
+    testWidgets('changing light / dark keeps a half filled report (US-33)', (
+      tester,
+    ) async {
+      addTearDown(() => appAppearance.value = ThemeMode.system);
+      await openNewReport(tester, rig);
+      await tapButton(tester, 'צלם תמונה');
+      await chooseType(tester, 'בור בכביש');
+      final field = await reveal(tester, find.byType(TextField));
+      await tester.enterText(field, 'חצי תיאור');
+
+      for (final mode in [ThemeMode.dark, ThemeMode.light]) {
+        appAppearance.value = mode;
+        await tester.pumpAndSettle();
+        expect(find.text('חצי תיאור'), findsOneWidget);
+        final chip = await reveal(
+          tester,
+          find.widgetWithText(ChoiceChip, 'בור בכביש'),
+        );
+        expect(tester.widget<ChoiceChip>(chip).selected, isTrue);
+      }
+      expect(rig.photosTaken, 1); // the photo is still there
+      expect(isEnabled(tester, sendLabel), isTrue);
     });
 
     testWidgets('double tap on Send saves one report', (tester) async {

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'features/appearance/appearance_controller.dart';
 import 'features/report/classification_service.dart';
 import 'auth/auth_controller.dart';
 import 'features/auth/auth_gate.dart';
@@ -213,17 +214,19 @@ class _CityLensAppState extends State<CityLensApp> {
           reports: _reports,
           takeReportPhoto: widget.takeReportPhoto,
           priority: _priority,
-          // Rebuilds MaterialApp every time the language changes.
-          child: ValueListenableBuilder<Locale>(
-            valueListenable: appLocale,
-            builder: (context, locale, _) {
+          // Rebuilds MaterialApp when the language or the appearance changes.
+          child: ListenableBuilder(
+            listenable: Listenable.merge([appLocale, appAppearance]),
+            builder: (context, _) {
               return MaterialApp(
                 navigatorKey: _navigatorKey,
                 onGenerateTitle: (context) =>
                     AppLocalizations.of(context).appName,
                 debugShowCheckedModeBanner: false,
-                theme: buildAppTheme(),
-                locale: locale,
+                theme: buildLightTheme(),
+                darkTheme: buildDarkTheme(),
+                themeMode: appAppearance.value,
+                locale: appLocale.value,
                 supportedLocales: AppLocalizations.supportedLocales,
                 localizationsDelegates: const [
                   AppLocalizations.delegate, // our texts from the .arb files

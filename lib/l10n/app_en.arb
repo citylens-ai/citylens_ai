@@ -45,6 +45,12 @@
   "roleManager": "Manager",
 
   "menuLanguage": "Language",
+  "appearanceTitle": "Appearance",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
+  "appearanceSystem": "Follow the phone",
+  "switchToLight": "Switch to light mode",
+  "switchToDark": "Switch to dark mode",
   "logout": "Log out",
 
   "typePothole": "Pothole",

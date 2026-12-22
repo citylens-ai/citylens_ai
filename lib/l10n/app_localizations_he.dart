@@ -146,6 +146,24 @@ class AppLocalizationsHe extends AppLocalizations {
   String get menuLanguage => 'שפה';
 
   @override
+  String get appearanceTitle => 'תצוגה';
+
+  @override
+  String get appearanceLight => 'בהיר';
+
+  @override
+  String get appearanceDark => 'כהה';
+
+  @override
+  String get appearanceSystem => 'לפי הטלפון';
+
+  @override
+  String get switchToLight => 'מעבר למצב בהיר';
+
+  @override
+  String get switchToDark => 'מעבר למצב כהה';
+
+  @override
   String get logout => 'התנתקות';
 
   @override

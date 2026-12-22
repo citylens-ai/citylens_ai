@@ -119,6 +119,14 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
     through Firestore listeners (FR-8).
 - The extra platform folders (linux, macos, web, windows) are kept on purpose. Do not delete them.
   Target platforms for the product are still Android and iOS.
+- Appearance (SF-10, FR-66, 22.12.2026): light, dark or follow the phone (default). Module:
+  `lib/features/appearance/`. Colours and logo were designed by simadokhan; the only source is `lib/theme.dart`
+  (`buildLightTheme`, `buildDarkTheme`, `context.appColors`). Brand colours: `#133533` dark teal, `#FFF2F3` light
+  background, `#8AB5B2` calm teal, `#D67D53` terracotta (AI, urgent), `#3D212E` plum. Never write a fixed colour in
+  a widget: `test/contrast_test.dart` checks 4.5:1 in both modes. Camera screens stay black. The start screen colours
+  are repeated in `android/.../res/values*/colors.xml` and `MainActivity.kt`; change them together.
+  The app icon still shows the previous logo.
+- TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).
 - TODO (M6, iOS build): replace the default iOS app icon with the CityLens logo
   (assets/branding/app_icon.svg). The Android adaptive icon is already done.
 - TODO (M6, iOS build): face detection (google_mlkit_face_detection, SwiftPM) needs

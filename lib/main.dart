@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/appearance/appearance_controller.dart';
 import 'features/report/classification_service.dart';
 import 'app.dart';
 import 'app_check.dart';
@@ -41,6 +42,8 @@ Future<void> main() async {
   // The last language chosen on this device (FR-2), so the first frame is
   // already in that language.
   await loadSavedLanguage();
+  // Light or dark (FR-66), so the first frame has the right colors.
+  await loadSavedAppearance();
   final FirebaseFirestore firestore = emulator?.firestore ?? defaultFirestore();
   final app = CityLensApp(
     authRepository: FirebaseAuthRepository(
