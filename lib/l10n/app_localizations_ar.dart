@@ -46,6 +46,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hidePassword => 'إخفاء كلمة المرور';
 
   @override
+  String get rememberMe => 'تذكّرني';
+
+  @override
   String get forgotPassword => 'نسيت كلمة المرور؟';
 
   @override
