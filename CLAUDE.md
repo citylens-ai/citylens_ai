@@ -205,8 +205,10 @@ Build the end-to-end core flow first (report -> priority -> route -> close), the
 1. Never put an AI API key or any secret inside the Flutter app or in git.
 2. No budget - see "Team decisions". Before adding any service, check it works on the free plan.
 3. There is no ready on-device license-plate detector in ML Kit. Plates are found with ML Kit text
-   recognition (Latin) plus an Israeli 7/8-digit rule (lib/media/plate_text.dart). Small, far or
-   angled plates and non-Israeli plates can be missed; test on real village photos before the pilot (R-3).
+   recognition (Latin) plus a "when in doubt, blur" rule: any number with 6 or more digits, on one
+   line or two neighbouring lines (lib/media/plate_text.dart). Dates and phone numbers are blurred too.
+   A plate the phone cannot read (far, dark, sharp angle) is still missed, even if a person can read
+   it; test on real village photos before the pilot (R-3).
 4. The 30 m merge needs geo queries (geohash) and a Firestore transaction to avoid duplicate issues.
 5. The scope is large for two first-time Flutter developers. Keep the MVP small.
 
