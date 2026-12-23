@@ -4,6 +4,8 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 /**
  * Android keeps a picture of the last screen for the list of recent apps, and
@@ -16,6 +18,24 @@ class MainActivity : FlutterActivity() {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setRecentsScreenshotEnabled(false)
+        }
+    }
+
+    /**
+     * The folder for reports that were not sent yet (unsent_report_store.dart).
+     * Only this app can read it, and Android never backs it up.
+     */
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.citylensai.app/private_storage",
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "noBackupFolder") {
+                result.success(noBackupFilesDir.path)
+            } else {
+                result.notImplemented()
+            }
         }
     }
 

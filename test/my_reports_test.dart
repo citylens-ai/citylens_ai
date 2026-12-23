@@ -174,6 +174,28 @@ void main() {
     expect(find.text('התקבל'), findsNothing);
   });
 
+  testWidgets('a waiting report joins another issue: shows its status', (
+    tester,
+  ) async {
+    addReport(rig, 'r1', waitingToSend: true);
+    await openMyReports(tester, rig);
+    rig.reports.issues.put(issue('of-others', status: IssueStatus.planned));
+    rig.reports.putReport(
+      Report(
+        id: 'r1',
+        userId: me,
+        issueId: 'of-others',
+        photoId: 'photo-r1',
+        type: IssueType.pothole,
+        description: '',
+        createdAt: DateTime(2026, 12, 13),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ממתין לשליחה'), findsNothing);
+    expect(find.text('מתוכנן'), findsOneWidget);
+  });
+
   testWidgets('a load error shows a message', (tester) async {
     rig.reports.watchError = Exception('permission-denied');
     await openMyReports(tester, rig);

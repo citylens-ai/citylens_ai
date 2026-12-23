@@ -64,6 +64,17 @@ class FakeReportRepository implements ReportRepository {
     }
   }
 
+  /// What the app asked for, in order.
+  final List<String> sendUnsentCalls = [];
+  final List<ReportIds> discarded = [];
+
+  @override
+  Future<void> sendUnsent(String userId) async => sendUnsentCalls.add(userId);
+
+  @override
+  Future<void> discard(String userId, ReportIds ids) async =>
+      discarded.add(ids);
+
   Future<void> _write(NewReport report) async {
     final docs = buildReportDocuments(report);
     await holdWrites?.future;

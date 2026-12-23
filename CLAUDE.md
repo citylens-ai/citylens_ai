@@ -129,6 +129,12 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - TODO (M6, iOS build): plate blurring uses google_mlkit_text_recognition (Latin script). Like faces,
   iOS needs `LatinOCRResources.bundle` (same d-date/google-mlkit-swiftpm release) in the Runner target's
   Copy Bundle Resources. Without it text recognition fails and no photo is saved (fails closed).
+- Unsent reports (SF-9, 23.12.2026): `SafeReportRepository` keeps every report in a file (`unsent_report_store.dart`,
+  Android `noBackupFilesDir`) before it is sent, until it is on the server or in Firestore's queue. The file format has a
+  version: later versions must keep reading version 1. Account deletion (N1) must delete this folder too.
+- TODO (M6, iOS build): answer `noBackupFolder` on the channel `com.citylensai.app/private_storage` in AppDelegate.swift
+  (a folder marked `isExcludedFromBackup`). Until then iOS keeps no copy, and closing the app during "Sending…" can lose
+  a report.
 - TODO (M6): full App Check. Sprint 01 (decided 13.12.2026): App Check is UNENFORCED for every
   service, including Firebase AI Logic (service id firebaseml.googleapis.com, set with the App
   Check REST API, since the console has no "Unenforce" button), so AI classification works on any
