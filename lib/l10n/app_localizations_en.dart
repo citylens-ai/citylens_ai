@@ -102,7 +102,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrorUnknown => 'Something went wrong. Try again';
 
   @override
-  String get signUpTitle => 'Sign up';
+  String get signUpTitle => 'Create account';
 
   @override
   String get signUpIntro =>
@@ -113,6 +113,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUpButton => 'Create account';
+
+  @override
+  String get haveAccount => 'Already have an account? Log in';
 
   @override
   String get resetPasswordTitle => 'Reset password';

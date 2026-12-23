@@ -17,7 +17,14 @@ class AppearanceButton extends StatelessWidget {
     return IconButton(
       color: IconTheme.of(context).color,
       tooltip: isDark ? l10n.switchToLight : l10n.switchToDark,
-      icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+      // The old icon fades into the new one.
+      icon: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: Icon(
+          isDark ? Icons.light_mode : Icons.dark_mode,
+          key: ValueKey(isDark),
+        ),
+      ),
       onPressed: () => setAppearance(isDark ? ThemeMode.light : ThemeMode.dark),
     );
   }

@@ -17,6 +17,10 @@ class FieldTitle extends StatelessWidget {
   );
 }
 
+/// Kept on the screen around the text when the keyboard opens: the title
+/// above the field, and its error message (up to two lines) below.
+const _roomAroundField = EdgeInsets.fromLTRB(20, 56, 20, 88);
+
 /// Email input with its check. A [TextFormField] (not a plain TextField)
 /// takes part in the surrounding [Form]: `Form.validate()` runs [validator]
 /// on every field and shows the error text under it.
@@ -38,6 +42,7 @@ class EmailField extends StatelessWidget {
       keyboardType: TextInputType.emailAddress,
       autofillHints: const [AutofillHints.email],
       autocorrect: false,
+      scrollPadding: _roomAroundField,
       textInputAction: textInputAction,
       // Email addresses are always written left-to-right.
       textDirection: TextDirection.ltr,
@@ -94,6 +99,7 @@ class _PasswordFieldState extends State<PasswordField> {
             : AutofillHints.password,
       ],
       autocorrect: false,
+      scrollPadding: _roomAroundField,
       enableSuggestions: false,
       textInputAction: widget.textInputAction,
       textDirection: TextDirection.ltr,

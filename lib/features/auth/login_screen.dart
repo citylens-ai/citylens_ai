@@ -1,143 +1,32 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../auth/auth_controller.dart';
-import '../appearance/appearance_button.dart';
 import 'auth_repository.dart';
 import 'auth_validators.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../routes.dart';
-import '../../theme.dart';
 import '../../widgets/app_buttons.dart';
-import '../../widgets/app_logo.dart';
 import 'auth_fields.dart';
+import 'auth_layout.dart';
 import '../../widgets/demo_snack_bar.dart';
-import '../../widgets/language_menu_button.dart';
 import '../session/session_notice.dart';
 import 'remembered_email.dart';
 import 'reset_password_dialog.dart';
 
 /// S-1: login with email + password (FR-1), and language and light / dark
-/// buttons (top corner).
-/// Top: brand gradient with the logo. Bottom: a rounded sheet
-/// with the form.
+/// buttons at the top. The layout is shared with S-11: [AuthLayout].
 ///
 /// This screen does not navigate after a successful login: [AuthGate]
 /// sees the new user and shows the home screen of the account's role.
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    // AnnotatedRegion tells the system to use light status-bar icons here,
-    // because there is no AppBar and the gradient is dark.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        // The sheet's color below the form, down to the bottom of the screen.
-        backgroundColor: colorScheme.surface,
-        body: Stack(
-          children: [
-            ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: context.appColors.brandGradient,
-                  ),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [_BrandHeader(), _LoginForm()],
-                  ),
-                ),
-              ],
-            ),
-            // Solid strip behind the status bar: scrolled content passes
-            // under it instead of under the clock and battery icons.
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: MediaQuery.paddingOf(context).top,
-              child: ColoredBox(color: context.appColors.navy),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
-/// Language button, logo, app name and tagline on the brand gradient.
-/// Everything here scrolls together with the form.
-class _BrandHeader extends StatelessWidget {
-  const _BrandHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final onBrand = context.appColors.onNavy;
-
-    return Padding(
-      // Leave room for the status bar (no AppBar on this screen).
-      padding: EdgeInsets.fromLTRB(
-        16,
-        MediaQuery.paddingOf(context).top + 4,
-        16,
-        24,
-      ),
-      child: Column(
-        children: [
-          // No AppBar on S-1: the language menu sits in the top corner at the
-          // physical right (Alignment.topRight, not the "start" side), and
-          // scrolls with the header. IconTheme makes it light on the gradient.
-          Align(
-            alignment: Alignment.topRight,
-            child: IconTheme(
-              data: IconThemeData(color: onBrand),
-              // Left to right in every language, like the corner itself.
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                textDirection: TextDirection.ltr,
-                children: [AppearanceButton(), LanguageMenuButton()],
-              ),
-            ),
-          ),
-          const AppLogo(size: 112),
-          const SizedBox(height: 12),
-          Text(
-            l10n.appName,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: onBrand,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.loginTagline,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge?.copyWith(color: onBrand),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The sheet with the email / password form.
-class _LoginForm extends StatefulWidget {
-  const _LoginForm();
-
-  @override
-  State<_LoginForm> createState() => _LoginFormState();
-}
-
-class _LoginFormState extends State<_LoginForm> {
+class _LoginScreenState extends State<LoginScreen> {
   // A GlobalKey gives access to the Form's state, to call validate().
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
@@ -175,7 +64,7 @@ class _LoginFormState extends State<_LoginForm> {
   Future<void> _submit() async {
     if (_busy) return;
     setState(() => _failure = null);
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndShowErrors(_formKey)) return;
 
     setState(() => _busy = true);
     // Read before the await: after a login this screen is already gone.
@@ -210,24 +99,26 @@ class _LoginFormState extends State<_LoginForm> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return Container(
-      // Bottom: keep the last buttons above the system navigation bar.
-      padding: EdgeInsets.fromLTRB(
-        24,
-        28,
-        24,
-        24 + MediaQuery.paddingOf(context).bottom,
-      ),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        // The dark header and the dark sheet are close: mark the edge.
-        border: Border(
-          top: BorderSide(color: theme.colorScheme.outlineVariant),
+    return AuthLayout(
+      title: l10n.appName,
+      subtitle: l10n.loginTagline,
+      footer: [
+        AuthFooterLink(
+          label: l10n.createAccount,
+          onPressed: _busy
+              ? null
+              : () => Navigator.pushNamed(context, AppRoutes.signUp),
         ),
-      ),
+        Text(
+          l10n.loginHomeHint,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
       // AutofillGroup lets the password manager fill both fields together.
-      child: AutofillGroup(
+      form: AutofillGroup(
         child: Form(
           key: _formKey,
           child: Column(
@@ -236,7 +127,7 @@ class _LoginFormState extends State<_LoginForm> {
               const SessionNotice(),
               FieldTitle(l10n.emailLabel),
               EmailField(controller: _email),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               FieldTitle(l10n.passwordLabel),
               PasswordField(
                 controller: _password,
@@ -247,19 +138,16 @@ class _LoginFormState extends State<_LoginForm> {
                 )?.message(l10n),
                 onSubmitted: _submit,
               ),
-              // The sheet has a background color, so the tile needs its own
-              // transparent Material to show the touch effect.
-              Material(
-                type: MaterialType.transparency,
-                child: CheckboxListTile(
-                  value: _rememberMe,
-                  onChanged: _busy
-                      ? null
-                      : (value) => setState(() => _rememberMe = value!),
-                  title: Text(l10n.rememberMe),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                ),
+              CheckboxListTile(
+                value: _rememberMe,
+                onChanged: _busy
+                    ? null
+                    : (value) => setState(() => _rememberMe = value!),
+                title: Text(l10n.rememberMe),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                // 48 px high instead of 56.
+                visualDensity: const VisualDensity(vertical: -2),
               ),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
@@ -276,21 +164,6 @@ class _LoginFormState extends State<_LoginForm> {
                 label: l10n.login,
                 isLoading: _busy,
                 onPressed: _submit,
-              ),
-              const SizedBox(height: 4),
-              TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => Navigator.pushNamed(context, AppRoutes.signUp),
-                child: Text(l10n.createAccount, textAlign: TextAlign.center),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.loginHomeHint,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
               ),
             ],
           ),

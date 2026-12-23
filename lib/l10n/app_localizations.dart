@@ -268,7 +268,7 @@ abstract class AppLocalizations {
   /// No description provided for @signUpTitle.
   ///
   /// In he, this message translates to:
-  /// **'הרשמה'**
+  /// **'יצירת חשבון'**
   String get signUpTitle;
 
   /// No description provided for @signUpIntro.
@@ -288,6 +288,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'יצירת חשבון'**
   String get signUpButton;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר יש לך חשבון? כניסה'**
+  String get haveAccount;
 
   /// No description provided for @resetPasswordTitle.
   ///

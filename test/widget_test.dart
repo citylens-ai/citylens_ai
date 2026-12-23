@@ -77,6 +77,15 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+/// Taps the main button called [label], also when a title has the same text.
+Future<void> tapButton(WidgetTester tester, String label) async {
+  final button = find.widgetWithText(FilledButton, label);
+  await tester.ensureVisible(button);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
 /// Opens the language menu and picks the language called [nativeName].
 Future<void> chooseLanguage(WidgetTester tester, String nativeName) async {
   await tester.tap(find.byType(LanguageMenuButton).first);

@@ -101,7 +101,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get authErrorUnknown => 'משהו השתבש. נסו שוב';
 
   @override
-  String get signUpTitle => 'הרשמה';
+  String get signUpTitle => 'יצירת חשבון';
 
   @override
   String get signUpIntro =>
@@ -112,6 +112,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get signUpButton => 'יצירת חשבון';
+
+  @override
+  String get haveAccount => 'כבר יש לך חשבון? כניסה';
 
   @override
   String get resetPasswordTitle => 'איפוס סיסמה';

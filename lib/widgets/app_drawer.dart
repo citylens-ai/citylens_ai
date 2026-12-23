@@ -134,7 +134,7 @@ class _DrawerHeader extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AppLogo(size: 56),
+            const AppLogo(size: 56, background: Brightness.dark),
             const SizedBox(height: 12),
             Text(
               l10n.appName,

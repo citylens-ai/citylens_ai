@@ -14,7 +14,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,10 +21,12 @@ import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fake_auth_repository.dart';
 import '../fake_issue_repository.dart';
 import '../fakes/fake_photo_processor.dart';
+import 'phone_fonts.dart';
 
 const bool _enabled = bool.fromEnvironment('SCREENSHOTS');
 
@@ -42,10 +43,14 @@ const String _outDir = 'docs/screenshots';
 void main() {
   setUpAll(() async {
     if (!_enabled) return;
-    await _loadFonts();
+    await loadPhoneFonts();
   });
 
-  setUp(() => setAppLanguage('he'));
+  setUp(() {
+    // An empty in-memory "device" for shared_preferences.
+    SharedPreferences.setMockInitialValues({});
+    setAppLanguage('he');
+  });
 
   testWidgets('S-1 login', (tester) async {
     await _startApp(tester);
@@ -144,44 +149,14 @@ Future<void> _save(WidgetTester tester, String fileName) async {
   debugDisableShadows = true;
 }
 
-/// Loads the fonts an Android phone uses, so text is not drawn as boxes.
-///
-/// Android draws Latin text with Roboto, and Hebrew and Arabic letters with
-/// Noto Sans Hebrew and Noto Sans Arabic. flutter_tester does not fall back
-/// from one font to another, so test/screenshots/fonts/merge_fonts.py merged
-/// the three into one file per weight,
-/// registered here as "Roboto" (the family of the app's text theme).
-/// The Material icons come from the Flutter SDK.
-Future<void> _loadFonts() async {
-  Future<void> load(String family, List<String> paths) async {
-    final loader = FontLoader(family);
-    for (final path in paths) {
-      final bytes = File(path).readAsBytesSync();
-      loader.addFont(Future.value(ByteData.sublistView(bytes)));
-    }
-    await loader.load();
-  }
-
-  await load('Roboto', [
-    for (final weight in ['Regular', 'Medium', 'Bold'])
-      'test/screenshots/fonts/RobotoNoto-$weight.ttf',
-  ]);
-
-  // flutter_tester runs from <flutter>/bin/cache/artifacts/engine/<platform>/.
-  final artifacts = File(Platform.resolvedExecutable).parent.parent.parent;
-  await load('MaterialIcons', [
-    '${artifacts.path}/material_fonts/materialicons-regular.otf',
-  ]);
-}
-
-/// Android status bar on a dark app header: clock and two notification icons
-/// at the start, signal, Wi-Fi and battery at the end, all white.
+/// Android status bar on a light screen: clock and two notification icons
+/// at the start, signal, Wi-Fi and battery at the end, all dark.
 class _StatusBar extends StatelessWidget {
   const _StatusBar();
 
   @override
   Widget build(BuildContext context) {
-    const color = Colors.white;
+    const color = Colors.black87;
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 26),
       child: Row(

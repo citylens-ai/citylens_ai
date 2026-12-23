@@ -130,6 +130,10 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   4.5:1 in both modes. Camera screens stay black. The start screen colours
   are repeated in `android/.../res/values*/colors.xml` and `MainActivity.kt`; change them together.
   The app icon still shows the previous logo.
+- Login and sign-up (S-1, S-11) share `AuthLayout` (`lib/features/auth/auth_layout.dart`), a layout designed by
+  simadokhan (branch `design/ui-redesign-pr37`, never merged): plain background, no top bar, form in a card. On screens
+  lower than 700 it is tighter, so S-1 fits 360x640 without scrolling (`test/auth_layout_test.dart`). Google sign-in
+  and role selection from that design were left out on purpose.
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
 - TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).

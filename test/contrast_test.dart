@@ -29,7 +29,7 @@ import 'fake_issue_repository.dart';
 import 'fake_report_repository.dart';
 import 'fakes/fake_location_service.dart';
 import 'fakes/fake_photo_processor.dart';
-import 'widget_test.dart' show logIn, tapText;
+import 'widget_test.dart' show logIn, tapButton, tapText;
 
 double contrast(Color a, Color b) {
   final x = a.computeLuminance();
@@ -266,6 +266,8 @@ void main() {
 
         await tapText(tester, 'אין לך חשבון? הרשמה');
         await expectReadable(tester, 'S-11');
+        await tapButton(tester, 'יצירת חשבון');
+        await expectReadable(tester, 'S-11, empty fields');
       });
 
       testWidgets('resident: S-6, side menu, S-7', (tester) async {

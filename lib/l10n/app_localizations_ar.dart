@@ -116,6 +116,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signUpButton => 'إنشاء الحساب';
 
   @override
+  String get haveAccount => 'لديك حساب بالفعل؟ تسجيل الدخول';
+
+  @override
   String get resetPasswordTitle => 'إعادة تعيين كلمة المرور';
 
   @override

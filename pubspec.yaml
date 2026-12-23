@@ -81,8 +81,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # App logo (made by simadokhan for the redesign).
+  # App logo (made by simadokhan for the redesign): for light backgrounds,
+  # and for dark ones.
   assets:
+    - assets/branding/citylens_logo.png
     - assets/branding/citylens_logo_dark.png
     # SF-3: sensitive places of the village, used until Overpass answers.
     - assets/data/sensitive_places.json
