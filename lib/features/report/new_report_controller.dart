@@ -33,8 +33,8 @@ enum ReportStep {
   /// whether it joined an existing issue (SF-9).
   sent,
 
-  /// No server answer in time: the report waits in Firestore's local queue
-  /// and is sent when the connection returns.
+  /// No server answer in time: the report waits on the phone and is sent
+  /// when the connection returns.
   savedOffline,
 }
 
@@ -204,8 +204,10 @@ class NewReportController extends ChangeNotifier {
       return _fail(ReportError.photoFailed);
     }
 
-    // A new photo is a new draft: new AI answer, new ids.
+    // A new photo is a new draft: new AI answer, new ids. The old draft has
+    // ids only if sending it failed, and then a copy waits on the phone.
     final number = ++_photoNumber;
+    if (_ids case final replaced?) unawaited(reports.discard(userId, replaced));
     _ids = null;
     _photo = jpeg;
     _outcome = null;

@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:citylens_ai/features/report/firestore_report_repository.dart';
 import 'package:citylens_ai/features/report/geohash.dart';
 import 'package:citylens_ai/features/report/report_repository.dart';
+import 'package:citylens_ai/features/report/safe_report_repository.dart';
+import 'package:citylens_ai/features/report/unsent_report_store.dart';
 import 'package:citylens_ai/firebase/emulator_config.dart';
 import 'package:citylens_ai/logic/geo.dart';
 import 'package:citylens_ai/models/issue.dart';
@@ -112,20 +115,66 @@ class _Client {
     final clock = Stopwatch()..start();
     try {
       sent.result = await repository.submit(
-        NewReport(
-          ids: repository.newIds(),
-          userId: uid,
-          type: type,
-          severity: 3,
-          lat: point.latitude,
-          lng: point.longitude,
-          description: 'race test',
-          descriptionHe: '',
-          descriptionAr: '',
-          classificationPending: false,
-          jpeg: _jpeg,
-        ),
+        _newReport(repository, point, type),
       );
+    } catch (e) {
+      sent.error = e;
+    }
+    sent.milliseconds = clock.elapsedMilliseconds;
+    return sent;
+  }
+
+  NewReport _newReport(
+    ReportRepository repository,
+    LatLng point,
+    IssueType type,
+  ) => NewReport(
+    ids: repository.newIds(),
+    userId: uid,
+    type: type,
+    severity: 3,
+    lat: point.latitude,
+    lng: point.longitude,
+    description: 'race test',
+    descriptionHe: '',
+    descriptionAr: '',
+    classificationPending: false,
+    jpeg: _jpeg,
+  );
+
+  /// The app is closed while it sends, and opened again. [before] is the send
+  /// of the closed app; [barrier] holds the send of the opened one. The two
+  /// share only the folder on the phone and the ids in it.
+  Future<_Sent> sendAcrossRestart(
+    LatLng point, {
+    required SaveHooks before,
+    required Future<void> closed,
+    _Barrier? barrier,
+  }) async {
+    final phone = Directory.systemTemp.createTempSync('race_unsent');
+    final store = UnsentReportStore(privateFolder: () async => phone);
+    final old = SafeReportRepository(
+      FirestoreReportRepository(db, const Duration(seconds: 10), before),
+      store: store,
+    );
+    old.submit(_newReport(old, point, IssueType.pothole)).ignore();
+    await closed;
+
+    final sent = _Sent();
+    final clock = Stopwatch()..start();
+    try {
+      // The folder of the closed app, before it could still change it.
+      final (:report, savedAt: _) = (await store.load(uid)).single;
+      sent.result = await FirestoreReportRepository(
+        db,
+        const Duration(seconds: 10),
+        SaveHooks(
+          beforeCommit: (attempt) async {
+            sent.attempts = attempt;
+            if (attempt == 1) await barrier?.arrive();
+          },
+        ),
+      ).submit(report);
     } catch (e) {
       sent.error = e;
     }
@@ -578,5 +627,85 @@ void main() {
     await a.db.waitForPendingWrites();
     await Future<void>.delayed(const Duration(seconds: 1));
     return ([sent], [p]);
+  });
+
+  // ------------------------------------ closed while it shows "Sending…"
+  // The draft on the phone is sent again with the same ids.
+
+  /// The server has the report, but the app is closed before the answer.
+  Future<_Sent> closedAfterSaving(_Client client, LatLng p) {
+    final saved = Completer<void>();
+    return client.sendAcrossRestart(
+      p,
+      closed: saved.future,
+      before: SaveHooks(
+        afterCommit: () {
+          saved.complete();
+          return Completer<void>().future; // the answer never comes
+        },
+      ),
+    );
+  }
+
+  raceTest('17 closed after saving, new issue', once, (_) async {
+    final p = _newPlace();
+    return ([await closedAfterSaving(a, p)], [p]);
+  });
+
+  raceTest('18 closed after saving, joining', joinedOnce, (_) async {
+    final p = _newPlace();
+    expect((await c.send(p)).error, isNull);
+    final sent = await closedAfterSaving(a, p);
+    expect(sent.result?.outcome, SubmitOutcome.joined);
+    return ([sent], [p]);
+  });
+
+  // The worst case: the first attempt is still on its way to the server while
+  // the opened app sends the same report. Both are ready before one commits.
+  raceTest('19 old attempt meets the new one, joining', joinedOnce, (_) async {
+    final p = _newPlace();
+    expect((await c.send(p)).error, isNull);
+    final barrier = _Barrier(2);
+    final reading = Completer<void>();
+    final sent = await a.sendAcrossRestart(
+      p,
+      closed: reading.future,
+      barrier: barrier,
+      before: SaveHooks(
+        beforeCommit: (attempt) async {
+          if (attempt > 1) return;
+          reading.complete();
+          await barrier.arrive();
+        },
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    return ([sent], [p]);
+  });
+
+  raceTest('20 sent later, while another resident reports', together, (
+    _,
+  ) async {
+    final p = _newPlace();
+    final barrier = _Barrier(2);
+    final closed = Completer<void>();
+    final results = await Future.wait([
+      a.sendAcrossRestart(
+        p,
+        closed: closed.future,
+        barrier: barrier,
+        before: SaveHooks(
+          // Nothing of the first attempt reaches the server. An Error ends
+          // its transaction, like the lost connection of a closed app: one
+          // that never ends would keep the documents locked.
+          beforeCommit: (_) {
+            closed.complete();
+            throw StateError('the app was closed');
+          },
+        ),
+      ),
+      b.send(p, barrier: barrier),
+    ]);
+    return (results, [p]);
   });
 }

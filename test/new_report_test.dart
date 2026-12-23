@@ -638,6 +638,21 @@ void main() {
   });
 
   group('NewReportController', () {
+    test('a new photo after a failed send discards the old draft', () async {
+      final controller = rig.controller();
+      await controller.takePhoto();
+      rig.reports.failNextWrite = StateError('refused');
+      await controller.submit();
+      expect(controller.error, ReportError.sendFailed);
+      expect(rig.reports.discarded, isEmpty, reason: 'may be tried again');
+
+      await controller.takePhoto();
+      expect(rig.reports.discarded.single.reportId, 'report1');
+      await controller.submit();
+      expect(rig.reports.reports.keys, ['report2']);
+      controller.dispose();
+    });
+
     test('two quick submits write once', () async {
       final controller = rig.controller();
       addTearDown(controller.dispose);
