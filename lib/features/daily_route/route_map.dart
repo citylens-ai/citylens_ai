@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'route_planner.dart';
-import '../../widgets/osm_layers.dart';
+import '../../theme.dart';
+import '../../widgets/markers_map.dart';
 
 /// The small map on S-2 (FR-12): the start point, the numbered stops in the
 /// same order as the list, and straight lines between them (the real roads
@@ -28,6 +29,9 @@ class RouteMap extends StatefulWidget {
 }
 
 class _RouteMapState extends State<RouteMap> {
+  /// 48 x 48: the minimum touch target.
+  static const double _markerSize = 48;
+
   bool _tilesFailed = false;
 
   /// A new key makes FlutterMap load all tiles again ("Try again").
@@ -62,29 +66,21 @@ class _RouteMapState extends State<RouteMap> {
         height: widget.height,
         child: Stack(
           children: [
-            FlutterMap(
+            MarkersMap(
               key: ValueKey(_attempt),
-              options: MapOptions(
-                backgroundColor: mapBackground(context),
-                // Everything on screen, with room for the markers.
-                initialCameraFit: points.length < 2
-                    ? null
-                    : CameraFit.coordinates(
-                        coordinates: points,
-                        padding: const EdgeInsets.all(32),
-                        maxZoom: 17,
-                      ),
-                initialCenter: points.first,
-                initialZoom: 16,
-              ),
-              children: [
-                osmTileLayer(errorTileCallback: _onTileError),
+              points: points,
+              markerSize: _markerSize,
+              onTileError: _onTileError,
+              layers: [
                 PolylineLayer(
                   polylines: [
                     Polyline(
                       points: points,
-                      strokeWidth: 3,
-                      color: theme.colorScheme.primary.withValues(alpha: 0.7),
+                      strokeWidth: 4,
+                      color: theme.colorScheme.primary,
+                      // An edge, so the line stands out on any map color.
+                      borderStrokeWidth: 1.5,
+                      borderColor: context.appColors.surfaceCard,
                     ),
                   ],
                 ),
@@ -111,10 +107,8 @@ class _RouteMapState extends State<RouteMap> {
                     for (final stop in plan.stops)
                       Marker(
                         point: issuePoint(stop.issue),
-                        // 48 x 48: the minimum touch target; the circle
-                        // inside is smaller.
-                        width: 48,
-                        height: 48,
+                        width: _markerSize,
+                        height: _markerSize,
                         child: GestureDetector(
                           onTap: () => widget.onStopTap(stop),
                           behavior: HitTestBehavior.opaque,
@@ -137,8 +131,6 @@ class _RouteMapState extends State<RouteMap> {
                       ),
                   ],
                 ),
-                // Last, so markers never cover it (OSM license).
-                osmAttribution(),
               ],
             ),
             if (_tilesFailed)

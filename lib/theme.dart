@@ -42,6 +42,24 @@ const Color _onUrgentAccent = Color(0xFF102D2B);
 const Color _errorLight = Color(0xFFB91C1C);
 const Color _errorDark = Color(0xFFFCA5A5);
 
+/// The ring and the shadow that lift a marker off the map, in both modes.
+const Color mapMarkerRing = Color(0xFFFFFFFF);
+const Color mapMarkerShadow = Color(0x55000000);
+
+/// Turns the light OpenStreetMap tiles into a calm dark green map.
+///
+/// Each row makes one output channel (red, green, blue, alpha) from the input
+/// red, green, blue, alpha and a constant. The brightness is turned around,
+/// but from a dark green (about #234845, the land) to a soft white (names),
+/// not from black to white, and about half of the color of water, parks and
+/// main roads stays.
+const ColorFilter darkMapFilter = ColorFilter.matrix([
+  0.1153, -1.1261, -0.1137, 0, 303.7, //
+  -0.2971, -0.5495, -0.1009, 0, 299.4, //
+  -0.2996, -1.0077, 0.3483, 0, 298.1, //
+  0, 0, 0, 1, 0, //
+]);
+
 /// Extra, app-specific colors that [ColorScheme] has no slot for
 /// (canvas/surface tokens, calm/urgent accents, severity, status, gradients).
 @immutable

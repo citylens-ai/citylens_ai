@@ -7,12 +7,12 @@ import '../../l10n/labels.dart';
 import '../../models/issue.dart';
 import '../../theme.dart';
 import '../../widgets/issue_type_icon.dart';
-import '../../widgets/osm_layers.dart';
+import '../../widgets/markers_map.dart';
 
 /// The live map of the ops room (S-8, FR-24): one marker per issue, colored
 /// by severity, with the type icon. Urgent issues get an amber ring.
 ///
-/// The camera fits all [issues] when the map is built. The parent gives the
+/// [MarkersMap] fits all [issues] when the map opens. The parent gives the
 /// map a new key when the filter changes, so it fits the new set again.
 class OpsIssuesMap extends StatelessWidget {
   const OpsIssuesMap({
@@ -27,35 +27,25 @@ class OpsIssuesMap extends StatelessWidget {
   final ValueChanged<Issue> onIssueTap;
   final double height;
 
+  /// 48 x 48: the minimum touch target. The circle inside is smaller.
+  static const double _markerSize = 48;
+
   @override
   Widget build(BuildContext context) {
     final points = [for (final i in issues) LatLng(i.lat, i.lng)];
-    final single = points.length == 1;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: SizedBox(
         height: height,
-        child: FlutterMap(
-          options: MapOptions(
-            backgroundColor: mapBackground(context),
-            // One issue: center on it. Several: fit them all on the map.
-            initialCenter: points.first,
-            initialZoom: 16,
-            initialCameraFit: single
-                ? null
-                : CameraFit.coordinates(
-                    coordinates: points,
-                    padding: const EdgeInsets.all(40),
-                    maxZoom: 17,
-                  ),
-            // No rotation: north stays up, which is easier to read.
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-            ),
+        child: MarkersMap(
+          points: points,
+          markerSize: _markerSize,
+          // No rotation: north stays up, which is easier to read.
+          interactionOptions: const InteractionOptions(
+            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
           ),
-          children: [
-            osmTileLayer(),
+          layers: [
             MarkerLayer(
               markers: [
                 // Urgent last, so they are drawn on top.
@@ -65,9 +55,8 @@ class OpsIssuesMap extends StatelessWidget {
                 ])
                   Marker(
                     point: LatLng(issue.lat, issue.lng),
-                    // 48 x 48: the minimum touch target.
-                    width: 48,
-                    height: 48,
+                    width: _markerSize,
+                    height: _markerSize,
                     child: _IssueMarker(
                       issue: issue,
                       onTap: () => onIssueTap(issue),
@@ -75,7 +64,6 @@ class OpsIssuesMap extends StatelessWidget {
                   ),
               ],
             ),
-            osmAttribution(),
           ],
         ),
       ),
@@ -108,11 +96,11 @@ class _IssueMarker extends StatelessWidget {
               shape: BoxShape.circle,
               color: colors.severityColor(issue.severity),
               border: Border.all(
-                color: issue.isUrgent ? colors.amber : Colors.white,
+                color: issue.isUrgent ? colors.amber : mapMarkerRing,
                 width: issue.isUrgent ? 4 : 2,
               ),
               boxShadow: const [
-                BoxShadow(blurRadius: 3, color: Color(0x55000000)),
+                BoxShadow(blurRadius: 3, color: mapMarkerShadow),
               ],
             ),
             child: Icon(

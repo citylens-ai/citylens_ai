@@ -34,7 +34,7 @@ abstract final class OsmTiles {
 /// example to show "the map did not load" with a retry button (S-2, US-4).
 ///
 /// OpenStreetMap has light tiles only. In dark mode the same tiles are drawn
-/// with inverted colors, so a map does not glare at night.
+/// through [darkMapFilter]: dark green land, light names and paths.
 Widget osmTileLayer({ErrorTileCallBack? errorTileCallback}) => Builder(
   builder: (context) {
     final tiles = TileLayer(
@@ -43,7 +43,7 @@ Widget osmTileLayer({ErrorTileCallBack? errorTileCallback}) => Builder(
       errorTileCallback: errorTileCallback,
     );
     return Theme.of(context).brightness == Brightness.dark
-        ? darkModeTilesContainerBuilder(context, tiles)
+        ? ColorFiltered(colorFilter: darkMapFilter, child: tiles)
         : tiles;
   },
 );
@@ -51,11 +51,31 @@ Widget osmTileLayer({ErrorTileCallBack? errorTileCallback}) => Builder(
 /// The color of a map while its tiles are loading.
 Color mapBackground(BuildContext context) => context.appColors.tealTint;
 
+const TextStyle _attributionStyle = TextStyle(fontSize: 13, height: 1.4);
+
+/// The height of the box of [osmAttribution] on a map of this [width]. It is
+/// measured, because it grows with the text size of the phone.
+double osmAttributionHeight(BuildContext context, double width) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: OsmTiles.attribution,
+      style: DefaultTextStyle.of(context).style.merge(_attributionStyle),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    // The box has 6 px of padding on the sides, and 3 above and below.
+  )..layout(maxWidth: width - 12);
+  final height = painter.height + 6;
+  painter.dispose();
+  return height;
+}
+
 /// The attribution the OpenStreetMap license requires. Put it LAST in the
 /// map's children, so markers never cover it.
 Widget osmAttribution() => Builder(
   builder: (context) => SimpleAttributionLayer.singleLink(
     text: OsmTiles.attribution,
+    textStyle: _attributionStyle,
     backgroundColor: Theme.of(context).colorScheme.surface,
     foregroundColor: Theme.of(context).colorScheme.onSurface,
   ),
