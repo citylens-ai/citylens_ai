@@ -29,7 +29,8 @@ enum ReportStep {
   /// "Send report" was tapped and the write is running.
   sending,
 
-  /// The server confirmed the report.
+  /// The server confirmed the report. [NewReportController.result] tells
+  /// whether it joined an existing issue (SF-9).
   sent,
 
   /// No server answer in time: the report waits in Firestore's local queue
@@ -55,7 +56,6 @@ class NewReportController extends ChangeNotifier {
     required this.reports,
     required this.userId,
     required this.languageCode,
-    this.sendTimeout = const Duration(seconds: 10),
     this.classifyTimeout = const Duration(seconds: 12),
   });
 
@@ -68,9 +68,6 @@ class NewReportController extends ChangeNotifier {
 
   /// The app language now ('he', 'ar' or 'en'), for the AI description.
   final String Function() languageCode;
-
-  /// After this, "sending" becomes [ReportStep.savedOffline].
-  final Duration sendTimeout;
 
   /// A safety net only: the classifier itself gives up after 10 seconds
   /// (PRD section 11), so normally it answers first.
@@ -153,6 +150,10 @@ class NewReportController extends ChangeNotifier {
       !_classifying &&
       _type != null &&
       _point != null;
+
+  /// How the report was saved, null until it was.
+  SubmitResult? get result => _result;
+  SubmitResult? _result;
 
   /// The ids of this draft: created at the first "Send", kept for retries
   /// and double taps, so only one report is saved.
@@ -313,11 +314,11 @@ class NewReportController extends ChangeNotifier {
       jpeg: _photo!,
     );
     try {
-      await reports.submit(report).timeout(sendTimeout);
-      _step = ReportStep.sent;
-    } on TimeoutException {
-      // Firestore keeps the write in its local queue and sends it later.
-      _step = ReportStep.savedOffline;
+      final result = await reports.submit(report);
+      _result = result;
+      _step = result.outcome == SubmitOutcome.savedOffline
+          ? ReportStep.savedOffline
+          : ReportStep.sent;
     } catch (_) {
       _step = ReportStep.ready;
       _error = ReportError.sendFailed;
@@ -343,6 +344,7 @@ class NewReportController extends ChangeNotifier {
     _pointFromMap = false;
     _locationFailure = null;
     _ids = null;
+    _result = null;
     _notify();
   }
 

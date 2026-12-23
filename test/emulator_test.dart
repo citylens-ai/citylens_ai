@@ -120,10 +120,11 @@ void main() {
       closures.forEach((id, data) => issueClosureFromFirestore(id, data));
     });
 
-    test('has one user of each role', () {
+    test('has one user of each role, and a second resident', () {
       expect(
         collection('users').values.map((d) => UserRole.fromName(d['role'])),
-        unorderedEquals(UserRole.values),
+        // The second one joins an issue of the first one (SF-9).
+        unorderedEquals([...UserRole.values, UserRole.resident]),
       );
     });
 

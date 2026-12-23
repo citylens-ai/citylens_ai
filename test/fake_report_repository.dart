@@ -25,12 +25,18 @@ class FakeReportRepository implements ReportRepository {
   /// When set, every write waits for this (to test the "sending" state).
   Completer<void>? holdWrites;
 
+  /// The answer of a successful send (SF-9: joined, already reported).
+  SubmitResult result = const SubmitResult(SubmitOutcome.newIssue);
+
   /// When set, the next write throws this error once.
   Object? failNextWrite;
 
   final StreamController<void> _changes = StreamController.broadcast();
   int _nextId = 0;
   final Map<String, Future<void>> _sending = {};
+
+  /// Like the real repository: without an answer it is saved on the device.
+  static const Duration answerTimeout = Duration(seconds: 10);
 
   @override
   ReportIds newIds() {
@@ -43,12 +49,15 @@ class FakeReportRepository implements ReportRepository {
   }
 
   @override
-  Future<void> submit(NewReport report) async {
+  Future<SubmitResult> submit(NewReport report) async {
     submitCalls++;
     final id = report.ids.reportId;
     final sending = _sending[id] ??= _write(report);
     try {
-      await sending;
+      await sending.timeout(answerTimeout);
+      return result;
+    } on TimeoutException {
+      return const SubmitResult(SubmitOutcome.savedOffline);
     } catch (_) {
       _sending.remove(id);
       rethrow;

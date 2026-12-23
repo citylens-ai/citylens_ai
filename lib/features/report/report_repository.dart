@@ -62,19 +62,52 @@ class NewReport {
   final Uint8List jpeg;
 }
 
+/// How a report was saved (SF-9).
+enum SubmitOutcome {
+  /// The report opened a new issue.
+  newIssue,
+
+  /// The report joined an open issue, and this resident was counted.
+  joined,
+
+  /// The report joined an issue this resident had already reported: saved,
+  /// but not counted again.
+  alreadyReported,
+
+  /// Saved on the device, sent when the connection returns. It opens a new
+  /// issue, because merging needs the server.
+  savedOffline,
+}
+
+/// The answer to one sent report, with the state of its issue right after.
+class SubmitResult {
+  const SubmitResult(
+    this.outcome, {
+    this.status = IssueStatus.received,
+    this.reportersCount = 1,
+  });
+
+  final SubmitOutcome outcome;
+  final IssueStatus status;
+  final int reportersCount;
+}
+
 /// Saves residents' reports. Interface with a Firestore implementation and
 /// a fake for tests (same pattern as AuthRepository).
 abstract class ReportRepository {
   /// New, unused ids for one report draft.
   ReportIds newIds();
 
-  /// Saves the photo, a new issue (status "received") and the report
-  /// together: either all three are saved or none (one batch write).
-  /// In Sprint 01 every report creates a new issue (no 30 m merge yet).
+  /// Saves the photo and the report, and either joins the nearest open issue
+  /// of the same type up to 30 m away or opens a new one (SF-9, FR-9).
+  /// Everything is saved together or not at all.
+  ///
+  /// Answers after about 10 seconds at most: without a server answer the
+  /// report waits on the device ([SubmitOutcome.savedOffline]).
   ///
   /// Safe to call twice with the same [NewReport.ids]: the report is saved
   /// only once. Throws an [ArgumentError] for invalid data.
-  Future<void> submit(NewReport report);
+  Future<SubmitResult> submit(NewReport report);
 
   /// The reports of [userId], newest first, updated live (S-7, FR-7).
   /// A report that waits in the local queue (offline) is included, with
@@ -86,12 +119,13 @@ abstract class ReportRepository {
 List<Report> newestFirst(Iterable<Report> reports) =>
     reports.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-/// The issue, report and photo that [report] creates. Shared by the real
+typedef ReportDocuments = ({Issue issue, Report report, Photo photo});
+
+/// The issue, report and photo that [report] creates when it opens a new
+/// issue. Shared by the real
 /// repository and the fake, so both build exactly the same documents.
 /// The times are placeholders: Firestore writes the server time instead.
-({Issue issue, Report report, Photo photo}) buildReportDocuments(
-  NewReport report,
-) {
+ReportDocuments buildReportDocuments(NewReport report) {
   _check(report);
   final now = DateTime.now();
   final ids = report.ids;
@@ -121,6 +155,8 @@ List<Report> newestFirst(Iterable<Report> reports) =>
       type: report.type,
       description: report.description,
       createdAt: now,
+      lat: report.lat,
+      lng: report.lng,
     ),
     photo: Photo(
       id: ids.photoId,
@@ -129,6 +165,7 @@ List<Report> newestFirst(Iterable<Report> reports) =>
       kind: PhotoKind.report,
       takenAt: now,
       jpeg: report.jpeg,
+      reportId: ids.reportId,
     ),
   );
 }

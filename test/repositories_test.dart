@@ -22,12 +22,13 @@ NewReport newReport(
   String description = 'פנס לא דולק',
   int jpegBytes = 1000,
   bool pending = false,
+  double lat = 32.701,
 }) => NewReport(
   ids: ids,
   userId: 'uid1',
   type: IssueType.brokenLight,
   severity: severity,
-  lat: 32.701,
+  lat: lat,
   lng: 35.304,
   description: description,
   descriptionHe: 'פנס רחוב שבור',
@@ -149,6 +150,8 @@ void main() {
           'type',
           'description',
           'createdAt',
+          'lat',
+          'lng',
         ]),
       );
       expect(report['issueId'], ids.issueId);
@@ -244,8 +247,9 @@ void main() {
       final received = reports.newIds();
       final planned = reports.newIds();
       final fixed = reports.newIds();
-      for (final ids in [received, planned, fixed]) {
-        await reports.submit(newReport(ids));
+      // Far apart, so that they stay three issues (SF-9).
+      for (final (n, ids) in [received, planned, fixed].indexed) {
+        await reports.submit(newReport(ids, lat: 32.70 + n * 0.01));
       }
       final col = db.collection(Collections.issues);
       await col.doc(planned.issueId).update({'status': 'planned'});
@@ -324,7 +328,7 @@ void main() {
       final first = reports.newIds();
       final second = reports.newIds();
       await reports.submit(newReport(first));
-      await reports.submit(newReport(second, severity: 2));
+      await reports.submit(newReport(second, severity: 2, lat: 32.72));
 
       final all = await issues.watchIssues().first;
       expect([

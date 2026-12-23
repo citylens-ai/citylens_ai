@@ -22,6 +22,13 @@ const SeedUser seedResident = (
   email: 'resident@example.com',
   role: 'resident',
 );
+
+/// Has no reports: can join an issue of [seedResident] (SF-9).
+const SeedUser seedResident2 = (
+  uid: 'seed-resident-2',
+  email: 'resident2@example.com',
+  role: 'resident',
+);
 const SeedUser seedCrew = (
   uid: 'seed-crew',
   email: 'crew@example.com',
@@ -32,7 +39,12 @@ const SeedUser seedManager = (
   email: 'manager@example.com',
   role: 'manager',
 );
-const List<SeedUser> seedUsers = [seedResident, seedCrew, seedManager];
+const List<SeedUser> seedUsers = [
+  seedResident,
+  seedResident2,
+  seedCrew,
+  seedManager,
+];
 
 class SeedIssue {
   const SeedIssue(
@@ -63,8 +75,9 @@ class SeedIssue {
 }
 
 /// FR-9 merges a new report into an OPEN issue of the SAME type up to 30 m
-/// away. The app does not merge yet, so these stay separate issues; they are
-/// the test data for that feature. Distances are from `seed-dup-base`.
+/// away (SF-9). These stay separate issues: they were not sent by the app.
+/// Like Sprint 01 issues they have no reporter records. Distances are from
+/// `seed-dup-base`.
 const List<SeedIssue> seedIssues = [
   SeedIssue(
     'seed-dup-base',
