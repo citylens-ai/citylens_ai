@@ -1,7 +1,8 @@
 # Local Firebase emulators (Auth + Firestore)
 
-Team decision (PRD 1.5, unreleased): until Sprint 01 is graded, new data structures, security rules and the
-duplicate merge (FR-9) are tested **only** on the local emulators, never on the real project `citylens-338cc`.
+Team decision of 22.12.2026 (PRD 1.5, unreleased): new security rules are published to the real project
+`citylens-338cc` only after they pass the tests on these local emulators and the other teammate's review, with a backup
+of the previous rules. They must keep the Sprint 01 APK working.
 
 ## How the real project is protected
 
@@ -97,11 +98,12 @@ this computer with `demo-citylens`.
 
 | Account | Role |
 |---|---|
-| `resident@example.com` | resident |
+| `resident@example.com` | resident; sent all the seeded reports |
+| `resident2@example.com` | resident without reports, to join an issue of the first one |
 | `crew@example.com` | crew |
 | `manager@example.com` | manager |
 
-The password of all three is `seedPassword` in `tool/emulator/seed_data.dart`. The accounts exist only in the emulator.
+The password of all four is `seedPassword` in `tool/emulator/seed_data.dart`. The accounts exist only in the emulator.
 
 Issues for FR-9 (same type, open issue, up to 30 m), measured from `seed-dup-base`:
 
@@ -113,7 +115,7 @@ Issues for FR-9 (same type, open issue, up to 30 m), measured from `seed-dup-bas
 | `seed-dup-other-type` | 8 m | no, another type |
 | `seed-dup-fixed` | 6 m | no, already fixed |
 
-The merge itself is not implemented yet, so these are separate issues. There are also a planned street light and an urgent
+The seed writes them directly, not through the app, so they stay separate issues. There are also a planned street light and an urgent
 sidewalk.
 
 > **The seed bypasses the security rules.** It writes as an administrator, because the app itself cannot create crew or
@@ -136,6 +138,23 @@ would disturb tests of FR-9:
 ```powershell
 dart run tool/emulator/seed.dart
 ```
+
+### Rules for the duplicate merge (SF-9)
+
+`firestore.rules` has the SF-9 parts, so an app with SF-9 works on the emulator without loading other rules.
+
+Two more tools **delete all data** of the demo project, and load `firestore.rules` again when they end:
+
+```powershell
+dart run tool/emulator/check_merge_rules.dart
+```
+
+```powershell
+dart run tool/emulator/merge_race.dart emulator-5554
+```
+
+The first one checks what the rules allow and block. The second one sends reports at the same moment from an Android
+emulator and takes six to ten minutes. Both use `firestore.rules`. To test a draft, add its path at the end of the command.
 
 ## 4. Start an Android emulator
 

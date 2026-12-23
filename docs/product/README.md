@@ -47,6 +47,7 @@
 
 | מזהה | פיצ'ר | אחראי | תחום אב | דרישות בסיס | תוספת | סטטוס | מסמך |
 |---|---|---|---|---|---|---|---|
+| SF-9 | מיזוג כפולים אוטומטי | עלי תילאוי | [תחום 2](A2-smart-resident-report/A2-smart-resident-report.md) | FR-9, FR-10 | – | בפיתוח | [SF-9-duplicate-merge.md](A2-smart-resident-report/SF-9-duplicate-merge.md) |
 | SF-10 | תצוגה: בהירה, כהה או לפי הטלפון | עלי תילאוי | תחום 0 · פלטפורמה | FR-66 | – | מומש; עוד לא נבדק בטלפון אמיתי | [SF-10-app-appearance.md](A0-platform/SF-10-app-appearance.md) |
 | SF-11 | התנתקות אוטומטית | עלי תילאוי | תחום 0 · פלטפורמה | FR-65 | – | מומש; עוד לא נבדק בטלפון אמיתי | [SF-11-auto-sign-out.md](A0-platform/SF-11-auto-sign-out.md) |
 

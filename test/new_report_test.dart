@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:citylens_ai/features/report/classification.dart';
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/features/appearance/appearance_controller.dart';
+import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/location/location_service.dart';
 import 'package:citylens_ai/location/village.dart';
@@ -19,6 +20,7 @@ import 'package:citylens_ai/media/photo_processor.dart';
 import 'package:citylens_ai/features/report/report_photo.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/features/report/new_report_controller.dart';
+import 'package:citylens_ai/features/report/report_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
@@ -555,6 +557,108 @@ void main() {
         await tapButton(tester, send); // then the result card
         expect(rig.reports.writes, 1);
       });
+    }
+  });
+
+  // SF-9: the report joined an issue that is already known.
+  group('S-6 after a merge', () {
+    for (final (language, take, send, results) in [
+      (
+        'he',
+        'צלם תמונה',
+        sendLabel,
+        [
+          (
+            SubmitOutcome.joined,
+            2,
+            'התקלה כבר מטופלת',
+            'צירפנו את הדיווח שלך לתקלה קיימת. סטטוס: מתוכנן. '
+                'דיווחו עליה שני תושבים.',
+          ),
+          (
+            SubmitOutcome.joined,
+            14,
+            'התקלה כבר מטופלת',
+            'צירפנו את הדיווח שלך לתקלה קיימת. סטטוס: מתוכנן. '
+                'דיווחו עליה 14 תושבים.',
+          ),
+          (
+            SubmitOutcome.alreadyReported,
+            1,
+            'כבר דיווחת על התקלה הזו',
+            'שמרנו גם את הדיווח החדש. סטטוס: מתוכנן. '
+                'דיווח עליה תושב אחד.',
+          ),
+        ],
+      ),
+      (
+        'ar',
+        'التقط صورة',
+        'أرسل البلاغ',
+        [
+          (
+            SubmitOutcome.joined,
+            2,
+            'العطل قيد المعالجة بالفعل',
+            'أضفنا بلاغك إلى عطل قائم. الحالة: STATUS. أبلغ عنه ساكنان.',
+          ),
+          (
+            SubmitOutcome.joined,
+            3,
+            'العطل قيد المعالجة بالفعل',
+            'أضفنا بلاغك إلى عطل قائم. الحالة: STATUS. أبلغ عنه 3 سكان.',
+          ),
+          (
+            SubmitOutcome.alreadyReported,
+            1,
+            'سبق أن أبلغت عن هذا العطل',
+            'حفظنا بلاغك الجديد أيضًا. الحالة: STATUS. أبلغ عنه ساكن واحد.',
+          ),
+        ],
+      ),
+      (
+        'en',
+        'Take photo',
+        'Send report',
+        [
+          (
+            SubmitOutcome.joined,
+            2,
+            'This issue is already being handled',
+            'We added your report to an existing issue. Status: Planned. '
+                '2 residents reported it.',
+          ),
+          (
+            SubmitOutcome.alreadyReported,
+            1,
+            'You already reported this issue',
+            'We saved your new report too. Status: Planned. '
+                '1 resident reported it.',
+          ),
+        ],
+      ),
+    ]) {
+      for (final (outcome, count, title, text) in results) {
+        testWidgets('$language, ${outcome.name}, count $count, at 130%', (
+          tester,
+        ) async {
+          rig.reports.result = SubmitResult(
+            outcome,
+            status: IssueStatus.planned,
+            reportersCount: count,
+          );
+          await openNewReport(tester, rig, textScale: 1.3, language: language);
+          await tapButton(tester, take);
+          await tapButton(tester, send);
+          expect(find.text(title), findsOneWidget);
+          final planned = lookupAppLocalizations(Locale(language))
+              .statusPlanned;
+          expect(
+            find.text(text.replaceFirst('STATUS', planned)),
+            findsOneWidget,
+          );
+        });
+      }
     }
   });
 

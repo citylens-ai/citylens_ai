@@ -289,6 +289,16 @@
   "sending": "שולח…",
   "reportSentTitle": "הדיווח נשלח. תודה!",
   "reportSavedOffline": "הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.",
+  "reportJoinedTitle": "התקלה כבר מטופלת",
+  "reportJoinedText": "צירפנו את הדיווח שלך לתקלה קיימת. סטטוס: {status}. {count, plural, =1{דיווח עליה תושב אחד.} =2{דיווחו עליה שני תושבים.} other{דיווחו עליה {count} תושבים.}}",
+  "@reportJoinedText": {
+    "placeholders": { "status": { "type": "String" }, "count": { "type": "int" } }
+  },
+  "reportRepeatedTitle": "כבר דיווחת על התקלה הזו",
+  "reportRepeatedText": "שמרנו גם את הדיווח החדש. סטטוס: {status}. {count, plural, =1{דיווח עליה תושב אחד.} =2{דיווחו עליה שני תושבים.} other{דיווחו עליה {count} תושבים.}}",
+  "@reportRepeatedText": {
+    "placeholders": { "status": { "type": "String" }, "count": { "type": "int" } }
+  },
   "sendFailed": "השליחה נכשלה. נסו שוב.",
   "photoOfReport": "תמונת הדיווח (מטושטשת)",
 

@@ -13,6 +13,8 @@ class Report {
     required this.type,
     required this.description,
     required this.createdAt,
+    this.lat,
+    this.lng,
     this.status = IssueStatus.received,
     this.waitingToSend = false,
   });
@@ -36,6 +38,11 @@ class Report {
   final String description;
   final DateTime createdAt;
 
+  /// Where the resident reported it. A merged report keeps its own place
+  /// (SF-9). Null in reports sent before SF-9.
+  final double? lat;
+  final double? lng;
+
   /// Status of the issue this report belongs to. Display only: it is NOT
   /// stored in the report document, it is read from the linked issue.
   final IssueStatus status;
@@ -58,6 +65,8 @@ class Report {
     type: type ?? this.type,
     description: description ?? this.description,
     createdAt: createdAt,
+    lat: lat,
+    lng: lng,
     status: status,
     waitingToSend: waitingToSend,
   );
