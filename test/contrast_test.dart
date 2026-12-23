@@ -93,7 +93,13 @@ List<(String, Color, Color)> textPairs(ThemeData theme) {
 
 /// Texts the user can see now. A disabled control is left out, as in WCAG.
 final Finder visibleTexts = find.byElementPredicate((element) {
-  if (element.widget is! Text) return false;
+  final hasText = switch (element.widget) {
+    Text() => true,
+    // What the user typed.
+    EditableText(:final controller) => controller.text.isNotEmpty,
+    _ => false,
+  };
+  if (!hasText) return false;
   var enabled = true;
   element.visitAncestorElements((ancestor) {
     enabled = switch (ancestor.widget) {
@@ -107,13 +113,22 @@ final Finder visibleTexts = find.byElementPredicate((element) {
   return enabled;
 }).hitTestable();
 
-Future<void> expectReadable(WidgetTester tester, String where) async {
-  expect(visibleTexts, findsWidgets, reason: where);
+/// Checks every visible text, or only the ones inside [within] (a dialog or a
+/// message: what is half covered behind it cannot be measured).
+Future<void> expectReadable(
+  WidgetTester tester,
+  String where, {
+  Finder? within,
+}) async {
+  final texts = within == null
+      ? visibleTexts
+      : find.descendant(of: within, matching: visibleTexts);
+  expect(texts, findsWidgets, reason: where);
   await expectLater(
     tester,
     meetsGuideline(
       CustomMinimumContrastGuideline(
-        finder: visibleTexts,
+        finder: texts,
         description: 'Screen: $where',
       ),
     ),
@@ -168,25 +183,25 @@ Future<void> showAlone(
   await tester.pumpAndSettle();
 }
 
+/// Measuring pixels runs real async work, and then the map also looks for a
+/// folder to cache its tiles in.
+void mockMapCache() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final cache = Directory.systemTemp.createTempSync('citylens_contrast');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (_) async => cache.path,
+      );
+}
+
 Future<void> openMenu(WidgetTester tester) async {
   await tester.tap(find.byIcon(Icons.menu));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  // Measuring pixels runs real async work, and then the map also looks for a
-  // folder to cache its tiles in.
-  late Directory cache;
-  setUpAll(() {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    cache = Directory.systemTemp.createTempSync('citylens_contrast');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('plugins.flutter.io/path_provider'),
-          (_) async => cache.path,
-        );
-  });
-
+  setUpAll(mockMapCache);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final (name, theme) in [
@@ -201,6 +216,37 @@ void main() {
       }
     });
   }
+
+  group('cards stand out from the background', () {
+    for (final (name, theme) in [
+      ('light', buildLightTheme()),
+      ('dark', buildDarkTheme()),
+    ]) {
+      test(name, () {
+        final c = theme.extension<AppColors>()!;
+        expect(contrast(c.cardBorder, c.canvas), greaterThan(1.45));
+        expect(contrast(c.surfaceCard, c.canvas), greaterThan(1.07));
+        expect(theme.cardTheme.color, c.surfaceCard);
+      });
+    }
+
+    test('dark cards, bars and sheets are green, not plum', () {
+      final theme = buildDarkTheme();
+      final c = theme.extension<AppColors>()!;
+      for (final color in [
+        c.surfaceCard,
+        c.cardBorder,
+        c.navy,
+        ...c.brandGradient.colors,
+        theme.dialogTheme.backgroundColor!,
+        theme.bottomSheetTheme.backgroundColor!,
+        theme.drawerTheme.backgroundColor!,
+        theme.appBarTheme.backgroundColor!,
+      ]) {
+        expect(color.g, greaterThan(color.r), reason: '$color');
+      }
+    });
+  });
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     group('screens, ${mode.name}', () {
