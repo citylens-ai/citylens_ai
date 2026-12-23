@@ -221,6 +221,10 @@ class _LoginFormState extends State<_LoginForm> {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        // The dark header and the dark sheet are close: mark the edge.
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
       ),
       // AutofillGroup lets the password manager fill both fields together.
       child: AutofillGroup(

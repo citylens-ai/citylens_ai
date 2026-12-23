@@ -63,8 +63,9 @@ class AppDrawer extends StatelessWidget {
     final role = AuthScope.of(context).user?.role;
 
     return Drawer(
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadiusDirectional.horizontal(
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: context.appColors.cardBorder),
+        borderRadius: const BorderRadiusDirectional.horizontal(
           end: Radius.circular(24),
         ),
       ),

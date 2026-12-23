@@ -3,14 +3,16 @@ import 'package:material_ui/material_ui.dart';
 
 // ---------------------------------------------------------------------------
 // CityLens AI — Approved Light & Dark Mode Palette Tokens
+// Designed by simadokhan. Tokens marked "ours" were changed after a review of
+// the screens (SF-10); the original value is next to each one.
 // theme.dart is the ONLY file with hard-coded colors: screens and widgets
 // read colors from Theme.of(context) and context.appColors.
 // ---------------------------------------------------------------------------
 
 // Light Mode Tokens
 const Color _lightCanvas = Color(0xFFFFF2F3);
-const Color _lightCard = Color(0xFFFAF3F3);
-const Color _lightBorder = Color(0xFFE8DCDF);
+const Color _lightCard = Color(0xFFFFFDFC); // ours, was FAF3F3
+const Color _lightBorder = Color(0xFFDCC3C8); // ours, was E8DCDF
 const Color _lightInk = Color(0xFF133533);
 const Color _lightMuted = Color(0xFF4A5D5C);
 const Color _lightCalmTint = Color(0xFFDDF0EE);
@@ -19,8 +21,11 @@ const Color _lightUrgentText = Color(0xFF6E3219);
 
 // Dark Mode Tokens
 const Color _darkCanvas = Color(0xFF133533);
-const Color _darkCard = Color(0xFF261C24);
-const Color _darkBorder = Color(0xFF3B2B37);
+const Color _darkCard = Color(0xFF0C2625); // ours, was 261C24
+const Color _darkBorder = Color(0xFF2F5C58); // ours, was 3B2B37
+// The dark top bars (ours: they went from the plum card to plum).
+const Color _darkBarStart = Color(0xFF0A2120);
+const Color _darkBarEnd = Color(0xFF0D2A28);
 const Color _darkInk = Color(0xFFFFF2F3);
 const Color _darkMuted = Color(0xFFCFC2C5);
 const Color _darkCalmTint = Color(0xFF1F4A47);
@@ -32,7 +37,7 @@ const Color _calmAccent = Color(0xFF8AB5B2);
 const Color _urgentAccent = Color(0xFFD67D53);
 const Color _subtleAccent = Color(0xFF3D212E);
 
-/// Text on terracotta. The normal ink reaches only 4.37:1 there.
+/// Text on terracotta (ours). The normal ink reaches only 4.37:1 there.
 const Color _onUrgentAccent = Color(0xFF102D2B);
 const Color _errorLight = Color(0xFFB91C1C);
 const Color _errorDark = Color(0xFFFCA5A5);
@@ -350,9 +355,9 @@ const AppColors _darkAppColors = AppColors(
   brandGradient: LinearGradient(
     begin: AlignmentDirectional.topStart,
     end: AlignmentDirectional.bottomEnd,
-    colors: [_darkCard, _subtleAccent],
+    colors: [_darkBarStart, _darkBarEnd],
   ),
-  navy: _darkCard,
+  navy: _darkBarStart,
   onNavy: _darkInk,
   onNavyMuted: _darkMuted,
   amber: _urgentAccent,
@@ -371,7 +376,7 @@ const AppColors _darkAppColors = AppColors(
     Color(0xFFA3C9A8), // 2 - mild
     Color(0xFFE9C46A), // 3 - moderate
     Color(0xFFD67D53), // 4 - urgent
-    Color(0xFFD62424), // 5 - critical
+    Color(0xFFD62424), // 5 - critical (ours, was DC2626)
   ],
   onSeverity: [_lightInk, _lightInk, _lightInk, _onUrgentAccent, _darkInk],
   statusReceived: StatusColors(
@@ -410,7 +415,7 @@ ThemeData buildLightTheme() => _buildTheme(
   onError: _darkInk,
 );
 
-/// Dark Mode [ThemeData] using the CityLens AI deep-teal & plum palette.
+/// Dark Mode [ThemeData] using the CityLens AI deep-teal palette.
 ThemeData buildDarkTheme() => _buildTheme(
   brightness: Brightness.dark,
   colors: _darkAppColors,
@@ -459,6 +464,10 @@ ThemeData _buildTheme({
     bodyColor: colors.primaryInk,
     displayColor: colors.primaryInk,
   );
+
+  // Dark mode has no visible shadows: a soft border marks the edge of what
+  // floats above the screen (dialogs, sheets, menus, messages).
+  final edge = isDark ? BorderSide(color: colors.cardBorder) : BorderSide.none;
 
   // Touch targets >= 48 px; soft 14 px rounded pill-friendly buttons.
   const buttonSize = Size.fromHeight(52);
@@ -517,8 +526,9 @@ ThemeData _buildTheme({
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: colors.surfaceCard,
       surfaceTintColor: Colors.transparent,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: edge,
       ),
     ),
     listTileTheme: ListTileThemeData(
@@ -584,7 +594,10 @@ ThemeData _buildTheme({
       backgroundColor: isDark ? colors.surfaceCard : _lightInk,
       contentTextStyle: text.bodyLarge?.copyWith(color: _darkInk),
       actionTextColor: colors.calmAccent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: edge,
+      ),
     ),
     drawerTheme: DrawerThemeData(
       backgroundColor: colors.surfaceCard,
@@ -594,14 +607,20 @@ ThemeData _buildTheme({
     dialogTheme: DialogThemeData(
       backgroundColor: colors.surfaceCard,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: edge,
+      ),
       titleTextStyle: text.titleLarge,
       contentTextStyle: text.bodyLarge,
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: colors.surfaceCard,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: edge,
+      ),
       textStyle: text.bodyLarge,
     ),
   );
