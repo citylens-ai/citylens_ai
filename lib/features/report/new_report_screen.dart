@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../auth/auth_controller.dart';
 import '../../data/app_services.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/labels.dart';
 import '../../locale_controller.dart';
 import 'report.dart';
 import 'new_report_controller.dart';
+import 'report_repository.dart';
 import '../../routes.dart';
 import '../../widgets/app_drawer.dart';
 import '../../widgets/gradient_app_bar.dart';
@@ -198,7 +200,8 @@ class _PhotoCard extends StatelessWidget {
   }
 }
 
-/// After "Send": sent, or saved on the device until the connection returns.
+/// After "Send": sent, joined to an issue that is already known (SF-9), or
+/// saved on the device until the connection returns.
 class _ResultCard extends StatelessWidget {
   const _ResultCard({required this.controller});
 
@@ -208,24 +211,52 @@ class _ResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final sent = controller.step == ReportStep.sent;
+    final result = controller.result!;
+    final status = result.status.label(l10n);
+    final count = result.reportersCount;
+    final (icon, title, text) = switch (result.outcome) {
+      SubmitOutcome.newIssue => (
+        Icons.check_circle_outline,
+        l10n.reportSentTitle,
+        null,
+      ),
+      SubmitOutcome.joined => (
+        Icons.group_outlined,
+        l10n.reportJoinedTitle,
+        l10n.reportJoinedText(status, count),
+      ),
+      SubmitOutcome.alreadyReported => (
+        Icons.group_outlined,
+        l10n.reportRepeatedTitle,
+        l10n.reportRepeatedText(status, count),
+      ),
+      SubmitOutcome.savedOffline => (
+        Icons.cloud_upload_outlined,
+        l10n.reportSavedOffline,
+        null,
+      ),
+    };
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Icon(
-              sent ? Icons.check_circle_outline : Icons.cloud_upload_outlined,
-              size: 64,
-              color: theme.colorScheme.primary,
-            ),
+            Icon(icon, size: 64, color: theme.colorScheme.primary),
             const SizedBox(height: 12),
             Text(
-              sent ? l10n.reportSentTitle : l10n.reportSavedOffline,
+              title,
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
+            if (text != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                text,
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+            ],
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: controller.reset,

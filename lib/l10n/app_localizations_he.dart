@@ -616,6 +616,36 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reportSavedOffline => 'הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.';
 
   @override
+  String get reportJoinedTitle => 'התקלה כבר מטופלת';
+
+  @override
+  String reportJoinedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'דיווחו עליה $count תושבים.',
+      two: 'דיווחו עליה שני תושבים.',
+      one: 'דיווח עליה תושב אחד.',
+    );
+    return 'צירפנו את הדיווח שלך לתקלה קיימת. סטטוס: $status. $_temp0';
+  }
+
+  @override
+  String get reportRepeatedTitle => 'כבר דיווחת על התקלה הזו';
+
+  @override
+  String reportRepeatedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'דיווחו עליה $count תושבים.',
+      two: 'דיווחו עליה שני תושבים.',
+      one: 'דיווח עליה תושב אחד.',
+    );
+    return 'שמרנו גם את הדיווח החדש. סטטוס: $status. $_temp0';
+  }
+
+  @override
   String get sendFailed => 'השליחה נכשלה. נסו שוב.';
 
   @override

@@ -11,6 +11,8 @@
 // point is in the upper half, 0 if it is in the lower half. Every 5 bits
 // become one base-32 character.
 
+import 'dart:math';
+
 /// The geohash alphabet (base 32 without a, i, l and o).
 const String _base32 = '0123456789bcdefghjkmnpqrstuvwxyz';
 
@@ -73,3 +75,38 @@ String encodeGeohash(
   }
   return hash.toString();
 }
+
+/// Precision of the cells the merge works with (SF-9): about 129 x 153 m in
+/// Israel, so 30 m never reaches further than the next cell.
+const int mergeCellPrecision = 7;
+
+// 7 characters are 35 bits: 18 for the longitude, 17 for the latitude.
+const double _mergeCellLng = 360 / (1 << 18);
+const double _mergeCellLat = 180 / (1 << 17);
+
+/// The cell of the point and its 8 neighbours. Any point up to 30 m away is
+/// in one of them.
+Set<String> mergeCellsAround(double lat, double lng) => {
+  for (final north in const [0, -1, 1])
+    for (final east in const [0, -1, 1])
+      _mergeCell(lat + north * _mergeCellLat, lng + east * _mergeCellLng),
+};
+
+/// The 1 to 4 cells that a circle of [meters] around the point touches.
+/// [meters] must be smaller than half a cell.
+Set<String> mergeCellsWithin(double lat, double lng, double meters) {
+  const metersPerDegree = 6371000 * pi / 180;
+  // One metre more, so that rounding never loses a cell.
+  final dLat = (meters + 1) / metersPerDegree;
+  final dLng = dLat / cos(lat * pi / 180);
+  return {
+    for (final north in [-dLat, dLat])
+      for (final east in [-dLng, dLng]) _mergeCell(lat + north, lng + east),
+  };
+}
+
+String _mergeCell(double lat, double lng) => encodeGeohash(
+  lat.clamp(-90, 90),
+  (lng + 180) % 360 - 180, // past 180 degrees east starts the west again
+  precision: mergeCellPrecision,
+);

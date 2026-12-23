@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -100,9 +101,19 @@ Future<String> signIn(String email, String password) async {
   return (answer as Map)['idToken'] as String;
 }
 
-/// Reads one document. Throws an [EmulatorException] when it is refused.
-Future<Object?> getDocument(String path, String token) =>
+/// Reads one document; a null [token] is not signed in. Throws an [EmulatorException] when it is refused.
+Future<Object?> getDocument(String path, String? token) =>
     _send('GET', '$_firestoreApi/$path', token);
+
+/// Searches every collection called [collection], at any depth.
+Future<Object?> queryCollectionGroup(String collection, String? token) =>
+    _send('POST', '$_firestoreApi:runQuery', token, {
+      'structuredQuery': {
+        'from': [
+          {'collectionId': collection, 'allDescendants': true},
+        ],
+      },
+    });
 
 /// Writes documents in one atomic batch.
 Future<void> commit(List<Map<String, Object?>> writes, String token) =>
@@ -125,6 +136,25 @@ Map<String, Object?> updateWrite(String path, Map<String, Object?> data) => {
   'updateMask': {'fieldPaths': data.keys.toList()},
   'currentDocument': {'exists': true},
 };
+
+/// A write that deletes a document.
+Map<String, Object?> deleteWrite(String path) => {
+  'delete': '$_database/documents/$path',
+};
+
+/// Makes the running Firestore emulator use the rules file at [path].
+Future<void> loadRules(String path) => _send(
+  'PUT',
+  'http://$host:$firestorePort/emulator/v1/projects/$projectId:securityRules',
+  adminToken,
+  {
+    'rules': {
+      'files': [
+        {'name': path, 'content': File(path).readAsStringSync()},
+      ],
+    },
+  },
+);
 
 /// The rules the Firestore emulator evaluates, as it reports them.
 Future<String> loadedRules() async {

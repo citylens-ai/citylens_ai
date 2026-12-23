@@ -626,6 +626,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'The report is saved on the device and will be sent when the connection returns.';
 
   @override
+  String get reportJoinedTitle => 'This issue is already being handled';
+
+  @override
+  String reportJoinedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count residents reported it.',
+      one: '1 resident reported it.',
+    );
+    return 'We added your report to an existing issue. Status: $status. $_temp0';
+  }
+
+  @override
+  String get reportRepeatedTitle => 'You already reported this issue';
+
+  @override
+  String reportRepeatedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count residents reported it.',
+      one: '1 resident reported it.',
+    );
+    return 'We saved your new report too. Status: $status. $_temp0';
+  }
+
+  @override
   String get sendFailed => 'Sending failed. Try again.';
 
   @override
