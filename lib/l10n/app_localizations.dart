@@ -637,6 +637,12 @@ abstract class AppLocalizations {
   /// **'צלם תמונת \"אחרי\"'**
   String get takeAfterPhoto;
 
+  /// No description provided for @closingTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'סגירת המשימה'**
+  String get closingTitle;
+
   /// No description provided for @closeTask.
   ///
   /// In he, this message translates to:

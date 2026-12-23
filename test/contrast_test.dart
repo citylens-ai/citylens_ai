@@ -290,10 +290,11 @@ void main() {
         await tester.tap(find.byType(TaskCard).first);
         await tester.pumpAndSettle();
         expect(find.text('פרטי משימה'), findsOneWidget);
-        // The bar at the bottom covers half of a text: scroll it into view.
-        await tester.drag(find.byType(ListView).first, const Offset(0, -150));
-        await tester.pumpAndSettle();
         await expectReadable(tester, 'S-5');
+        // Why the task cannot be closed yet, at the end of the screen.
+        await tester.ensureVisible(find.text('סגור משימה'));
+        await tester.pumpAndSettle();
+        await expectReadable(tester, 'S-5, closing');
       });
 
       testWidgets('manager: S-8, filter, issue sheet, metrics', (tester) async {

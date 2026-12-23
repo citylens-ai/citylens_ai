@@ -4,6 +4,7 @@
 import 'package:citylens_ai/features/close_task/issue_location_map.dart';
 import 'package:citylens_ai/features/daily_route/route_map.dart';
 import 'package:citylens_ai/features/daily_route/route_planner.dart';
+import 'package:citylens_ai/features/daily_route/stop_badge.dart';
 import 'package:citylens_ai/features/ops_room/ops_issues_map.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/models/issue.dart';
@@ -63,11 +64,12 @@ Widget _opsMap(List<LatLng> points) => OpsIssuesMap(
 );
 
 /// The start is the first point, so it is a marker of the map too.
-Widget _routeMap(List<LatLng> points) => RouteMap(
+Widget _routeMap(List<LatLng> points, {double height = 220}) => RouteMap(
   plan: planRoute(RouteStart(points.first, fromDepot: false), [
     for (final (i, p) in points.indexed) _issue(i, p),
   ]),
   onStopTap: (_) {},
+  height: height,
 );
 
 Future<void> _show(
@@ -118,7 +120,7 @@ int _expectMarkersVisible(WidgetTester tester) {
   final markers = find.descendant(
     of: find.byType(MarkerLayer),
     matching: find.byWidgetPredicate(
-      (w) => w is GestureDetector || w is CircleAvatar,
+      (w) => w is GestureDetector || w is StopBadge || w is CircleAvatar,
     ),
   );
   for (final element in markers.evaluate()) {
@@ -139,7 +141,7 @@ void main() {
 
     testWidgets('S-2: $name', (tester) async {
       await _show(tester, _routeMap(points));
-      // Each stop is a GestureDetector with a CircleAvatar, plus the start.
+      // Each stop is a GestureDetector with a StopBadge, plus the start.
       expect(_expectMarkersVisible(tester), points.length * 2 + 1);
     });
   }
@@ -171,6 +173,15 @@ void main() {
     final points = [at(0, 0), at(50, 0), at(-3000, 1000)];
     await _show(tester, _opsMap(points));
     expect(_expectMarkersVisible(tester), points.length);
+  });
+
+  testWidgets('a map that gets lower fits its markers again', (tester) async {
+    final points = _cases['corners of the village']!;
+    await _show(tester, _routeMap(points, height: 420));
+    // For example the depot notice appeared under the map of S-2.
+    await _show(tester, _routeMap(points, height: 180));
+    await tester.pump();
+    expect(_expectMarkersVisible(tester), points.length * 2 + 1);
   });
 
   testWidgets('a map the user moved stays where it is', (tester) async {

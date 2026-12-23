@@ -98,6 +98,7 @@
   "openedDaysAgo": "{days, plural, =0{Opened today} =1{Opened 1 day ago} other{Opened {days} days ago}}",
   "navigateToTask": "Navigate to task",
   "takeAfterPhoto": "Take \"after\" photo",
+  "closingTitle": "Closing the task",
   "closeTask": "Close task",
   "taskNotFound": "Task not found. It may have been deleted, or it is a demo task.",
   "taskLoadError": "Can't load the task. Check the connection and try again.",

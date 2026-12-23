@@ -11,7 +11,11 @@ import '../theme.dart';
 /// [builder] draws the button, [menuChildren] are the items, and the
 /// [MenuController] opens and closes the menu.
 class LanguageMenuButton extends StatelessWidget {
-  const LanguageMenuButton({super.key});
+  const LanguageMenuButton({super.key, this.iconOnly = false});
+
+  /// Only the globe, 48 x 48, where the title needs the space (S-2, S-5).
+  /// The menu shows which language is on.
+  final bool iconOnly;
 
   /// Each language name is written in its own language,
   /// so we read it from that language's .arb file.
@@ -53,26 +57,38 @@ class LanguageMenuButton extends StatelessWidget {
             ),
           ),
       ],
-      builder: (context, controller, _) => Tooltip(
-        message: AppLocalizations.of(context).menuLanguage,
-        child: TextButton(
-          style: TextButton.styleFrom(
-            foregroundColor: foreground,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+      builder: (context, controller, _) {
+        void toggle() =>
+            controller.isOpen ? controller.close() : controller.open();
+        final tooltip = AppLocalizations.of(context).menuLanguage;
+        if (iconOnly) {
+          return IconButton(
+            tooltip: tooltip,
+            color: foreground,
+            icon: const Icon(Icons.language),
+            onPressed: toggle,
+          );
+        }
+        return Tooltip(
+          message: tooltip,
+          child: TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: foreground,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+            ),
+            onPressed: toggle,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.language, size: 20),
+                const SizedBox(width: 6),
+                Text(_nativeName(current)),
+                const Icon(Icons.arrow_drop_down),
+              ],
+            ),
           ),
-          onPressed: () =>
-              controller.isOpen ? controller.close() : controller.open(),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.language, size: 20),
-              const SizedBox(width: 6),
-              Text(_nativeName(current)),
-              const Icon(Icons.arrow_drop_down),
-            ],
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

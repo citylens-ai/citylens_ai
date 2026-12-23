@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/language_menu_button.dart';
+import '../../widgets/round_surface.dart';
 import '../appearance/appearance_button.dart';
 
 /// The shared layout of S-1 and S-11, designed by simadokhan: a calm plain
@@ -125,11 +126,11 @@ class _TopButtons extends StatelessWidget {
       child: showBack
           ? const Row(
               children: [
-                _RoundSurface(child: BackButton()),
+                RoundSurface(child: BackButton()),
                 Spacer(),
-                _RoundSurface(child: AppearanceButton()),
+                RoundSurface(child: AppearanceButton()),
                 SizedBox(width: 8),
-                _RoundSurface(child: LanguageMenuButton()),
+                RoundSurface(child: LanguageMenuButton()),
               ],
             )
           // Without a back button the two sit at the physical right and in
@@ -139,30 +140,11 @@ class _TopButtons extends StatelessWidget {
               textDirection: TextDirection.ltr,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                _RoundSurface(child: AppearanceButton()),
+                RoundSurface(child: AppearanceButton()),
                 SizedBox(width: 8),
-                _RoundSurface(child: LanguageMenuButton()),
+                RoundSurface(child: LanguageMenuButton()),
               ],
             ),
-    );
-  }
-}
-
-/// The card color with a soft border, round at both ends: a circle around an
-/// icon button, a pill around the language button.
-class _RoundSurface extends StatelessWidget {
-  const _RoundSurface({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Material(
-      color: colors.surfaceCard,
-      shape: StadiumBorder(side: BorderSide(color: colors.cardBorder)),
-      clipBehavior: Clip.antiAlias,
-      child: child,
     );
   }
 }

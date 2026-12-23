@@ -326,6 +326,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get takeAfterPhoto => 'التقط صورة \"بعد\"';
 
   @override
+  String get closingTitle => 'إغلاق المهمة';
+
+  @override
   String get closeTask => 'أغلق المهمة';
 
   @override

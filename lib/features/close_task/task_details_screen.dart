@@ -13,10 +13,12 @@ import '../../models/issue.dart';
 import '../../models/photo.dart';
 import '../../theme.dart';
 import '../../widgets/app_buttons.dart';
-import '../../widgets/gradient_app_bar.dart';
 import 'issue_location_map.dart';
 import '../../widgets/issue_type_icon.dart';
 import '../../widgets/language_menu_button.dart';
+import '../../widgets/plain_header.dart';
+import '../appearance/appearance_button.dart';
+import '../ops_room/urgent_badge.dart';
 import 'navigate_button.dart';
 import '../priority/priority_line.dart';
 import '../../widgets/severity_label.dart';
@@ -72,11 +74,20 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           body = _CenteredText(l10n.taskNotFound);
         }
         return Scaffold(
-          appBar: GradientAppBar(
-            title: Text(l10n.taskDetailsTitle),
-            actions: const [LanguageMenuButton()],
+          body: Column(
+            children: [
+              PlainHeader(
+                title: l10n.taskDetailsTitle,
+                leading: const BackButton(),
+                actions: const [
+                  // This screen has no side menu.
+                  AppearanceButton(),
+                  LanguageMenuButton(iconOnly: true),
+                ],
+              ),
+              Expanded(child: SafeArea(top: false, child: body)),
+            ],
           ),
-          body: body,
         );
       },
     );
@@ -202,79 +213,80 @@ class _TaskDetailsState extends State<_TaskDetails> {
     final languageCode = Localizations.localeOf(context).languageCode;
     final isOpen = issue.status != IssueStatus.fixed;
 
-    final list = ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        _IssueHeaderCard(issue: issue, languageCode: languageCode),
-        if (!isOpen) ...[const SizedBox(height: 12), _ClosedCard(issue: issue)],
-        const SizedBox(height: 12),
-        _SectionCard(
-          title: l10n.originalPhoto,
-          child: _OriginalPhoto(photo: _original),
-        ),
-        if (isOpen) ...[
-          const SizedBox(height: 12),
+    // The order of the cards is by simadokhan: what the task is, where it is,
+    // and at the end closing it. A Column and not a lazy ListView: the cards
+    // are few, and the "after" photo must not be dropped while scrolling.
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _IssueHeaderCard(issue: issue, languageCode: languageCode),
+          if (!isOpen) _ClosedCard(issue: issue),
           _SectionCard(
-            title: l10n.afterPhoto,
-            child: _AfterPhoto(
-              jpeg: _after,
-              onTake: _closing ? null : _takeAfterPhoto,
-            ),
+            title: l10n.originalPhoto,
+            children: [
+              _OriginalPhoto(photo: _original),
+              IssueLocationMap(lat: issue.lat, lng: issue.lng),
+              // FR-14 (SF-4): Waze or Google Maps to the task.
+              if (isOpen) NavigateButton(lat: issue.lat, lng: issue.lng),
+            ],
           ),
-        ],
-        const SizedBox(height: 12),
-        _SectionCard(
-          title: l10n.map,
-          child: IssueLocationMap(lat: issue.lat, lng: issue.lng),
-        ),
-        if (isOpen) ...[
-          const SizedBox(height: 8),
-          // FR-14 (SF-4): Waze or Google Maps to the task.
-          NavigateButton(lat: issue.lat, lng: issue.lng),
-        ],
-      ],
-    );
-
-    if (!isOpen) return list;
-
-    // The main action stays visible at the bottom.
-    return Column(
-      children: [
-        Expanded(child: list),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          if (isOpen)
+            _SectionCard(
+              title: l10n.closingTitle,
               children: [
-                ElevatedButton.icon(
-                  // Disabled until the "after" photo is taken (FR-21).
-                  onPressed: _after == null || _closing ? null : _close,
-                  icon: _closing
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.task_alt),
-                  label: Text(l10n.closeTask),
+                _AfterPhoto(
+                  jpeg: _after,
+                  onTake: _closing ? null : _takeAfterPhoto,
                 ),
-                if (_after == null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.closeNeedsAfterPhoto,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+                if (_after == null) _CannotCloseYet(l10n.closeNeedsAfterPhoto),
+                PrimaryButton(
+                  // Disabled until the "after" photo is taken (FR-21).
+                  onPressed: _after == null ? null : _close,
+                  isLoading: _closing,
+                  icon: Icons.task_alt,
+                  label: l10n.closeTask,
+                ),
               ],
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Why the "Close task" button under it is disabled (FR-21).
+class _CannotCloseYet extends StatelessWidget {
+  const _CannotCloseYet(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.urgentBadge,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.urgentAccent),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, color: colors.onUrgentBadge),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: colors.onUrgentBadge,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -330,11 +342,11 @@ class _AfterPhoto extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _PhotoImage(jpeg: jpeg, label: l10n.afterPhoto),
-        const SizedBox(height: 8),
-        TextButton.icon(
+        const SizedBox(height: 12),
+        SecondaryButton(
           onPressed: onTake,
-          icon: const Icon(Icons.refresh),
-          label: Text(l10n.retakeAfterPhoto),
+          icon: Icons.photo_camera,
+          label: l10n.retakeAfterPhoto,
         ),
       ],
     );
@@ -350,7 +362,7 @@ class _PhotoImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: Image.memory(
         jpeg,
         height: 220,
@@ -386,12 +398,12 @@ class _PhotoNote extends StatelessWidget {
   }
 }
 
-/// A card with a small title above its content.
+/// A card with a small title above its parts.
 class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.title, required this.child});
+  const _SectionCard({required this.title, required this.children});
 
   final String title;
-  final Widget child;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
@@ -401,9 +413,17 @@ class _SectionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            child,
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            for (final child in children) ...[
+              const SizedBox(height: 12),
+              child,
+            ],
           ],
         ),
       ),
@@ -467,7 +487,6 @@ class _IssueHeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final appColors = context.appColors;
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -488,28 +507,15 @@ class _IssueHeaderCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                CircleAvatar(
-                  radius: 24,
-                  backgroundColor: appColors.tealTint,
-                  foregroundColor: appColors.onTealTint,
-                  child: Icon(issue.type.icon),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        issue.type.label(l10n),
-                        style: theme.textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 4),
-                      SeverityLabel(severity: issue.severity),
-                    ],
-                  ),
-                ),
+                Icon(issue.type.icon, color: theme.colorScheme.primary),
+                Text(issue.type.label(l10n), style: theme.textTheme.titleLarge),
+                SeverityLabel(severity: issue.severity),
+                if (issue.isUrgent) const UrgentBadge(),
               ],
             ),
             const SizedBox(height: 12),

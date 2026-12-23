@@ -12,8 +12,9 @@ import 'osm_layers.dart';
 /// takes its own strip at the bottom: without that extra room it covers the
 /// lowest markers.
 ///
-/// When [points] change (the location or new issues arrive after the first
-/// frame), the map fits them again, unless the user has already moved it.
+/// When [points] or the size of the map change (the location or new issues
+/// arrive after the first frame, a notice takes some of the height), the map
+/// fits them again, unless the user has already moved it.
 class MarkersMap extends StatefulWidget {
   const MarkersMap({
     super.key,
@@ -46,17 +47,19 @@ class _MarkersMapState extends State<MarkersMap> {
 
   final MapController _controller = MapController();
   bool _movedByUser = false;
+  Size? _size;
 
   @override
   void didUpdateWidget(MarkersMap oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_movedByUser ||
-        setEquals(oldWidget.points.toSet(), widget.points.toSet())) {
-      return;
-    }
+    if (setEquals(oldWidget.points.toSet(), widget.points.toSet())) return;
+    _fitAgain();
+  }
+
+  void _fitAgain() {
     // The map can move only after this build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || _movedByUser) return;
       _controller.fitCamera(_fit(context.size!.width));
     });
   }
@@ -85,22 +88,26 @@ class _MarkersMapState extends State<MarkersMap> {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => FlutterMap(
-      mapController: _controller,
-      options: MapOptions(
-        backgroundColor: mapBackground(context),
-        initialCameraFit: _fit(constraints.maxWidth),
-        interactionOptions: widget.interactionOptions,
-        onPositionChanged: (_, hasGesture) {
-          if (hasGesture) _movedByUser = true;
-        },
-      ),
-      children: [
-        osmTileLayer(errorTileCallback: widget.onTileError),
-        ...widget.layers,
-        // Last, so markers never cover it (OSM license).
-        osmAttribution(),
-      ],
-    ),
+    builder: (context, constraints) {
+      if (_size != null && _size != constraints.biggest) _fitAgain();
+      _size = constraints.biggest;
+      return FlutterMap(
+        mapController: _controller,
+        options: MapOptions(
+          backgroundColor: mapBackground(context),
+          initialCameraFit: _fit(constraints.maxWidth),
+          interactionOptions: widget.interactionOptions,
+          onPositionChanged: (_, hasGesture) {
+            if (hasGesture) _movedByUser = true;
+          },
+        ),
+        children: [
+          osmTileLayer(errorTileCallback: widget.onTileError),
+          ...widget.layers,
+          // Last, so markers never cover it (OSM license).
+          osmAttribution(),
+        ],
+      );
+    },
   );
 }

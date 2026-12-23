@@ -320,6 +320,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takeAfterPhoto => 'Take \"after\" photo';
 
   @override
+  String get closingTitle => 'Closing the task';
+
+  @override
   String get closeTask => 'Close task';
 
   @override

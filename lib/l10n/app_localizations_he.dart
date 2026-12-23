@@ -318,6 +318,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get takeAfterPhoto => 'צלם תמונת \"אחרי\"';
 
   @override
+  String get closingTitle => 'סגירת המשימה';
+
+  @override
   String get closeTask => 'סגור משימה';
 
   @override

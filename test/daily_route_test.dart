@@ -222,8 +222,9 @@ void main() {
     tester.view.viewPadding = const FakeViewPadding(bottom: 48 * 3);
     await tester.pumpAndSettle();
     // The list builds its cards lazily, so its end moves: drag a few times.
-    for (var i = 0; i < 4; i++) {
-      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    for (var i = 0; i < 8; i++) {
+      // From the lower part: a drag on the map moves the map.
+      await tester.dragFrom(const Offset(180, 650), const Offset(0, -600));
       await tester.pumpAndSettle();
     }
 
