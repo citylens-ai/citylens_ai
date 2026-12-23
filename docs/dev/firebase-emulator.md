@@ -223,6 +223,9 @@ What is different in emulator mode:
   lost when the app closes; test offline behaviour without emulator mode.
 - The map, Overpass and Open-Meteo are still the real public services (read only).
 
+**Automatic sign-out (FR-65).** To test it without waiting 14 days, add `--dart-define=SESSION_TEST_SECONDS=40`. It works only
+together with `USE_FIREBASE_EMULATOR=true`; every other build ignores it.
+
 To go back to the real project, run the app without the flags.
 
 ## 6. Reset

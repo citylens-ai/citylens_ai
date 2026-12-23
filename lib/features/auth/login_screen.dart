@@ -12,6 +12,7 @@ import '../../widgets/app_logo.dart';
 import 'auth_fields.dart';
 import '../../widgets/demo_snack_bar.dart';
 import '../../widgets/language_menu_button.dart';
+import '../session/session_notice.dart';
 import 'remembered_email.dart';
 import 'reset_password_dialog.dart';
 
@@ -190,12 +191,11 @@ class _LoginFormState extends State<_LoginForm> {
     final email = normalizeEmail(_email.text);
     final rememberMe = _rememberMe;
     try {
-      await AuthScope.read(context)
-          .signIn(
-            email: _email.text,
-            password: _password.text,
-            language: Localizations.localeOf(context).languageCode,
-          );
+      await AuthScope.read(context).signIn(
+        email: _email.text,
+        password: _password.text,
+        language: Localizations.localeOf(context).languageCode,
+      );
       // Success: AuthGate replaces this screen with the role's home screen.
       await (rememberMe ? rememberEmail(email) : forgetEmail());
     } on AuthException catch (e) {
@@ -238,6 +238,7 @@ class _LoginFormState extends State<_LoginForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const SessionNotice(),
               FieldTitle(l10n.emailLabel),
               EmailField(controller: _email),
               const SizedBox(height: 16),

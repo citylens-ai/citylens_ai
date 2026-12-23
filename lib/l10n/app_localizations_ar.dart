@@ -49,6 +49,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rememberMe => 'تذكّرني';
 
   @override
+  String signedOutInactive(int days) {
+    return 'لم تستخدم التطبيق منذ $days يومًا، لذلك يجب تسجيل الدخول مرة أخرى.';
+  }
+
+  @override
   String get forgotPassword => 'نسيت كلمة المرور؟';
 
   @override

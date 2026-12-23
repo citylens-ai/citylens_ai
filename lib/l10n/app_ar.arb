@@ -15,6 +15,7 @@
   "showPassword": "إظهار كلمة المرور",
   "hidePassword": "إخفاء كلمة المرور",
   "rememberMe": "تذكّرني",
+  "signedOutInactive": "لم تستخدم التطبيق منذ {days} يومًا، لذلك يجب تسجيل الدخول مرة أخرى.",
   "forgotPassword": "نسيت كلمة المرور؟",
   "createAccount": "ليس لديك حساب؟ إنشاء حساب",
   "emailRequired": "أدخل البريد الإلكتروني",

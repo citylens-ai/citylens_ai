@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// "Remember me" on S-1 (FR-1): the email of the last login, kept on this
 /// device only. The password is never saved by the app.
 
-/// How long the email is kept after the login that saved it.
+/// How long the email is kept after the last use of the app while signed in
+/// (the login itself, or any later use).
 const Duration rememberedEmailLifetime = Duration(days: 30);
 
 const String _emailKey = 'remembered_email';
@@ -47,6 +48,21 @@ Future<void> rememberEmail(String email, {DateTime? now}) async {
     await prefs.setString(_emailKey, email);
   } catch (e) {
     debugPrint('Could not save the email: $e');
+  }
+}
+
+/// The app was used while signed in: the 30 days start again. Does nothing
+/// when no email is saved.
+Future<void> keepRememberedEmail({DateTime? now}) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    if (!prefs.containsKey(_emailKey)) return;
+    await prefs.setInt(
+      _savedAtKey,
+      (now ?? DateTime.now()).millisecondsSinceEpoch,
+    );
+  } catch (e) {
+    debugPrint('Could not update the remembered email: $e');
   }
 }
 
