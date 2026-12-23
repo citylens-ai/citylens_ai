@@ -198,6 +198,10 @@
   "sending": "Sending…",
   "reportSentTitle": "Report sent. Thank you!",
   "reportSavedOffline": "The report is saved on the device and will be sent when the connection returns.",
+  "reportJoinedTitle": "This issue is already being handled",
+  "reportJoinedText": "We added your report to an existing issue. Status: {status}. {count, plural, =1{1 resident reported it.} other{{count} residents reported it.}}",
+  "reportRepeatedTitle": "You already reported this issue",
+  "reportRepeatedText": "We saved your new report too. Status: {status}. {count, plural, =1{1 resident reported it.} other{{count} residents reported it.}}",
   "sendFailed": "Sending failed. Try again.",
   "photoOfReport": "Report photo (blurred)",
 

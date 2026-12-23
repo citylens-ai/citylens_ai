@@ -22,6 +22,14 @@ abstract final class Collections {
 
   /// One document per closed issue; the document id is the issue id (SF-5).
   static const String issueClosures = 'issueClosures';
+
+  /// Under each issue: one document per counted resident (SF-9). The
+  /// document id is the user id, so nobody is counted twice.
+  static const String reporters = 'reporters';
+
+  /// One document per issue type and geohash cell (SF-9), see
+  /// [mergeGuardId]. It makes two reports sent at once see each other.
+  static const String mergeGuards = 'mergeGuards';
 }
 
 // ---------------------------------------------------------------- Issue
@@ -128,6 +136,8 @@ Map<String, Object?> reportToFirestore(Report report) => {
   'photoId': report.photoId,
   'type': report.type.code,
   'description': report.description,
+  'lat': ?report.lat,
+  'lng': ?report.lng,
   'createdAt': Timestamp.fromDate(report.createdAt),
 };
 
@@ -147,6 +157,8 @@ Report reportFromFirestore(
     photoId: reader.string('photoId'),
     type: reader.parsed('type', IssueType.fromCode),
     description: reader.string('description'),
+    lat: reader.optionalDecimal('lat'),
+    lng: reader.optionalDecimal('lng'),
     createdAt: reader.dateTime('createdAt'),
     status: status,
     waitingToSend: waitingToSend,
@@ -162,6 +174,7 @@ Map<String, Object?> photoToFirestore(Photo photo) => {
   'takenAt': Timestamp.fromDate(photo.takenAt),
   // Blob = a Firestore Bytes field (binary, not Base64 text).
   'jpeg': Blob(photo.jpeg),
+  'reportId': ?photo.reportId,
 };
 
 Photo photoFromFirestore(String id, Map<String, Object?> data) {
@@ -175,8 +188,33 @@ Photo photoFromFirestore(String id, Map<String, Object?> data) {
     kind: reader.parsed('kind', PhotoKind.fromCode),
     takenAt: reader.dateTime('takenAt'),
     jpeg: jpeg.bytes,
+    reportId: reader.optionalString('reportId'),
   );
 }
+
+// ---------------------------------------------------------------- Merge (SF-9)
+
+/// The document id of the guard of [type] in the geohash cell [cell].
+String mergeGuardId(IssueType type, String cell) => '${type.code}_$cell';
+
+/// [updatedAt] and [createdAt] below are `FieldValue.serverTimestamp()`: the
+/// security rules require the server time.
+Map<String, Object?> mergeGuardToFirestore({
+  required IssueType type,
+  required String cell,
+  required String issueId,
+  required Object updatedAt,
+}) => {
+  'type': type.code,
+  'geohash7': cell,
+  'issueId': issueId,
+  'updatedAt': updatedAt,
+};
+
+Map<String, Object?> issueReporterToFirestore({
+  required String reportId,
+  required Object createdAt,
+}) => {'reportId': reportId, 'createdAt': createdAt};
 
 // ---------------------------------------------------------------- helpers
 
