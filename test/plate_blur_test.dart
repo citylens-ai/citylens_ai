@@ -53,6 +53,40 @@ void main() {
       }
     });
 
+    // The last letter can be any letter, not only one that looks like a
+    // digit (review of PR 46).
+    test('Palestinian plates that end with any letter', () {
+      for (final letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')) {
+        for (final text in [
+          '6-1234-$letter',
+          '6.1234.$letter',
+          '6 1234 $letter',
+          '6-1234 $letter',
+          '6 1234-$letter',
+          '61234$letter',
+          '6-1234-${letter.toLowerCase()}',
+        ]) {
+          expect(_isBlurred(text), isTrue, reason: text);
+        }
+      }
+    });
+
+    test('Palestinian plates with a letter and one digit misread', () {
+      for (final text in [
+        'G-1234-C', // 6 read as G
+        'E-1234-C', // 6 read as a letter that is not a look-alike
+        'E 1234 C',
+        '6-I234-C',
+        '6-|234-C', // 1 read as a bar
+        '6-12E4-C',
+        '6.123n.H',
+        '612E4H',
+        '6-123-C', // one digit lost
+      ]) {
+        expect(_isBlurred(text), isTrue, reason: text);
+      }
+    });
+
     // Real ML Kit answers for drawn plates (Samsung SM-G611F, 23.12.2026).
     // The first rule (exact 7/8-digit layout) missed all of them.
     test('plates that the phone read with a mistake', () {
@@ -104,6 +138,10 @@ void main() {
         'BOSS DOG', // look-alike letters only
         '12345', // 5 digits, for example a street light pole
         'Pole 1234',
+        'Pole 12345',
+        '123 A', // a house number
+        'A 12',
+        'C',
         '08:30',
         '50 km',
       ]) {
@@ -183,6 +221,30 @@ void main() {
           final b = found.single;
           expect([b.left, b.top, b.width, b.height], box);
         }
+      }
+    });
+
+    test('a plate with a last letter, split into two lines', () {
+      for (final (top, bottom) in [
+        ('6-1234', 'C'),
+        ('6', '1234-C'),
+        ('6-12', '34-H'),
+        ('E', '1234-C'), // the digit 6 misread
+      ]) {
+        final stacked = findPlateBoxes([
+          [_word(top, 100)],
+          [_word(bottom, 105, top: 32)],
+        ]);
+        expect(stacked, hasLength(1), reason: '$top / $bottom');
+        // The box covers both rows.
+        expect(stacked.single.top, 10);
+        expect(stacked.single.height, 42);
+
+        final beside = findPlateBoxes([
+          [_word(top, 100)],
+          [_word(bottom, 150)],
+        ]);
+        expect(beside, hasLength(1), reason: '$top | $bottom');
       }
     });
 

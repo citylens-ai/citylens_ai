@@ -2,8 +2,8 @@
 // ML Kit here, so every rule is unit tested.
 //
 // Plates we expect: Israeli with 7 digits (12-345-67) or 8 digits
-// (123-45-678), on one line or two, and Palestinian (6-1234-56, or a letter
-// at the end).
+// (123-45-678), on one line or two, and Palestinian: 6-1234-56, or with any
+// letter at the end (6-1234-C).
 //
 // The rule is "when in doubt, blur" (team decision, R-3): a blurred date or
 // phone number is acceptable, a readable plate is not. So there is no check
@@ -11,7 +11,8 @@
 // character wrong ("123-45-67D", "J123-45-678") or lost, or gave the two
 // rows of a plate as two lines, and an exact rule then missed the whole
 // plate. Numbers with 5 digits or fewer (a house or a street light pole)
-// stay readable, unless other digits are right next to them.
+// stay readable, unless other digits are right next to them, or a letter
+// follows 4 or 5 digits.
 
 import 'dart:math';
 
@@ -22,7 +23,9 @@ import 'image_ops.dart';
 const int minPlateDigits = 6;
 
 /// At least this many of them must be real digits and not look-alike
-/// letters, so a word such as "GOOGLE" is not a plate.
+/// letters, so a word such as "GOOGLE" is not a plate. It is also enough for
+/// a number that ends with a letter: a Palestinian plate has 5 digits and a
+/// letter, and OCR may misread one digit.
 const int minRealDigits = 4;
 
 /// Letters OCR gives for a digit: O for 0, B for 8, and so on.
@@ -49,7 +52,8 @@ class OcrWord {
 ///    "IL 12 345 67" gives the piece "12 345 67".
 /// 2. Pieces right above or right beside each other are joined: the rows of
 ///    a two-line plate, or a plate that OCR split into two lines.
-/// 3. A group with enough digits is a plate, and gives one box.
+/// 3. A group with enough digits is a plate, and gives one box. Fewer digits
+///    are enough when a letter ends the number.
 List<FaceBox> findPlateBoxes(List<List<OcrWord>> lines) {
   final groups = <List<_Piece>>[];
   for (final piece in lines.expand(_piecesOf)) {
@@ -68,8 +72,9 @@ List<FaceBox> findPlateBoxes(List<List<OcrWord>> lines) {
 }
 
 bool _isPlate(List<_Piece> group) =>
-    _sum(group, (p) => p.digits) >= minPlateDigits &&
-    _sum(group, (p) => p.realDigits) >= minRealDigits;
+    _sum(group, (p) => p.realDigits) >= minRealDigits &&
+    (_sum(group, (p) => p.digits) >= minPlateDigits ||
+        group.any((p) => p.endsWithLetter));
 
 FaceBox _plateBox(List<_Piece> group) {
   final box = _union([for (final piece in group) piece.box]);
@@ -90,11 +95,22 @@ class _Piece {
   _Piece(List<OcrWord> words)
     : box = _union([for (final word in words) word.box]),
       digits = _count(words, (c) => _isDigit(c) || _looksLikeDigit(c)),
-      realDigits = _count(words, _isDigit);
+      realDigits = _count(words, _isDigit),
+      endsWithLetter = _endsWithLetter(words);
 
   final FaceBox box;
   final int digits;
   final int realDigits;
+
+  /// The last letter of a Palestinian plate, also when it stands alone.
+  final bool endsWithLetter;
+
+  static bool _endsWithLetter(List<OcrWord> words) {
+    final characters = words
+        .expand((word) => word.text.split(''))
+        .where((c) => _isDigit(c) || _isLetter(c));
+    return characters.isNotEmpty && _isLetter(characters.last);
+  }
 
   static int _count(List<OcrWord> words, bool Function(String) test) =>
       words.expand((word) => word.text.split('')).where(test).length;
@@ -105,7 +121,13 @@ List<_Piece> _piecesOf(List<OcrWord> line) {
   var run = <OcrWord>[];
   void endRun() {
     final piece = run.isEmpty ? null : _Piece(run);
-    if (piece != null && piece.realDigits > 0) pieces.add(piece);
+    // A piece without digits counts only as a letter that OCR put on its own
+    // line; words such as "BOSS" do not.
+    if (piece != null &&
+        (piece.realDigits > 0 ||
+            (run.length == 1 && _isSingleLetter(run.single.text)))) {
+      pieces.add(piece);
+    }
     run = [];
   }
 
@@ -118,8 +140,9 @@ List<_Piece> _piecesOf(List<OcrWord> line) {
 
 /// True for a word of digits, look-alikes and separators. A few stray
 /// characters are allowed only next to a real digit, so "IL" is not a plate
-/// word but "IL12" is.
+/// word but "IL12" is. A letter alone is allowed too: "6 1234 C".
 bool _canBeInPlate(String word) {
+  if (_isSingleLetter(word)) return true;
   final stray = word
       .split('')
       .where(
@@ -133,6 +156,16 @@ bool _canBeInPlate(String word) {
 
 bool _isDigit(String char) =>
     char.codeUnitAt(0) >= 0x30 && char.codeUnitAt(0) <= 0x39;
+
+bool _isLetter(String char) => _letter.hasMatch(char);
+
+final _letter = RegExp(r'\p{L}', unicode: true);
+
+/// True for one letter, with or without separators around it ("-C").
+bool _isSingleLetter(String word) {
+  final characters = word.split('').where((c) => !plateSeparators.contains(c));
+  return characters.length == 1 && _isLetter(characters.single);
+}
 
 bool _looksLikeDigit(String char) => digitLookAlikes.contains(char);
 
