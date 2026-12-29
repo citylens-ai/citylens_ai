@@ -7,19 +7,19 @@ import 'recent_days.dart';
 /// the issues that the ops room already listens to.
 class StatusSections {
   const StatusSections({
+    required this.received,
     required this.planned,
     required this.recentlyFixed,
-    required this.received,
   });
+
+  /// Not planned yet; sorted like the list under the map.
+  final List<Issue> received;
 
   /// Approved by the manager; sorted like the list under the map.
   final List<Issue> planned;
 
   /// Fixed in the last 7 days (see recent_days.dart), the newest first.
   final List<Issue> recentlyFixed;
-
-  /// Not planned yet; sorted like the list under the map.
-  final List<Issue> received;
 
   factory StatusSections.of(
     Iterable<Issue> issues,
@@ -32,12 +32,12 @@ class StatusSections {
       boosts: boosts,
     );
     return StatusSections(
+      received: open(IssueStatus.received),
       planned: open(IssueStatus.planned),
       recentlyFixed: [
         for (final issue in issues)
           if (isRecentlyFixed(issue, now)) issue,
       ]..sort(_newestFirst),
-      received: open(IssueStatus.received),
     );
   }
 
