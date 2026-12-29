@@ -85,6 +85,12 @@
   "passwordChanged": "The password was changed",
   "changePasswordNote": "Other devices will need to log in again with the new password.",
   "authErrorWrongCurrentPassword": "The current password is wrong",
+  "verifyEmailTitle": "Email verification",
+  "verifyEmailBody": "Verifying the address protects your password. The app also works without it.",
+  "verifyEmailButton": "Send verification link",
+  "verifyEmailWait": "You can send again in {seconds} seconds",
+  "verifyEmailSent": "An email with a link was sent. Open the link and come back to the app. Not there? Check the spam folder.",
+  "emailVerified": "The email is verified",
 
   "typePothole": "Pothole",
   "typeBrokenLight": "Broken streetlight",

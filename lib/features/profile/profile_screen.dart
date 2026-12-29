@@ -6,6 +6,7 @@ import '../../widgets/plain_header.dart';
 import '../appearance/appearance_button.dart';
 import 'account_card.dart';
 import 'change_password_card.dart';
+import 'email_verification_card.dart';
 
 /// S-12: the personal area (SF-7), for every role. Opened from the side menu.
 /// Sign-out and the full appearance choice stay in the side menu.
@@ -38,6 +39,8 @@ class ProfileScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         AccountCard(),
+                        SizedBox(height: 12),
+                        EmailVerificationCard(),
                         SizedBox(height: 12),
                         ChangePasswordCard(),
                       ],

@@ -85,6 +85,12 @@
   "passwordChanged": "تم تغيير كلمة المرور",
   "changePasswordNote": "ستحتاج الأجهزة الأخرى إلى تسجيل الدخول من جديد بكلمة المرور الجديدة.",
   "authErrorWrongCurrentPassword": "كلمة المرور الحالية غير صحيحة",
+  "verifyEmailTitle": "تأكيد البريد الإلكتروني",
+  "verifyEmailBody": "تأكيد العنوان يحمي كلمة مرورك. التطبيق يعمل أيضًا بدون التأكيد.",
+  "verifyEmailButton": "أرسل رابط التأكيد",
+  "verifyEmailWait": "يمكن الإرسال مرة أخرى بعد {seconds} ثانية",
+  "verifyEmailSent": "أُرسل بريد يحتوي على رابط. افتح الرابط ثم عد إلى التطبيق. لم يصل؟ تحقق من البريد غير المرغوب فيه.",
+  "emailVerified": "البريد الإلكتروني مؤكَّد",
 
   "typePothole": "حفرة في الشارع",
   "typeBrokenLight": "عمود إنارة معطّل",

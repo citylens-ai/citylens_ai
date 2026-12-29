@@ -583,6 +583,42 @@ abstract class AppLocalizations {
   /// **'הסיסמה הנוכחית שגויה'**
   String get authErrorWrongCurrentPassword;
 
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'אימות הדוא\"ל'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailBody.
+  ///
+  /// In he, this message translates to:
+  /// **'אימות הכתובת שומר על הסיסמה שלך. האפליקציה עובדת גם בלי האימות.'**
+  String get verifyEmailBody;
+
+  /// No description provided for @verifyEmailButton.
+  ///
+  /// In he, this message translates to:
+  /// **'שלח קישור לאימות'**
+  String get verifyEmailButton;
+
+  /// No description provided for @verifyEmailWait.
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לשלוח שוב בעוד {seconds} שניות'**
+  String verifyEmailWait(int seconds);
+
+  /// No description provided for @verifyEmailSent.
+  ///
+  /// In he, this message translates to:
+  /// **'נשלח דוא\"ל עם קישור. פתחו את הקישור וחזרו לאפליקציה. לא הגיע? בדקו בדואר הזבל.'**
+  String get verifyEmailSent;
+
+  /// No description provided for @emailVerified.
+  ///
+  /// In he, this message translates to:
+  /// **'הדוא\"ל מאומת'**
+  String get emailVerified;
+
   /// No description provided for @typePothole.
   ///
   /// In he, this message translates to:
