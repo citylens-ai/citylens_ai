@@ -303,6 +303,89 @@ void main() {
     }
   }
 
+  // A phone on its side. The navigation bar is at the bottom (gestures) or at
+  // one side (three buttons), and the camera cutout at the other side.
+  for (final language in ['he', 'ar', 'en']) {
+    for (final scale in [1.0, 1.3]) {
+      for (final (size, name, bars) in [
+        (
+          const Size(640, 360),
+          'gestures',
+          const FakeViewPadding(top: 24 * 3, bottom: 24 * 3),
+        ),
+        (
+          const Size(640, 360),
+          'three buttons',
+          const FakeViewPadding(top: 24 * 3, right: 48 * 3, left: 32 * 3),
+        ),
+        (
+          const Size(568, 320),
+          'three buttons, low',
+          const FakeViewPadding(top: 24 * 3, left: 48 * 3),
+        ),
+      ]) {
+        testWidgets('$language x$scale: the picker on a phone on its side, '
+            '$name', (tester) async {
+          rig.location.failure = LocationFailure.permissionDenied;
+          final l10n = await _open(
+            tester,
+            rig,
+            size: const Size(411, 891),
+            textScale: scale,
+            language: language,
+          );
+          await tapButton(tester, l10n.takePhoto);
+          await tapButton(tester, l10n.chooseOnMap);
+          // The phone is turned while the picker is open.
+          tester.view.physicalSize = size * 3;
+          tester.view.padding = bars;
+          tester.view.viewPadding = bars;
+          await tester.pumpAndSettle();
+          await _expectGood(tester);
+
+          final screen = Offset.zero & size;
+          final pin = tester.getRect(find.byIcon(Icons.location_on));
+          expect(pin.bottomCenter, offsetMoreOrLessEquals(screen.center));
+          final parts = [
+            find.byType(BackButton),
+            find.text(l10n.pickLocationTitle),
+            find.text(l10n.pickLocationHint),
+            find.byTooltip(l10n.zoomIn),
+            find.byTooltip(l10n.zoomOut),
+            find.text('© OpenStreetMap contributors'),
+            find.byType(CoordinatesText),
+            find.byType(PrimaryButton),
+          ].map(tester.getRect).toList();
+          for (final (i, part) in parts.indexed) {
+            expect(part.overlaps(pin), isFalse, reason: 'part $i, pin');
+            expect(part.top, greaterThanOrEqualTo(24), reason: 'part $i');
+            expect(
+              part.bottom,
+              lessThanOrEqualTo(size.height - bars.bottom / 3),
+            );
+            expect(part.left, greaterThanOrEqualTo(bars.left / 3));
+            expect(part.right, lessThanOrEqualTo(size.width - bars.right / 3));
+            for (final other in parts.skip(i + 1)) {
+              expect(part.overlaps(other), isFalse, reason: 'part $i');
+            }
+          }
+
+          // The point under the pin is still the one that is returned.
+          final point = tester
+              .widget<CoordinatesText>(find.byType(CoordinatesText))
+              .point;
+          await tester.tap(find.byType(PrimaryButton));
+          await tester.pumpAndSettle();
+          await reveal(tester, find.text(l10n.locationFromMap));
+          expect(
+            tester.widget<CoordinatesText>(find.byType(CoordinatesText)).point,
+            point,
+          );
+        });
+      }
+    }
+  }
+
   testWidgets('the zoom buttons keep the point; the coordinates follow the '
       'map', (tester) async {
     final l10n = await _open(tester, rig, size: const Size(411, 891));
