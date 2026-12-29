@@ -349,6 +349,42 @@ abstract class AppLocalizations {
   /// **'מנהל'**
   String get roleManager;
 
+  /// No description provided for @chooseRole.
+  ///
+  /// In he, this message translates to:
+  /// **'מי משתמש באפליקציה?'**
+  String get chooseRole;
+
+  /// No description provided for @roleResidentAbout.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח על מפגעים ומעקב אחר הטיפול'**
+  String get roleResidentAbout;
+
+  /// No description provided for @roleCrewAbout.
+  ///
+  /// In he, this message translates to:
+  /// **'מסלול היום, ניווט וסגירת משימות'**
+  String get roleCrewAbout;
+
+  /// No description provided for @roleManagerAbout.
+  ///
+  /// In he, this message translates to:
+  /// **'חדר המצב, מדדים ועדיפויות'**
+  String get roleManagerAbout;
+
+  /// No description provided for @staffAccountsNote.
+  ///
+  /// In he, this message translates to:
+  /// **'חשבונות לצוות ולמנהלים נפתחים על ידי ההנהלה.'**
+  String get staffAccountsNote;
+
+  /// Once after a sign-in, when the account has another role than the one picked on S-0 (FR-70).
+  ///
+  /// In he, this message translates to:
+  /// **'{role, select, crew{נכנסת לחשבון צוות} manager{נכנסת לחשבון מנהל} other{נכנסת לחשבון תושב}}'**
+  String signedInAs(String role);
+
   /// No description provided for @menuLanguage.
   ///
   /// In he, this message translates to:

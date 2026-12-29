@@ -147,6 +147,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleManager => 'Manager';
 
   @override
+  String get chooseRole => 'Who is using the app?';
+
+  @override
+  String get roleResidentAbout => 'Report hazards and follow the repair';
+
+  @override
+  String get roleCrewAbout => 'Today\'s route, navigation and closing tasks';
+
+  @override
+  String get roleManagerAbout => 'Ops room, metrics and priorities';
+
+  @override
+  String get staffAccountsNote =>
+      'Crew and manager accounts are opened by the management.';
+
+  @override
+  String signedInAs(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'crew': 'You are in a crew account',
+      'manager': 'You are in a manager account',
+      'other': 'You are in a resident account',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get menuLanguage => 'Language';
 
   @override

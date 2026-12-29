@@ -146,6 +146,32 @@ class AppLocalizationsHe extends AppLocalizations {
   String get roleManager => 'מנהל';
 
   @override
+  String get chooseRole => 'מי משתמש באפליקציה?';
+
+  @override
+  String get roleResidentAbout => 'דיווח על מפגעים ומעקב אחר הטיפול';
+
+  @override
+  String get roleCrewAbout => 'מסלול היום, ניווט וסגירת משימות';
+
+  @override
+  String get roleManagerAbout => 'חדר המצב, מדדים ועדיפויות';
+
+  @override
+  String get staffAccountsNote =>
+      'חשבונות לצוות ולמנהלים נפתחים על ידי ההנהלה.';
+
+  @override
+  String signedInAs(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'crew': 'נכנסת לחשבון צוות',
+      'manager': 'נכנסת לחשבון מנהל',
+      'other': 'נכנסת לחשבון תושב',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get menuLanguage => 'שפה';
 
   @override

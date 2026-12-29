@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/data/mock_data.dart';
 import 'package:citylens_ai/features/auth/login_screen.dart';
+import 'package:citylens_ai/features/auth/role_selection_screen.dart';
 import 'package:citylens_ai/features/daily_route/daily_route_screen.dart';
 import 'package:citylens_ai/features/ops_room/dashboard_screen.dart';
 import 'package:citylens_ai/features/report/my_reports_screen.dart';
@@ -162,6 +163,10 @@ void main() {
     expect(back.appClosed, isFalse);
     expect(find.byType(MenuItemButton), findsNothing);
     expect(find.byType(LoginScreen), findsOneWidget);
+    // Then it leads to S-0, the first screen, and from there out of the app.
+    await back.press();
+    expect(find.byType(RoleSelectionScreen), findsOneWidget);
+    expect(back.appClosed, isFalse);
     await back.press();
     expect(back.appClosed, isTrue);
   });

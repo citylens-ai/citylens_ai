@@ -208,10 +208,9 @@ void main() {
     expect(asset(find.byType(AppDrawer)), AppLogo.onDarkAsset);
   });
 
-  testWidgets('S-1 has no back button; S-11 has two ways back', (tester) async {
+  testWidgets('S-11 has two ways back to S-1', (tester) async {
     final l10n = await open(tester, size: const Size(411, 891));
     for (final back in [find.byType(BackButton), find.text(l10n.haveAccount)]) {
-      expect(find.byType(BackButton), findsNothing);
       await openSignUp(tester, l10n);
       expect(find.text(l10n.confirmPasswordLabel), findsOneWidget);
       await tester.ensureVisible(back);

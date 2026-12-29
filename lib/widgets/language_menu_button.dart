@@ -17,6 +17,13 @@ class LanguageMenuButton extends StatefulWidget {
   /// The menu shows which language is on.
   final bool iconOnly;
 
+  /// How many language menus are open now (one at most, on the top screen).
+  static int _openMenus = 0;
+
+  /// For a screen with its own PopScope: Back reaches every PopScope of the
+  /// screen, and while the menu is open it belongs to the menu.
+  static bool get isMenuOpen => _openMenus > 0;
+
   @override
   State<LanguageMenuButton> createState() => _LanguageMenuButtonState();
 }
@@ -26,7 +33,18 @@ class _LanguageMenuButtonState extends State<LanguageMenuButton> {
   bool _isOpen = false;
 
   void _setOpen(bool isOpen) {
-    if (mounted) setState(() => _isOpen = isOpen);
+    if (isOpen == _isOpen) return;
+    _isOpen = isOpen;
+    LanguageMenuButton._openMenus += isOpen ? 1 : -1;
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    // The screen can go away while its menu is open.
+    if (_isOpen) LanguageMenuButton._openMenus--;
+    _isOpen = false;
+    super.dispose();
   }
 
   /// Each language name is written in its own language,

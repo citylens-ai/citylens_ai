@@ -1,5 +1,6 @@
 /// Account role. It comes from the account (Firestore `users/{uid}.role`),
-/// never from a choice the user makes in the app.
+/// never from a choice the user makes in the app: S-0 only changes what the
+/// login screen shows (chosen_role.dart).
 enum UserRole {
   resident,
   crew,

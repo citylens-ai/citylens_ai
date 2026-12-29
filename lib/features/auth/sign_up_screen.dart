@@ -64,7 +64,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
       title: l10n.signUpTitle,
       subtitle: l10n.signUpIntro,
       logoSize: 60,
-      showBack: true,
       footer: [
         AuthFooterLink(
           label: l10n.haveAccount,

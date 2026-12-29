@@ -24,6 +24,7 @@ import 'fakes/fake_photo_processor.dart';
 Future<FakeAuthRepository> startApp(
   WidgetTester tester, {
   double textScale = 1.0,
+  FakeAuthRepository? auth,
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
@@ -31,7 +32,7 @@ Future<FakeAuthRepository> startApp(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-  final auth = FakeAuthRepository();
+  auth ??= FakeAuthRepository();
   // S-2 shows the open issues of this repository (SF-4); S-5 finds them by id.
   final issues = FakeIssueRepository();
   mockRouteIssues.forEach(issues.put);

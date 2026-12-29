@@ -19,6 +19,7 @@ import 'features/close_task/after_photo.dart';
 import 'media/photo_processor.dart';
 import 'features/report/report_photo.dart';
 import 'features/auth/app_user.dart';
+import 'features/auth/chosen_role.dart';
 import 'features/auth/user_role.dart';
 import 'features/priority/priority_context.dart';
 import 'routes.dart';
@@ -32,6 +33,7 @@ import 'features/profile/profile_screen.dart';
 import 'features/session/session_controller.dart';
 import 'features/session/session_gate.dart';
 import 'features/auth/remembered_email.dart';
+import 'features/auth/role_notice.dart';
 import 'features/auth/sign_up_screen.dart';
 import 'features/close_task/task_details_screen.dart';
 import 'theme.dart';
@@ -139,6 +141,16 @@ class _CityLensAppState extends State<CityLensApp> {
   // The account whose language was already synced at sign-in.
   String? _languageSyncedUid;
 
+  /// What [RoleNotice] shows now, or null.
+  final _roleToTell = ValueNotifier<UserRole?>(null);
+
+  // Whether nobody was signed in the last time the controller notified. It is
+  // false at the app start, so a user who stayed signed in is not a sign-in.
+  bool _wasSignedOut = false;
+
+  // A sign-in just happened, and its role was not compared yet.
+  bool _roleNotCompared = false;
+
   @override
   void initState() {
     super.initState();
@@ -152,6 +164,7 @@ class _CityLensAppState extends State<CityLensApp> {
     appLocale.removeListener(_onLanguageChanged);
     _auth.removeListener(_onAuthChanged);
     _session.dispose();
+    _roleToTell.dispose();
     _auth.dispose();
     // Only the one created here; a given one belongs to whoever made it.
     if (widget.priorityContext == null) _priority.dispose();
@@ -199,6 +212,25 @@ class _CityLensAppState extends State<CityLensApp> {
     }
   }
 
+  /// After a sign-in, and only once: when the account has another role than
+  /// the one picked on S-0, a short message says which account this is
+  /// (FR-70). The home screen is already the right one, so nothing is blocked.
+  void _compareChosenRole(AppUser? user) {
+    if (user == null) {
+      _wasSignedOut = true;
+      _roleNotCompared = false;
+      _roleToTell.value = null;
+      return;
+    }
+    if (_wasSignedOut) _roleNotCompared = true;
+    _wasSignedOut = false;
+    // Until the document exists the role is only a default.
+    if (!_roleNotCompared || !user.profileExists) return;
+    _roleNotCompared = false;
+    final picked = chosenRole.value;
+    if (picked != null && picked != user.role) _roleToTell.value = user.role;
+  }
+
   /// When the user signs in or out, or the role changes in the console,
   /// every screen above "/" belongs to the old state. We close them all, so
   /// AuthGate at "/" shows the right screen (S-1 or the new home screen).
@@ -209,6 +241,7 @@ class _CityLensAppState extends State<CityLensApp> {
     _sendUnsentReports();
     if (user == null) _languageSyncedUid = null;
     if (user != null) _syncLanguageOnSignIn(user);
+    _compareChosenRole(user);
     if (user?.uid == _lastUid && user?.role == _lastRole) return;
     _lastUid = user?.uid;
     _lastRole = user?.role;
@@ -267,7 +300,9 @@ class _CityLensAppState extends State<CityLensApp> {
                 // Every named route goes through the role check.
                 onGenerateRoute: _onGenerateRoute,
                 // Above every screen: nothing shows before the session check.
-                builder: (context, child) => SessionGate(child: child!),
+                builder: (context, child) => SessionGate(
+                  child: RoleNotice(role: _roleToTell, child: child!),
+                ),
               );
             },
           ),

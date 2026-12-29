@@ -44,6 +44,12 @@
   "roleResident": "ساكن",
   "roleCrew": "طاقم",
   "roleManager": "مدير",
+  "chooseRole": "من يستخدم التطبيق؟",
+  "roleResidentAbout": "الإبلاغ عن الأعطال ومتابعة معالجتها",
+  "roleCrewAbout": "مسار اليوم والملاحة وإغلاق المهام",
+  "roleManagerAbout": "غرفة العمليات والمؤشرات والأولويات",
+  "staffAccountsNote": "تفتح الإدارة حسابات الطاقم والمديرين.",
+  "signedInAs": "{role, select, crew{دخلت إلى حساب طاقم} manager{دخلت إلى حساب مدير} other{دخلت إلى حساب ساكن}}",
 
   "menuLanguage": "اللغة",
   "appearanceTitle": "المظهر",
