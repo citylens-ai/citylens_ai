@@ -227,6 +227,11 @@ What is different in emulator mode:
 **Automatic sign-out (FR-65).** To test it without waiting 14 days, add `--dart-define=SESSION_TEST_SECONDS=40`. It works only
 together with `USE_FIREBASE_EMULATOR=true`; every other build ignores it.
 
+**Google sign-in (SF-18).** Add `--dart-define=GOOGLE_SIGN_IN=true`. A list of fake accounts opens instead of the Google window:
+a new account, the seeded resident and crew accounts, and "No Google Play services". Seeded accounts are not verified, so a
+Google sign-in removes their password, as Firebase does; seed again to get it back. Emails are not sent: open a verification
+link from the log of the Auth emulator. More: `docs/dev/google-sign-in.md`.
+
 To go back to the real project, run the app without the flags.
 
 ## 6. Reset
