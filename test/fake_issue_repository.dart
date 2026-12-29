@@ -117,6 +117,37 @@ class FakeIssueRepository implements IssueRepository {
     final issue = _issues[issueId];
     if (issue == null) throw StateError('No issue $issueId');
     put(_copy(issue, isUrgent: urgent));
+    await updateWaitsFor;
+  }
+
+  /// When set, [setPlanned] throws it.
+  Object? plannedError;
+
+  /// When set, [setUrgent] and [setPlanned] complete only after this future,
+  /// but the change shows at once (Firestore without a connection).
+  Future<void>? updateWaitsFor;
+
+  /// How many times [setPlanned] was called.
+  int plannedCalls = 0;
+
+  @override
+  Future<void> setPlanned(String issueId, {required bool planned}) async {
+    plannedCalls++;
+    final error = plannedError;
+    if (error != null) throw error;
+    final issue = _issues[issueId];
+    if (issue == null) throw StateError('No issue $issueId');
+    // Like the security rules.
+    if (issue.status == IssueStatus.fixed) {
+      throw StateError('permission-denied');
+    }
+    put(
+      _copy(
+        issue,
+        status: planned ? IssueStatus.planned : IssueStatus.received,
+      ),
+    );
+    await updateWaitsFor;
   }
 
   /// [issue] with the given fields changed (Issue has no copyWith).

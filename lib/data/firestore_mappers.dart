@@ -111,6 +111,12 @@ Map<String, Object?> issueUrgentFields({required bool urgent}) => {
   'isUrgent': urgent,
 };
 
+/// The update that plans an issue, or takes it back to "received" (SF-17,
+/// FR-68). The security rules allow a manager to change only this field.
+Map<String, Object?> issuePlannedFields({required bool planned}) => {
+  'status': (planned ? IssueStatus.planned : IssueStatus.received).code,
+};
+
 // ---------------------------------------------------------------- IssueClosure
 
 Map<String, Object?> issueClosureToFirestore(IssueClosure closure) => {
