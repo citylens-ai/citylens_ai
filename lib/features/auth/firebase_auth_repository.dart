@@ -193,11 +193,11 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signInWithGoogle({required String language}) => _guard(() async {
-    final token = await _google!.pickIdToken();
+    final picked = await _google!.pick();
     final UserCredential credential;
     try {
       credential = await _auth.signInWithCredential(
-        GoogleAuthProvider.credential(idToken: token),
+        GoogleAuthProvider.credential(idToken: picked.idToken),
       );
     } on FirebaseAuthException catch (e) {
       // So the next try asks again which account to use.
@@ -220,10 +220,10 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> linkGoogle({required String currentPassword}) =>
       _guard(() async {
         final user = await _checkCurrentPassword(currentPassword);
-        final token = await _google!.pickIdToken();
+        final picked = await _google!.pick();
         try {
           await user.linkWithCredential(
-            GoogleAuthProvider.credential(idToken: token),
+            GoogleAuthProvider.credential(idToken: picked.idToken),
           );
         } on FirebaseAuthException catch (e) {
           _forgetGoogleAccount();
@@ -242,19 +242,31 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> addPassword({required String newPassword}) => _guard(() async {
     final user = _auth.currentUser!;
-    final token = await _google!.pickIdToken();
+    final picked = await _google!.pick();
+    // Checked here and not only by Firebase: checking another account there
+    // signs it in on the server, and that can replace the password of an
+    // account whose email was never verified.
+    final connected = user.providerData.firstWhere(
+      (info) => info.providerId == GoogleAuthProvider.PROVIDER_ID,
+    );
+    if (picked.id != connected.uid) {
+      _forgetGoogleAccount();
+      throw const AuthException(AuthFailure.googleOtherAccount);
+    }
     try {
       await user.reauthenticateWithCredential(
-        GoogleAuthProvider.credential(idToken: token),
+        GoogleAuthProvider.credential(idToken: picked.idToken),
       );
     } on FirebaseAuthException catch (e) {
       _forgetGoogleAccount();
       if (e.code != 'user-mismatch' && e.code != 'user-not-found') rethrow;
       throw const AuthException(AuthFailure.googleOtherAccount);
     }
-    await user.linkWithCredential(
-      EmailAuthProvider.credential(email: user.email!, password: newPassword),
-    );
+    // Not linkWithCredential: with the same email the Auth emulator answers
+    // "email-already-in-use", and so did some versions of the Android SDK
+    // (firebase-android-sdk issue 5659).
+    await user.updatePassword(newPassword);
+    await user.reload();
     _emitAgain?.call();
   });
 

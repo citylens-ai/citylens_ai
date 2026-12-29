@@ -70,6 +70,9 @@ class FakeUser extends Fake implements User {
   String? email = 'someone@gmail.com';
 
   @override
+  List<UserInfo> get providerData => [FakeGoogleInfo()];
+
+  @override
   Future<UserCredential> reauthenticateWithCredential(
     AuthCredential credential,
   ) async {
@@ -78,18 +81,36 @@ class FakeUser extends Fake implements User {
   }
 
   @override
+  Future<void> updatePassword(String newPassword) async =>
+      _auth.answer('set password');
+
+  @override
+  Future<void> reload() async => _auth.answer('reload');
+
+  @override
   Future<UserCredential> linkWithCredential(AuthCredential credential) async {
     _auth.answer('add ${credential.providerId}');
     return FakeUserCredential(this);
   }
 }
 
+class FakeGoogleInfo extends Fake implements UserInfo {
+  @override
+  String get providerId => 'google.com';
+
+  @override
+  String? get uid => 'google-1';
+}
+
 class FakeGoogleAccounts implements GoogleAccounts {
+  /// The account the user picks. [FakeUser] is connected to 'google-1'.
+  String id = 'google-1';
+
   int signOuts = 0;
   Object? signOutError;
 
   @override
-  Future<String> pickIdToken() async => 'token';
+  Future<PickedGoogleAccount> pick() async => (id: id, idToken: 'token');
 
   @override
   Future<void> signOut() async {

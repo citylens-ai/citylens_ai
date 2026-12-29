@@ -16,12 +16,15 @@ bool isGoogleSignInOn({
   TargetPlatform? platform,
 }) => flag && (platform ?? defaultTargetPlatform) == TargetPlatform.android;
 
+/// A Google account that the user picked: its fixed ID at Google, and a token
+/// that proves it to Firebase.
+typedef PickedGoogleAccount = ({String id, String idToken});
+
 /// Lets the user pick a Google account on the phone. Firebase then checks the
 /// token. Behind an interface, so tests and the emulators need no Google.
 abstract class GoogleAccounts {
-  /// The ID token of the account the user picked. Throws an [AuthException]
-  /// when there is none.
-  Future<String> pickIdToken();
+  /// Throws an [AuthException] when no account was picked.
+  Future<PickedGoogleAccount> pick();
 
   /// Forgets the account, so the next sign-in asks again which one to use.
   Future<void> signOut();
@@ -43,12 +46,12 @@ class PluginGoogleAccounts implements GoogleAccounts {
   }
 
   @override
-  Future<String> pickIdToken() async {
+  Future<PickedGoogleAccount> pick() async {
     try {
       await _initialize();
       final account = await GoogleSignIn.instance.authenticate();
       final token = account.authentication.idToken;
-      if (token != null) return token;
+      if (token != null) return (id: account.id, idToken: token);
       debugPrint('Google sign-in: no ID token');
       throw const AuthException(AuthFailure.googleUnavailable);
     } on GoogleSignInException catch (e) {
