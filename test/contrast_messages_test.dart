@@ -173,6 +173,13 @@ void main() {
         rig.classifier.outcome = const NoIssueFound();
         await openNewReport(tester, rig);
         await tapButton(tester, _l10n.takePhoto);
+        // Half a label at the edge of the list cannot be measured: show them all.
+        await Scrollable.ensureVisible(
+          tester.element(find.byType(ChoiceChip).last),
+          alignment: 1,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(ChoiceChip).hitTestable(), findsNWidgets(5));
         await expectReadable(tester, 'S-6 no issue');
       });
 

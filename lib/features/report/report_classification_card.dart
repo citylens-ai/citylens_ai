@@ -6,8 +6,11 @@ import '../../l10n/labels.dart';
 import '../../models/issue.dart';
 import 'report.dart';
 import 'new_report_controller.dart';
+import '../../theme.dart';
 import '../../widgets/ai_badge.dart';
 import '../../widgets/issue_type_icon.dart';
+import '../../widgets/notice_box.dart';
+import '../../widgets/severity_label.dart';
 
 /// S-6: the AI suggestion (FR-5), the type the resident can change, the
 /// severity and the description.
@@ -33,95 +36,106 @@ class ReportClassificationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-
-    if (controller.classifying) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              const SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(strokeWidth: 3),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  l10n.classifyingPhoto,
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     final suggestion = controller.suggestion;
     final message = _message(l10n);
     final editable = controller.step == ReportStep.ready;
+    final fromAi =
+        suggestion != null && suggestion.level != SuggestionLevel.manual;
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (suggestion != null &&
-                suggestion.level != SuggestionLevel.manual) ...[
-              AiBadge(label: l10n.aiSuggestion),
-              const SizedBox(height: 12),
-            ],
-            if (message != null) ...[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.info_outline, color: theme.colorScheme.primary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(message, style: theme.textTheme.bodyLarge),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-            ],
-            Text(
-              controller.type == null ? l10n.chooseType : l10n.typeLabel,
-              style: theme.textTheme.titleSmall,
-            ),
-            const SizedBox(height: 8),
+            // Wrap: the badge moves under the title when there is no room.
             Wrap(
-              spacing: 8,
-              runSpacing: 4,
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                for (final type in IssueType.values)
-                  ChoiceChip(
-                    avatar: Icon(type.icon),
-                    label: Text(type.label(l10n)),
-                    selected: controller.type == type,
-                    onSelected: editable
-                        ? (_) => controller.setType(type)
-                        : null,
-                  ),
+                Text(
+                  l10n.reportDetailsTitle,
+                  style: theme.textTheme.titleMedium,
+                ),
+                if (fromAi) AiBadge(label: l10n.aiSuggestion),
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              controller.classificationPending
-                  ? l10n.classificationPending
-                  : l10n.severityValue(controller.severity),
-              style: theme.textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller.description,
-              enabled: editable,
-              maxLength: Report.maxDescriptionLength,
-              minLines: 1,
-              maxLines: 4,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(labelText: l10n.descriptionLabel),
-            ),
+            if (controller.classifying)
+              NoticeBox(text: l10n.classifyingPhoto, isWorking: true)
+            else ...[
+              if (message != null) ...[
+                NoticeBox(
+                  text: message,
+                  // No AI answer is not the resident's problem: calm color.
+                  needsAttention:
+                      controller.outcome is! ClassificationUnavailable,
+                ),
+                const SizedBox(height: 12),
+              ],
+              Text(
+                controller.type == null ? l10n.chooseType : l10n.typeLabel,
+                style: theme.textTheme.titleSmall,
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final type in IssueType.values)
+                    ChoiceChip(
+                      // The chosen one shows a check mark in this place.
+                      avatar: controller.type == type ? null : Icon(type.icon),
+                      label: Text(type.label(l10n)),
+                      checkmarkColor: context.appColors.onCalmTint,
+                      selected: controller.type == type,
+                      onSelected: editable
+                          ? (_) => controller.setType(type)
+                          : null,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Only shown: the severity comes from the AI, not the resident.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: controller.classificationPending
+                    ? Text(
+                        l10n.classificationPending,
+                        style: theme.textTheme.bodyLarge,
+                      )
+                    : SeverityLabel(severity: controller.severity),
+              ),
+              const SizedBox(height: 16),
+              // The label is above the field: inside it, it would shrink
+              // below 16 px. Semantics gives it to a screen reader too.
+              ExcludeSemantics(
+                child: Text(
+                  l10n.descriptionLabel,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Semantics(
+                label: l10n.descriptionLabel,
+                child: TextField(
+                  controller: controller.description,
+                  enabled: editable,
+                  maxLength: Report.maxDescriptionLength,
+                  minLines: 2,
+                  maxLines: 4,
+                  textInputAction: TextInputAction.done,
+                  // With the keyboard open: the label above, the counter below.
+                  scrollPadding: const EdgeInsets.fromLTRB(20, 48, 20, 56),
+                  decoration: InputDecoration(
+                    counterStyle: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -7,6 +7,7 @@
 import 'package:citylens_ai/features/appearance/appearance_controller.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/locale_controller.dart';
+import 'package:citylens_ai/widgets/app_drawer.dart';
 import 'package:citylens_ai/widgets/app_logo.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -170,9 +171,12 @@ void main() {
   testWidgets('each mode has its own logo and status-bar icons', (
     tester,
   ) async {
-    String asset() {
+    String asset([Finder? parent]) {
+      final logo = parent == null
+          ? find.byType(AppLogo)
+          : find.descendant(of: parent, matching: find.byType(AppLogo));
       final image = tester.widget<Image>(
-        find.descendant(of: find.byType(AppLogo), matching: find.byType(Image)),
+        find.descendant(of: logo, matching: find.byType(Image)),
       );
       return ((image.image as ResizeImage).imageProvider as AssetImage)
           .assetName;
@@ -201,7 +205,7 @@ void main() {
     await logIn(tester, 'resident@test.com');
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
-    expect(asset(), AppLogo.onDarkAsset);
+    expect(asset(find.byType(AppDrawer)), AppLogo.onDarkAsset);
   });
 
   testWidgets('S-1 has no back button; S-11 has two ways back', (tester) async {
