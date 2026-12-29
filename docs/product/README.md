@@ -32,7 +32,7 @@
 
 | מזהה | פיצ'ר | אחראי | תחום אב | דרישות בסיס | תוספת | סטטוס | מסמך |
 |---|---|---|---|---|---|---|---|
-| SF-1 | כניסה, תפקידים ושמירת שפה | אדהם ספדי | תחום 0 · פלטפורמה | FR-1 (דוא"ל וסיסמה), FR-2, FR-3 | שיפור אחרי Sprint 01: FR-64 *(חדש ב-1.5)* | מומש | [SF-1-login-roles-language.md](A0-platform/SF-1-login-roles-language.md) |
+| SF-1 | כניסה, תפקידים ושמירת שפה | אדהם ספדי | תחום 0 · פלטפורמה | FR-1 (דוא"ל וסיסמה), FR-2, FR-3 | שיפורים אחרי Sprint 01: FR-64 *(חדש ב-1.5)*, FR-70 *(חדש ב-1.6)* | מומש | [SF-1-login-roles-language.md](A0-platform/SF-1-login-roles-language.md) |
 | SF-2 | דיווח תושב עם סיווג AI | עלי תילאוי | [תחום 2](A2-smart-resident-report/A2-smart-resident-report.md) | FR-4, FR-5, FR-6, FR-7 (לקריאה בלבד), FR-23 (פנים ולוחיות רישוי) | – | מומש | [SF-2-resident-report-ai.md](A2-smart-resident-report/SF-2-resident-report-ai.md) |
 | SF-3 | עדיפות חכמה ומוסברת | עלי תילאוי | [תחום 4](A4-smart-shift/A4-smart-shift.md) | FR-13 (ציון העדיפות) | FR-39, FR-40, FR-41 | מומש | [SF-3-smart-priority.md](A4-smart-shift/SF-3-smart-priority.md) |
 | SF-4 | מסלול היום מנתונים אמיתיים | עלי תילאוי | [תחום 4](A4-smart-shift/A4-smart-shift.md) | FR-12, FR-13 (סדר העצירות) | FR-14; FR-44 נדחה | מומש (בלי FR-44) | [SF-4-daily-route.md](A4-smart-shift/SF-4-daily-route.md) |
@@ -52,6 +52,7 @@
 | SF-10 | תצוגה: בהירה, כהה או לפי הטלפון | עלי תילאוי | תחום 0 · פלטפורמה | FR-66 | – | מומש; נבדק חלקית בטלפון אמיתי; תאריך הגשה: 29.12.2026 | [SF-10-app-appearance.md](A0-platform/SF-10-app-appearance.md) · [PDF](A0-platform/SF-10-app-appearance.pdf) |
 | SF-11 | התנתקות אוטומטית | עלי תילאוי | תחום 0 · פלטפורמה | FR-65 | – | מומש; נבדק חלקית בטלפון אמיתי; תאריך הגשה: 29.12.2026 | [SF-11-auto-sign-out.md](A0-platform/SF-11-auto-sign-out.md) · [PDF](A0-platform/SF-11-auto-sign-out.pdf) |
 | SF-17 | סטטוס ומשימות בחדר המצב | עלי תילאוי | [תחום 5](A5-ops-room/A5-ops-room.md) | FR-67, FR-68, FR-69 | – | בפיתוח *(חדש ב-1.6)*; עוד לא הוגש | [SF-17-ops-status.md](A5-ops-room/SF-17-ops-status.md) |
+| SF-18 | כניסה עם Google *(חדש ב-1.6)* | עלי תילאוי | תחום 0 · פלטפורמה | FR-71 | FR-72 | מומש; נבדק באמולטור בלבד; כבוי עד שהמסוף מוכן; עוד לא הוגש | [SF-18-google-sign-in.md](A0-platform/SF-18-google-sign-in.md) |
 
 ### איך כותבים מסמך פיצ'ר חדש
 

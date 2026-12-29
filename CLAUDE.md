@@ -47,11 +47,15 @@ and the route still works (NFR-21).
 S-3 and S-4 are HIDDEN in Sprint 01 (prototype with mock data): no "Start drive" button on S-2, and
 `canOpenRoute` blocks both routes for every role. Sprint 2: reopen them in lib/features/auth/route_access.dart
 and lib/features/daily_route/daily_route_screen.dart once they work on real data.
+S-0 is the role choice before login (FR-70, an improvement of SF-1): remembered on the phone, it only adapts S-1 and never
+gives a role. A signed-in user never sees it; Back on S-1 returns to it.
 S-1 is login and language choice; S-11 is sign-up (PRD 1.4; was S-9 in the login branch).
 S-12 is the personal area (SF-7, `lib/features/profile/`), for every role, opened from the side menu.
 It uses the new layout: `PlainHeader`, rounded cards, appearance and language buttons.
 Role comes from the account, never from user choice.
-Login: email + password (decided 11.12.2026); Google Sign-In later.
+Login: email + password (decided 11.12.2026). Google sign-in (SF-18, residents, Android only) is built but OFF: build flag
+`--dart-define=GOOGLE_SIGN_IN=true`. Do not turn it on before the steps in `docs/dev/google-sign-in.md` are done, in that order.
+Crew and managers stay on email + password.
 Login is implemented on Firebase Auth (Sprint 01, SF-1): email + password, self sign-up as resident,
 password reset by email. Firebase project `citylens-338cc`, app ID `com.citylensai.app` (Android and iOS),
 role in Firestore `users/{uid}.role`, AuthGate at "/" picks the home screen, rules in `firestore.rules`.
@@ -137,8 +141,8 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   the iOS icons have no transparency and no rounded corners. TODO (M6): check it on an iPhone.
 - Login and sign-up (S-1, S-11) share `AuthLayout` (`lib/features/auth/auth_layout.dart`), the new
   layout: plain background, no top bar, form in a card. On screens
-  lower than 700 it is tighter, so S-1 fits 360x640 without scrolling (`test/auth_layout_test.dart`). Google sign-in
-  and role selection from the original design were left out on purpose.
+  lower than 700 it is tighter, so S-1 fits 360x640 without scrolling (`test/auth_layout_test.dart`). S-0 and Google
+  sign-in were added later (SF-1, SF-18).
 - The crew screens S-2 and S-5 use the new layout too: `PlainHeader`
   (`lib/widgets/plain_header.dart`, the title is never cut) instead of `GradientAppBar`, and on S-2 `MapAboveList`, which
   gives the map the height that keeps the first task visible (`test/crew_layout_test.dart`).
