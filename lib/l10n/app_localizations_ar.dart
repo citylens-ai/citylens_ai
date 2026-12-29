@@ -116,6 +116,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signUpButton => 'إنشاء الحساب';
 
   @override
+  String get haveAccount => 'لديك حساب بالفعل؟ تسجيل الدخول';
+
+  @override
   String get resetPasswordTitle => 'إعادة تعيين كلمة المرور';
 
   @override
@@ -146,6 +149,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get menuLanguage => 'اللغة';
+
+  @override
+  String get appearanceTitle => 'المظهر';
+
+  @override
+  String get appearanceLight => 'فاتح';
+
+  @override
+  String get appearanceDark => 'داكن';
+
+  @override
+  String get appearanceSystem => 'حسب إعدادات الهاتف';
+
+  @override
+  String get switchToLight => 'التبديل إلى الوضع الفاتح';
+
+  @override
+  String get switchToDark => 'التبديل إلى الوضع الداكن';
 
   @override
   String get logout => 'تسجيل الخروج';
@@ -303,6 +324,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get takeAfterPhoto => 'التقط صورة \"بعد\"';
+
+  @override
+  String get closingTitle => 'إغلاق المهمة';
 
   @override
   String get closeTask => 'أغلق المهمة';

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../widgets/app_buttons.dart';
 import 'navigation_launcher.dart';
 
 /// "Navigate to task": opens Waze or Google Maps at the task (FR-14).
@@ -40,10 +41,10 @@ class NavigateButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return OutlinedButton.icon(
+    return SecondaryButton(
       onPressed: () => _navigate(context),
-      icon: const Icon(Icons.navigation),
-      label: Text(l10n.navigateToTask),
+      icon: Icons.navigation,
+      label: l10n.navigateToTask,
     );
   }
 }

@@ -2,10 +2,13 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../l10n/labels.dart';
 import 'route_planner.dart';
-import '../../widgets/osm_layers.dart';
+import '../../theme.dart';
+import '../../widgets/markers_map.dart';
+import 'stop_badge.dart';
 
-/// The small map on S-2 (FR-12): the start point, the numbered stops in the
+/// The map on S-2 (FR-12): the start point, the numbered stops in the
 /// same order as the list, and straight lines between them (the real roads
 /// are in the navigation app).
 ///
@@ -16,18 +19,23 @@ class RouteMap extends StatefulWidget {
     super.key,
     required this.plan,
     required this.onStopTap,
-    this.height = 220,
+    this.height,
   });
 
   final RoutePlan plan;
   final void Function(RouteStop stop) onStopTap;
-  final double height;
+
+  /// Null: as tall as the parent allows (S-2, see MapAboveList).
+  final double? height;
 
   @override
   State<RouteMap> createState() => _RouteMapState();
 }
 
 class _RouteMapState extends State<RouteMap> {
+  /// 48 x 48: the minimum touch target.
+  static const double _markerSize = 48;
+
   bool _tilesFailed = false;
 
   /// A new key makes FlutterMap load all tiles again ("Try again").
@@ -56,34 +64,33 @@ class _RouteMapState extends State<RouteMap> {
       for (final stop in plan.stops) issuePoint(stop.issue),
     ];
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: SizedBox(
-        height: widget.height,
+    return Container(
+      height: widget.height,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)),
+      // Above the map: a border under it would be covered by the tiles.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: context.appColors.cardBorder),
+      ),
+      child: SizedBox.expand(
         child: Stack(
           children: [
-            FlutterMap(
+            MarkersMap(
               key: ValueKey(_attempt),
-              options: MapOptions(
-                // Everything on screen, with room for the markers.
-                initialCameraFit: points.length < 2
-                    ? null
-                    : CameraFit.coordinates(
-                        coordinates: points,
-                        padding: const EdgeInsets.all(32),
-                        maxZoom: 17,
-                      ),
-                initialCenter: points.first,
-                initialZoom: 16,
-              ),
-              children: [
-                osmTileLayer(errorTileCallback: _onTileError),
+              points: points,
+              markerSize: _markerSize,
+              onTileError: _onTileError,
+              layers: [
                 PolylineLayer(
                   polylines: [
                     Polyline(
                       points: points,
-                      strokeWidth: 3,
-                      color: theme.colorScheme.primary.withValues(alpha: 0.7),
+                      strokeWidth: 4,
+                      color: theme.colorScheme.primary,
+                      // An edge, so the line stands out on any map color.
+                      borderStrokeWidth: 1.5,
+                      borderColor: context.appColors.surfaceCard,
                     ),
                   ],
                 ),
@@ -110,25 +117,23 @@ class _RouteMapState extends State<RouteMap> {
                     for (final stop in plan.stops)
                       Marker(
                         point: issuePoint(stop.issue),
-                        // 48 x 48: the minimum touch target; the circle
-                        // inside is smaller.
-                        width: 48,
-                        height: 48,
-                        child: GestureDetector(
-                          onTap: () => widget.onStopTap(stop),
-                          behavior: HitTestBehavior.opaque,
-                          child: CircleAvatar(
-                            radius: 18,
-                            backgroundColor: stop.issue.isUrgent
-                                ? theme.colorScheme.error
-                                : theme.colorScheme.primary,
-                            foregroundColor: stop.issue.isUrgent
-                                ? theme.colorScheme.onError
-                                : theme.colorScheme.onPrimary,
-                            child: Text(
-                              '${stop.number}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                        width: _markerSize,
+                        height: _markerSize,
+                        child: Semantics(
+                          button: true,
+                          label:
+                              '${stop.issue.type.label(l10n)}, '
+                              '${l10n.severityValue(stop.issue.severity)}'
+                              '${stop.issue.isUrgent ? ', ${l10n.urgentBadge}' : ''}',
+                          child: GestureDetector(
+                            onTap: () => widget.onStopTap(stop),
+                            behavior: HitTestBehavior.opaque,
+                            child: Center(
+                              child: StopBadge(
+                                number: stop.number,
+                                severity: stop.issue.severity,
+                                isUrgent: stop.issue.isUrgent,
+                                onMap: true,
                               ),
                             ),
                           ),
@@ -136,8 +141,6 @@ class _RouteMapState extends State<RouteMap> {
                       ),
                   ],
                 ),
-                // Last, so markers never cover it (OSM license).
-                osmAttribution(),
               ],
             ),
             if (_tilesFailed)

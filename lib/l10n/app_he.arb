@@ -49,10 +49,11 @@
   "authErrorTooManyRequests": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות",
   "authErrorNetwork": "אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב",
   "authErrorUnknown": "משהו השתבש. נסו שוב",
-  "signUpTitle": "הרשמה",
+  "signUpTitle": "יצירת חשבון",
   "signUpIntro": "חשבון חדש נפתח כתושב. אנשי צוות ומנהלים מקבלים הרשאה מהמועצה.",
   "confirmPasswordLabel": "אימות סיסמה:",
   "signUpButton": "יצירת חשבון",
+  "haveAccount": "כבר יש לך חשבון? כניסה",
   "resetPasswordTitle": "איפוס סיסמה",
   "resetPasswordBody": "נשלח קישור לאיפוס הסיסמה לכתובת הדוא\"ל שלך.",
   "sendResetLink": "שלח קישור",
@@ -64,6 +65,15 @@
   "roleManager": "מנהל",
 
   "menuLanguage": "שפה",
+  "appearanceTitle": "תצוגה",
+  "@appearanceTitle": {
+    "description": "Side menu: title above the choices light, dark, follow the phone (FR-66)."
+  },
+  "appearanceLight": "בהיר",
+  "appearanceDark": "כהה",
+  "appearanceSystem": "לפי הטלפון",
+  "switchToLight": "מעבר למצב בהיר",
+  "switchToDark": "מעבר למצב כהה",
   "logout": "התנתקות",
 
   "typePothole": "בור בכביש",
@@ -144,6 +154,7 @@
   },
   "navigateToTask": "נווט למשימה",
   "takeAfterPhoto": "צלם תמונת \"אחרי\"",
+  "closingTitle": "סגירת המשימה",
   "closeTask": "סגור משימה",
   "taskNotFound": "המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.",
   "taskLoadError": "לא ניתן לטעון את המשימה. בדוק את החיבור ונסה שוב.",

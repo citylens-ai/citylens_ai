@@ -25,11 +25,12 @@ class IssueLocationMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final point = LatLng(lat, lng);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: SizedBox(
         height: height,
         child: FlutterMap(
           options: MapOptions(
+            backgroundColor: mapBackground(context),
             initialCenter: point,
             initialZoom: 17,
             interactionOptions: const InteractionOptions(

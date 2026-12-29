@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
+import '../features/appearance/appearance_choices.dart';
 import '../features/auth/route_access.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
@@ -9,7 +10,7 @@ import '../routes.dart';
 import '../theme.dart';
 import 'app_logo.dart';
 
-/// Side menu for the home screens: role screens and log out.
+/// Side menu for the home screens: role screens, appearance and log out.
 /// The language menu is in the AppBar, not here.
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -61,39 +62,58 @@ class AppDrawer extends StatelessWidget {
     // Null for a moment during logout, before the screens are removed.
     final role = AuthScope.of(context).user?.role;
 
-    return Drawer(
-      child: ListView(
-        // The header paints behind the status bar itself.
-        padding: EdgeInsets.zero,
-        children: [
-          _DrawerHeader(role: role),
-          const SizedBox(height: 8),
-          if (role != null)
-            for (final (icon, title, route) in _itemsFor(role, l10n))
-              ListTile(
-                leading: Icon(icon),
-                title: Text(title),
-                onTap: () => _openSection(context, role, route),
-              ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: Text(l10n.logout),
-            onTap: () => _logout(context),
+    // The drawer is not a route, and Flutter does not tell Android that it is
+    // open, so on a home screen Back would close the app. While this PopScope
+    // is on the screen, Android gives Back to Flutter, and we close the drawer.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Scaffold.of(context).closeDrawer();
+      },
+      child: Drawer(
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: context.appColors.cardBorder),
+          borderRadius: const BorderRadiusDirectional.horizontal(
+            end: Radius.circular(24),
           ),
-          // Open-Meteo's licence (CC BY 4.0) asks for this credit. Only crew
-          // and manager devices load the forecast (SF-3, FR-40).
-          if (role == UserRole.crew || role == UserRole.manager)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              child: Text(
-                l10n.weatherDataCredit,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        child: ListView(
+          // The header paints behind the status bar itself.
+          padding: EdgeInsets.zero,
+          children: [
+            _DrawerHeader(role: role),
+            const SizedBox(height: 8),
+            if (role != null)
+              for (final (icon, title, route) in _itemsFor(role, l10n))
+                ListTile(
+                  minTileHeight: 52,
+                  leading: Icon(icon),
+                  title: Text(title),
+                  onTap: () => _openSection(context, role, route),
+                ),
+            const Divider(),
+            const AppearanceChoices(),
+            const Divider(),
+            ListTile(
+              minTileHeight: 52,
+              leading: const Icon(Icons.logout),
+              title: Text(l10n.logout),
+              onTap: () => _logout(context),
+            ),
+            // Open-Meteo's licence (CC BY 4.0) asks for this credit. Only crew
+            // and manager devices load the forecast (SF-3, FR-40).
+            if (role == UserRole.crew || role == UserRole.manager)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                child: Text(
+                  l10n.weatherDataCredit,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -109,10 +129,10 @@ class _DrawerHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final onBrand = theme.colorScheme.onPrimary;
+    final colors = context.appColors;
 
     return DecoratedBox(
-      decoration: BoxDecoration(gradient: context.appColors.brandGradient),
+      decoration: BoxDecoration(gradient: colors.brandGradient),
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           16,
@@ -123,11 +143,11 @@ class _DrawerHeader extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AppLogo(size: 56),
+            const AppLogo(size: 56, background: Brightness.dark),
             const SizedBox(height: 12),
             Text(
               l10n.appName,
-              style: theme.textTheme.titleLarge?.copyWith(color: onBrand),
+              style: theme.textTheme.titleLarge?.copyWith(color: colors.onNavy),
             ),
             const SizedBox(height: 8),
             if (role case final role?)
@@ -137,13 +157,15 @@ class _DrawerHeader extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: ShapeDecoration(
-                  color: onBrand.withValues(alpha: 0.18),
-                  shape: const StadiumBorder(),
+                  color: colors.calmTint,
+                  shape: StadiumBorder(
+                    side: BorderSide(color: colors.calmAccent),
+                  ),
                 ),
                 child: Text(
                   role.label(l10n),
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: onBrand,
+                    color: colors.onCalmTint,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

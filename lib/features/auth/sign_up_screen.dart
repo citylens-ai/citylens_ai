@@ -6,10 +6,10 @@ import 'auth_validators.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import 'auth_fields.dart';
-import '../../widgets/gradient_app_bar.dart';
-import '../../widgets/language_menu_button.dart';
+import 'auth_layout.dart';
+import '../../widgets/app_buttons.dart';
 
-/// Sign-up, opened from S-1 (FR-1). Every new account is a resident.
+/// S-11: sign-up, opened from S-1 (FR-1). Every new account is a resident.
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
@@ -37,19 +37,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Future<void> _submit() async {
     if (_busy) return;
     setState(() => _failure = null);
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndShowErrors(_formKey)) return;
 
     setState(() => _busy = true);
     try {
       // On success the new user is signed in, and the app closes this
       // screen by itself: AuthGate at "/" shows the resident home screen.
-      await AuthScope.read(context)
-          .signUp(
-            email: _email.text,
-            password: _password.text,
-            // The new account starts in the language chosen on this screen.
-            language: Localizations.localeOf(context).languageCode,
-          );
+      await AuthScope.read(context).signUp(
+        email: _email.text,
+        password: _password.text,
+        // The new account starts in the language chosen on this screen.
+        language: Localizations.localeOf(context).languageCode,
+      );
     } on AuthException catch (e) {
       if (mounted) setState(() => _failure = e.failure);
     } finally {
@@ -60,26 +59,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: GradientAppBar(
-        title: Text(l10n.signUpTitle),
-        actions: const [LanguageMenuButton()],
-      ),
-      body: AutofillGroup(
+    return AuthLayout(
+      title: l10n.signUpTitle,
+      subtitle: l10n.signUpIntro,
+      logoSize: 60,
+      showBack: true,
+      footer: [
+        AuthFooterLink(
+          label: l10n.haveAccount,
+          onPressed: _busy ? null : () => Navigator.maybePop(context),
+        ),
+      ],
+      form: AutofillGroup(
         child: Form(
           key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l10n.signUpIntro,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 24),
               FieldTitle(l10n.emailLabel),
               EmailField(controller: _email),
               const SizedBox(height: 16),
@@ -106,9 +103,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 AuthErrorBanner(_failure!.message(l10n)),
                 const SizedBox(height: 12),
               ],
-              ElevatedButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy ? const ButtonSpinner() : Text(l10n.signUpButton),
+              PrimaryButton(
+                label: l10n.signUpButton,
+                isLoading: _busy,
+                onPressed: _submit,
               ),
             ],
           ),

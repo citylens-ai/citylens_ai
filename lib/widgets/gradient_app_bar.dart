@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// AppBar with the brand gradient (teal -> navy).
+/// AppBar with the brand gradient, dark in both modes.
 ///
 /// AppBarTheme can only hold a single background color, so this small
 /// wrapper paints the gradient from the theme in `flexibleSpace`

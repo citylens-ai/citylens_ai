@@ -102,7 +102,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrorUnknown => 'Something went wrong. Try again';
 
   @override
-  String get signUpTitle => 'Sign up';
+  String get signUpTitle => 'Create account';
 
   @override
   String get signUpIntro =>
@@ -113,6 +113,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUpButton => 'Create account';
+
+  @override
+  String get haveAccount => 'Already have an account? Log in';
 
   @override
   String get resetPasswordTitle => 'Reset password';
@@ -145,6 +148,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuLanguage => 'Language';
+
+  @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
+  String get appearanceSystem => 'Follow the phone';
+
+  @override
+  String get switchToLight => 'Switch to light mode';
+
+  @override
+  String get switchToDark => 'Switch to dark mode';
 
   @override
   String get logout => 'Log out';
@@ -297,6 +318,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get takeAfterPhoto => 'Take \"after\" photo';
+
+  @override
+  String get closingTitle => 'Closing the task';
 
   @override
   String get closeTask => 'Close task';

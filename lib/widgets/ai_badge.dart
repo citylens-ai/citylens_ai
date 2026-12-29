@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// Amber "AI" pill (auto_awesome icon + [label]). Marks values that come
+/// Terracotta "AI" pill (auto_awesome icon + [label]). Marks values that come
 /// from the AI model, so the user knows they can check and change them.
 class AiBadge extends StatelessWidget {
   const AiBadge({super.key, required this.label});
@@ -14,7 +14,7 @@ class AiBadge extends StatelessWidget {
     final colors = context.appColors;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: ShapeDecoration(
         color: colors.aiBadge,
         shape: StadiumBorder(side: BorderSide(color: colors.amber)),
@@ -22,7 +22,7 @@ class AiBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.auto_awesome, size: 18, color: colors.onAiBadge),
+          Icon(Icons.auto_awesome, size: 17, color: colors.onAiBadge),
           const SizedBox(width: 6),
           Flexible(
             child: Text(

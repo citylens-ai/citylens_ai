@@ -268,7 +268,7 @@ abstract class AppLocalizations {
   /// No description provided for @signUpTitle.
   ///
   /// In he, this message translates to:
-  /// **'הרשמה'**
+  /// **'יצירת חשבון'**
   String get signUpTitle;
 
   /// No description provided for @signUpIntro.
@@ -288,6 +288,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'יצירת חשבון'**
   String get signUpButton;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר יש לך חשבון? כניסה'**
+  String get haveAccount;
 
   /// No description provided for @resetPasswordTitle.
   ///
@@ -348,6 +354,42 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'שפה'**
   String get menuLanguage;
+
+  /// Side menu: title above the choices light, dark, follow the phone (FR-66).
+  ///
+  /// In he, this message translates to:
+  /// **'תצוגה'**
+  String get appearanceTitle;
+
+  /// No description provided for @appearanceLight.
+  ///
+  /// In he, this message translates to:
+  /// **'בהיר'**
+  String get appearanceLight;
+
+  /// No description provided for @appearanceDark.
+  ///
+  /// In he, this message translates to:
+  /// **'כהה'**
+  String get appearanceDark;
+
+  /// No description provided for @appearanceSystem.
+  ///
+  /// In he, this message translates to:
+  /// **'לפי הטלפון'**
+  String get appearanceSystem;
+
+  /// No description provided for @switchToLight.
+  ///
+  /// In he, this message translates to:
+  /// **'מעבר למצב בהיר'**
+  String get switchToLight;
+
+  /// No description provided for @switchToDark.
+  ///
+  /// In he, this message translates to:
+  /// **'מעבר למצב כהה'**
+  String get switchToDark;
 
   /// No description provided for @logout.
   ///
@@ -594,6 +636,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'צלם תמונת \"אחרי\"'**
   String get takeAfterPhoto;
+
+  /// No description provided for @closingTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'סגירת המשימה'**
+  String get closingTitle;
 
   /// No description provided for @closeTask.
   ///

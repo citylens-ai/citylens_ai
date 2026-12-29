@@ -101,7 +101,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get authErrorUnknown => 'משהו השתבש. נסו שוב';
 
   @override
-  String get signUpTitle => 'הרשמה';
+  String get signUpTitle => 'יצירת חשבון';
 
   @override
   String get signUpIntro =>
@@ -112,6 +112,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get signUpButton => 'יצירת חשבון';
+
+  @override
+  String get haveAccount => 'כבר יש לך חשבון? כניסה';
 
   @override
   String get resetPasswordTitle => 'איפוס סיסמה';
@@ -144,6 +147,24 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get menuLanguage => 'שפה';
+
+  @override
+  String get appearanceTitle => 'תצוגה';
+
+  @override
+  String get appearanceLight => 'בהיר';
+
+  @override
+  String get appearanceDark => 'כהה';
+
+  @override
+  String get appearanceSystem => 'לפי הטלפון';
+
+  @override
+  String get switchToLight => 'מעבר למצב בהיר';
+
+  @override
+  String get switchToDark => 'מעבר למצב כהה';
 
   @override
   String get logout => 'התנתקות';
@@ -295,6 +316,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get takeAfterPhoto => 'צלם תמונת \"אחרי\"';
+
+  @override
+  String get closingTitle => 'סגירת המשימה';
 
   @override
   String get closeTask => 'סגור משימה';

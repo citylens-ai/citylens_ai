@@ -34,6 +34,7 @@
   "signUpIntro": "يُفتح الحساب الجديد كساكن. يحصل الطاقم والمديرون على الصلاحية من المجلس.",
   "confirmPasswordLabel": "تأكيد كلمة المرور:",
   "signUpButton": "إنشاء الحساب",
+  "haveAccount": "لديك حساب بالفعل؟ تسجيل الدخول",
   "resetPasswordTitle": "إعادة تعيين كلمة المرور",
   "resetPasswordBody": "سنرسل رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
   "sendResetLink": "أرسل الرابط",
@@ -45,6 +46,12 @@
   "roleManager": "مدير",
 
   "menuLanguage": "اللغة",
+  "appearanceTitle": "المظهر",
+  "appearanceLight": "فاتح",
+  "appearanceDark": "داكن",
+  "appearanceSystem": "حسب إعدادات الهاتف",
+  "switchToLight": "التبديل إلى الوضع الفاتح",
+  "switchToDark": "التبديل إلى الوضع الداكن",
   "logout": "تسجيل الخروج",
 
   "typePothole": "حفرة في الشارع",
@@ -91,6 +98,7 @@
   "openedDaysAgo": "{days, plural, =0{فُتح اليوم} =1{فُتح قبل يوم} =2{فُتح قبل يومين} few{فُتح قبل {days} أيام} many{فُتح قبل {days} يومًا} other{فُتح قبل {days} يوم}}",
   "navigateToTask": "الملاحة إلى المهمة",
   "takeAfterPhoto": "التقط صورة \"بعد\"",
+  "closingTitle": "إغلاق المهمة",
   "closeTask": "أغلق المهمة",
   "taskNotFound": "لم يتم العثور على المهمة. ربما حُذفت، أو أنها مهمة تجريبية.",
   "taskLoadError": "تعذّر تحميل المهمة. تحقّق من الاتصال وحاول مرة أخرى.",

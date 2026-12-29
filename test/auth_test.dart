@@ -13,7 +13,8 @@ import 'package:citylens_ai/routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
-import 'widget_test.dart' show chooseLanguage, logIn, startApp, tapText;
+import 'widget_test.dart'
+    show chooseLanguage, logIn, startApp, tapButton, tapText;
 
 void main() {
   setUp(() {
@@ -298,7 +299,7 @@ void main() {
       await tester.enterText(fields.at(0), 'new@mail.com');
       await tester.enterText(fields.at(1), 'abc123');
       await tester.enterText(fields.at(2), 'abc123');
-      await tapText(tester, 'Create account');
+      await tapButton(tester, 'Create account');
 
       expect(auth.languageOf('new@mail.com'), 'en');
       // No update was sent to the document before it existed.
@@ -337,7 +338,7 @@ void main() {
       await tester.enterText(fields.at(0), email);
       await tester.enterText(fields.at(1), password);
       await tester.enterText(fields.at(2), confirm);
-      await tapText(tester, 'יצירת חשבון');
+      await tapButton(tester, 'יצירת חשבון');
     }
 
     testWidgets('new account is a resident and opens S-6', (tester) async {
