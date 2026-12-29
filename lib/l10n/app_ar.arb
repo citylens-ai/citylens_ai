@@ -49,6 +49,13 @@
   "roleCrewAbout": "مسار اليوم والملاحة وإغلاق المهام",
   "roleManagerAbout": "غرفة العمليات والمؤشرات والأولويات",
   "staffAccountsNote": "تفتح الإدارة حسابات الطاقم والمديرين.",
+  "or": "أو",
+  "continueWithGoogle": "المتابعة باستخدام Google",
+  "googlePasswordHint": "لديك كلمة مرور؟ سجّل الدخول بها أولًا، ثم اربط Google من المنطقة الشخصية.",
+  "googleCancelled": "لم يكتمل تسجيل الدخول باستخدام Google",
+  "googleUnavailable": "لا يمكن استخدام Google على هذا الجهاز. يمكنك الدخول بالبريد الإلكتروني وكلمة المرور",
+  "accountDisabled": "هذا الحساب معطّل. تواصل مع الإدارة",
+  "accountHasPassword": "لهذا البريد حساب بكلمة مرور. سجّل الدخول بها، ثم اربط Google من المنطقة الشخصية",
   "signedInAs": "{role, select, crew{دخلت إلى حساب طاقم} manager{دخلت إلى حساب مدير} other{دخلت إلى حساب ساكن}}",
 
   "menuLanguage": "اللغة",

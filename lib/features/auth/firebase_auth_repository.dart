@@ -5,26 +5,33 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../firebase/default_firebase.dart';
+import '../google_sign_in/google_accounts.dart';
 import '../../locale_controller.dart' show appLanguageCodes;
 import 'app_user.dart';
 import 'user_role.dart';
 import 'auth_repository.dart';
 import 'auth_validators.dart';
 
-/// [AuthRepository] on Firebase Authentication (email + password) and
-/// Cloud Firestore. Both work on the free Spark plan.
+/// [AuthRepository] on Firebase Authentication (email + password, and Google
+/// when the build has it) and Cloud Firestore. Both work on the free Spark plan.
 ///
 /// Each account has a document `users/{uid}`:
 /// `{email, role, createdAt, language, name?}`. The app creates it with
 /// role "resident" and the current language; only a developer in the Firebase console can change the
 /// role. The user may change only `name` and `language` (see firestore.rules).
 class FirebaseAuthRepository implements AuthRepository {
-  FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? firestore})
-    : _auth = auth ?? defaultAuth(),
-      _firestore = firestore ?? defaultFirestore();
+  FirebaseAuthRepository({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+    this._google,
+  }) : _auth = auth ?? defaultAuth(),
+       _firestore = firestore ?? defaultFirestore();
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
+
+  /// Null when Google sign-in is off in this build (SF-18).
+  final GoogleAccounts? _google;
 
   DocumentReference<Map<String, dynamic>> _userDoc(String uid) =>
       _firestore.collection('users').doc(uid);
@@ -160,7 +167,43 @@ class FirebaseAuthRepository implements AuthRepository {
   });
 
   @override
-  Future<void> signOut() => _auth.signOut();
+  bool get googleAvailable => _google != null;
+
+  @override
+  Future<void> signInWithGoogle({required String language}) => _guard(() async {
+    final token = await _google!.pickIdToken();
+    final UserCredential credential;
+    try {
+      credential = await _auth.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: token),
+      );
+    } on FirebaseAuthException catch (e) {
+      // So the next try asks again which account to use.
+      _forgetGoogleAccount();
+      throw switch (e.code) {
+        'user-disabled' => const AuthException(AuthFailure.accountDisabled),
+        'account-exists-with-different-credential' => const AuthException(
+          AuthFailure.accountHasPassword,
+        ),
+        _ => e,
+      };
+    }
+    await _createUserDocOrSignOut(credential.user!, language);
+  });
+
+  /// Google is signed out next to Firebase and not before it: a problem there
+  /// (no Play services, no answer) must never keep the user signed in.
+  @override
+  Future<void> signOut() {
+    _forgetGoogleAccount();
+    return _auth.signOut();
+  }
+
+  void _forgetGoogleAccount() => unawaited(
+    _google?.signOut().catchError(
+      (Object e) => debugPrint('Google sign-out failed: $e'),
+    ),
+  );
 
   /// `update` and not `set`: it fails if the document does not exist, so it
   /// never creates a document without a role. firestore.rules allows the
@@ -225,7 +268,7 @@ class FirebaseAuthRepository implements AuthRepository {
         'language': appLanguageCodes.contains(language) ? language : 'he',
       });
     } catch (_) {
-      await _auth.signOut();
+      await signOut();
       rethrow;
     }
   }

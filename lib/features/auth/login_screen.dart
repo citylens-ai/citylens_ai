@@ -11,6 +11,7 @@ import 'auth_fields.dart';
 import 'auth_layout.dart';
 import '../../widgets/demo_snack_bar.dart';
 import '../../widgets/notice_box.dart';
+import '../google_sign_in/google_button.dart';
 import '../session/session_notice.dart';
 import 'remembered_email.dart';
 import 'reset_password_dialog.dart';
@@ -43,6 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
 
   bool _busy = false;
+  bool _googleBusy = false;
   bool _rememberMe = false;
   AuthFailure? _failure;
 
@@ -72,7 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
-    if (_busy) return;
+    if (_busy || _googleBusy) return;
     setState(() => _failure = null);
     if (!validateAndShowErrors(_formKey)) return;
 
@@ -92,6 +94,25 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) setState(() => _failure = e.failure);
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Does not touch the remembered email: it belongs to the password login.
+  Future<void> _continueWithGoogle() async {
+    if (_busy || _googleBusy) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _failure = null;
+      _googleBusy = true;
+    });
+    try {
+      await AuthScope.read(context).signInWithGoogle(
+        language: Localizations.localeOf(context).languageCode,
+      );
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _failure = e.failure);
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
     }
   }
 
@@ -171,14 +192,29 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               if (_failure != null) ...[
-                AuthErrorBanner(_failure!.message(l10n)),
+                AuthFailureNotice(_failure!),
                 const SizedBox(height: 12),
               ],
               PrimaryButton(
                 label: l10n.login,
                 isLoading: _busy,
-                onPressed: _submit,
+                onPressed: _googleBusy ? null : _submit,
               ),
+              if (widget.role == UserRole.resident &&
+                  AuthScope.read(context).googleAvailable) ...[
+                const SizedBox(height: 12),
+                Text(l10n.or, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                GoogleButton(
+                  label: l10n.continueWithGoogle,
+                  isLoading: _googleBusy,
+                  onPressed: _busy ? null : _continueWithGoogle,
+                ),
+                const SizedBox(height: 8),
+                // Google can replace the password of an account whose email
+                // was never verified, and the app cannot know it before.
+                Text(l10n.googlePasswordHint, textAlign: TextAlign.center),
+              ],
             ],
           ),
         ),

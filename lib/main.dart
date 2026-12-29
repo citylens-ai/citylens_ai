@@ -8,6 +8,8 @@ import 'app_check.dart';
 import 'features/auth/chosen_role.dart';
 import 'features/auth/firebase_auth_repository.dart';
 import 'data/firestore_issue_repository.dart';
+import 'features/google_sign_in/emulator_google_accounts.dart';
+import 'features/google_sign_in/google_accounts.dart';
 import 'features/report/firestore_report_repository.dart';
 import 'features/report/safe_report_repository.dart';
 import 'media/on_device_photo_processor.dart';
@@ -53,6 +55,13 @@ Future<void> main() async {
     authRepository: FirebaseAuthRepository(
       auth: emulator?.auth,
       firestore: emulator?.firestore,
+      // SF-18: off unless the build has the flag. The emulators never use the
+      // real Google.
+      google: !isGoogleSignInOn()
+          ? null
+          : emulator == null
+          ? PluginGoogleAccounts()
+          : EmulatorGoogleAccounts(),
     ),
     issueRepository: FirestoreIssueRepository(emulator?.firestore),
     photoProcessor: OnDevicePhotoProcessor(),

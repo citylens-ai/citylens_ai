@@ -47,12 +47,16 @@ class SecondaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.leading,
     this.isLoading = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+
+  /// Instead of [icon], for a logo that is not an icon.
+  final Widget? leading;
   final bool isLoading;
 
   @override
@@ -73,12 +77,13 @@ class SecondaryButton extends StatelessWidget {
         label: text,
       );
     }
-    return icon == null
+    final leading = this.leading ?? (icon == null ? null : Icon(icon));
+    return leading == null
         ? OutlinedButton(style: style, onPressed: onPressed, child: text)
         : OutlinedButton.icon(
             style: style,
             onPressed: onPressed,
-            icon: Icon(icon),
+            icon: leading,
             label: text,
           );
   }

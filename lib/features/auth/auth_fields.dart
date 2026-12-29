@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'auth_repository.dart';
 import 'auth_validators.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
+import '../../widgets/notice_box.dart';
 
 /// Title above a form field ("Email:"), in the style used on S-1.
 class FieldTitle extends StatelessWidget {
@@ -120,6 +122,22 @@ class _PasswordFieldState extends State<PasswordField> {
       ),
       validator: widget.validator,
     );
+  }
+}
+
+/// What the user sees after [failure]. Closing the Google choice is not an
+/// error, so its message is calm.
+class AuthFailureNotice extends StatelessWidget {
+  const AuthFailureNotice(this.failure, {super.key});
+
+  final AuthFailure failure;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = failure.message(AppLocalizations.of(context));
+    return failure == AuthFailure.googleCancelled
+        ? Semantics(liveRegion: true, child: NoticeBox(text: text))
+        : AuthErrorBanner(text);
   }
 }
 

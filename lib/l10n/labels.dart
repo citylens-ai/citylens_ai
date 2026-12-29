@@ -42,6 +42,10 @@ extension AuthFailureMessage on AuthFailure {
     AuthFailure.weakPassword => l10n.authErrorWeakPassword,
     AuthFailure.tooManyRequests => l10n.authErrorTooManyRequests,
     AuthFailure.network => l10n.authErrorNetwork,
+    AuthFailure.googleCancelled => l10n.googleCancelled,
+    AuthFailure.googleUnavailable => l10n.googleUnavailable,
+    AuthFailure.accountDisabled => l10n.accountDisabled,
+    AuthFailure.accountHasPassword => l10n.accountHasPassword,
     AuthFailure.unknown => l10n.authErrorUnknown,
   };
 }

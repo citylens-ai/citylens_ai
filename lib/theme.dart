@@ -46,6 +46,13 @@ const Color _errorDark = Color(0xFFFCA5A5);
 const Color mapMarkerRing = Color(0xFFFFFFFF);
 const Color mapMarkerShadow = Color(0x55000000);
 
+/// The four colors of the Google logo. They are the brand's, so they are the
+/// same in both modes.
+const Color googleBlue = Color(0xFF4285F4);
+const Color googleGreen = Color(0xFF34A853);
+const Color googleYellow = Color(0xFFFBBC05);
+const Color googleRed = Color(0xFFEA4335);
+
 /// Turns the light OpenStreetMap tiles into a calm dark green map.
 ///
 /// Each row makes one output channel (red, green, blue, alpha) from the input

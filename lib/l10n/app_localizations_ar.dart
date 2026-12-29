@@ -163,6 +163,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffAccountsNote => 'تفتح الإدارة حسابات الطاقم والمديرين.';
 
   @override
+  String get or => 'أو';
+
+  @override
+  String get continueWithGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get googlePasswordHint =>
+      'لديك كلمة مرور؟ سجّل الدخول بها أولًا، ثم اربط Google من المنطقة الشخصية.';
+
+  @override
+  String get googleCancelled => 'لم يكتمل تسجيل الدخول باستخدام Google';
+
+  @override
+  String get googleUnavailable =>
+      'لا يمكن استخدام Google على هذا الجهاز. يمكنك الدخول بالبريد الإلكتروني وكلمة المرور';
+
+  @override
+  String get accountDisabled => 'هذا الحساب معطّل. تواصل مع الإدارة';
+
+  @override
+  String get accountHasPassword =>
+      'لهذا البريد حساب بكلمة مرور. سجّل الدخول بها، ثم اربط Google من المنطقة الشخصية';
+
+  @override
   String signedInAs(String role) {
     String _temp0 = intl.Intl.selectLogic(role, {
       'crew': 'دخلت إلى حساب طاقم',
