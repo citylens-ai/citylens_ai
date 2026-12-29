@@ -156,6 +156,17 @@ dart run tool/emulator/merge_race.dart emulator-5554
 The first one checks what the rules allow and block. The second one sends reports at the same moment from an Android
 emulator and takes six to ten minutes. Both use `firestore.rules`. To test a draft, add its path at the end of the command.
 
+### Rules for the "planned" status (SF-17)
+
+After seeding:
+
+```powershell
+dart run tool/emulator/check_status_rules.dart
+```
+
+It checks who may change `received` to `planned` and back, that no other field or status can change with it, and that a
+planned issue can still be closed. It creates its own issues and deletes them at the end.
+
 ## 4. Start an Android emulator
 
 List the devices you have, then start one by its id:

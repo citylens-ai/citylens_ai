@@ -297,6 +297,19 @@ service cloud.firestore {
              .hasOnly(['isUrgent'])
         && request.resource.data.isUrgent is bool;
 
+      // SF-17 (FR-68): the manager plans a received issue, or takes it
+      // back. Only the status field, only between these two values: closing
+      // needs the SF-5 rule above, and a fixed issue never opens again.
+      // The role comes last, because it is the only part that reads a
+      // document (the limit of 10 reads, see SF-9 above).
+      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status'])
+        && ((resource.data.status == 'received'
+              && request.resource.data.status == 'planned')
+          || (resource.data.status == 'planned'
+              && request.resource.data.status == 'received'))
+        && isManager();
+
       allow delete: if false;
 
       // SF-9: issues/{issueId}/reporters/{uid}: this resident was counted.
