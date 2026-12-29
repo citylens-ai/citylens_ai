@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../models/issue.dart';
+import '../appearance/appearance_button.dart';
 import 'report.dart';
-import '../../widgets/gradient_app_bar.dart';
+import '../../widgets/app_buttons.dart';
 import '../../widgets/issue_type_icon.dart';
 import '../../widgets/language_menu_button.dart';
 import '../../widgets/placeholder_box.dart';
+import '../../widgets/plain_header.dart';
 
 /// S-6 in edit mode (FR-31): S-7 opens S-6 with a [Report] as route
 /// `arguments`; the resident edits that report (type and description only)
@@ -64,104 +66,130 @@ class _EditReportViewState extends State<EditReportView> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      // A sub-screen: no Drawer, so the AppBar shows a back arrow.
-      appBar: GradientAppBar(
-        title: Text(l10n.editReportTitle),
-        actions: const [LanguageMenuButton()],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Column(
         children: [
-          PlaceholderBox(
-            label: l10n.issuePhotos,
-            icon: Icons.photo,
-            minHeight: 160,
+          // A sub-screen: "back" instead of the side menu.
+          PlainHeader(
+            title: l10n.editReportTitle,
+            leading: const BackButton(),
+            actions: const [
+              AppearanceButton(),
+              LanguageMenuButton(iconOnly: true),
+            ],
           ),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DropdownButtonFormField<IssueType>(
-                    isExpanded: true,
-                    initialValue: _type,
-                    decoration: InputDecoration(labelText: l10n.typeLabel),
-                    items: [
-                      for (final type in IssueType.values)
-                        DropdownMenuItem(
-                          value: type,
-                          child: Row(
-                            children: [
-                              Icon(type.icon, color: theme.colorScheme.primary),
-                              const SizedBox(width: 8),
-                              Flexible(child: Text(type.label(l10n))),
-                            ],
-                          ),
-                        ),
-                    ],
-                    // setState rebuilds the screen, so the Save button
-                    // re-checks whether something changed.
-                    onChanged: (value) => setState(() => _type = value!),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _descriptionController,
-                    maxLength: Report.maxDescriptionLength,
-                    minLines: 1,
-                    maxLines: 4,
-                    textInputAction: TextInputAction.done,
-                    decoration: InputDecoration(
-                      labelText: l10n.descriptionLabel,
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          // Location is read-only in edit mode (the 30 m merge uses it).
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.location_on),
-              title: Text(l10n.locationDetected),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.fixedFieldsHint,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          Expanded(child: _form(l10n, theme)),
         ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: ElevatedButton.icon(
+          child: PrimaryButton(
+            label: l10n.saveChanges,
+            icon: Icons.save_outlined,
             // null onPressed = disabled button.
             onPressed: _canSave ? _saveChanges : null,
-            icon: const Icon(Icons.save_outlined),
-            label: Text(l10n.saveChanges),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _form(AppLocalizations l10n, ThemeData theme) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      children: [
+        PlaceholderBox(
+          label: l10n.issuePhotos,
+          icon: Icons.photo,
+          minHeight: 160,
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DropdownButtonFormField<IssueType>(
+                  isExpanded: true,
+                  initialValue: _type,
+                  decoration: InputDecoration(labelText: l10n.typeLabel),
+                  items: [
+                    for (final type in IssueType.values)
+                      DropdownMenuItem(
+                        value: type,
+                        child: Row(
+                          children: [
+                            Icon(type.icon, color: theme.colorScheme.primary),
+                            const SizedBox(width: 8),
+                            Flexible(child: Text(type.label(l10n))),
+                          ],
+                        ),
+                      ),
+                  ],
+                  // setState rebuilds the screen, so the Save button
+                  // re-checks whether something changed.
+                  onChanged: (value) => setState(() => _type = value!),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _descriptionController,
+                  maxLength: Report.maxDescriptionLength,
+                  minLines: 1,
+                  maxLines: 4,
+                  textInputAction: TextInputAction.done,
+                  decoration: InputDecoration(
+                    labelText: l10n.descriptionLabel,
+                    errorText:
+                        Report.lacksDescription(
+                          _type,
+                          _descriptionController.text,
+                        )
+                        ? l10n.descriptionRequired
+                        : null,
+                    errorMaxLines: 3,
+                    errorStyle: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                    counterStyle: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // Location is read-only in edit mode (the 30 m merge uses it).
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.location_on),
+            title: Text(l10n.locationDetected),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.fixedFieldsHint,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

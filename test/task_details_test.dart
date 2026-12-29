@@ -284,9 +284,6 @@ void main() {
       arguments: 'no-such-issue',
     );
     await tester.pumpAndSettle();
-    expect(
-      find.text('המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.'),
-      findsOneWidget,
-    );
+    expect(find.text('המשימה לא נמצאה. ייתכן שהיא נמחקה.'), findsOneWidget);
   });
 }

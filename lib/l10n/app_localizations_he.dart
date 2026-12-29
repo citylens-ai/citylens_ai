@@ -383,8 +383,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get closeTask => 'סגור משימה';
 
   @override
-  String get taskNotFound =>
-      'המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.';
+  String get taskNotFound => 'המשימה לא נמצאה. ייתכן שהיא נמחקה.';
 
   @override
   String get taskLoadError =>
@@ -491,6 +490,19 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get confirmLocation => 'אישור המיקום';
+
+  @override
+  String get pickLocationMapLabel =>
+      'מפה לבחירת מיקום. הסיכה באמצע מסמנת את מיקום התקלה.';
+
+  @override
+  String get zoomIn => 'הגדלת המפה';
+
+  @override
+  String get zoomOut => 'הקטנת המפה';
+
+  @override
+  String get reportDetailsTitle => 'פרטי התקלה';
 
   @override
   String get sendReport => 'שלח דיווח';
@@ -824,4 +836,35 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get weatherDataCredit => 'נתוני מזג אוויר: Open-Meteo.com';
+
+  @override
+  String get detailsAfterPhoto => 'יתמלאו אחרי הצילום.';
+
+  @override
+  String get locationTitle => 'מיקום';
+
+  @override
+  String get locationAfterPhoto => 'יתמלא אחרי הצילום.';
+
+  @override
+  String get photoBlurBadge => 'טשטוש פנים ולוחיות במכשיר';
+
+  @override
+  String dateToday(String time) {
+    return 'היום, $time';
+  }
+
+  @override
+  String dateYesterday(String time) {
+    return 'אתמול, $time';
+  }
+
+  @override
+  String dateAndTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get descriptionRequired =>
+      'לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה.';
 }

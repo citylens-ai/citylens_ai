@@ -4,10 +4,13 @@ import '../../data/app_services.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/issue.dart';
 import '../../widgets/app_drawer.dart';
-import '../../widgets/gradient_app_bar.dart';
 import '../../widgets/language_menu_button.dart';
+import '../../widgets/message_card.dart';
+import '../../widgets/plain_header.dart';
+import '../appearance/appearance_button.dart';
 import 'live_map_tab.dart';
 import 'metrics_tab.dart';
+import 'rounded_tabs.dart';
 
 /// S-8: the manager's ops room ("חדר מצב", SF-6; manager home).
 ///
@@ -38,60 +41,55 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final appBarTheme = Theme.of(context).appBarTheme;
-    final onBar = appBarTheme.foregroundColor ?? Colors.white;
 
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: GradientAppBar(
-          title: Text(l10n.dashboardTitle),
-          actions: const [LanguageMenuButton()],
-          bottom: TabBar(
-            labelColor: onBar,
-            unselectedLabelColor: onBar.withValues(alpha: 0.75),
-            indicatorColor: onBar,
-            labelStyle: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-            unselectedLabelStyle: const TextStyle(fontSize: 16),
-            tabs: [
-              Tab(icon: const Icon(Icons.map_outlined), text: l10n.tabLiveMap),
-              Tab(
-                icon: const Icon(Icons.insights_outlined),
-                text: l10n.tabMetrics,
+        drawer: const AppDrawer(),
+        // SafeArea keeps the last issue above the phone's navigation bar.
+        body: SafeArea(
+          top: false, // the header already handles the status bar
+          child: Column(
+            children: [
+              PlainHeader(
+                title: l10n.dashboardTitle,
+                leading: const DrawerButton(),
+                actions: const [
+                  AppearanceButton(),
+                  LanguageMenuButton(iconOnly: true),
+                ],
+              ),
+              RoundedTabs(labels: [l10n.tabLiveMap, l10n.tabMetrics]),
+              Expanded(
+                child: StreamBuilder<List<Issue>>(
+                  stream: _issues,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: MessageCard(
+                            icon: Icons.cloud_off,
+                            title: l10n.issuesLoadError,
+                          ),
+                        ),
+                      );
+                    }
+                    final issues = snapshot.data;
+                    if (issues == null) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    return TabBarView(
+                      children: [
+                        LiveMapTab(issues: issues),
+                        MetricsTab(issues: issues),
+                      ],
+                    );
+                  },
+                ),
               ),
             ],
           ),
-        ),
-        drawer: const AppDrawer(),
-        body: StreamBuilder<List<Issue>>(
-          stream: _issues,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    l10n.issuesLoadError,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
-              );
-            }
-            final issues = snapshot.data;
-            if (issues == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return TabBarView(
-              children: [
-                LiveMapTab(issues: issues),
-                MetricsTab(issues: issues),
-              ],
-            );
-          },
         ),
       ),
     );

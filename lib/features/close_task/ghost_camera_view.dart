@@ -71,6 +71,11 @@ class _GhostCameraViewState extends State<GhostCameraView> {
             child: original == null
                 ? _Note(text: l10n.noGhostPhoto)
                 : FilledButton.tonalIcon(
+                    // As wide as its text: it covers less of the preview.
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      shape: const StadiumBorder(),
+                    ),
                     onPressed: () =>
                         setState(() => _ghostVisible = !_ghostVisible),
                     icon: Icon(

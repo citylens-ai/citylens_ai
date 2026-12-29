@@ -9,7 +9,7 @@ The user (Ali) is a software engineering student and is new to Flutter and Dart.
 Act as a senior mentor: explain what the code does and why, not only what to type.
 
 The full requirements are in the PRD, a living document in this repo: `docs/PRD.md`
-(v1.5, 30.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (older versions are in git history).
+(v1.5, 29.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (older versions are in git history).
 Each product area has one folder `docs/product/A<n>-<name>/` with its .md, its .pdf and its
 Sprint feature docs (SF-*.md); `A0-platform/` holds platform features. Index: `docs/product/README.md`.
 Glossary: Feature (פיצ'ר) = SF-x only. Product area (תחום) = A0–A5.
@@ -49,6 +49,7 @@ S-3 and S-4 are HIDDEN in Sprint 01 (prototype with mock data): no "Start drive"
 and lib/features/daily_route/daily_route_screen.dart once they work on real data.
 S-1 is login and language choice; S-11 is sign-up (PRD 1.4; was S-9 in the login branch).
 S-12 is the personal area (SF-7, `lib/features/profile/`), for every role, opened from the side menu.
+It uses the new layout: `PlainHeader`, rounded cards, appearance and language buttons.
 Role comes from the account, never from user choice.
 Login: email + password (decided 11.12.2026); Google Sign-In later.
 Login is implemented on Firebase Auth (Sprint 01, SF-1): email + password, self sign-up as resident,
@@ -131,7 +132,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   Never write a fixed colour in a widget: `test/contrast_test.dart` and `test/contrast_messages_test.dart` check
   4.5:1 in both modes. Camera screens stay black. The start screen colours
   are repeated in `android/.../res/values*/colors.xml` and `MainActivity.kt`; change them together.
-  The app icon still shows the previous logo.
+  App icon: the source is `assets/branding/app_icon.svg`. The Android, iOS and macOS icons are made from it (web and
+  Windows still have the Flutter icon). Change them together. In the Android adaptive icon the drawing stays inside the 66 dp safe circle;
+  the iOS icons have no transparency and no rounded corners. TODO (M6): check it on an iPhone.
 - Login and sign-up (S-1, S-11) share `AuthLayout` (`lib/features/auth/auth_layout.dart`), the new
   layout: plain background, no top bar, form in a card. On screens
   lower than 700 it is tighter, so S-1 fits 360x640 without scrolling (`test/auth_layout_test.dart`). Google sign-in
@@ -139,11 +142,16 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - The crew screens S-2 and S-5 use the new layout too: `PlainHeader`
   (`lib/widgets/plain_header.dart`, the title is never cut) instead of `GradientAppBar`, and on S-2 `MapAboveList`, which
   gives the map the height that keeps the first task visible (`test/crew_layout_test.dart`).
+- The resident screens S-6, S-7 and the location picker also use `PlainHeader` and rounded cards
+  (`test/resident_layout_test.dart`). Left out of that design on purpose: a severity chosen by the resident (it would
+  raise the priority) and street names (we do not know them).
+- The ops room S-8 uses `PlainHeader`, `RoundedTabs`, `SidewaysRow` (filters), `IssueCard` and `OpenByTypeChart`
+  (`test/ops_layout_test.dart`). Its map markers show the severity number, not the type icon. Left
+  out of that design on purpose: a third tab "status and tasks" (new behaviour) and a weekly trend chart (we do not
+  calculate it). The hidden screens S-3 / S-4 still have the old top bar: restyle them in Sprint 2.
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
 - TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).
-- TODO (M6, iOS build): replace the default iOS app icon with the CityLens logo
-  (assets/branding/app_icon.svg). The Android adaptive icon is already done.
 - TODO (M6, iOS build): face detection (google_mlkit_face_detection, SwiftPM) needs
   `GoogleMVFaceDetectorResources.bundle` added to the Xcode Runner target
   (Build Phases > Copy Bundle Resources), from the d-date/google-mlkit-swiftpm release that

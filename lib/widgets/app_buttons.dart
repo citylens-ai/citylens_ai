@@ -40,17 +40,20 @@ class PrimaryButton extends StatelessWidget {
 }
 
 /// A second action next to the main one: a soft border on the card color.
+/// While [isLoading] it is disabled and shows a spinner instead of the icon.
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.icon,
+    this.isLoading = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +62,17 @@ class SecondaryButton extends StatelessWidget {
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
     final text = Text(label, textAlign: TextAlign.center);
+    if (isLoading) {
+      return OutlinedButton.icon(
+        style: style,
+        onPressed: null,
+        icon: const SizedBox.square(
+          dimension: 20,
+          child: CircularProgressIndicator(strokeWidth: 2.5),
+        ),
+        label: text,
+      );
+    }
     return icon == null
         ? OutlinedButton(style: style, onPressed: onPressed, child: text)
         : OutlinedButton.icon(

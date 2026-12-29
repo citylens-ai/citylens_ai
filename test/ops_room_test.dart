@@ -1,7 +1,10 @@
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/models/issue.dart';
+import 'package:citylens_ai/features/ops_room/issue_card.dart';
 import 'package:citylens_ai/features/ops_room/ops_issues_map.dart';
 import 'package:citylens_ai/features/priority/priority_context.dart';
+import 'package:citylens_ai/l10n/app_localizations.dart';
+import 'package:citylens_ai/l10n/labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,12 +53,13 @@ Future<FakeIssueRepository> openOpsRoom(
   WidgetTester tester, {
   List<Issue>? issues,
   PriorityContext? priority,
+  Object? loadError,
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
 
-  final repo = FakeIssueRepository();
+  final repo = FakeIssueRepository()..watchError = loadError;
   (issues ?? _issues).forEach(repo.put);
   await tester.pumpWidget(
     CityLensApp(
@@ -160,8 +164,8 @@ void main() {
 
   /// The types in the list, from top to bottom.
   List<String?> rows(WidgetTester tester) => [
-    for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
-      (tile.title! as Text).data,
+    for (final card in tester.widgetList<IssueCard>(find.byType(IssueCard)))
+      card.issue.type.label(lookupAppLocalizations(const Locale('he'))),
   ];
 
   testWidgets('a new reporter moves an issue up at once (SF-9)', (
@@ -211,6 +215,12 @@ void main() {
     await tapText(tester, 'בור בכביש');
     await tapText(tester, 'פרטי משימה');
     expect(find.text('תיאור pothole'), findsOneWidget);
+  });
+
+  testWidgets('issues that do not load show a message', (tester) async {
+    await openOpsRoom(tester, loadError: StateError('permission-denied'));
+    expect(find.byIcon(Icons.cloud_off), findsOneWidget);
+    expect(find.byType(OpsIssuesMap), findsNothing);
   });
 
   testWidgets('no issues at all', (tester) async {

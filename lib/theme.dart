@@ -629,7 +629,7 @@ ThemeData _buildTheme({
         borderRadius: BorderRadius.circular(24),
         side: edge,
       ),
-      titleTextStyle: text.titleLarge,
+      titleTextStyle: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
       contentTextStyle: text.bodyLarge,
     ),
     popupMenuTheme: PopupMenuThemeData(

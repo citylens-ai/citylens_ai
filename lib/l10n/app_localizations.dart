@@ -760,7 +760,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskNotFound.
   ///
   /// In he, this message translates to:
-  /// **'המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.'**
+  /// **'המשימה לא נמצאה. ייתכן שהיא נמחקה.'**
   String get taskNotFound;
 
   /// No description provided for @taskLoadError.
@@ -960,6 +960,30 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'אישור המיקום'**
   String get confirmLocation;
+
+  /// No description provided for @pickLocationMapLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'מפה לבחירת מיקום. הסיכה באמצע מסמנת את מיקום התקלה.'**
+  String get pickLocationMapLabel;
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In he, this message translates to:
+  /// **'הגדלת המפה'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In he, this message translates to:
+  /// **'הקטנת המפה'**
+  String get zoomOut;
+
+  /// No description provided for @reportDetailsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי התקלה'**
+  String get reportDetailsTitle;
 
   /// No description provided for @sendReport.
   ///
@@ -1494,6 +1518,54 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'נתוני מזג אוויר: Open-Meteo.com'**
   String get weatherDataCredit;
+
+  /// No description provided for @detailsAfterPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'יתמלאו אחרי הצילום.'**
+  String get detailsAfterPhoto;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מיקום'**
+  String get locationTitle;
+
+  /// No description provided for @locationAfterPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'יתמלא אחרי הצילום.'**
+  String get locationAfterPhoto;
+
+  /// No description provided for @photoBlurBadge.
+  ///
+  /// In he, this message translates to:
+  /// **'טשטוש פנים ולוחיות במכשיר'**
+  String get photoBlurBadge;
+
+  /// No description provided for @dateToday.
+  ///
+  /// In he, this message translates to:
+  /// **'היום, {time}'**
+  String dateToday(String time);
+
+  /// No description provided for @dateYesterday.
+  ///
+  /// In he, this message translates to:
+  /// **'אתמול, {time}'**
+  String dateYesterday(String time);
+
+  /// No description provided for @dateAndTime.
+  ///
+  /// In he, this message translates to:
+  /// **'{date}, {time}'**
+  String dateAndTime(String date, String time);
+
+  /// No description provided for @descriptionRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה.'**
+  String get descriptionRequired;
 }
 
 class _AppLocalizationsDelegate

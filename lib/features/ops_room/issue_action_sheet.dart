@@ -5,9 +5,13 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../models/issue.dart';
 import '../../routes.dart';
+import '../../theme.dart';
+import '../../widgets/app_buttons.dart';
 import '../../widgets/issue_type_icon.dart';
-import '../priority/priority_line.dart';
 import '../../widgets/severity_label.dart';
+import '../priority/priority_line.dart';
+import '../report/status_chip.dart';
+import 'issue_card.dart' show reportersText;
 import 'urgent_badge.dart';
 
 /// The short card after tapping an issue on the live map or in the list:
@@ -75,6 +79,7 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = context.appColors;
     final issue = widget.issue;
     final languageCode = Localizations.localeOf(context).languageCode;
     final isOpen = issue.status != IssueStatus.fixed;
@@ -88,8 +93,17 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
           children: [
             Row(
               children: [
-                Icon(issue.type.icon),
-                const SizedBox(width: 8),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: colors.calmTint,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: colors.calmAccent),
+                  ),
+                  child: Icon(issue.type.icon, color: colors.onCalmTint),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     issue.type.label(l10n),
@@ -98,17 +112,27 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 8,
-              runSpacing: 4,
+              runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 SeverityLabel(severity: issue.severity),
-                Text(issue.status.label(l10n)),
+                StatusChip(status: issue.status),
                 if (issue.isUrgent) const UrgentBadge(),
               ],
             ),
+            // The priority line already counts the reporters.
+            if (!isOpen || issue.place != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                reportersText(l10n, issue),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.mutedText,
+                ),
+              ),
+            ],
             // SF-3, FR-41: why this issue has its priority. Open ones only.
             if (isOpen) ...[
               const SizedBox(height: 8),
@@ -116,35 +140,28 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
             ],
             const SizedBox(height: 8),
             Text(
-              issue.descriptionFor(languageCode),
+              bidiIsolate(issue.descriptionFor(languageCode)),
               style: theme.textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),
             // Only open issues can be urgent: a fixed one is not routed.
-            if (isOpen)
-              OutlinedButton.icon(
-                onPressed: _saving ? null : _toggleUrgent,
-                icon: _saving
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Icon(
-                        issue.isUrgent
-                            ? Icons.remove_circle_outline
-                            : Icons.priority_high,
-                      ),
-                label: Text(
-                  issue.isUrgent
-                      ? l10n.cancelUrgentAction
-                      : l10n.markUrgentAction,
-                ),
+            if (isOpen) ...[
+              SecondaryButton(
+                label: issue.isUrgent
+                    ? l10n.cancelUrgentAction
+                    : l10n.markUrgentAction,
+                icon: issue.isUrgent
+                    ? Icons.remove_circle_outline
+                    : Icons.priority_high,
+                isLoading: _saving,
+                onPressed: _toggleUrgent,
               ),
-            const SizedBox(height: 8),
-            ElevatedButton.icon(
+              const SizedBox(height: 10),
+            ],
+            PrimaryButton(
+              label: l10n.taskDetailsTitle,
+              icon: Icons.open_in_new,
               onPressed: _saving ? null : _openDetails,
-              icon: const Icon(Icons.open_in_new),
-              label: Text(l10n.taskDetailsTitle),
             ),
           ],
         ),

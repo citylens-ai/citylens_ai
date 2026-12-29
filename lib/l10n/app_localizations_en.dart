@@ -386,8 +386,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeTask => 'Close task';
 
   @override
-  String get taskNotFound =>
-      'Task not found. It may have been deleted, or it is a demo task.';
+  String get taskNotFound => 'Task not found. It may have been deleted.';
 
   @override
   String get taskLoadError =>
@@ -496,6 +495,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmLocation => 'Confirm location';
+
+  @override
+  String get pickLocationMapLabel =>
+      'Map for choosing the location. The pin in the middle marks the issue.';
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get reportDetailsTitle => 'Issue details';
 
   @override
   String get sendReport => 'Send report';
@@ -834,4 +846,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weatherDataCredit => 'Weather data by Open-Meteo.com';
+
+  @override
+  String get detailsAfterPhoto => 'Filled in after the photo.';
+
+  @override
+  String get locationTitle => 'Location';
+
+  @override
+  String get locationAfterPhoto => 'Filled in after the photo.';
+
+  @override
+  String get photoBlurBadge => 'Face and plate blurring on the device';
+
+  @override
+  String dateToday(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String dateYesterday(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String dateAndTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get descriptionRequired =>
+      'For \"Other\", write a short description of the issue.';
 }

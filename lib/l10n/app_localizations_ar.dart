@@ -392,8 +392,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get closeTask => 'أغلق المهمة';
 
   @override
-  String get taskNotFound =>
-      'لم يتم العثور على المهمة. ربما حُذفت، أو أنها مهمة تجريبية.';
+  String get taskNotFound => 'لم يتم العثور على المهمة. ربما حُذفت.';
 
   @override
   String get taskLoadError =>
@@ -501,6 +500,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmLocation => 'تأكيد الموقع';
+
+  @override
+  String get pickLocationMapLabel =>
+      'خريطة لاختيار الموقع. الدبوس في المنتصف يحدد موقع المشكلة.';
+
+  @override
+  String get zoomIn => 'تكبير الخريطة';
+
+  @override
+  String get zoomOut => 'تصغير الخريطة';
+
+  @override
+  String get reportDetailsTitle => 'تفاصيل العطل';
 
   @override
   String get sendReport => 'أرسل البلاغ';
@@ -848,4 +860,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get weatherDataCredit => 'بيانات الطقس: Open-Meteo.com';
+
+  @override
+  String get detailsAfterPhoto => 'تُملأ بعد التقاط الصورة.';
+
+  @override
+  String get locationTitle => 'الموقع';
+
+  @override
+  String get locationAfterPhoto => 'يُملأ بعد التقاط الصورة.';
+
+  @override
+  String get photoBlurBadge => 'تمويه الوجوه واللوحات على الجهاز';
+
+  @override
+  String dateToday(String time) {
+    return 'اليوم، $time';
+  }
+
+  @override
+  String dateYesterday(String time) {
+    return 'أمس، $time';
+  }
+
+  @override
+  String dateAndTime(String date, String time) {
+    return '$date، $time';
+  }
+
+  @override
+  String get descriptionRequired =>
+      'عند اختيار \"أخرى\" يجب كتابة وصف قصير للعطل.';
 }

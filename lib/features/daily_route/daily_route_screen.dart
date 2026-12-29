@@ -8,6 +8,7 @@ import '../../routes.dart';
 import '../../theme.dart';
 import '../../widgets/app_drawer.dart';
 import '../../widgets/language_menu_button.dart';
+import '../../widgets/message_card.dart';
 import '../../widgets/plain_header.dart';
 import 'map_above_list.dart';
 import 'route_map.dart';
@@ -275,34 +276,10 @@ class _Message extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircleAvatar(
-                  radius: 32,
-                  backgroundColor: colors.calmTint,
-                  foregroundColor: colors.onCalmTint,
-                  child: Icon(icon, size: 32),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  text,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: MessageCard(icon: icon, title: text),
+    ),
+  );
 }

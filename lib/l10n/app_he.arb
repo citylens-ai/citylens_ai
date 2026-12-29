@@ -181,7 +181,7 @@
   "takeAfterPhoto": "צלם תמונת \"אחרי\"",
   "closingTitle": "סגירת המשימה",
   "closeTask": "סגור משימה",
-  "taskNotFound": "המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.",
+  "taskNotFound": "המשימה לא נמצאה. ייתכן שהיא נמחקה.",
   "taskLoadError": "לא ניתן לטעון את המשימה. בדוק את החיבור ונסה שוב.",
   "openedOn": "נפתח ב-{date}",
   "@openedOn": {
@@ -224,6 +224,10 @@
   "pickLocationTitle": "בחירת מיקום",
   "pickLocationHint": "הזיזו את המפה כך שהסיכה תהיה בדיוק על התקלה",
   "confirmLocation": "אישור המיקום",
+  "pickLocationMapLabel": "מפה לבחירת מיקום. הסיכה באמצע מסמנת את מיקום התקלה.",
+  "zoomIn": "הגדלת המפה",
+  "zoomOut": "הקטנת המפה",
+  "reportDetailsTitle": "פרטי התקלה",
   "sendReport": "שלח דיווח",
   "reportSent": "הדיווח נשלח (הדגמה)",
   "myReportsTitle": "הדיווחים שלי",
@@ -390,5 +394,22 @@
     "placeholders": { "meters": { "type": "int" } }
   },
   "priorityRain": "גשם מחר",
-  "weatherDataCredit": "נתוני מזג אוויר: Open-Meteo.com"
+  "weatherDataCredit": "נתוני מזג אוויר: Open-Meteo.com",
+  "detailsAfterPhoto": "יתמלאו אחרי הצילום.",
+  "locationTitle": "מיקום",
+  "locationAfterPhoto": "יתמלא אחרי הצילום.",
+  "photoBlurBadge": "טשטוש פנים ולוחיות במכשיר",
+  "dateToday": "היום, {time}",
+  "@dateToday": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "dateYesterday": "אתמול, {time}",
+  "@dateYesterday": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "dateAndTime": "{date}, {time}",
+  "@dateAndTime": {
+    "placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}
+  },
+  "descriptionRequired": "לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה."
 }

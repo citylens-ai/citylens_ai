@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../widgets/notice_box.dart';
 import 'session_controller.dart';
 import 'session_limits.dart';
 
@@ -14,31 +15,12 @@ class SessionNotice extends StatelessWidget {
     if (!SessionScope.of(context).signedOutForInactivity) {
       return const SizedBox.shrink();
     }
-    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Semantics(
         liveRegion: true,
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: colors.secondaryContainer,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.info_outline, color: colors.onSecondaryContainer),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  AppLocalizations.of(context)
-                      .signedOutInactive(inactivityDays),
-                  style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(color: colors.onSecondaryContainer),
-                ),
-              ),
-            ],
-          ),
+        child: NoticeBox(
+          text: AppLocalizations.of(context).signedOutInactive(inactivityDays),
         ),
       ),
     );
