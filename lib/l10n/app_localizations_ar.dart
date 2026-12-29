@@ -332,8 +332,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get closeTask => 'أغلق المهمة';
 
   @override
-  String get taskNotFound =>
-      'لم يتم العثور على المهمة. ربما حُذفت، أو أنها مهمة تجريبية.';
+  String get taskNotFound => 'لم يتم العثور على المهمة. ربما حُذفت.';
 
   @override
   String get taskLoadError =>
@@ -441,6 +440,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmLocation => 'تأكيد الموقع';
+
+  @override
+  String get pickLocationMapLabel =>
+      'خريطة لاختيار الموقع. الدبوس في المنتصف يحدد موقع المشكلة.';
 
   @override
   String get zoomIn => 'تكبير الخريطة';

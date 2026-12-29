@@ -208,9 +208,11 @@ void main() {
         );
         await tapButton(tester, l10n.takePhoto);
         await tapButton(tester, l10n.chooseOnMap);
-        _expectTextSizes(tester);
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        expect(tester.takeException(), isNull);
+        await _expectGood(tester); // also: the map has a spoken label
+        expect(
+          find.bySemanticsLabel(l10n.pickLocationMapLabel),
+          findsOneWidget,
+        );
         _expectWhole(tester, find.text(l10n.pickLocationTitle));
 
         final pin = tester.getRect(find.byIcon(Icons.location_on));

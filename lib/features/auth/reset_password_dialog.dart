@@ -91,6 +91,8 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
           child: Text(l10n.cancel),
         ),
         FilledButton(
+          // The theme's buttons fill the width; here two stand side by side.
+          style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
           onPressed: _busy ? null : _send,
           child: _busy ? const ButtonSpinner() : Text(l10n.sendResetLink),
         ),

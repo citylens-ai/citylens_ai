@@ -326,8 +326,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeTask => 'Close task';
 
   @override
-  String get taskNotFound =>
-      'Task not found. It may have been deleted, or it is a demo task.';
+  String get taskNotFound => 'Task not found. It may have been deleted.';
 
   @override
   String get taskLoadError =>
@@ -436,6 +435,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmLocation => 'Confirm location';
+
+  @override
+  String get pickLocationMapLabel =>
+      'Map for choosing the location. The pin in the middle marks the issue.';
 
   @override
   String get zoomIn => 'Zoom in';

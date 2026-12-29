@@ -5,8 +5,11 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:citylens_ai/features/appearance/appearance_controller.dart';
+import 'package:citylens_ai/features/close_task/after_photo_camera_screen.dart';
 import 'package:citylens_ai/features/close_task/navigate_button.dart';
+import 'package:citylens_ai/features/close_task/task_details_screen.dart';
 import 'package:citylens_ai/features/report/classification.dart';
 import 'package:citylens_ai/l10n/app_localizations_he.dart';
 import 'package:citylens_ai/locale_controller.dart';
@@ -15,11 +18,13 @@ import 'package:citylens_ai/screens/detections_review_screen.dart';
 import 'package:citylens_ai/screens/drive_mode_screen.dart';
 import 'package:citylens_ai/theme.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
+import 'package:citylens_ai/widgets/startup_error_screen.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'after_photo_camera_test.dart' show FakeCameraPlatform;
 import 'contrast_test.dart'
     show contrast, expectReadable, mockMapCache, showAlone;
 import 'contrast_test.dart' as screens show startApp;
@@ -252,6 +257,49 @@ void main() {
         await tester.pumpWidget(const SizedBox()); // a new start of the app
         await ops.openOpsRoom(tester, issues: const []);
         await expectReadable(tester, 'S-8 empty');
+
+        await tester.pumpWidget(const SizedBox());
+        await ops.openOpsRoom(tester, loadError: StateError('denied'));
+        await expectReadable(tester, 'S-8 load error');
+      });
+
+      testWidgets('S-8: a changed filter, then no match', (tester) async {
+        await ops.openOpsRoom(tester);
+        await ops.tapText(tester, 'סוג: הכול');
+        await ops.tapText(tester, 'פנס שבור'); // severity 2
+        await expectReadable(tester, 'S-8 changed filter');
+        await ops.tapText(tester, 'חומרה: הכול');
+        await ops.tapText(tester, '4 ומעלה');
+        await expectReadable(tester, 'S-8 no match');
+      });
+
+      testWidgets('S-5: the task is gone', (tester) async {
+        await showAlone(tester, mode, const TaskDetailsScreen());
+        await expectReadable(tester, 'S-5 not found');
+      });
+
+      testWidgets('after camera without permission', (tester) async {
+        final realPlatform = CameraPlatform.instance;
+        final camera = FakeCameraPlatform();
+        CameraPlatform.instance = camera;
+        addTearDown(() => CameraPlatform.instance = realPlatform);
+        camera.permission.future.ignore(); // until the screen asks
+        camera.permission.completeError(
+          CameraException('CameraAccessDenied', null),
+        );
+        await showAlone(tester, mode, const AfterPhotoCameraScreen());
+        expect(find.text(_l10n.cameraPermissionDenied), findsOneWidget);
+        // Nothing to press without a camera.
+        expect(find.byType(FloatingActionButton), findsNothing);
+        await expectReadable(tester, 'camera without permission');
+      });
+
+      testWidgets('startup error', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue =
+            mode == ThemeMode.dark ? Brightness.dark : Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await tester.pumpWidget(const StartupErrorScreen(message: 'TEST'));
+        await expectReadable(tester, 'startup error');
       });
 
       testWidgets('S-2: empty route, map did not load', (tester) async {

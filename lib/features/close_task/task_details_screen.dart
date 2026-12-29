@@ -16,6 +16,7 @@ import '../../widgets/app_buttons.dart';
 import 'issue_location_map.dart';
 import '../../widgets/issue_type_icon.dart';
 import '../../widgets/language_menu_button.dart';
+import '../../widgets/message_card.dart';
 import '../../widgets/plain_header.dart';
 import '../appearance/appearance_button.dart';
 import '../ops_room/urgent_badge.dart';
@@ -65,13 +66,13 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       builder: (context, snapshot) {
         final Widget body;
         if (snapshot.hasError) {
-          body = _CenteredText(l10n.taskLoadError);
+          body = _Problem(icon: Icons.cloud_off, text: l10n.taskLoadError);
         } else if (snapshot.connectionState == ConnectionState.waiting) {
           body = const Center(child: CircularProgressIndicator());
         } else if (snapshot.data case final issue?) {
           body = _TaskDetails(issue: issue);
         } else {
-          body = _CenteredText(l10n.taskNotFound);
+          body = _Problem(icon: Icons.search_off, text: l10n.taskNotFound);
         }
         return Scaffold(
           body: Column(
@@ -456,24 +457,20 @@ class _ClosedCard extends StatelessWidget {
   }
 }
 
-class _CenteredText extends StatelessWidget {
-  const _CenteredText(this.text);
+/// A message instead of the details: the issue did not load or is gone.
+class _Problem extends StatelessWidget {
+  const _Problem({required this.icon, required this.text});
 
+  final IconData icon;
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: MessageCard(icon: icon, title: text),
+    ),
+  );
 }
 
 /// Type, severity pill, reporters, opening date, place and AI description.

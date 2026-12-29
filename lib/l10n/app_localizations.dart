@@ -652,7 +652,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskNotFound.
   ///
   /// In he, this message translates to:
-  /// **'המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.'**
+  /// **'המשימה לא נמצאה. ייתכן שהיא נמחקה.'**
   String get taskNotFound;
 
   /// No description provided for @taskLoadError.
@@ -852,6 +852,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'אישור המיקום'**
   String get confirmLocation;
+
+  /// No description provided for @pickLocationMapLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'מפה לבחירת מיקום. הסיכה באמצע מסמנת את מיקום התקלה.'**
+  String get pickLocationMapLabel;
 
   /// No description provided for @zoomIn.
   ///

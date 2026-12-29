@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme.dart';
 import 'ghost_camera_view.dart';
-import '../../widgets/gradient_app_bar.dart';
+import '../../widgets/app_buttons.dart';
+import '../../widgets/message_card.dart';
+import '../../widgets/plain_header.dart';
 
 /// Camera for the "after" photo of a task (SF-5, FR-21).
 ///
@@ -126,11 +128,13 @@ class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
 
     final Widget body = switch (_problem) {
       _CameraProblem.noPermission => _Message(
+        icon: Icons.no_photography_outlined,
         text: l10n.cameraPermissionDenied,
       ),
       _CameraProblem.failed => _Message(
+        icon: Icons.no_photography_outlined,
         text: l10n.cameraFailed,
-        action: OutlinedButton(onPressed: _start, child: Text(l10n.tryAgain)),
+        action: SecondaryButton(label: l10n.tryAgain, onPressed: _start),
       ),
       _CameraProblem.none
           when controller == null || !controller.value.isInitialized =>
@@ -143,62 +147,69 @@ class _AfterPhotoCameraScreenState extends State<AfterPhotoCameraScreen>
     };
 
     // Always dark, in both modes: a light screen makes the preview hard to see.
+    final dark = buildDarkTheme();
     return Theme(
-      data: buildDarkTheme(),
+      data: dark,
       child: Scaffold(
         backgroundColor: Colors.black,
-        appBar: GradientAppBar(title: Text(l10n.afterPhotoCameraTitle)),
-        body: body,
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Center(
-              heightFactor: 1,
-              // A large round shutter button (touch target 72 x 72).
-              child: SizedBox.square(
-                dimension: 72,
-                child: FloatingActionButton.large(
-                  heroTag: null,
-                  tooltip: l10n.capturePhoto,
-                  onPressed: controller != null && !_capturing
-                      ? _capture
-                      : null,
-                  child: _capturing
-                      ? const CircularProgressIndicator()
-                      : const Icon(Icons.camera_alt),
+        body: Column(
+          children: [
+            PlainHeader(
+              title: l10n.afterPhotoCameraTitle,
+              leading: const BackButton(),
+              actions: const [],
+            ),
+            Expanded(child: body),
+          ],
+        ),
+        // Without a camera there is nothing to press.
+        bottomNavigationBar: _problem != _CameraProblem.none
+            ? null
+            : SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    heightFactor: 1,
+                    // A large round shutter button (touch target 72 x 72).
+                    child: SizedBox.square(
+                      dimension: 72,
+                      child: FloatingActionButton.large(
+                        heroTag: null,
+                        shape: const CircleBorder(),
+                        // Light on the black screen, so it is easy to find.
+                        backgroundColor: dark.colorScheme.primary,
+                        foregroundColor: dark.colorScheme.onPrimary,
+                        tooltip: l10n.capturePhoto,
+                        onPressed: controller != null && !_capturing
+                            ? _capture
+                            : null,
+                        child: _capturing
+                            ? CircularProgressIndicator(
+                                color: dark.colorScheme.onPrimary,
+                              )
+                            : const Icon(Icons.camera_alt),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-        ),
       ),
     );
   }
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.text, this.action});
+  const _Message({required this.icon, required this.text, this.action});
 
+  final IconData icon;
   final String text;
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 16),
-            ),
-            if (action != null) ...[const SizedBox(height: 16), action!],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: MessageCard(icon: icon, title: text, action: action),
+    ),
+  );
 }

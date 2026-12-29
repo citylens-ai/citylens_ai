@@ -324,8 +324,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get closeTask => 'סגור משימה';
 
   @override
-  String get taskNotFound =>
-      'המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.';
+  String get taskNotFound => 'המשימה לא נמצאה. ייתכן שהיא נמחקה.';
 
   @override
   String get taskLoadError =>
@@ -432,6 +431,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get confirmLocation => 'אישור המיקום';
+
+  @override
+  String get pickLocationMapLabel =>
+      'מפה לבחירת מיקום. הסיכה באמצע מסמנת את מיקום התקלה.';
 
   @override
   String get zoomIn => 'הגדלת המפה';

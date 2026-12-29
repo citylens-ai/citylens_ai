@@ -156,7 +156,7 @@
   "takeAfterPhoto": "צלם תמונת \"אחרי\"",
   "closingTitle": "סגירת המשימה",
   "closeTask": "סגור משימה",
-  "taskNotFound": "המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.",
+  "taskNotFound": "המשימה לא נמצאה. ייתכן שהיא נמחקה.",
   "taskLoadError": "לא ניתן לטעון את המשימה. בדוק את החיבור ונסה שוב.",
   "openedOn": "נפתח ב-{date}",
   "@openedOn": {
@@ -199,6 +199,7 @@
   "pickLocationTitle": "בחירת מיקום",
   "pickLocationHint": "הזיזו את המפה כך שהסיכה תהיה בדיוק על התקלה",
   "confirmLocation": "אישור המיקום",
+  "pickLocationMapLabel": "מפה לבחירת מיקום. הסיכה באמצע מסמנת את מיקום התקלה.",
   "zoomIn": "הגדלת המפה",
   "zoomOut": "הקטנת המפה",
   "reportDetailsTitle": "פרטי התקלה",

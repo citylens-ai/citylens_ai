@@ -79,23 +79,31 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         body: Stack(
           children: [
             Positioned.fill(
-              child: FlutterMap(
-                mapController: _map,
-                options: MapOptions(
-                  backgroundColor: mapBackground(context),
-                  initialCenter: _center.value,
-                  // Close up on a known location; wider at the village centre.
-                  initialZoom: widget.initial == null ? 15 : 18,
-                  minZoom: _minZoom,
-                  maxZoom: _maxZoom,
-                  // No rotation: a turned map confuses more than it helps.
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+              // One spoken label. The gestures of the map have no name of their
+              // own; with a screen reader the buttons below zoom.
+              child: Semantics(
+                container: true,
+                image: true,
+                label: AppLocalizations.of(context).pickLocationMapLabel,
+                excludeSemantics: true,
+                child: FlutterMap(
+                  mapController: _map,
+                  options: MapOptions(
+                    backgroundColor: mapBackground(context),
+                    initialCenter: _center.value,
+                    // Close up on a known location; wider at the village centre.
+                    initialZoom: widget.initial == null ? 15 : 18,
+                    minZoom: _minZoom,
+                    maxZoom: _maxZoom,
+                    // No rotation: a turned map confuses more than it helps.
+                    interactionOptions: const InteractionOptions(
+                      flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                    ),
+                    onPositionChanged: (camera, _) =>
+                        _center.value = camera.center,
                   ),
-                  onPositionChanged: (camera, _) =>
-                      _center.value = camera.center,
+                  children: [osmTileLayer()],
                 ),
-                children: [osmTileLayer()],
               ),
             ),
             // The fixed pin. IgnorePointer lets drags pass to the map, and the
