@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../models/issue.dart';
+import '../appearance/appearance_button.dart';
 import 'report.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/issue_type_icon.dart';
@@ -71,7 +72,10 @@ class _EditReportViewState extends State<EditReportView> {
           PlainHeader(
             title: l10n.editReportTitle,
             leading: const BackButton(),
-            actions: const [LanguageMenuButton(iconOnly: true)],
+            actions: const [
+              AppearanceButton(),
+              LanguageMenuButton(iconOnly: true),
+            ],
           ),
           Expanded(child: _form(l10n, theme)),
         ],
@@ -134,7 +138,12 @@ class _EditReportViewState extends State<EditReportView> {
                   minLines: 1,
                   maxLines: 4,
                   textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(labelText: l10n.descriptionLabel),
+                  decoration: InputDecoration(
+                    labelText: l10n.descriptionLabel,
+                    counterStyle: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                   onChanged: (_) => setState(() {}),
                 ),
               ],

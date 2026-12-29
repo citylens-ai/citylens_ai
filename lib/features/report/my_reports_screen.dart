@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../auth/auth_controller.dart';
@@ -6,7 +5,9 @@ import '../../data/app_services.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../models/issue.dart';
+import '../appearance/appearance_button.dart';
 import 'report.dart';
+import 'report_date_text.dart';
 import '../../routes.dart';
 import '../../theme.dart';
 import '../../widgets/app_buttons.dart';
@@ -34,6 +35,23 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   /// Created once: a new stream on every build would listen again each
   /// time the screen rebuilds.
   Stream<List<Report>>? _reports;
+
+  /// Back in the app, maybe on another day: "today" has to be right.
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () => setState(() {}),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle; // late: created at the first use
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -92,7 +110,10 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
           PlainHeader(
             title: l10n.myReportsTitle,
             leading: const DrawerButton(),
-            actions: const [LanguageMenuButton(iconOnly: true)],
+            actions: const [
+              AppearanceButton(),
+              LanguageMenuButton(iconOnly: true),
+            ],
           ),
           Expanded(child: _list(l10n)),
         ],
@@ -140,9 +161,6 @@ class _ReportCard extends StatefulWidget {
 }
 
 class _ReportCardState extends State<_ReportCard> {
-  /// Day.month, like "12.11" in the wireframes.
-  static final DateFormat _dateFormat = DateFormat('d.M');
-
   Stream<Issue?>? _issue;
 
   @override
@@ -197,7 +215,7 @@ class _ReportCardState extends State<_ReportCard> {
                         style: theme.textTheme.titleMedium,
                       ),
                       Text(
-                        _dateFormat.format(report.createdAt),
+                        reportDateText(l10n, report.createdAt),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colors.mutedText,
                         ),

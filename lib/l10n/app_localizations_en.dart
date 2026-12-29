@@ -786,4 +786,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weatherDataCredit => 'Weather data by Open-Meteo.com';
+
+  @override
+  String get detailsAfterPhoto => 'Filled in after the photo.';
+
+  @override
+  String get locationTitle => 'Location';
+
+  @override
+  String get locationAfterPhoto => 'Filled in after the photo.';
+
+  @override
+  String get photoBlurBadge => 'Face and plate blurring on the device';
+
+  @override
+  String dateToday(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String dateYesterday(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String dateAndTime(String date, String time) {
+    return '$date, $time';
+  }
 }

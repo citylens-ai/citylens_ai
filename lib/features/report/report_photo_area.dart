@@ -5,6 +5,7 @@ import '../../theme.dart';
 import '../../widgets/ai_corner_frame.dart';
 import 'classification.dart';
 import 'new_report_controller.dart';
+import 'photo_blur_badge.dart';
 
 /// S-6: the large photo area (FR-4). Before the photo the whole area is one
 /// button that opens the camera; after it, the blurred photo and "retake".
@@ -20,11 +21,18 @@ class ReportPhotoArea extends StatelessWidget {
     builder: (context, constraints) {
       // 4:3, like a photo, but never most of a wide or lying screen.
       final height = (constraints.maxWidth * 3 / 4).clamp(160.0, 320.0);
+      // Before the photo: about a third of the screen. Less on a small phone,
+      // so the next cards are visible under it.
+      final screen = MediaQuery.sizeOf(context).height;
+      final before = (screen * (screen < 700 ? 0.28 : 0.36)).clamp(
+        160.0,
+        360.0,
+      );
       if (controller.step == ReportStep.processing) {
-        return _working(context, height);
+        return _working(context, before);
       }
       return controller.photo == null
-          ? _empty(context, height)
+          ? _empty(context, before)
           : _photo(context, height);
     },
   );
@@ -131,6 +139,16 @@ class ReportPhotoArea extends StatelessWidget {
         alignment: AlignmentDirectional.bottomEnd,
         children: [
           if (marked) AiCornerFrame(child: photo) else photo,
+          // At the top, away from "retake" at the bottom.
+          const PositionedDirectional(
+            top: 20,
+            start: 20,
+            end: 20,
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: PhotoBlurBadge(),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.all(20),
             child: OutlinedButton.icon(

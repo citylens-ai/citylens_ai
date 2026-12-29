@@ -369,5 +369,21 @@
     "placeholders": { "meters": { "type": "int" } }
   },
   "priorityRain": "גשם מחר",
-  "weatherDataCredit": "נתוני מזג אוויר: Open-Meteo.com"
+  "weatherDataCredit": "נתוני מזג אוויר: Open-Meteo.com",
+  "detailsAfterPhoto": "יתמלאו אחרי הצילום.",
+  "locationTitle": "מיקום",
+  "locationAfterPhoto": "יתמלא אחרי הצילום.",
+  "photoBlurBadge": "טשטוש פנים ולוחיות במכשיר",
+  "dateToday": "היום, {time}",
+  "@dateToday": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "dateYesterday": "אתמול, {time}",
+  "@dateYesterday": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "dateAndTime": "{date}, {time}",
+  "@dateAndTime": {
+    "placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}
+  }
 }

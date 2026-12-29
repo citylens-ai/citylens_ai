@@ -6,11 +6,11 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../models/issue.dart';
 import '../../theme.dart';
-import '../../widgets/issue_type_icon.dart';
 import '../../widgets/markers_map.dart';
 
 /// The live map of the ops room (S-8, FR-24): one marker per issue, colored
-/// by severity, with the type icon. Urgent issues get a terracotta ring.
+/// by severity, with the severity number. Urgent issues get a terracotta ring.
+/// The type is in the spoken label, in the list and in the card of the issue.
 ///
 /// [MarkersMap] fits all [issues] when the map opens. The parent gives the
 /// map a new key when the filter changes, so it fits the new set again.
@@ -109,10 +109,20 @@ class _IssueMarker extends StatelessWidget {
                 BoxShadow(blurRadius: 3, color: mapMarkerShadow),
               ],
             ),
-            child: Icon(
-              issue.type.icon,
-              size: 20,
-              color: colors.onSeverityColor(issue.severity),
+            // The spoken label above already has the severity.
+            child: ExcludeSemantics(
+              // FittedBox: very large text shrinks to the circle.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${issue.severity}',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: colors.onSeverityColor(issue.severity),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

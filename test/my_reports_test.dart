@@ -130,8 +130,8 @@ void main() {
     expect(find.text('מתוכנן'), findsOneWidget);
     expect(find.text('תוקן'), findsOneWidget);
     expect(find.textContaining('שקיות ליד הפח'), findsOneWidget);
-    expect(find.text('13.12'), findsOneWidget);
-    expect(find.text('8.12'), findsOneWidget);
+    expect(find.textContaining('13 בדצמ'), findsOneWidget);
+    expect(find.textContaining('8 בדצמ'), findsOneWidget);
 
     // Read-only in Sprint 01: no edit/delete menu.
     expect(find.byIcon(Icons.more_vert), findsNothing);

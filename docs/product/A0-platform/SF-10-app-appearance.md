@@ -68,7 +68,7 @@
 |---|---|---|
 | S-1 | כניסה | זיהוי המשתמש ובחירת שפה. |
 
-תפריט הצד מופיע במסכי הבית של כל התפקידים (S-2, S-6, S-8). הצבעים החדשים מופיעים בכל המסכים; המבנה שלהם לא השתנה, מלבד המסכים שקיבלו אחר כך את המבנה החדש: S-1 ו-S-11 ([SF-1](SF-1-login-roles-language.md), סעיף 6), S-2 ([SF-4](../A4-smart-shift/SF-4-daily-route.md), סעיף 6), S-5 ([SF-5](../A4-smart-shift/SF-5-task-close-ghost.md), סעיף 6), S-6 ו-S-7 ([SF-2](../A2-smart-resident-report/SF-2-resident-report-ai.md), סעיף 6) ו-S-8 ([SF-6](../A5-ops-room/SF-6-ops-room.md), סעיף 6). כפתור התצוגה מופיע גם ב-S-11 וב-S-5.
+תפריט הצד מופיע במסכי הבית של כל התפקידים (S-2, S-6, S-8). הצבעים החדשים מופיעים בכל המסכים; המבנה שלהם לא השתנה, מלבד המסכים שקיבלו אחר כך את המבנה החדש: S-1 ו-S-11 ([SF-1](SF-1-login-roles-language.md), סעיף 6), S-2 ([SF-4](../A4-smart-shift/SF-4-daily-route.md), סעיף 6), S-5 ([SF-5](../A4-smart-shift/SF-5-task-close-ghost.md), סעיף 6), S-6 ו-S-7 ([SF-2](../A2-smart-resident-report/SF-2-resident-report-ai.md), סעיף 6) ו-S-8 ([SF-6](../A5-ops-room/SF-6-ops-room.md), סעיף 6). כפתור התצוגה מופיע גם ב-S-11, ב-S-5, ב-S-6 (גם בעריכת דיווח), ב-S-7 וב-S-8, ליד כפתור השפה.
 
 **מצבי המסך:**
 

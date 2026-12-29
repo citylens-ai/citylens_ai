@@ -5,6 +5,7 @@ import '../../data/app_services.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../locale_controller.dart';
+import '../appearance/appearance_button.dart';
 import 'report.dart';
 import 'new_report_controller.dart';
 import 'report_repository.dart';
@@ -16,6 +17,7 @@ import '../../widgets/message_card.dart';
 import '../../widgets/plain_header.dart';
 import 'report_classification_card.dart';
 import 'report_location_card.dart';
+import 'report_pending_card.dart';
 import 'report_photo_area.dart';
 import 'edit_report_view.dart';
 
@@ -83,9 +85,11 @@ class _NewReportViewState extends State<_NewReportView> {
         children: [
           PlainHeader(
             title: l10n.newReportTitle,
-            // Light / dark is in the side menu.
             leading: const DrawerButton(),
-            actions: const [LanguageMenuButton(iconOnly: true)],
+            actions: const [
+              AppearanceButton(),
+              LanguageMenuButton(iconOnly: true),
+            ],
           ),
           Expanded(
             // Rebuilds everything below each time the controller notifies.
@@ -99,11 +103,24 @@ class _NewReportViewState extends State<_NewReportView> {
                   ],
                   _ => [
                     ReportPhotoArea(controller: controller),
+                    const SizedBox(height: 6),
                     if (controller.photo != null &&
                         controller.step != ReportStep.processing) ...[
-                      const SizedBox(height: 6),
                       ReportClassificationCard(controller: controller),
                       ReportLocationCard(controller: controller),
+                    ] else ...[
+                      // What comes next. Nothing to choose yet, and the
+                      // location is not read before the photo.
+                      ReportPendingCard(
+                        icon: Icons.fact_check_outlined,
+                        title: l10n.reportDetailsTitle,
+                        text: l10n.detailsAfterPhoto,
+                      ),
+                      ReportPendingCard(
+                        icon: Icons.location_on_outlined,
+                        title: l10n.locationTitle,
+                        text: l10n.locationAfterPhoto,
+                      ),
                     ],
                   ],
                 },

@@ -800,4 +800,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get weatherDataCredit => 'بيانات الطقس: Open-Meteo.com';
+
+  @override
+  String get detailsAfterPhoto => 'تُملأ بعد التقاط الصورة.';
+
+  @override
+  String get locationTitle => 'الموقع';
+
+  @override
+  String get locationAfterPhoto => 'يُملأ بعد التقاط الصورة.';
+
+  @override
+  String get photoBlurBadge => 'تمويه الوجوه واللوحات على الجهاز';
+
+  @override
+  String dateToday(String time) {
+    return 'اليوم، $time';
+  }
+
+  @override
+  String dateYesterday(String time) {
+    return 'أمس، $time';
+  }
+
+  @override
+  String dateAndTime(String date, String time) {
+    return '$date، $time';
+  }
 }

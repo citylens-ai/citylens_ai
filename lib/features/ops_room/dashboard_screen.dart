@@ -7,6 +7,7 @@ import '../../widgets/app_drawer.dart';
 import '../../widgets/language_menu_button.dart';
 import '../../widgets/message_card.dart';
 import '../../widgets/plain_header.dart';
+import '../appearance/appearance_button.dart';
 import 'live_map_tab.dart';
 import 'metrics_tab.dart';
 import 'rounded_tabs.dart';
@@ -52,9 +53,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               PlainHeader(
                 title: l10n.dashboardTitle,
-                // Light / dark is in the side menu.
                 leading: const DrawerButton(),
-                actions: const [LanguageMenuButton(iconOnly: true)],
+                actions: const [
+                  AppearanceButton(),
+                  LanguageMenuButton(iconOnly: true),
+                ],
               ),
               RoundedTabs(labels: [l10n.tabLiveMap, l10n.tabMetrics]),
               Expanded(

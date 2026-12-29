@@ -232,5 +232,12 @@
   "priorityNearClinic": "{meters} m from a clinic or hospital",
   "priorityNearWorship": "{meters} m from a place of worship",
   "priorityRain": "rain tomorrow",
-  "weatherDataCredit": "Weather data by Open-Meteo.com"
+  "weatherDataCredit": "Weather data by Open-Meteo.com",
+  "detailsAfterPhoto": "Filled in after the photo.",
+  "locationTitle": "Location",
+  "locationAfterPhoto": "Filled in after the photo.",
+  "photoBlurBadge": "Face and plate blurring on the device",
+  "dateToday": "Today, {time}",
+  "dateYesterday": "Yesterday, {time}",
+  "dateAndTime": "{date}, {time}"
 }

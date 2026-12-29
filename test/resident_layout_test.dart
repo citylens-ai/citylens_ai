@@ -8,16 +8,23 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:citylens_ai/app.dart';
+import 'package:citylens_ai/features/appearance/appearance_button.dart';
 import 'package:citylens_ai/features/appearance/appearance_controller.dart';
 import 'package:citylens_ai/features/close_task/issue_location_map.dart';
 import 'package:citylens_ai/features/report/classification.dart';
 import 'package:citylens_ai/features/report/coordinates_text.dart';
+import 'package:citylens_ai/features/report/edit_report_view.dart';
 import 'package:citylens_ai/features/report/location_picker_screen.dart';
+import 'package:citylens_ai/features/report/photo_blur_badge.dart';
+import 'package:citylens_ai/features/report/report.dart';
+import 'package:citylens_ai/features/report/report_pending_card.dart';
+import 'package:citylens_ai/features/report/report_photo_area.dart';
 import 'package:citylens_ai/features/report/status_chip.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/l10n/labels.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/location/location_service.dart';
+import 'package:citylens_ai/media/photo_processor.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/widgets/ai_badge.dart';
 import 'package:citylens_ai/widgets/app_buttons.dart';
@@ -155,6 +162,7 @@ void main() {
           language: language,
         );
         _expectWhole(tester, _title(l10n.newReportTitle));
+        expect(find.byType(AppearanceButton), findsOneWidget);
         // The camera button and its name are on the screen without scrolling.
         final send = tester.getRect(find.text(l10n.sendReport));
         expect(
@@ -162,9 +170,29 @@ void main() {
           lessThan(send.top),
         );
         await _expectGood(tester);
+        await reveal(tester, find.text(l10n.locationAfterPhoto));
+        await _expectGood(tester);
+        // Back to the top, where the camera button is.
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .jumpTo(0);
+        await tester.pumpAndSettle();
 
         await tapButton(tester, l10n.takePhoto);
         await _expectGood(tester);
+        // The badge is whole and leaves "retake" free.
+        final badge = tester.getRect(find.byType(PhotoBlurBadge));
+        final photo = tester.getRect(find.byType(ReportPhotoArea));
+        final retake = tester.getRect(
+          find.ancestor(
+            of: find.text(l10n.retakePhoto),
+            matching: find.byWidgetPredicate((w) => w is OutlinedButton),
+          ),
+        );
+        expect(photo.contains(badge.topLeft), isTrue);
+        expect(photo.contains(badge.bottomRight), isTrue);
+        expect(badge.overlaps(retake), isFalse);
         await reveal(tester, find.byType(TextField));
         await _expectGood(tester);
         await reveal(tester, find.text(l10n.tryAgain));
@@ -192,6 +220,7 @@ void main() {
         await tester.tap(find.text(l10n.myReportsTitle));
         await tester.pumpAndSettle();
         _expectWhole(tester, _title(l10n.myReportsTitle));
+        expect(find.byType(AppearanceButton), findsOneWidget);
         await _expectGood(tester);
         await reveal(tester, find.text(l10n.waitingToSend));
         await _expectGood(tester);
@@ -333,6 +362,90 @@ void main() {
     expect(text.bottom, lessThanOrEqualTo(568 - 260));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('before the photo: a tall photo area and two cards without '
+      'controls, and no location is asked for', (tester) async {
+    final l10n = await _open(tester, rig, size: const Size(411, 891));
+    final area = tester.getSize(find.byType(ReportPhotoArea)).height;
+    expect(area / 891, inInclusiveRange(0.32, 0.38));
+    final cards = find.byType(ReportPendingCard);
+    expect(cards, findsNWidgets(2));
+    expect(find.text(l10n.detailsAfterPhoto), findsOneWidget);
+    expect(find.text(l10n.locationAfterPhoto), findsOneWidget);
+    for (final control in [InkWell, ChoiceChip, TextField]) {
+      expect(
+        find.descendant(of: cards, matching: find.byType(control)),
+        findsNothing,
+      );
+    }
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.byType(PhotoBlurBadge), findsNothing);
+    expect(rig.location.calls, 0);
+
+    await tapButton(tester, l10n.takePhoto);
+    expect(cards, findsNothing);
+    expect(find.byType(PhotoBlurBadge), findsOneWidget);
+    expect(rig.location.calls, 1);
+  });
+
+  testWidgets('on a small phone the details card is visible before the photo', (
+    tester,
+  ) async {
+    final l10n = await _open(tester, rig);
+    expect(
+      tester.getRect(find.text(l10n.detailsAfterPhoto)).bottom,
+      lessThan(tester.getRect(find.text(l10n.sendReport)).top),
+    );
+  });
+
+  testWidgets('no blur, no badge', (tester) async {
+    rig.processor.failNext = PhotoProcessingFailure.textDetectionFailed;
+    final l10n = await _open(tester, rig);
+    await tapButton(tester, l10n.takePhoto);
+    expect(find.text(l10n.photoProcessingFailed), findsOneWidget);
+    expect(find.byType(PhotoBlurBadge), findsNothing);
+    expect(find.byType(ReportPendingCard), findsWidgets);
+  });
+
+  for (final language in ['he', 'ar', 'en']) {
+    testWidgets('$language: the edit screen, whole title and light / dark', (
+      tester,
+    ) async {
+      final l10n = await _open(
+        tester,
+        rig,
+        size: _smallest,
+        textScale: 1.3,
+        language: language,
+      );
+      unawaited(
+        Navigator.push(
+          tester.element(find.byType(ReportPhotoArea)),
+          MaterialPageRoute<void>(
+            builder: (_) => EditReportView(
+              original: Report(
+                id: 'r',
+                userId: 'u',
+                issueId: 'i',
+                photoId: 'p',
+                type: IssueType.waste,
+                description: 'TEST',
+                createdAt: DateTime(2026, 12, 13),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      _expectWhole(tester, _title(l10n.editReportTitle));
+      await _expectGood(tester);
+      await tester.tap(find.byType(AppearanceButton));
+      await tester.pumpAndSettle();
+      expect(appAppearance.value, ThemeMode.dark);
+      // What is typed stays.
+      expect(find.text('TEST'), findsOneWidget);
+    });
+  }
 
   testWidgets('one main button at a time', (tester) async {
     rig.reports.holdWrites = Completer<void>();

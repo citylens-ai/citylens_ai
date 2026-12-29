@@ -1410,6 +1410,48 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'נתוני מזג אוויר: Open-Meteo.com'**
   String get weatherDataCredit;
+
+  /// No description provided for @detailsAfterPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'יתמלאו אחרי הצילום.'**
+  String get detailsAfterPhoto;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מיקום'**
+  String get locationTitle;
+
+  /// No description provided for @locationAfterPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'יתמלא אחרי הצילום.'**
+  String get locationAfterPhoto;
+
+  /// No description provided for @photoBlurBadge.
+  ///
+  /// In he, this message translates to:
+  /// **'טשטוש פנים ולוחיות במכשיר'**
+  String get photoBlurBadge;
+
+  /// No description provided for @dateToday.
+  ///
+  /// In he, this message translates to:
+  /// **'היום, {time}'**
+  String dateToday(String time);
+
+  /// No description provided for @dateYesterday.
+  ///
+  /// In he, this message translates to:
+  /// **'אתמול, {time}'**
+  String dateYesterday(String time);
+
+  /// No description provided for @dateAndTime.
+  ///
+  /// In he, this message translates to:
+  /// **'{date}, {time}'**
+  String dateAndTime(String date, String time);
 }
 
 class _AppLocalizationsDelegate

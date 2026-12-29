@@ -777,4 +777,31 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get weatherDataCredit => 'נתוני מזג אוויר: Open-Meteo.com';
+
+  @override
+  String get detailsAfterPhoto => 'יתמלאו אחרי הצילום.';
+
+  @override
+  String get locationTitle => 'מיקום';
+
+  @override
+  String get locationAfterPhoto => 'יתמלא אחרי הצילום.';
+
+  @override
+  String get photoBlurBadge => 'טשטוש פנים ולוחיות במכשיר';
+
+  @override
+  String dateToday(String time) {
+    return 'היום, $time';
+  }
+
+  @override
+  String dateYesterday(String time) {
+    return 'אתמול, $time';
+  }
+
+  @override
+  String dateAndTime(String date, String time) {
+    return '$date, $time';
+  }
 }
