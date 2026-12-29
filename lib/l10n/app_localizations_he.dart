@@ -726,7 +726,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'הסיווג האוטומטי אינו זמין כרגע. בחרו סוג, והדיווח יישלח כ\"ממתין לסיווג\".';
 
   @override
-  String get classificationPending => 'ממתין לסיווג';
+  String get severityOptional => 'חומרה (לא חובה)';
+
+  @override
+  String get severityLowest => '1 = פגם קל';
+
+  @override
+  String get severityHighest => '5 = סכנה מיידית';
 
   @override
   String get chooseType => 'בחרו סוג תקלה';

@@ -14,6 +14,7 @@ import 'package:citylens_ai/features/close_task/ghost_camera_view.dart';
 import 'package:citylens_ai/features/daily_route/task_card.dart';
 import 'package:citylens_ai/features/report/location_picker_screen.dart';
 import 'package:citylens_ai/features/ops_room/weekly_trend_chart.dart';
+import 'package:citylens_ai/features/report/severity_picker.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/screens/detections_review_screen.dart';
@@ -320,6 +321,21 @@ void main() {
         await tester.ensureVisible(find.byType(WeeklyTrendChart));
         await tester.pumpAndSettle();
         await expectReadable(tester, 'S-8 weekly chart');
+      });
+
+      testWidgets('S-6 severity buttons', (tester) async {
+        for (var level = 1; level <= 5; level++) {
+          await showAlone(
+            tester,
+            mode,
+            Scaffold(
+              body: Card(
+                child: SeverityPicker(severity: level, onChanged: (_) {}),
+              ),
+            ),
+          );
+          await expectReadable(tester, 'severity $level chosen');
+        }
       });
 
       testWidgets('map picker, S-3 and S-4', (tester) async {

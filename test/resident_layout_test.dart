@@ -19,6 +19,7 @@ import 'package:citylens_ai/features/report/photo_blur_badge.dart';
 import 'package:citylens_ai/features/report/report.dart';
 import 'package:citylens_ai/features/report/report_pending_card.dart';
 import 'package:citylens_ai/features/report/report_photo_area.dart';
+import 'package:citylens_ai/features/report/severity_picker.dart';
 import 'package:citylens_ai/features/report/status_chip.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/l10n/labels.dart';
@@ -193,6 +194,31 @@ void main() {
         expect(photo.contains(badge.topLeft), isTrue);
         expect(photo.contains(badge.bottomRight), isTrue);
         expect(badge.overlaps(retake), isFalse);
+        // Five buttons on one line, at least 48 wide, with whole texts.
+        await reveal(tester, find.byType(SeverityPicker));
+        await _expectGood(tester);
+        final levels = [
+          for (var level = 1; level <= 5; level++)
+            tester.getRect(
+              find.ancestor(
+                of: find.text('$level'),
+                matching: find.byType(InkWell),
+              ),
+            ),
+        ];
+        for (final rect in levels) {
+          expect(rect.width, greaterThanOrEqualTo(48));
+          expect(rect.height, greaterThanOrEqualTo(48));
+          expect(rect.top, levels.first.top);
+        }
+        for (final text in [l10n.severityLowest, l10n.severityHighest]) {
+          expect(
+            tester
+                .renderObject<RenderParagraph>(find.text(text))
+                .didExceedMaxLines,
+            isFalse,
+          );
+        }
         await reveal(tester, find.byType(TextField));
         await _expectGood(tester);
         await reveal(tester, find.text(l10n.tryAgain));
@@ -323,7 +349,7 @@ void main() {
     expect(await reveal(tester, find.text(l10n.locationDetected)), findsOne);
   });
 
-  testWidgets('the severity is only shown, the resident cannot change it', (
+  testWidgets('an AI severity is only shown, the resident cannot change it', (
     tester,
   ) async {
     final l10n = await _open(tester, rig, size: const Size(411, 1600));

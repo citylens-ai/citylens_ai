@@ -6,6 +6,7 @@ import '../../l10n/labels.dart';
 import '../../models/issue.dart';
 import 'report.dart';
 import 'new_report_controller.dart';
+import 'severity_picker.dart';
 import '../../theme.dart';
 import '../../widgets/ai_badge.dart';
 import '../../widgets/issue_type_icon.dart';
@@ -13,7 +14,7 @@ import '../../widgets/notice_box.dart';
 import '../../widgets/severity_label.dart';
 
 /// S-6: the AI suggestion (FR-5), the type the resident can change, the
-/// severity and the description.
+/// severity (only shown when it is from the AI) and the description.
 ///
 /// The types are chips that are always visible, so a "?" suggestion or a
 /// manual choice is one tap (PRD section 11: "the type list is open").
@@ -97,16 +98,20 @@ class ReportClassificationCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              // Only shown: the severity comes from the AI, not the resident.
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: controller.classificationPending
-                    ? Text(
-                        l10n.classificationPending,
-                        style: theme.textTheme.bodyLarge,
-                      )
-                    : SeverityLabel(severity: controller.severity),
-              ),
+              // A severity from the AI is only shown. Without one the resident
+              // may choose, but does not have to.
+              if (controller.classificationPending)
+                SeverityPicker(
+                  severity: controller.severity,
+                  onChanged: controller.canChooseSeverity
+                      ? controller.setSeverity
+                      : null,
+                )
+              else
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SeverityLabel(severity: controller.severity),
+                ),
               const SizedBox(height: 16),
               // The label is above the field: inside it, it would shrink
               // below 16 px. Semantics gives it to a screen reader too.

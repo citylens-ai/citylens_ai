@@ -21,6 +21,8 @@ import 'package:citylens_ai/features/report/report_photo.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/features/report/new_report_controller.dart';
 import 'package:citylens_ai/features/report/report_repository.dart';
+import 'package:citylens_ai/features/report/severity_picker.dart';
+import 'package:citylens_ai/widgets/severity_label.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
@@ -271,7 +273,8 @@ void main() {
 
       expect(find.textContaining('הסיווג האוטומטי אינו זמין'), findsOneWidget);
       expect(find.text('בחרו סוג תקלה'), findsOneWidget);
-      expect(find.text('ממתין לסיווג'), findsOneWidget);
+      expect(find.byType(SeverityPicker), findsOneWidget);
+      expect(find.byType(SeverityLabel), findsNothing);
       expect(isEnabled(tester, sendLabel), isFalse); // no type yet
 
       await chooseType(tester, 'בור בכביש');
@@ -284,6 +287,74 @@ void main() {
       expect(issue.severity, NewReportController.defaultSeverity);
       expect(issue.descriptionHe, '');
       expect(issue.descriptionAr, '');
+    });
+
+    for (final (name, outcome) in <(String, ClassificationOutcome)>[
+      ('unavailable', const ClassificationUnavailable(UnavailableReason.error)),
+      ('no issue found', const NoIssueFound()),
+      ('invalid answers', const NoIssueFound(invalidAnswer: true)),
+    ]) {
+      testWidgets('$name: the resident may choose the severity', (
+        tester,
+      ) async {
+        rig.classifier.outcome = outcome;
+        await openNewReport(tester, rig);
+        await tapButton(tester, 'צלם תמונה');
+        await chooseType(tester, 'בור בכביש');
+        await reveal(tester, find.byType(SeverityPicker));
+        int shown() =>
+            tester.widget<SeverityPicker>(find.byType(SeverityPicker)).severity;
+        expect(shown(), 3); // what is sent without a choice
+        await tester.tap(find.text('5'));
+        await tester.pumpAndSettle();
+        expect(shown(), 5);
+        await tapButton(tester, sendLabel);
+
+        final issue = rig.reports.issues.issues.values.single;
+        expect(issue.severity, 5);
+        expect(issue.priorityScore, 52); // the same formula: 10 * 5 + 2
+        // The AI still did not classify it.
+        expect(issue.classificationPending, isTrue);
+      });
+    }
+
+    testWidgets('low confidence: the AI severity stays, no buttons', (
+      tester,
+    ) async {
+      rig.classifier.outcome = const ClassificationSuggestion(
+        type: IssueType.pothole,
+        severity: 2,
+        confidence: 0.3,
+        descriptionHe: 'א',
+        descriptionAr: 'ب',
+      );
+      await openNewReport(tester, rig);
+      await tapButton(tester, 'צלם תמונה');
+      expect(await reveal(tester, find.text('חומרה 2')), findsOneWidget);
+      expect(find.byType(SeverityPicker), findsNothing);
+    });
+
+    testWidgets('a screen reader hears the severity, its meaning and which '
+        'one is chosen', (tester) async {
+      final semantics = tester.ensureSemantics();
+      rig.classifier.outcome = const NoIssueFound();
+      await openNewReport(tester, rig);
+      await tapButton(tester, 'צלם תמונה');
+      await reveal(tester, find.byType(SeverityPicker));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('חומרה 3')),
+        isSemantics(
+          isButton: true,
+          isChecked: true,
+          isInMutuallyExclusiveGroup: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('חומרה 5, 5 = סכנה מיידית')),
+        isSemantics(isButton: true, isChecked: false, hasTapAction: true),
+      );
+      semantics.dispose();
     });
 
     testWidgets('no AI answer within the time limit: manual choice', (
@@ -813,6 +884,62 @@ void main() {
       expect(controller.point, villageCenter);
       expect(controller.pointFromMap, isTrue);
       expect(rig.location.calls, 0);
+    });
+
+    test(
+      'an AI answer after the time limit does not replace the choice',
+      () async {
+        rig.classifier.hold = Completer<void>();
+        final controller = NewReportController(
+          takePhotoFile: rig.takePhoto,
+          processor: rig.processor,
+          classifier: rig.classifier, // it would answer severity 4
+          location: rig.location,
+          reports: rig.reports,
+          userId: 'resident@test.com',
+          languageCode: () => 'he',
+          classifyTimeout: const Duration(milliseconds: 20),
+        );
+        addTearDown(controller.dispose);
+        final taking = controller.takePhoto();
+        await Future<void>.delayed(Duration.zero);
+        controller.setSeverity(1); // the AI still works: not yet
+        expect(controller.severity, 3);
+        await taking;
+        expect(controller.outcome, isA<ClassificationUnavailable>());
+        controller.setSeverity(1);
+
+        rig.classifier.hold!.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        expect(controller.severity, 1);
+        expect(controller.classificationPending, isTrue);
+      },
+    );
+
+    test('the severity: not over an AI answer, 1 to 5, and a new photo '
+        'starts again', () async {
+      final controller = rig.controller();
+      addTearDown(controller.dispose);
+      await controller.takePhoto();
+      controller.setSeverity(1);
+      expect(controller.severity, 4);
+
+      rig.classifier.outcome = const NoIssueFound();
+      await controller.takePhoto();
+      for (final wrong in [0, 6]) {
+        controller.setSeverity(wrong);
+        expect(controller.severity, 3);
+      }
+      controller.setSeverity(5);
+      expect(controller.severity, 5);
+      await controller.takePhoto();
+      expect(controller.severity, 3);
+
+      // Retake, and now the AI answers: its severity wins.
+      controller.setSeverity(5);
+      rig.classifier.outcome = FakeClassificationService.confidentBrokenLight;
+      await controller.takePhoto();
+      expect(controller.severity, 4);
     });
 
     test('the type cannot change while the AI works', () async {
