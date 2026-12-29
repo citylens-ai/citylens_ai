@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'features/report/classification_service.dart';
@@ -96,7 +98,7 @@ class _CityLensAppState extends State<CityLensApp> {
   /// Automatic sign-out after 14 days without use (FR-65).
   late final SessionController _session = SessionController(
     signOut: _auth.signOut,
-    sendWaiting: widget.sendWaitingReports,
+    sendWaiting: _sendWaiting,
     onUse: (now) => keepRememberedEmail(now: now),
     clock: widget.clock,
   );
@@ -128,6 +130,9 @@ class _CityLensAppState extends State<CityLensApp> {
   String? _lastUid;
   UserRole? _lastRole;
 
+  // The account whose unsent reports were already picked up.
+  String? _unsentCheckedUid;
+
   // The account whose language was already synced at sign-in.
   String? _languageSyncedUid;
 
@@ -135,6 +140,7 @@ class _CityLensAppState extends State<CityLensApp> {
   void initState() {
     super.initState();
     _auth.addListener(_onAuthChanged);
+    _session.addListener(_sendUnsentReports);
     appLocale.addListener(_onLanguageChanged);
   }
 
@@ -147,6 +153,26 @@ class _CityLensAppState extends State<CityLensApp> {
     // Only the one created here; a given one belongs to whoever made it.
     if (widget.priorityContext == null) _priority.dispose();
     super.dispose();
+  }
+
+  /// Finishes the reports that this account left unsent on this phone, once
+  /// per app start or login. Not before the session check: an account that
+  /// was away too long is signed out first (FR-65).
+  void _sendUnsentReports() {
+    final uid = _auth.user?.uid;
+    if (_session.isBlocked && uid != null) return;
+    if (uid == _unsentCheckedUid) return;
+    _unsentCheckedUid = uid;
+    if (uid != null) unawaited(_reports.sendUnsent(uid));
+  }
+
+  /// Before an automatic sign-out: the unsent reports, and Firestore's queue.
+  Future<void> _sendWaiting() async {
+    final uid = _auth.user?.uid;
+    await Future.wait([
+      if (uid != null) _reports.sendUnsent(uid),
+      ?widget.sendWaitingReports?.call(),
+    ]);
   }
 
   /// Every language change while signed in is also saved in the account.
@@ -177,6 +203,7 @@ class _CityLensAppState extends State<CityLensApp> {
   void _onAuthChanged() {
     final user = _auth.user;
     _session.onUserChanged(user?.uid);
+    _sendUnsentReports();
     if (user == null) _languageSyncedUid = null;
     if (user != null) _syncLanguageOnSignIn(user);
     if (user?.uid == _lastUid && user?.role == _lastRole) return;

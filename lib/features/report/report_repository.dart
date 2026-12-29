@@ -85,11 +85,16 @@ class SubmitResult {
     this.outcome, {
     this.status = IssueStatus.received,
     this.reportersCount = 1,
+    this.isSafe = true,
   });
 
   final SubmitOutcome outcome;
   final IssueStatus status;
   final int reportersCount;
+
+  /// False for [SubmitOutcome.savedOffline] when it is not certain that
+  /// Firestore's queue on the disk has the report: our own copy must stay.
+  final bool isSafe;
 }
 
 /// Saves residents' reports. Interface with a Firestore implementation and
@@ -108,6 +113,15 @@ abstract class ReportRepository {
   /// Safe to call twice with the same [NewReport.ids]: the report is saved
   /// only once. Throws an [ArgumentError] for invalid data.
   Future<SubmitResult> submit(NewReport report);
+
+  /// Sends what [userId] left unsent on this phone, for example because the
+  /// app was closed while it was sending. Call it when [userId] is signed in.
+  /// Never throws: what cannot be sent now waits for the next call.
+  Future<void> sendUnsent(String userId);
+
+  /// The resident replaced a report that could not be sent with another one:
+  /// it must not be sent later.
+  Future<void> discard(String userId, ReportIds ids);
 
   /// The reports of [userId], newest first, updated live (S-7, FR-7).
   /// A report that waits in the local queue (offline) is included, with
