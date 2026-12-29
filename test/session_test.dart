@@ -270,6 +270,7 @@ void main() {
       FakeAuthRepository auth, {
       double textScale = 1,
       Future<void> Function()? sendWaiting,
+      FakeReportRepository? reports,
     }) async {
       tester.view.physicalSize = const Size(1080, 2340);
       tester.view.devicePixelRatio = 3;
@@ -283,7 +284,7 @@ void main() {
           authRepository: auth,
           issueRepository: issues,
           photoProcessor: FakePhotoProcessor(),
-          reportRepository: FakeReportRepository(issues: issues),
+          reportRepository: reports ?? FakeReportRepository(issues: issues),
           locationService: FakeLocationService(),
           sendWaitingReports: sendWaiting,
           clock: () => now,
@@ -339,6 +340,40 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.text(notice['he']!), findsOneWidget);
       expect(find.widgetWithText(TextFormField, _email), findsOneWidget);
+    });
+
+    // SF-9: reports that were not sent because the app was closed.
+    testWidgets('unsent reports: once per start, only of this account', (
+      tester,
+    ) async {
+      final auth = await loggedIn(tester);
+      final reports = FakeReportRepository();
+      await pumpApp(tester, auth, reports: reports);
+      await tester.pumpAndSettle();
+      expect(reports.sendUnsentCalls, [_email]);
+
+      await leave(tester);
+      comeBack(tester);
+      await tester.pumpAndSettle();
+      expect(reports.sendUnsentCalls, hasLength(1));
+
+      await auth.signOut();
+      await tester.pumpAndSettle();
+      expect(reports.sendUnsentCalls, hasLength(1));
+      await logIn(tester, 'crew@test.com');
+      expect(reports.sendUnsentCalls, [_email, 'crew@test.com']);
+    });
+
+    testWidgets('unsent reports: tried once before an automatic sign-out', (
+      tester,
+    ) async {
+      final auth = await loggedIn(tester);
+      now = start.add(_day * 14);
+      final reports = FakeReportRepository();
+      await pumpApp(tester, auth, reports: reports);
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(reports.sendUnsentCalls, [_email]);
     });
 
     testWidgets('start after 13 days: the home screen, no message', (

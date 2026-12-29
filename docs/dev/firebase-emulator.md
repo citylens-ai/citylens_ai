@@ -219,8 +219,9 @@ What is different in emulator mode:
 - **AI:** Firebase AI Logic has no emulator. Every photo gets the same answer (pothole, severity 3), and its descriptions
   start with `[EMULATOR - FAKE AI]`.
 - **App Check** is not activated, so the log shows the warning "No AppCheckProvider installed". This is expected.
-- **Firestore** keeps no local copy on disk, so data of an earlier run does not come back. Reports waiting to be sent are
-  lost when the app closes; test offline behaviour without emulator mode.
+- **Firestore** keeps no local copy on disk, so data of an earlier run does not come back. Reports waiting in its
+  queue are lost when the app closes, so in this mode the app keeps its own copy of a report until the server confirms it
+  (SF-9). A task closed offline is lost.
 - The map, Overpass and Open-Meteo are still the real public services (read only).
 
 **Automatic sign-out (FR-65).** To test it without waiting 14 days, add `--dart-define=SESSION_TEST_SECONDS=40`. It works only

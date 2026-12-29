@@ -28,20 +28,32 @@ class MainActivity : FlutterActivity() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) showSavedBackground()
     }
 
-    // Called from lib/features/appearance/appearance_controller.dart.
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(
-            flutterEngine.dartExecutor.binaryMessenger,
-            "citylens/appearance",
-        ).setMethodCallHandler { call, result ->
-            if (call.method == "setNightMode") {
-                setNightMode(call.arguments as? String)
-                result.success(null)
-            } else {
-                result.notImplemented()
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+
+        // Called from lib/features/appearance/appearance_controller.dart.
+        MethodChannel(messenger, "citylens/appearance")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "setNightMode") {
+                    setNightMode(call.arguments as? String)
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
             }
-        }
+
+        // The folder for reports that were not sent yet
+        // (unsent_report_store.dart). Only this app can read it, and Android
+        // never backs it up.
+        MethodChannel(messenger, "com.citylensai.app/private_storage")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "noBackupFolder") {
+                    result.success(noBackupFilesDir.path)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 
     // Android 12 and later remember this for the app and use it for the start
