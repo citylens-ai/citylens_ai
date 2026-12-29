@@ -3,6 +3,7 @@
 // make the measured contrast lower than the real one.
 
 import 'package:citylens_ai/features/auth/auth_fields.dart';
+import 'package:citylens_ai/features/google_sign_in/google_button.dart';
 import 'package:citylens_ai/features/profile/account_card.dart';
 import 'package:citylens_ai/l10n/app_localizations_he.dart';
 import 'package:citylens_ai/locale_controller.dart';
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'contrast_test.dart' show expectReadable, startApp;
+import 'fake_auth_repository.dart';
 import 'widget_test.dart' show logIn;
 
 final _l10n = AppLocalizationsHe();
@@ -63,6 +65,37 @@ void main() {
       await _openMenu(tester);
       expect(find.text('Dana Levi'), findsOneWidget);
       await expectReadable(tester, 'side menu with a name');
+    });
+
+    testWidgets('${mode.name}: Google on S-1 and S-12 is readable', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository(googleAvailable: true);
+      await startApp(tester, mode, auth: auth);
+      Future<void> google() async {
+        await tester.ensureVisible(find.byType(GoogleButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(GoogleButton));
+        await tester.pumpAndSettle();
+      }
+
+      await google();
+      await expectReadable(tester, 'S-1, Google choice closed');
+      auth.googleEmail = 'new@gmail.com';
+      await google();
+      await _openMenu(tester);
+      await tester.tap(find.text(_l10n.profileTitle));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(GoogleButton));
+      await tester.pumpAndSettle();
+      await expectReadable(tester, 'S-12, only Google');
+      for (var i = 0; i < 2; i++) {
+        await tester.enterText(find.byType(PasswordField).at(i), 'abc123');
+      }
+      await google();
+      await tester.ensureVisible(find.text(_l10n.googleConnected));
+      await tester.pumpAndSettle();
+      await expectReadable(tester, 'S-12, password and Google');
     });
   }
 }
