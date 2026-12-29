@@ -122,6 +122,7 @@
   "taskNotFound": "لم يتم العثور على المهمة. ربما حُذفت.",
   "taskLoadError": "تعذّر تحميل المهمة. تحقّق من الاتصال وحاول مرة أخرى.",
   "openedOn": "فُتح في {date}",
+  "fromResidents": "{count, plural, =1{من الساكن} other{من السكان}}",
   "originalPhoto": "الصورة الأصلية",
   "noOriginalPhoto": "لا توجد صورة أصلية لهذا العطل",
   "originalPhotoLoadError": "تعذّر تحميل الصورة",

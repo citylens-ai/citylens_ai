@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../firebase/default_firebase.dart';
 import '../models/issue.dart';
 import '../features/close_task/issue_closure.dart';
+import '../features/close_task/resident_texts.dart';
 import '../models/photo.dart';
 import 'firestore_mappers.dart';
 import 'issue_repository.dart';
@@ -44,6 +45,27 @@ class FirestoreIssueRepository implements IssueRepository {
         .get();
     final data = snapshot.data();
     return data == null ? null : photoFromFirestore(snapshot.id, data);
+  }
+
+  @override
+  Future<List<ResidentText>> getResidentTexts(String issueId) async {
+    // No orderBy: with the filter it would need a composite index in the
+    // Firebase project. So an issue with more than [maxReportsRead] reports
+    // may miss a new one; the screen sorts what was read.
+    final query = await _db
+        .collection(Collections.reports)
+        .where('issueId', isEqualTo: issueId)
+        .limit(maxReportsRead)
+        .get();
+    return [
+      // A broken document is left out, it must not hide the others.
+      for (final doc in query.docs)
+        if (doc.data() case {
+          'description': final String text,
+          'createdAt': final Timestamp sentAt,
+        })
+          (text: text, sentAt: sentAt.toDate()),
+    ];
   }
 
   @override
