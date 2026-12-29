@@ -236,7 +236,7 @@ class FirebaseAuthRepository implements AuthRepository {
       await action();
     } on FirebaseAuthException catch (e) {
       debugPrint('FirebaseAuthException: ${e.code}');
-      throw AuthException(_failureFor(e.code));
+      throw AuthException(authFailureFor(e.code, e.message));
     } on FirebaseException catch (e) {
       debugPrint('FirebaseException: ${e.plugin} ${e.code}');
       throw AuthException(
@@ -245,17 +245,33 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
-  static AuthFailure _failureFor(String code) => switch (code) {
-    'invalid-credential' ||
-    'wrong-password' ||
-    'user-not-found' ||
-    'user-disabled' => AuthFailure.invalidCredentials,
-    'email-already-in-use' => AuthFailure.emailAlreadyInUse,
-    'invalid-email' => AuthFailure.invalidEmail,
-    'weak-password' ||
-    'password-does-not-meet-requirements' => AuthFailure.weakPassword,
-    'too-many-requests' => AuthFailure.tooManyRequests,
-    'network-request-failed' => AuthFailure.network,
-    _ => AuthFailure.unknown,
-  };
+  /// Turns a Firebase Auth error into an [AuthFailure].
+  ///
+  /// Without a connection the Android SDK sometimes answers `unknown` or
+  /// `internal-error` with the connection error only in the text, so these
+  /// two codes are also checked by [message].
+  @visibleForTesting
+  static AuthFailure authFailureFor(String code, [String? message]) =>
+      switch (code) {
+        'invalid-credential' ||
+        'wrong-password' ||
+        'user-not-found' ||
+        'user-disabled' => AuthFailure.invalidCredentials,
+        'email-already-in-use' => AuthFailure.emailAlreadyInUse,
+        'invalid-email' => AuthFailure.invalidEmail,
+        'weak-password' ||
+        'password-does-not-meet-requirements' => AuthFailure.weakPassword,
+        'too-many-requests' => AuthFailure.tooManyRequests,
+        'network-request-failed' => AuthFailure.network,
+        'unknown' || 'internal-error' when _isConnectionError(message) =>
+          AuthFailure.network,
+        _ => AuthFailure.unknown,
+      };
+
+  static bool _isConnectionError(String? message) =>
+      message != null &&
+      RegExp(
+        'failed to connect|unable to resolve host|timed? ?out',
+        caseSensitive: false,
+      ).hasMatch(message);
 }
