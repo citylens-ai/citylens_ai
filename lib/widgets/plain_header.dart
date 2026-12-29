@@ -5,7 +5,7 @@ import '../theme.dart';
 import 'app_logo.dart';
 import 'round_surface.dart';
 
-/// The plain header of the crew screens (S-2, S-5), designed by simadokhan:
+/// The plain header of the crew screens (S-2, S-5) in the new layout:
 /// round buttons and the title on the background of the screen, no bar.
 ///
 /// The title is never cut. When it does not fit between the buttons (a small

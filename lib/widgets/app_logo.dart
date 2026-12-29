@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 
-/// The CityLens AI logo of the redesign (by simadokhan). There are two files
+/// The CityLens AI logo of the redesign. There are two files
 /// with the same drawing: dark lines for light backgrounds, and light lines
 /// for dark ones. Both have a transparent background.
 class AppLogo extends StatelessWidget {

@@ -1,4 +1,4 @@
-// The layout of S-1 and S-11 (SF-1, designed by simadokhan): small phones,
+// The new layout of S-1 and S-11 (SF-1): small phones,
 // 130% text, the open keyboard, touch targets and the logo of each mode.
 //
 // The texts are drawn with the fonts of a phone: the default test font is

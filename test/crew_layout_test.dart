@@ -1,5 +1,5 @@
-// The layout of the crew screens S-2 and S-5 (SF-4, SF-5, designed by
-// simadokhan): titles that are never cut, the first task under the map, large
+// The new layout of the crew screens S-2 and S-5 (SF-4, SF-5):
+// titles that are never cut, the first task under the map, large
 // text, touch targets, text sizes and the marks of an urgent task.
 //
 // The texts are drawn with the fonts of a phone: the default test font is

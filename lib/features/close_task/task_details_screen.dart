@@ -213,7 +213,7 @@ class _TaskDetailsState extends State<_TaskDetails> {
     final languageCode = Localizations.localeOf(context).languageCode;
     final isOpen = issue.status != IssueStatus.fixed;
 
-    // The order of the cards is by simadokhan: what the task is, where it is,
+    // The order of the cards in the new layout: what the task is, where it is,
     // and at the end closing it. A Column and not a lazy ListView: the cards
     // are few, and the "after" photo must not be dropped while scrolling.
     return SingleChildScrollView(

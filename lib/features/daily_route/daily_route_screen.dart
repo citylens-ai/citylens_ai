@@ -112,7 +112,7 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
   }
 }
 
-/// The map, the summary and the numbered tasks. Layout by simadokhan.
+/// The map, the summary and the numbered tasks, in the new layout.
 class _Route extends StatelessWidget {
   const _Route({
     required this.plan,
