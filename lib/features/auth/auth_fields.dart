@@ -69,6 +69,7 @@ class PasswordField extends StatefulWidget {
     this.isNewPassword = false,
     this.textInputAction = TextInputAction.done,
     this.onSubmitted,
+    this.focusNode,
   });
 
   final TextEditingController controller;
@@ -79,6 +80,7 @@ class PasswordField extends StatefulWidget {
   final bool isNewPassword;
   final TextInputAction textInputAction;
   final VoidCallback? onSubmitted;
+  final FocusNode? focusNode;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -92,6 +94,7 @@ class _PasswordFieldState extends State<PasswordField> {
     final l10n = AppLocalizations.of(context);
     return TextFormField(
       controller: widget.controller,
+      focusNode: widget.focusNode,
       obscureText: _hidden,
       autofillHints: [
         widget.isNewPassword

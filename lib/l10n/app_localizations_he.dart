@@ -170,6 +170,65 @@ class AppLocalizationsHe extends AppLocalizations {
   String get logout => 'התנתקות';
 
   @override
+  String get profileTitle => 'אזור אישי';
+
+  @override
+  String get profileDetailsTitle => 'הפרטים שלי';
+
+  @override
+  String get roleLabel => 'תפקיד:';
+
+  @override
+  String get nameLabel => 'שם:';
+
+  @override
+  String nameHelper(int max) {
+    return 'עד $max תווים. השם מוצג רק לך';
+  }
+
+  @override
+  String nameTooLong(int max) {
+    return 'השם ארוך מדי: עד $max תווים';
+  }
+
+  @override
+  String get saveName => 'שמור שם';
+
+  @override
+  String get nameSaved => 'השם נשמר';
+
+  @override
+  String get nameRemoved => 'השם הוסר';
+
+  @override
+  String get namePending => 'אין תשובה מהשרת. השם יישמר כשיהיה חיבור';
+
+  @override
+  String get changePasswordTitle => 'החלפת סיסמה';
+
+  @override
+  String get currentPasswordLabel => 'סיסמה נוכחית:';
+
+  @override
+  String get newPasswordLabel => 'סיסמה חדשה:';
+
+  @override
+  String get repeatNewPasswordLabel => 'חזרה על הסיסמה החדשה:';
+
+  @override
+  String get changePasswordButton => 'החלף סיסמה';
+
+  @override
+  String get passwordChanged => 'הסיסמה הוחלפה';
+
+  @override
+  String get changePasswordNote =>
+      'במכשירים אחרים תידרש כניסה מחדש עם הסיסמה החדשה.';
+
+  @override
+  String get authErrorWrongCurrentPassword => 'הסיסמה הנוכחית שגויה';
+
+  @override
   String get typePothole => 'בור בכביש';
 
   @override

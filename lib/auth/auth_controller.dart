@@ -65,6 +65,21 @@ class AuthController extends ChangeNotifier {
 
   Future<void> signOut() => repository.signOut();
 
+  /// Saves the name of the signed-in user; an empty one removes it (FR-57).
+  Future<void> saveName(String name) async {
+    final uid = _user?.uid;
+    if (uid == null) throw const AuthException(AuthFailure.unknown);
+    await repository.saveName(uid: uid, name: name);
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => repository.changePassword(
+    currentPassword: currentPassword,
+    newPassword: newPassword,
+  );
+
   /// Saves [languageCode] in the signed-in account, if it differs from what
   /// the account already has. Does nothing when signed out. A failure (for
   /// example no network) only loses the account copy: the device copy is

@@ -53,6 +53,7 @@ class FirebaseAuthRepository implements AuthRepository {
             // While the document is still being created, the user is a
             // resident: the role with the fewest permissions.
             role: UserRole.fromName(snap.data()?['role']),
+            name: _nameFrom(snap.data()?['name']),
             language: _languageFrom(snap.data()?['language']),
             profileExists: snap.exists,
           ),
@@ -170,6 +171,39 @@ class FirebaseAuthRepository implements AuthRepository {
     required String languageCode,
   }) => _userDoc(uid).update({'language': languageCode});
 
+  @override
+  Future<void> saveName({required String uid, required String name}) => _guard(
+    () =>
+        _userDoc(uid)
+            .update({'name': name.isEmpty ? FieldValue.delete() : name}),
+  );
+
+  /// Firebase replaces a password only soon after a sign-in, so the current
+  /// password is checked first. This also protects an unlocked phone.
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _guard(() async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      throw const AuthException(AuthFailure.unknown);
+    }
+    try {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: email, password: currentPassword),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'invalid-credential' && e.code != 'wrong-password') rethrow;
+      throw const AuthException(AuthFailure.wrongCurrentPassword);
+    }
+    await user.updatePassword(newPassword);
+  });
+
+  static String? _nameFrom(Object? value) =>
+      value is String && value.trim().isNotEmpty ? value : null;
+
   /// Only the three app languages are accepted; anything else is "none".
   static String? _languageFrom(Object? value) =>
       appLanguageCodes.contains(value) ? value as String : null;
@@ -202,7 +236,7 @@ class FirebaseAuthRepository implements AuthRepository {
       await action();
     } on FirebaseAuthException catch (e) {
       debugPrint('FirebaseAuthException: ${e.code}');
-      throw AuthException(_failureFor(e.code));
+      throw AuthException(authFailureFor(e.code, e.message));
     } on FirebaseException catch (e) {
       debugPrint('FirebaseException: ${e.plugin} ${e.code}');
       throw AuthException(
@@ -211,16 +245,33 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
-  static AuthFailure _failureFor(String code) => switch (code) {
-    'invalid-credential' ||
-    'wrong-password' ||
-    'user-not-found' ||
-    'user-disabled' => AuthFailure.invalidCredentials,
-    'email-already-in-use' => AuthFailure.emailAlreadyInUse,
-    'invalid-email' => AuthFailure.invalidEmail,
-    'weak-password' => AuthFailure.weakPassword,
-    'too-many-requests' => AuthFailure.tooManyRequests,
-    'network-request-failed' => AuthFailure.network,
-    _ => AuthFailure.unknown,
-  };
+  /// Turns a Firebase Auth error into an [AuthFailure].
+  ///
+  /// Without a connection the Android SDK sometimes answers `unknown` or
+  /// `internal-error` with the connection error only in the text, so these
+  /// two codes are also checked by [message].
+  @visibleForTesting
+  static AuthFailure authFailureFor(String code, [String? message]) =>
+      switch (code) {
+        'invalid-credential' ||
+        'wrong-password' ||
+        'user-not-found' ||
+        'user-disabled' => AuthFailure.invalidCredentials,
+        'email-already-in-use' => AuthFailure.emailAlreadyInUse,
+        'invalid-email' => AuthFailure.invalidEmail,
+        'weak-password' ||
+        'password-does-not-meet-requirements' => AuthFailure.weakPassword,
+        'too-many-requests' => AuthFailure.tooManyRequests,
+        'network-request-failed' => AuthFailure.network,
+        'unknown' || 'internal-error' when _isConnectionError(message) =>
+          AuthFailure.network,
+        _ => AuthFailure.unknown,
+      };
+
+  static bool _isConnectionError(String? message) =>
+      message != null &&
+      RegExp(
+        'failed to connect|unable to resolve host|timed? ?out',
+        caseSensitive: false,
+      ).hasMatch(message);
 }

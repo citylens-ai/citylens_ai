@@ -172,6 +172,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
+  String get profileTitle => 'المنطقة الشخصية';
+
+  @override
+  String get profileDetailsTitle => 'بياناتي';
+
+  @override
+  String get roleLabel => 'الدور:';
+
+  @override
+  String get nameLabel => 'الاسم:';
+
+  @override
+  String nameHelper(int max) {
+    return 'حتى $max حرفًا. الاسم يظهر لك فقط';
+  }
+
+  @override
+  String nameTooLong(int max) {
+    return 'الاسم طويل جدًا: حتى $max حرفًا';
+  }
+
+  @override
+  String get saveName => 'احفظ الاسم';
+
+  @override
+  String get nameSaved => 'تم حفظ الاسم';
+
+  @override
+  String get nameRemoved => 'تمت إزالة الاسم';
+
+  @override
+  String get namePending =>
+      'لا يوجد رد من الخادم. سيُحفظ الاسم عند عودة الاتصال';
+
+  @override
+  String get changePasswordTitle => 'تغيير كلمة المرور';
+
+  @override
+  String get currentPasswordLabel => 'كلمة المرور الحالية:';
+
+  @override
+  String get newPasswordLabel => 'كلمة المرور الجديدة:';
+
+  @override
+  String get repeatNewPasswordLabel => 'أعد كتابة كلمة المرور الجديدة:';
+
+  @override
+  String get changePasswordButton => 'غيّر كلمة المرور';
+
+  @override
+  String get passwordChanged => 'تم تغيير كلمة المرور';
+
+  @override
+  String get changePasswordNote =>
+      'ستحتاج الأجهزة الأخرى إلى تسجيل الدخول من جديد بكلمة المرور الجديدة.';
+
+  @override
+  String get authErrorWrongCurrentPassword => 'كلمة المرور الحالية غير صحيحة';
+
+  @override
   String get typePothole => 'حفرة في الشارع';
 
   @override

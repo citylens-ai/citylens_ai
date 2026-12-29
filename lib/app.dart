@@ -28,6 +28,7 @@ import 'screens/detections_review_screen.dart';
 import 'screens/drive_mode_screen.dart';
 import 'features/report/my_reports_screen.dart';
 import 'features/report/new_report_screen.dart';
+import 'features/profile/profile_screen.dart';
 import 'features/session/session_controller.dart';
 import 'features/session/session_gate.dart';
 import 'features/auth/remembered_email.dart';
@@ -125,6 +126,7 @@ class _CityLensAppState extends State<CityLensApp> {
     AppRoutes.newReport: (context) => const NewReportScreen(),
     AppRoutes.myReports: (context) => const MyReportsScreen(),
     AppRoutes.dashboard: (context) => const DashboardScreen(),
+    AppRoutes.profile: (context) => const ProfileScreen(),
   };
 
   // Who was signed in the last time the controller notified.

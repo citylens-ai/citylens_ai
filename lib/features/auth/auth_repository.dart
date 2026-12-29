@@ -6,6 +6,9 @@ enum AuthFailure {
   /// Wrong email or password. Firebase does not say which one, on purpose,
   /// so nobody can find out which emails have an account.
   invalidCredentials,
+
+  /// The signed-in user typed a wrong current password (FR-58).
+  wrongCurrentPassword,
   emailAlreadyInUse,
   invalidEmail,
   weakPassword,
@@ -30,7 +33,7 @@ class AuthException implements Exception {
 /// a network or a Firebase project.
 abstract class AuthRepository {
   /// The signed-in user, or null when signed out. Emits a new value on
-  /// every sign-in, sign-out and role change.
+  /// every sign-in, sign-out and change of the role, name or language.
   Stream<AppUser?> userChanges();
 
   /// Throws [AuthException] on failure. [language] is the current app
@@ -56,6 +59,18 @@ abstract class AuthRepository {
   Future<void> sendPasswordReset({required String email});
 
   Future<void> signOut();
+
+  /// Saves [name] in the account of [uid]; an empty name removes it (FR-57).
+  /// Completes only when the server answered, so offline it can wait for a
+  /// long time. Throws [AuthException] on failure.
+  Future<void> saveName({required String uid, required String name});
+
+  /// Checks [currentPassword] and then replaces it (FR-58). The user stays
+  /// signed in on this device. Throws [AuthException] on failure.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 
   /// Saves [languageCode] ('he', 'ar' or 'en') in the account of [uid], so
   /// it is loaded at the next sign-in, also on another device (FR-2).

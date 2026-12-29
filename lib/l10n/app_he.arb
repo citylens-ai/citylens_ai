@@ -76,6 +76,31 @@
   "switchToDark": "מעבר למצב כהה",
   "logout": "התנתקות",
 
+  "profileTitle": "אזור אישי",
+  "profileDetailsTitle": "הפרטים שלי",
+  "roleLabel": "תפקיד:",
+  "nameLabel": "שם:",
+  "nameHelper": "עד {max} תווים. השם מוצג רק לך",
+  "@nameHelper": {
+    "placeholders": { "max": { "type": "int" } }
+  },
+  "nameTooLong": "השם ארוך מדי: עד {max} תווים",
+  "@nameTooLong": {
+    "placeholders": { "max": { "type": "int" } }
+  },
+  "saveName": "שמור שם",
+  "nameSaved": "השם נשמר",
+  "nameRemoved": "השם הוסר",
+  "namePending": "אין תשובה מהשרת. השם יישמר כשיהיה חיבור",
+  "changePasswordTitle": "החלפת סיסמה",
+  "currentPasswordLabel": "סיסמה נוכחית:",
+  "newPasswordLabel": "סיסמה חדשה:",
+  "repeatNewPasswordLabel": "חזרה על הסיסמה החדשה:",
+  "changePasswordButton": "החלף סיסמה",
+  "passwordChanged": "הסיסמה הוחלפה",
+  "changePasswordNote": "במכשירים אחרים תידרש כניסה מחדש עם הסיסמה החדשה.",
+  "authErrorWrongCurrentPassword": "הסיסמה הנוכחית שגויה",
+
   "typePothole": "בור בכביש",
   "typeBrokenLight": "פנס שבור",
   "typeWaste": "פסולת",
