@@ -42,7 +42,8 @@ class NewReport {
   final String userId;
   final IssueType type;
 
-  /// From the AI, or the default when [classificationPending] is true.
+  /// From the AI. When [classificationPending] is true: chosen by the
+  /// resident, or the default.
   final int severity;
   final double lat;
   final double lng;

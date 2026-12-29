@@ -1273,11 +1273,23 @@ abstract class AppLocalizations {
   /// **'הסיווג האוטומטי אינו זמין כרגע. בחרו סוג, והדיווח יישלח כ\"ממתין לסיווג\".'**
   String get aiUnavailable;
 
-  /// No description provided for @classificationPending.
+  /// No description provided for @severityOptional.
   ///
   /// In he, this message translates to:
-  /// **'ממתין לסיווג'**
-  String get classificationPending;
+  /// **'חומרה (לא חובה)'**
+  String get severityOptional;
+
+  /// No description provided for @severityLowest.
+  ///
+  /// In he, this message translates to:
+  /// **'1 = פגם קל'**
+  String get severityLowest;
+
+  /// No description provided for @severityHighest.
+  ///
+  /// In he, this message translates to:
+  /// **'5 = סכנה מיידית'**
+  String get severityHighest;
 
   /// No description provided for @chooseType.
   ///

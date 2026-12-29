@@ -680,7 +680,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'التصنيف التلقائي غير متاح الآن. اختاروا النوع وسيُرسل البلاغ «بانتظار التصنيف».';
 
   @override
-  String get classificationPending => 'بانتظار التصنيف';
+  String get severityOptional => 'الخطورة (اختياري)';
+
+  @override
+  String get severityLowest => '1 = عيب بسيط';
+
+  @override
+  String get severityHighest => '5 = خطر فوري';
 
   @override
   String get chooseType => 'اختاروا نوع المشكلة';

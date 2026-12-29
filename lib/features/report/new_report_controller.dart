@@ -103,6 +103,7 @@ class NewReportController extends ChangeNotifier {
   IssueType? get type => _type;
   IssueType? _type;
 
+  /// The AI's, or without an AI severity the default or the resident's choice.
   int get severity => _severity;
   int _severity = defaultSeverity;
 
@@ -301,6 +302,18 @@ class NewReportController extends ChangeNotifier {
   void setType(IssueType type) {
     if (_classifying || _step != ReportStep.ready) return;
     _type = type;
+    _notify();
+  }
+
+  /// The resident may choose the severity only when there is none from the AI
+  /// (US-1). No AI answer can come later and replace it: [_classify] sets the
+  /// outcome once per photo, and an answer after the time limit is dropped.
+  bool get canChooseSeverity =>
+      _step == ReportStep.ready && !_classifying && classificationPending;
+
+  void setSeverity(int severity) {
+    if (!canChooseSeverity || severity < 1 || severity > 5) return;
+    _severity = severity;
     _notify();
   }
 

@@ -673,7 +673,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Automatic classification is not available now. Choose the type; the report is sent as \"Awaiting classification\".';
 
   @override
-  String get classificationPending => 'Awaiting classification';
+  String get severityOptional => 'Severity (optional)';
+
+  @override
+  String get severityLowest => '1 = Minor flaw';
+
+  @override
+  String get severityHighest => '5 = Immediate danger';
 
   @override
   String get chooseType => 'Choose the issue type';
