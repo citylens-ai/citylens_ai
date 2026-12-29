@@ -30,7 +30,7 @@ The village maintenance crew becomes a "moving sensor":
 - Faces and license plates are blurred on the device before saving or sending a photo.
 
 Issue types (closed list): pothole, broken_light, waste, broken_sidewalk, other.
-Issue status: received -> planned -> fixed. A rejected detection never becomes an issue.
+Issue status: received -> planned -> fixed (the manager can take planned back to received, SF-17). A rejected detection never becomes an issue.
 
 Priority score (PRD 1.4):
 `priorityScore = 10 * severity + 2 * min(reportersCount, 10) + min(waitingDays, 14)
@@ -146,9 +146,13 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   (`test/resident_layout_test.dart`). Left out of that design on purpose: a severity chosen by the resident (it would
   raise the priority) and street names (we do not know them).
 - The ops room S-8 uses `PlainHeader`, `RoundedTabs`, `SidewaysRow` (filters), `IssueCard` and `OpenByTypeChart`
-  (`test/ops_layout_test.dart`). Its map markers show the severity number, not the type icon. Left
-  out of that design on purpose: a third tab "status and tasks" (new behaviour) and a weekly trend chart (we do not
-  calculate it). The hidden screens S-3 / S-4 still have the old top bar: restyle them in Sprint 2.
+  (`test/ops_layout_test.dart`). Its map markers show the severity number, not the type icon. The hidden screens S-3 / S-4 still have the old top bar: restyle them in Sprint 2.
+- SF-17 (Ali, IN DEVELOPMENT, PRD 1.6 unpublished): the S-8 tab "Status and tasks" (`status_tab.dart`), planning an issue
+  (received <-> planned, manager only) and a chart of the last 7 days. "Planned" means approved for work, never a date; the
+  daily route does not depend on it. Escalations (FR-47) will be a section inside this tab, not a fourth tab. "Last 7 days"
+  is today and the 6 days before, whole days: always use `recent_days.dart`. Changes to an issue go through
+  `runIssueUpdate` (`issue_update.dart`: offline, closed meanwhile, already done).
+  TODO: its rule in `firestore.rules` is NOT deployed. After Adham's review: deploy, and only then release an APK with SF-17.
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
 - TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).

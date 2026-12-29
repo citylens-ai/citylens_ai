@@ -51,6 +51,7 @@
 | SF-9 | מיזוג כפולים אוטומטי | עלי תילאוי | [תחום 2](A2-smart-resident-report/A2-smart-resident-report.md) | FR-9, FR-10 | – | מומש; נבדק חלקית בטלפון אמיתי; תאריך הגשה: 30.12.2026 | [SF-9-duplicate-merge.md](A2-smart-resident-report/SF-9-duplicate-merge.md) |
 | SF-10 | תצוגה: בהירה, כהה או לפי הטלפון | עלי תילאוי | תחום 0 · פלטפורמה | FR-66 | – | מומש; נבדק חלקית בטלפון אמיתי; תאריך הגשה: 30.12.2026 | [SF-10-app-appearance.md](A0-platform/SF-10-app-appearance.md) |
 | SF-11 | התנתקות אוטומטית | עלי תילאוי | תחום 0 · פלטפורמה | FR-65 | – | מומש; נבדק חלקית בטלפון אמיתי; תאריך הגשה: 30.12.2026 | [SF-11-auto-sign-out.md](A0-platform/SF-11-auto-sign-out.md) |
+| SF-17 | סטטוס ומשימות בחדר המצב | עלי תילאוי | [תחום 5](A5-ops-room/A5-ops-room.md) | FR-67, FR-68, FR-69 | – | בפיתוח *(חדש ב-1.6)*; עוד לא הוגש | [SF-17-ops-status.md](A5-ops-room/SF-17-ops-status.md) |
 
 ### איך כותבים מסמך פיצ'ר חדש
 
