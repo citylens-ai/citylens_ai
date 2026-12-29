@@ -434,10 +434,21 @@ void main() {
     test('adding a password: Google first, then the password is added; '
         'nothing is ever removed', () async {
       await repository.addPassword(newPassword: 'abc123');
-      expect(firebase.calls, ['check google.com', 'add password']);
+      expect(firebase.calls, ['check google.com', 'set password', 'reload']);
     });
 
-    test('adding a password with another Google account stops there', () async {
+    test('adding a password with another Google account: Firebase is not '
+        'asked at all, because that could change the other account', () async {
+      google.id = 'google-2';
+      await expectLater(
+        repository.addPassword(newPassword: 'abc123'),
+        failsWith(AuthFailure.googleOtherAccount),
+      );
+      expect(firebase.calls, isEmpty);
+      expect(google.signOuts, 1);
+    });
+
+    test('adding a password: a mismatch found by Firebase stops too', () async {
       firebase.error = FirebaseAuthException(code: 'user-mismatch');
       await expectLater(
         repository.addPassword(newPassword: 'abc123'),

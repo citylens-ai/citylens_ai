@@ -78,59 +78,66 @@ class AuthLayout extends StatelessWidget {
           // centered on a tall screen and a long one simply scrolls.
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: Padding(
-                      padding: small
-                          ? const EdgeInsets.fromLTRB(16, 4, 16, 16)
-                          : const EdgeInsets.fromLTRB(20, 12, 20, 28),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _TopButtons(showBack: showBack),
-                          SizedBox(height: small ? 0 : 28),
-                          Center(
-                            child: AppLogo(
-                              size: small ? smallLogoSize : logoSize,
-                            ),
-                          ),
-                          SizedBox(height: small ? 4 : 20),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.headlineSmall,
-                            ),
-                          ),
-                          SizedBox(height: small ? 0 : 4),
-                          if (subtitle != null)
-                            Text(
-                              subtitle!,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 440,
+                    minHeight: constraints.maxHeight,
+                  ),
+                  child: Padding(
+                    padding: small
+                        ? const EdgeInsets.fromLTRB(16, 4, 16, 16)
+                        : const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                    child: Column(
+                      // The buttons stay at the top, the rest is centered in
+                      // what is left.
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _TopButtons(showBack: showBack),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(height: small ? 0 : 28),
+                            Center(
+                              child: AppLogo(
+                                size: small ? smallLogoSize : logoSize,
                               ),
                             ),
-                          if (badge != null) Center(child: badge),
-                          SizedBox(height: small ? 8 : 20),
-                          if (bodyInCard)
-                            _FormCard(
-                              padding: small
-                                  ? const EdgeInsets.fromLTRB(16, 12, 16, 16)
-                                  : const EdgeInsets.all(22),
-                              child: body,
-                            )
-                          else
-                            body,
-                          SizedBox(height: small ? 4 : 16),
-                          ...footer,
-                        ],
-                      ),
+                            SizedBox(height: small ? 4 : 20),
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                title,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.headlineSmall,
+                              ),
+                            ),
+                            SizedBox(height: small ? 0 : 4),
+                            if (subtitle != null)
+                              Text(
+                                subtitle!,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            if (badge != null) Center(child: badge),
+                            SizedBox(height: small ? 8 : 20),
+                            if (bodyInCard)
+                              _FormCard(
+                                padding: small
+                                    ? const EdgeInsets.fromLTRB(16, 12, 16, 16)
+                                    : const EdgeInsets.all(22),
+                                child: body,
+                              )
+                            else
+                              body,
+                            SizedBox(height: small ? 4 : 16),
+                            ...footer,
+                          ],
+                        ),
+                        const SizedBox.shrink(),
+                      ],
                     ),
                   ),
                 ),

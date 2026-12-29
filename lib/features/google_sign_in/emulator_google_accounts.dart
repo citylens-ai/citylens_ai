@@ -16,7 +16,7 @@ class EmulatorGoogleAccounts implements GoogleAccounts {
   ];
 
   @override
-  Future<String> pickIdToken() async {
+  Future<PickedGoogleAccount> pick() async {
     final picked = await showDialog<String>(
       context: _navigator().context,
       builder: (context) => SimpleDialog(
@@ -34,7 +34,7 @@ class EmulatorGoogleAccounts implements GoogleAccounts {
     if (picked == _noServices) {
       throw const AuthException(AuthFailure.googleUnavailable);
     }
-    return fakeGoogleToken(picked);
+    return (id: 'google-$picked', idToken: fakeGoogleToken(picked));
   }
 
   static const _noServices = 'No Google Play services';
