@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import 'issue_filter.dart';
 import '../../models/issue.dart';
+import '../../theme.dart';
 
 /// The three filter chips of the live map: type, severity, status (FR-24).
 /// Each chip shows its current value and opens a list of choices.
@@ -12,19 +13,24 @@ class IssueFilterBar extends StatelessWidget {
     super.key,
     required this.filter,
     required this.onChanged,
+    this.showClear = true,
   });
 
   final IssueFilter filter;
   final ValueChanged<IssueFilter> onChanged;
 
+  /// Whether a changed filter adds a "clear" chip.
+  final bool showClear;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
     final type = filter.type;
 
     return Wrap(
       spacing: 8,
-      runSpacing: 8,
+      runSpacing: 4,
       children: [
         _FilterChip<IssueType?>(
           icon: Icons.category_outlined,
@@ -33,6 +39,7 @@ class IssueFilterBar extends StatelessWidget {
             type == null ? l10n.filterAll : type.label(l10n),
           ),
           title: l10n.typeLabel,
+          isActive: type != null,
           selected: type,
           options: [
             (null, l10n.filterAll),
@@ -47,6 +54,7 @@ class IssueFilterBar extends StatelessWidget {
             severityText(l10n, filter.minSeverity),
           ),
           title: l10n.severityLabel,
+          isActive: filter.minSeverity != IssueFilter.initial.minSeverity,
           selected: filter.minSeverity,
           options: [
             for (var level = 1; level <= 5; level++)
@@ -61,12 +69,23 @@ class IssueFilterBar extends StatelessWidget {
             statusText(l10n, filter.status),
           ),
           title: l10n.statusLabel,
+          isActive: filter.status != IssueFilter.initial.status,
           selected: filter.status,
           options: [
             for (final s in StatusFilter.values) (s, statusText(l10n, s)),
           ],
           onSelected: (s) => onChanged(filter.copyWith(status: s)),
         ),
+        if (showClear && !filter.isInitial)
+          ActionChip(
+            avatar: Icon(Icons.close, color: colors.onUrgentBadge),
+            label: Text(l10n.clearFilter),
+            labelStyle: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: colors.onUrgentBadge),
+            backgroundColor: colors.urgentBadge,
+            side: BorderSide(color: colors.urgentAccent),
+            onPressed: () => onChanged(IssueFilter.initial),
+          ),
       ],
     );
   }
@@ -94,6 +113,7 @@ class _FilterChip<T> extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.title,
+    required this.isActive,
     required this.selected,
     required this.options,
     required this.onSelected,
@@ -102,6 +122,9 @@ class _FilterChip<T> extends StatelessWidget {
   final IconData icon;
   final String label;
   final String title;
+
+  /// Changed from the default: the chip has the calm color.
+  final bool isActive;
   final T selected;
   final List<(T, String)> options;
   final ValueChanged<T> onSelected;
@@ -136,7 +159,10 @@ class _FilterChip<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return ActionChip(
+      backgroundColor: isActive ? colors.calmTint : null,
+      side: isActive ? BorderSide(color: colors.calmAccent) : null,
       avatar: Icon(icon),
       label: Row(
         mainAxisSize: MainAxisSize.min,

@@ -10,7 +10,7 @@ import '../../widgets/issue_type_icon.dart';
 import '../../widgets/markers_map.dart';
 
 /// The live map of the ops room (S-8, FR-24): one marker per issue, colored
-/// by severity, with the type icon. Urgent issues get an amber ring.
+/// by severity, with the type icon. Urgent issues get a terracotta ring.
 ///
 /// [MarkersMap] fits all [issues] when the map opens. The parent gives the
 /// map a new key when the filter changes, so it fits the new set again.
@@ -34,10 +34,16 @@ class OpsIssuesMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final points = [for (final i in issues) LatLng(i.lat, i.lng)];
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: SizedBox(
-        height: height,
+    return Container(
+      height: height,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)),
+      // Above the map: a border under it would be covered by the tiles.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: context.appColors.cardBorder),
+      ),
+      child: SizedBox.expand(
         child: MarkersMap(
           points: points,
           markerSize: _markerSize,

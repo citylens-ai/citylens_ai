@@ -5,9 +5,9 @@ import '../theme.dart';
 import 'app_logo.dart';
 import 'round_surface.dart';
 
-/// The plain header of the crew screens (S-2, S-5) and the resident screens
-/// (S-6, S-7): round buttons and the title on the background of the screen, no
-/// bar.
+/// The plain header of the crew screens (S-2, S-5), the resident screens
+/// (S-6, S-7) and the ops room (S-8): round buttons and the title on the
+/// background of the screen, no bar.
 ///
 /// The title is never cut. When it does not fit between the buttons (a small
 /// phone, large text) the logo is left out, and if that is not enough the

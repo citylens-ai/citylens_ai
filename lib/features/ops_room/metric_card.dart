@@ -1,65 +1,59 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A big number with a short label under it (S-8 dashboard),
-/// with an optional icon and accent color.
+import '../../theme.dart';
+
+/// One number of the metrics tab (S-8): an icon in a colored tile, the number,
+/// and what it counts.
 class MetricCard extends StatelessWidget {
   const MetricCard({
     super.key,
     required this.value,
     required this.label,
-    this.icon,
-    this.accentColor,
+    required this.icon,
+    required this.colors,
   });
 
   final String value;
   final String label;
-  final IconData? icon;
+  final IconData icon;
 
-  /// Color of the icon, its soft circle and the top bar.
-  /// Defaults to the theme's primary color.
-  final Color? accentColor;
+  /// The colors of the icon tile.
+  final StatusColors colors;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = accentColor ?? theme.colorScheme.primary;
-
     return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Colored accent bar on top of the card.
-          ColoredBox(color: accent, child: const SizedBox(height: 4)),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
-            child: Column(
-              children: [
-                if (icon != null) ...[
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: accent.withValues(alpha: 0.12),
-                    child: Icon(icon, color: accent),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                Text(
-                  value,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        // Read as one: "7, open".
+        child: MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: colors.background,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colors.accent),
                 ),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                child: Icon(icon, size: 24, color: colors.foreground),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                value,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 4),
+              Text(label, style: theme.textTheme.titleSmall),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

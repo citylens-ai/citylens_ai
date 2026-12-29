@@ -140,6 +140,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - The resident screens S-6, S-7 and the location picker also use `PlainHeader` and rounded cards
   (`test/resident_layout_test.dart`). Left out of that design on purpose: a severity chosen by the resident (it would
   raise the priority) and street names (we do not know them).
+- The ops room S-8 uses `PlainHeader`, `RoundedTabs`, `IssueCard` and `OpenByTypeChart` (`test/ops_layout_test.dart`). Left
+  out of that design on purpose: a third tab "status and tasks" (new behaviour) and a weekly trend chart (we do not
+  calculate it). The hidden screens S-3 / S-4 still have the old top bar: restyle them in Sprint 2.
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
 - TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).
