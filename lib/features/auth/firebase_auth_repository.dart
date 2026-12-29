@@ -36,6 +36,10 @@ class FirebaseAuthRepository implements AuthRepository {
   DocumentReference<Map<String, dynamic>> _userDoc(String uid) =>
       _firestore.collection('users').doc(uid);
 
+  /// Sends the current user to [userChanges] again. Firebase does not report a
+  /// change of the account itself, such as a verified email, by itself.
+  void Function()? _emitAgain;
+
   @override
   Stream<AppUser?> userChanges() {
     // For each sign-in we listen to that user's document, so a role change
@@ -48,23 +52,39 @@ class FirebaseAuthRepository implements AuthRepository {
     void onAuthChanged(User? user) {
       docSub?.cancel();
       docSub = null;
+      _emitAgain = null;
       if (user == null) {
         controller.add(null);
         return;
       }
-      docSub = _userDoc(user.uid).snapshots().listen(
-        (snap) => controller.add(
+      DocumentSnapshot<Map<String, dynamic>>? last;
+      void emit() {
+        final snap = last;
+        if (snap == null) return;
+        // The newest copy: `user` is from the moment of the sign-in.
+        final current = _auth.currentUser;
+        final account = current?.uid == user.uid ? current! : user;
+        controller.add(
           AppUser(
-            uid: user.uid,
-            email: user.email ?? '',
+            uid: account.uid,
+            email: account.email ?? '',
             // While the document is still being created, the user is a
             // resident: the role with the fewest permissions.
             role: UserRole.fromName(snap.data()?['role']),
             name: _nameFrom(snap.data()?['name']),
             language: _languageFrom(snap.data()?['language']),
             profileExists: snap.exists,
+            emailVerified: account.emailVerified,
           ),
-        ),
+        );
+      }
+
+      _emitAgain = emit;
+      docSub = _userDoc(user.uid).snapshots().listen(
+        (snap) {
+          last = snap;
+          emit();
+        },
         onError: (Object error) {
           // After a sign-out, the old document listener can still fail with
           // "permission-denied" before it is cancelled. That is not a real
@@ -204,6 +224,19 @@ class FirebaseAuthRepository implements AuthRepository {
       (Object e) => debugPrint('Google sign-out failed: $e'),
     ),
   );
+
+  @override
+  Future<void> sendEmailVerification({required String language}) =>
+      _guard(() async {
+        await _auth.setLanguageCode(language);
+        await _auth.currentUser!.sendEmailVerification();
+      });
+
+  @override
+  Future<void> refreshAccount() => _guard(() async {
+    await _auth.currentUser?.reload();
+    _emitAgain?.call();
+  });
 
   /// `update` and not `set`: it fails if the document does not exist, so it
   /// never creates a document without a role. firestore.rules allows the

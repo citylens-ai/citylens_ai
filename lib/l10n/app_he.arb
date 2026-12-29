@@ -117,6 +117,15 @@
   "passwordChanged": "הסיסמה הוחלפה",
   "changePasswordNote": "במכשירים אחרים תידרש כניסה מחדש עם הסיסמה החדשה.",
   "authErrorWrongCurrentPassword": "הסיסמה הנוכחית שגויה",
+  "verifyEmailTitle": "אימות הדוא\"ל",
+  "verifyEmailBody": "אימות הכתובת שומר על הסיסמה שלך. האפליקציה עובדת גם בלי האימות.",
+  "verifyEmailButton": "שלח קישור לאימות",
+  "verifyEmailWait": "אפשר לשלוח שוב בעוד {seconds} שניות",
+  "@verifyEmailWait": {
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+  "verifyEmailSent": "נשלח דוא\"ל עם קישור. פתחו את הקישור וחזרו לאפליקציה. לא הגיע? בדקו בדואר הזבל.",
+  "emailVerified": "הדוא\"ל מאומת",
 
   "typePothole": "בור בכביש",
   "typeBrokenLight": "פנס שבור",

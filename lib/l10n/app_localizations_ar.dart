@@ -281,6 +281,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authErrorWrongCurrentPassword => 'كلمة المرور الحالية غير صحيحة';
 
   @override
+  String get verifyEmailTitle => 'تأكيد البريد الإلكتروني';
+
+  @override
+  String get verifyEmailBody =>
+      'تأكيد العنوان يحمي كلمة مرورك. التطبيق يعمل أيضًا بدون التأكيد.';
+
+  @override
+  String get verifyEmailButton => 'أرسل رابط التأكيد';
+
+  @override
+  String verifyEmailWait(int seconds) {
+    return 'يمكن الإرسال مرة أخرى بعد $seconds ثانية';
+  }
+
+  @override
+  String get verifyEmailSent =>
+      'أُرسل بريد يحتوي على رابط. افتح الرابط ثم عد إلى التطبيق. لم يصل؟ تحقق من البريد غير المرغوب فيه.';
+
+  @override
+  String get emailVerified => 'البريد الإلكتروني مؤكَّد';
+
+  @override
   String get typePothole => 'حفرة في الشارع';
 
   @override

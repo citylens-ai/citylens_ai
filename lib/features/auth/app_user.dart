@@ -9,6 +9,7 @@ class AppUser {
     this.name,
     this.language,
     this.profileExists = true,
+    this.emailVerified = false,
   });
 
   final String uid;
@@ -26,4 +27,8 @@ class AppUser {
   /// before the app has written `users/{uid}`. Until the document exists,
   /// nothing can be updated in it.
   final bool profileExists;
+
+  /// The user opened the link of a verification email, or signed in with the
+  /// Google account of this address (FR-72). It gives no permission.
+  final bool emailVerified;
 }

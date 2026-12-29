@@ -88,7 +88,7 @@ class CityLensApp extends StatefulWidget {
   /// (FR-65) waits for it. Null: nothing to wait for (tests).
   final Future<void> Function()? sendWaitingReports;
 
-  /// The time for the automatic sign-out. Tests pass a fake clock.
+  /// The time for the automatic sign-out and for the wait between emails. Tests pass a fake clock.
   final DateTime Function() clock;
 
   @override
@@ -97,7 +97,10 @@ class CityLensApp extends StatefulWidget {
 
 class _CityLensAppState extends State<CityLensApp> {
   // Created once for the whole life of the app.
-  late final AuthController _auth = AuthController(widget.authRepository);
+  late final AuthController _auth = AuthController(
+    widget.authRepository,
+    clock: widget.clock,
+  );
 
   /// Automatic sign-out after 14 days without use (FR-65).
   late final SessionController _session = SessionController(

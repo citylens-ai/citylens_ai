@@ -84,6 +84,14 @@ abstract class AuthRepository {
   /// Signs out of the app, and forgets the Google account on this phone.
   Future<void> signOut();
 
+  /// Sends an email with a verification link to the signed-in user, in
+  /// [language] (FR-72). Throws [AuthException] on failure.
+  Future<void> sendEmailVerification({required String language});
+
+  /// Asks the server about the signed-in account, for example whether the
+  /// email was verified meanwhile. The answer arrives in [userChanges].
+  Future<void> refreshAccount();
+
   /// Saves [name] in the account of [uid]; an empty name removes it (FR-57).
   /// Completes only when the server answered, so offline it can wait for a
   /// long time. Throws [AuthException] on failure.

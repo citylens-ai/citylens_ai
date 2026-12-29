@@ -279,6 +279,28 @@ class AppLocalizationsHe extends AppLocalizations {
   String get authErrorWrongCurrentPassword => 'הסיסמה הנוכחית שגויה';
 
   @override
+  String get verifyEmailTitle => 'אימות הדוא\"ל';
+
+  @override
+  String get verifyEmailBody =>
+      'אימות הכתובת שומר על הסיסמה שלך. האפליקציה עובדת גם בלי האימות.';
+
+  @override
+  String get verifyEmailButton => 'שלח קישור לאימות';
+
+  @override
+  String verifyEmailWait(int seconds) {
+    return 'אפשר לשלוח שוב בעוד $seconds שניות';
+  }
+
+  @override
+  String get verifyEmailSent =>
+      'נשלח דוא\"ל עם קישור. פתחו את הקישור וחזרו לאפליקציה. לא הגיע? בדקו בדואר הזבל.';
+
+  @override
+  String get emailVerified => 'הדוא\"ל מאומת';
+
+  @override
   String get typePothole => 'בור בכביש';
 
   @override

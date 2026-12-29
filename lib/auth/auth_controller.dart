@@ -18,20 +18,31 @@ enum AuthStatus {
 /// below rebuilds every widget that reads it, so the screens always show
 /// the current user and role.
 class AuthController extends ChangeNotifier {
-  AuthController(this.repository) {
+  AuthController(this.repository, {this.clock = DateTime.now}) {
     _subscription = repository.userChanges().listen(_onUser, onError: _onError);
   }
 
   final AuthRepository repository;
+
+  /// The time, for the wait between verification emails. Tests pass a fake.
+  final DateTime Function() clock;
+
+  /// The wait between two verification emails (FR-72).
+  static const Duration verificationInterval = Duration(seconds: 60);
   late final StreamSubscription<AppUser?> _subscription;
 
   AuthStatus _status = AuthStatus.loading;
   AppUser? _user;
 
+  /// When the signed-in user last asked for a verification email. Kept here
+  /// and not in the screen, so leaving the screen does not end the wait.
+  DateTime? _verificationSentAt;
+
   AuthStatus get status => _status;
   AppUser? get user => _user;
 
   void _onUser(AppUser? user) {
+    if (user?.uid != _user?.uid) _verificationSentAt = null;
     _user = user;
     _status = user == null ? AuthStatus.signedOut : AuthStatus.signedIn;
     notifyListeners();
@@ -69,6 +80,41 @@ class AuthController extends ChangeNotifier {
       repository.sendPasswordReset(email: email);
 
   Future<void> signOut() => repository.signOut();
+
+  bool get verificationSent => _verificationSentAt != null;
+
+  /// How long to wait before the next verification email. Zero: now.
+  Duration get verificationWait {
+    final sentAt = _verificationSentAt;
+    if (sentAt == null) return Duration.zero;
+    final passed = clock().difference(sentAt);
+    // A clock that was moved back must not make the wait longer.
+    if (passed.isNegative || passed >= verificationInterval) {
+      return Duration.zero;
+    }
+    return verificationInterval - passed;
+  }
+
+  /// Does nothing while [verificationWait] is not over. A failed email starts
+  /// no wait.
+  Future<void> sendEmailVerification({required String language}) async {
+    if (verificationWait > Duration.zero) return;
+    final uid = _user?.uid;
+    await repository.sendEmailVerification(language: language);
+    if (_user?.uid != uid) return; // signed out meanwhile
+    _verificationSentAt = clock();
+    notifyListeners();
+  }
+
+  /// Without a connection the user simply keeps what is known, so a failure
+  /// is logged and not shown.
+  Future<void> refreshAccount() async {
+    try {
+      await repository.refreshAccount();
+    } catch (e) {
+      debugPrint('Could not refresh the account: $e');
+    }
+  }
 
   /// Saves the name of the signed-in user; an empty one removes it (FR-57).
   Future<void> saveName(String name) async {

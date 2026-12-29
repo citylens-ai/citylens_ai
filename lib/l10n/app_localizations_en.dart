@@ -282,6 +282,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrorWrongCurrentPassword => 'The current password is wrong';
 
   @override
+  String get verifyEmailTitle => 'Email verification';
+
+  @override
+  String get verifyEmailBody =>
+      'Verifying the address protects your password. The app also works without it.';
+
+  @override
+  String get verifyEmailButton => 'Send verification link';
+
+  @override
+  String verifyEmailWait(int seconds) {
+    return 'You can send again in $seconds seconds';
+  }
+
+  @override
+  String get verifyEmailSent =>
+      'An email with a link was sent. Open the link and come back to the app. Not there? Check the spam folder.';
+
+  @override
+  String get emailVerified => 'The email is verified';
+
+  @override
   String get typePothole => 'Pothole';
 
   @override

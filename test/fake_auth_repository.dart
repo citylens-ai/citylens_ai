@@ -47,6 +47,15 @@ class FakeAuthRepository implements AuthRepository {
   final _changes = StreamController<AppUser?>.broadcast();
   AppUser? _current;
 
+  /// Accounts whose email is verified.
+  final Set<String> verified = {};
+
+  /// Accounts whose link was opened outside the app: the app learns it only
+  /// from [refreshAccount].
+  final Set<String> openedLinks = {};
+
+  int verificationEmails = 0;
+
   /// Emails that asked for a password reset, in order.
   final List<String> resetRequests = [];
 
@@ -130,6 +139,7 @@ class FakeAuthRepository implements AuthRepository {
       name: a.profileExists ? a.name : null,
       language: a.profileExists ? a.language : null,
       profileExists: a.profileExists,
+      emailVerified: verified.contains(email),
     );
   }
 
@@ -223,6 +233,21 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async => _emit(null);
+
+  @override
+  Future<void> sendEmailVerification({required String language}) async {
+    _maybeFail();
+    verificationEmails++;
+  }
+
+  @override
+  Future<void> refreshAccount() async {
+    _maybeFail();
+    final email = _current?.email;
+    if (email == null) return;
+    if (openedLinks.remove(email)) verified.add(email);
+    _emitIfCurrent(email);
+  }
 
   @override
   Future<void> saveName({required String uid, required String name}) async {
