@@ -44,6 +44,12 @@
   "roleResident": "Resident",
   "roleCrew": "Crew",
   "roleManager": "Manager",
+  "chooseRole": "Who is using the app?",
+  "roleResidentAbout": "Report hazards and follow the repair",
+  "roleCrewAbout": "Today's route, navigation and closing tasks",
+  "roleManagerAbout": "Ops room, metrics and priorities",
+  "staffAccountsNote": "Crew and manager accounts are opened by the management.",
+  "signedInAs": "{role, select, crew{You are in a crew account} manager{You are in a manager account} other{You are in a resident account}}",
 
   "menuLanguage": "Language",
   "appearanceTitle": "Appearance",

@@ -10,17 +10,27 @@ import '../../widgets/app_buttons.dart';
 import 'auth_fields.dart';
 import 'auth_layout.dart';
 import '../../widgets/demo_snack_bar.dart';
+import '../../widgets/notice_box.dart';
 import '../session/session_notice.dart';
 import 'remembered_email.dart';
 import 'reset_password_dialog.dart';
+import 'role_look.dart';
+import 'user_role.dart';
 
 /// S-1: login with email + password (FR-1), and language and light / dark
 /// buttons at the top. The layout is shared with S-11: [AuthLayout].
 ///
+/// [role] is what the user picked on S-0. It changes only what is shown here:
+/// the login itself, its errors and the home screen are the same for every
+/// role, so nobody can learn the role of an account before signing in. Back
+/// leads to S-0 (see [AuthGate]).
+///
 /// This screen does not navigate after a successful login: [AuthGate]
 /// sees the new user and shows the home screen of the account's role.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, required this.role});
+
+  final UserRole role;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -101,14 +111,18 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return AuthLayout(
       title: l10n.appName,
-      subtitle: l10n.loginTagline,
+      badge: RolePill(widget.role),
       footer: [
-        AuthFooterLink(
-          label: l10n.createAccount,
-          onPressed: _busy
-              ? null
-              : () => Navigator.pushNamed(context, AppRoutes.signUp),
-        ),
+        if (widget.role != UserRole.resident) ...[
+          NoticeBox(text: l10n.staffAccountsNote),
+          const SizedBox(height: 8),
+        ] else
+          AuthFooterLink(
+            label: l10n.createAccount,
+            onPressed: _busy
+                ? null
+                : () => Navigator.pushNamed(context, AppRoutes.signUp),
+          ),
         Text(
           l10n.loginHomeHint,
           textAlign: TextAlign.center,

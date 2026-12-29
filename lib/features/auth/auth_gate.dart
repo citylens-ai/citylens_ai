@@ -3,16 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import 'user_role.dart';
 import '../ops_room/dashboard_screen.dart';
 import '../daily_route/daily_route_screen.dart';
+import '../../widgets/language_menu_button.dart';
+import 'chosen_role.dart';
 import 'login_screen.dart';
+import 'role_selection_screen.dart';
 import '../report/new_report_screen.dart';
 import '../../auth/auth_controller.dart';
 
 /// The first route of the app ("/"). It shows the screen that fits the
 /// login state, so no screen has to navigate after login or logout:
 /// - still checking -> a loading indicator
-/// - signed out -> S-1 Login
+/// - signed out -> S-1 Login, or S-0 while no role was picked on this device
+///   (FR-70). Back on S-1 also leads to S-0.
 /// - signed in -> the home screen of the account's role (FR-3)
-class AuthGate extends StatelessWidget {
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   static Widget homeScreenFor(UserRole role) => switch (role) {
@@ -22,14 +26,48 @@ class AuthGate extends StatelessWidget {
   };
 
   @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  /// Back was pressed on S-1. The last choice stays saved until another one
+  /// is made, so a restart opens S-1 again.
+  bool _choosing = false;
+
+  void _choose(UserRole role) {
+    setState(() => _choosing = false);
+    chooseRole(role);
+  }
+
+  Widget _signedOut() => ValueListenableBuilder(
+    valueListenable: chosenRole,
+    builder: (context, role, _) {
+      if (role == null || _choosing) {
+        return RoleSelectionScreen(last: role, onChosen: _choose);
+      }
+      // S-0 and S-1 are not routes: both are "/". PopScope gives Back to us,
+      // from the arrow and from the phone.
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          // An open language menu closes itself on the same Back.
+          if (didPop || LanguageMenuButton.isMenuOpen) return;
+          setState(() => _choosing = true);
+        },
+        child: LoginScreen(role: role),
+      );
+    },
+  );
+
+  @override
   Widget build(BuildContext context) {
     final auth = AuthScope.of(context);
     return switch (auth.status) {
       AuthStatus.loading => const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       ),
-      AuthStatus.signedOut => const LoginScreen(),
-      AuthStatus.signedIn => homeScreenFor(auth.user!.role),
+      AuthStatus.signedOut => _signedOut(),
+      AuthStatus.signedIn => AuthGate.homeScreenFor(auth.user!.role),
     };
   }
 }

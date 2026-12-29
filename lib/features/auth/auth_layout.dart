@@ -7,31 +7,52 @@ import '../../widgets/language_menu_button.dart';
 import '../../widgets/round_surface.dart';
 import '../appearance/appearance_button.dart';
 
-/// The shared layout of S-1 and S-11: a calm plain
-/// background, round buttons at the top, a small logo with a title, and the
-/// form in a rounded card. Colors come from the theme.
+/// The shared layout of S-0, S-1 and S-11: a calm plain background, round
+/// buttons at the top, a logo with a title, and the form in a rounded card
+/// (S-0 has its own cards: [AuthLayout.plain]). Colors come from the theme.
 class AuthLayout extends StatelessWidget {
   const AuthLayout({
     super.key,
     required this.title,
-    required this.subtitle,
-    required this.form,
+    this.subtitle,
+    this.badge,
+    required Widget form,
     required this.footer,
     this.logoSize = 65,
-    this.showBack = false,
-  });
+  }) : body = form,
+       bodyInCard = true,
+       smallLogoSize = 48,
+       showBack = true;
+
+  /// S-0: the first screen, without a card around [body] and without Back.
+  const AuthLayout.plain({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.body,
+    required this.logoSize,
+    required this.smallLogoSize,
+  }) : badge = null,
+       bodyInCard = false,
+       footer = const [],
+       showBack = false;
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
 
-  /// Inside the card.
-  final Widget form;
+  /// Under the title, instead of or after [subtitle].
+  final Widget? badge;
+
+  final Widget body;
+  final bool bodyInCard;
 
   /// Under the card.
   final List<Widget> footer;
   final double logoSize;
 
-  /// S-11 has a back button. S-1 is the first screen, so it has none.
+  /// The size of the logo on a small phone.
+  final double smallLogoSize;
+
   final bool showBack;
 
   /// Below this screen height (in logical pixels) everything is tighter, so
@@ -72,7 +93,11 @@ class AuthLayout extends StatelessWidget {
                         children: [
                           _TopButtons(showBack: showBack),
                           SizedBox(height: small ? 0 : 28),
-                          Center(child: AppLogo(size: small ? 48 : logoSize)),
+                          Center(
+                            child: AppLogo(
+                              size: small ? smallLogoSize : logoSize,
+                            ),
+                          ),
                           SizedBox(height: small ? 4 : 20),
                           Semantics(
                             header: true,
@@ -83,20 +108,25 @@ class AuthLayout extends StatelessWidget {
                             ),
                           ),
                           SizedBox(height: small ? 0 : 4),
-                          Text(
-                            subtitle,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                          if (subtitle != null)
+                            Text(
+                              subtitle!,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
                             ),
-                          ),
+                          if (badge != null) Center(child: badge),
                           SizedBox(height: small ? 8 : 20),
-                          _FormCard(
-                            padding: small
-                                ? const EdgeInsets.fromLTRB(16, 12, 16, 16)
-                                : const EdgeInsets.all(22),
-                            child: form,
-                          ),
+                          if (bodyInCard)
+                            _FormCard(
+                              padding: small
+                                  ? const EdgeInsets.fromLTRB(16, 12, 16, 16)
+                                  : const EdgeInsets.all(22),
+                              child: body,
+                            )
+                          else
+                            body,
                           SizedBox(height: small ? 4 : 16),
                           ...footer,
                         ],
@@ -113,7 +143,7 @@ class AuthLayout extends StatelessWidget {
   }
 }
 
-/// Back (S-11 only), light / dark and language.
+/// Back (not on S-0), light / dark and language.
 class _TopButtons extends StatelessWidget {
   const _TopButtons({required this.showBack});
 

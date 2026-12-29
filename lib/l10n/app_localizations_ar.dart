@@ -148,6 +148,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roleManager => 'مدير';
 
   @override
+  String get chooseRole => 'من يستخدم التطبيق؟';
+
+  @override
+  String get roleResidentAbout => 'الإبلاغ عن الأعطال ومتابعة معالجتها';
+
+  @override
+  String get roleCrewAbout => 'مسار اليوم والملاحة وإغلاق المهام';
+
+  @override
+  String get roleManagerAbout => 'غرفة العمليات والمؤشرات والأولويات';
+
+  @override
+  String get staffAccountsNote => 'تفتح الإدارة حسابات الطاقم والمديرين.';
+
+  @override
+  String signedInAs(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'crew': 'دخلت إلى حساب طاقم',
+      'manager': 'دخلت إلى حساب مدير',
+      'other': 'دخلت إلى حساب ساكن',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get menuLanguage => 'اللغة';
 
   @override

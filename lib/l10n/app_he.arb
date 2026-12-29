@@ -63,6 +63,16 @@
   "roleResident": "תושב",
   "roleCrew": "צוות",
   "roleManager": "מנהל",
+  "chooseRole": "מי משתמש באפליקציה?",
+  "roleResidentAbout": "דיווח על מפגעים ומעקב אחר הטיפול",
+  "roleCrewAbout": "מסלול היום, ניווט וסגירת משימות",
+  "roleManagerAbout": "חדר המצב, מדדים ועדיפויות",
+  "staffAccountsNote": "חשבונות לצוות ולמנהלים נפתחים על ידי ההנהלה.",
+  "signedInAs": "{role, select, crew{נכנסת לחשבון צוות} manager{נכנסת לחשבון מנהל} other{נכנסת לחשבון תושב}}",
+  "@signedInAs": {
+    "description": "Once after a sign-in, when the account has another role than the one picked on S-0 (FR-70).",
+    "placeholders": { "role": { "type": "String" } }
+  },
 
   "menuLanguage": "שפה",
   "appearanceTitle": "תצוגה",

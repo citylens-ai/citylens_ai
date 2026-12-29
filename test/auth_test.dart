@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:citylens_ai/features/auth/auth_repository.dart';
 import 'package:citylens_ai/features/auth/auth_validators.dart';
 import 'package:citylens_ai/features/auth/remembered_email.dart';
+import 'package:citylens_ai/features/auth/role_selection_screen.dart';
 import 'package:citylens_ai/features/auth/route_access.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/features/auth/user_role.dart';
@@ -15,6 +16,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_auth_repository.dart';
 import 'widget_test.dart'
     show chooseLanguage, logIn, startApp, tapButton, tapText;
+
+/// From S-1, Back leads to S-0 and never into the app.
+Future<bool> _backOpensRoleChoice(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton));
+  await tester.pumpAndSettle();
+  return find.byType(RoleSelectionScreen).evaluate().isNotEmpty;
+}
 
 void main() {
   setUp(() {
@@ -94,7 +102,7 @@ void main() {
       await tester.pumpAndSettle();
       await tapText(tester, 'התנתקות');
       expect(find.text('שכחתי סיסמה'), findsOneWidget);
-      expect(find.byType(BackButton), findsNothing);
+      expect(await _backOpensRoleChoice(tester), isTrue);
     });
   });
 
@@ -226,7 +234,7 @@ void main() {
       await auth.signOut();
       await tester.pumpAndSettle();
       expect(find.text('שכחתי סיסמה'), findsOneWidget);
-      expect(find.byType(BackButton), findsNothing);
+      expect(await _backOpensRoleChoice(tester), isTrue);
     });
 
     testWidgets('a role change in the console opens the new home', (

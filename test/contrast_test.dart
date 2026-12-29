@@ -10,6 +10,8 @@ import 'dart:math';
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/data/mock_data.dart';
 import 'package:citylens_ai/features/appearance/appearance_controller.dart';
+import 'package:citylens_ai/features/auth/chosen_role.dart';
+import 'package:citylens_ai/features/auth/user_role.dart';
 import 'package:citylens_ai/features/close_task/ghost_camera_view.dart';
 import 'package:citylens_ai/features/daily_route/task_card.dart';
 import 'package:citylens_ai/features/report/location_picker_screen.dart';
@@ -270,6 +272,19 @@ void main() {
         await expectReadable(tester, 'S-11, empty fields');
       });
 
+      testWidgets('S-0, S-1 for the crew, message after the sign-in', (
+        tester,
+      ) async {
+        chosenRole.value = null;
+        await startApp(tester, mode);
+        await expectReadable(tester, 'S-0');
+        await tapText(tester, 'צוות');
+        await expectReadable(tester, 'S-1, crew');
+        await logIn(tester, 'manager@test.com');
+        expect(find.text('נכנסת לחשבון מנהל'), findsOneWidget);
+        await expectReadable(tester, 'message about the role');
+      });
+
       testWidgets('resident: S-6, side menu, S-7', (tester) async {
         await startApp(tester, mode);
         await logIn(tester, 'resident@test.com');
@@ -281,6 +296,7 @@ void main() {
       });
 
       testWidgets('crew: S-2 and S-5', (tester) async {
+        chosenRole.value = UserRole.crew; // no message about the role
         await startApp(tester, mode);
         await logIn(tester, 'crew@test.com');
         await expectReadable(tester, 'S-2');
@@ -298,6 +314,7 @@ void main() {
       });
 
       testWidgets('manager: S-8, filter, issue sheet, metrics', (tester) async {
+        chosenRole.value = UserRole.manager; // no message about the role
         await startApp(tester, mode);
         await logIn(tester, 'manager@test.com');
         await expectReadable(tester, 'S-8 map');

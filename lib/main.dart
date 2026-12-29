@@ -5,6 +5,7 @@ import 'features/appearance/appearance_controller.dart';
 import 'features/report/classification_service.dart';
 import 'app.dart';
 import 'app_check.dart';
+import 'features/auth/chosen_role.dart';
 import 'features/auth/firebase_auth_repository.dart';
 import 'data/firestore_issue_repository.dart';
 import 'features/report/firestore_report_repository.dart';
@@ -45,6 +46,8 @@ Future<void> main() async {
   await loadSavedLanguage();
   // Light or dark (FR-66), so the first frame has the right colors.
   await loadSavedAppearance();
+  // S-0 or straight to the login screen (FR-70).
+  await loadChosenRole();
   final FirebaseFirestore firestore = emulator?.firestore ?? defaultFirestore();
   final app = CityLensApp(
     authRepository: FirebaseAuthRepository(
