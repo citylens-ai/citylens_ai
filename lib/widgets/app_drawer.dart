@@ -62,49 +62,58 @@ class AppDrawer extends StatelessWidget {
     // Null for a moment during logout, before the screens are removed.
     final role = AuthScope.of(context).user?.role;
 
-    return Drawer(
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: context.appColors.cardBorder),
-        borderRadius: const BorderRadiusDirectional.horizontal(
-          end: Radius.circular(24),
-        ),
-      ),
-      child: ListView(
-        // The header paints behind the status bar itself.
-        padding: EdgeInsets.zero,
-        children: [
-          _DrawerHeader(role: role),
-          const SizedBox(height: 8),
-          if (role != null)
-            for (final (icon, title, route) in _itemsFor(role, l10n))
-              ListTile(
-                minTileHeight: 52,
-                leading: Icon(icon),
-                title: Text(title),
-                onTap: () => _openSection(context, role, route),
-              ),
-          const Divider(),
-          const AppearanceChoices(),
-          const Divider(),
-          ListTile(
-            minTileHeight: 52,
-            leading: const Icon(Icons.logout),
-            title: Text(l10n.logout),
-            onTap: () => _logout(context),
+    // The drawer is not a route, and Flutter does not tell Android that it is
+    // open, so on a home screen Back would close the app. While this PopScope
+    // is on the screen, Android gives Back to Flutter, and we close the drawer.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Scaffold.of(context).closeDrawer();
+      },
+      child: Drawer(
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: context.appColors.cardBorder),
+          borderRadius: const BorderRadiusDirectional.horizontal(
+            end: Radius.circular(24),
           ),
-          // Open-Meteo's licence (CC BY 4.0) asks for this credit. Only crew
-          // and manager devices load the forecast (SF-3, FR-40).
-          if (role == UserRole.crew || role == UserRole.manager)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              child: Text(
-                l10n.weatherDataCredit,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        child: ListView(
+          // The header paints behind the status bar itself.
+          padding: EdgeInsets.zero,
+          children: [
+            _DrawerHeader(role: role),
+            const SizedBox(height: 8),
+            if (role != null)
+              for (final (icon, title, route) in _itemsFor(role, l10n))
+                ListTile(
+                  minTileHeight: 52,
+                  leading: Icon(icon),
+                  title: Text(title),
+                  onTap: () => _openSection(context, role, route),
+                ),
+            const Divider(),
+            const AppearanceChoices(),
+            const Divider(),
+            ListTile(
+              minTileHeight: 52,
+              leading: const Icon(Icons.logout),
+              title: Text(l10n.logout),
+              onTap: () => _logout(context),
+            ),
+            // Open-Meteo's licence (CC BY 4.0) asks for this credit. Only crew
+            // and manager devices load the forecast (SF-3, FR-40).
+            if (role == UserRole.crew || role == UserRole.manager)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                child: Text(
+                  l10n.weatherDataCredit,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

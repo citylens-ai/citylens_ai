@@ -10,12 +10,24 @@ import '../theme.dart';
 /// MenuAnchor is a Material widget that "anchors" a menu to its child:
 /// [builder] draws the button, [menuChildren] are the items, and the
 /// [MenuController] opens and closes the menu.
-class LanguageMenuButton extends StatelessWidget {
+class LanguageMenuButton extends StatefulWidget {
   const LanguageMenuButton({super.key, this.iconOnly = false});
 
   /// Only the globe, 48 x 48, where the title needs the space (S-2, S-5).
   /// The menu shows which language is on.
   final bool iconOnly;
+
+  @override
+  State<LanguageMenuButton> createState() => _LanguageMenuButtonState();
+}
+
+class _LanguageMenuButtonState extends State<LanguageMenuButton> {
+  final _menu = MenuController();
+  bool _isOpen = false;
+
+  void _setOpen(bool isOpen) {
+    if (mounted) setState(() => _isOpen = isOpen);
+  }
 
   /// Each language name is written in its own language,
   /// so we read it from that language's .arb file.
@@ -30,65 +42,76 @@ class LanguageMenuButton extends StatelessWidget {
 
     final colors = context.appColors;
 
-    return MenuAnchor(
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(colors.surfaceCard),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: colors.cardBorder),
+    // An open menu is not a route, so Back would skip it and close the screen
+    // or the app. PopScope gives Back to the menu while it is open.
+    return PopScope(
+      canPop: !_isOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _menu.close();
+      },
+      child: MenuAnchor(
+        controller: _menu,
+        onOpen: () => _setOpen(true),
+        onClose: () => _setOpen(false),
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(colors.surfaceCard),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: colors.cardBorder),
+            ),
           ),
         ),
-      ),
-      menuChildren: [
-        for (final code in appLanguageCodes)
-          MenuItemButton(
-            style: MenuItemButton.styleFrom(minimumSize: const Size(140, 48)),
-            onPressed: () => setAppLanguage(code),
-            // A fixed-width slot keeps all names aligned, with or without
-            // the check mark.
-            leadingIcon: SizedBox(
-              width: 24,
-              child: code == current ? const Icon(Icons.check) : null,
+        menuChildren: [
+          for (final code in appLanguageCodes)
+            MenuItemButton(
+              style: MenuItemButton.styleFrom(minimumSize: const Size(140, 48)),
+              onPressed: () => setAppLanguage(code),
+              // A fixed-width slot keeps all names aligned, with or without
+              // the check mark.
+              leadingIcon: SizedBox(
+                width: 24,
+                child: code == current ? const Icon(Icons.check) : null,
+              ),
+              child: Semantics(
+                selected: code == current,
+                child: Text(_nativeName(code)),
+              ),
             ),
-            child: Semantics(
-              selected: code == current,
-              child: Text(_nativeName(code)),
+        ],
+        builder: (context, controller, _) {
+          void toggle() =>
+              controller.isOpen ? controller.close() : controller.open();
+          final tooltip = AppLocalizations.of(context).menuLanguage;
+          if (widget.iconOnly) {
+            return IconButton(
+              tooltip: tooltip,
+              color: foreground,
+              icon: const Icon(Icons.language),
+              onPressed: toggle,
+            );
+          }
+          return Tooltip(
+            message: tooltip,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: foreground,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+              ),
+              onPressed: toggle,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.language, size: 20),
+                  const SizedBox(width: 6),
+                  Text(_nativeName(current)),
+                  const Icon(Icons.arrow_drop_down),
+                ],
+              ),
             ),
-          ),
-      ],
-      builder: (context, controller, _) {
-        void toggle() =>
-            controller.isOpen ? controller.close() : controller.open();
-        final tooltip = AppLocalizations.of(context).menuLanguage;
-        if (iconOnly) {
-          return IconButton(
-            tooltip: tooltip,
-            color: foreground,
-            icon: const Icon(Icons.language),
-            onPressed: toggle,
           );
-        }
-        return Tooltip(
-          message: tooltip,
-          child: TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: foreground,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-            ),
-            onPressed: toggle,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.language, size: 20),
-                const SizedBox(width: 6),
-                Text(_nativeName(current)),
-                const Icon(Icons.arrow_drop_down),
-              ],
-            ),
-          ),
-        );
-      },
+        },
+      ),
     );
   }
 }
