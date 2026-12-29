@@ -303,6 +303,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emailVerified => 'البريد الإلكتروني مؤكَّد';
 
   @override
+  String get connectGoogle => 'ربط Google';
+
+  @override
+  String get connectGoogleBody =>
+      'بعد الربط يمكن الدخول أيضًا باستخدام Google. كلمة المرور تبقى تعمل.';
+
+  @override
+  String get googleConnected =>
+      'حساب Google مرتبط. يمكن الدخول به أو بكلمة المرور';
+
+  @override
+  String get googleInUse => 'حساب Google هذا مرتبط بحساب آخر';
+
+  @override
+  String get googleOtherAccount =>
+      'اخترت حساب Google آخر. اختر الحساب المرتبط هنا';
+
+  @override
+  String get addPasswordTitle => 'إضافة كلمة مرور';
+
+  @override
+  String get addPasswordBody =>
+      'لا توجد كلمة مرور لحسابك، والدخول يتم باستخدام Google. يمكنك إضافة كلمة مرور، وسيبقى Google يعمل. يجب اختيار حساب Google مرة أخرى.';
+
+  @override
+  String get addPasswordButton => 'اختر حساب Google وأضف';
+
+  @override
+  String get passwordAdded => 'تمت إضافة كلمة المرور';
+
+  @override
   String get typePothole => 'حفرة في الشارع';
 
   @override

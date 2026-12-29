@@ -301,6 +301,36 @@ class AppLocalizationsHe extends AppLocalizations {
   String get emailVerified => 'הדוא\"ל מאומת';
 
   @override
+  String get connectGoogle => 'חיבור Google';
+
+  @override
+  String get connectGoogleBody =>
+      'אחרי החיבור אפשר להיכנס גם עם Google. הסיסמה ממשיכה לעבוד.';
+
+  @override
+  String get googleConnected => 'Google מחובר. אפשר להיכנס איתו או עם הסיסמה';
+
+  @override
+  String get googleInUse => 'חשבון Google הזה כבר שייך לחשבון אחר';
+
+  @override
+  String get googleOtherAccount =>
+      'נבחר חשבון Google אחר. בחרו את החשבון שמחובר לכאן';
+
+  @override
+  String get addPasswordTitle => 'הוספת סיסמה';
+
+  @override
+  String get addPasswordBody =>
+      'לחשבון שלך אין סיסמה, והכניסה היא עם Google. אפשר להוסיף סיסמה, ו-Google ימשיך לעבוד. צריך לבחור שוב את חשבון Google.';
+
+  @override
+  String get addPasswordButton => 'בחר חשבון Google והוסף';
+
+  @override
+  String get passwordAdded => 'הסיסמה נוספה';
+
+  @override
   String get typePothole => 'בור בכביש';
 
   @override

@@ -11,10 +11,15 @@ import 'package:citylens_ai/features/auth/user_role.dart';
 import 'package:citylens_ai/features/daily_route/daily_route_screen.dart';
 import 'package:citylens_ai/features/google_sign_in/google_accounts.dart';
 import 'package:citylens_ai/features/google_sign_in/google_button.dart';
+import 'package:citylens_ai/features/profile/add_password_card.dart';
+import 'package:citylens_ai/features/profile/change_password_card.dart';
+import 'package:citylens_ai/features/profile/connect_google_card.dart';
+import 'package:citylens_ai/features/profile/email_verification_card.dart';
 import 'package:citylens_ai/features/report/new_report_screen.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/l10n/labels.dart';
 import 'package:citylens_ai/locale_controller.dart';
+import 'package:citylens_ai/routes.dart';
 import 'package:citylens_ai/widgets/notice_box.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -168,6 +173,151 @@ void main() {
     }
   });
 
+  group('S-12', () {
+    const resident = 'resident@test.com';
+
+    Future<FakeAuthRepository> openProfile(
+      WidgetTester tester, {
+      String email = resident,
+      bool available = true,
+      bool withGoogle = false,
+    }) async {
+      final auth = FakeAuthRepository(googleAvailable: available)
+        ..googleEmail = withGoogle ? email : null;
+      if (withGoogle) {
+        await auth.signInWithGoogle(language: 'he');
+      } else {
+        await auth.signIn(
+          email: email,
+          password: FakeAuthRepository.testPassword,
+          language: 'he',
+        );
+      }
+      await startApp(tester, auth: auth);
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .pushNamed(AppRoutes.profile);
+      await tester.pumpAndSettle();
+      return auth;
+    }
+
+    testWidgets('flag off: only "change password", nothing about Google', (
+      tester,
+    ) async {
+      await openProfile(tester, available: false);
+      expect(find.byType(ChangePasswordCard), findsOneWidget);
+      expect(find.byType(EmailVerificationCard), findsOneWidget);
+      expect(find.textContaining('Google'), findsNothing);
+    });
+
+    testWidgets('flag off, an account that has only Google: no password card '
+        'that cannot work', (tester) async {
+      await openProfile(
+        tester,
+        email: 'new@gmail.com',
+        available: false,
+        withGoogle: true,
+      );
+      expect(find.byType(ChangePasswordCard), findsNothing);
+      expect(find.byType(AddPasswordCard), findsNothing);
+    });
+
+    testWidgets('the crew and the manager have no "connect Google"', (
+      tester,
+    ) async {
+      await openProfile(tester, email: 'crew@test.com');
+      expect(find.byType(ChangePasswordCard), findsOneWidget);
+      expect(find.byType(ConnectGoogleCard), findsNothing);
+    });
+
+    Finder inCard(Finder finder) =>
+        find.descendant(of: find.byType(ConnectGoogleCard), matching: finder);
+
+    testWidgets('a resident connects Google with the password, and both '
+        'work', (tester) async {
+      final auth = await openProfile(tester);
+      auth.googleEmail = 'other@gmail.com';
+      await _tapGoogle(tester);
+      expect(find.text(_he.passwordRequired), findsOneWidget);
+      expect(auth.googlePicks, 0);
+
+      await tester.enterText(inCard(find.byType(TextFormField)), 'wrong-one');
+      await _tapGoogle(tester);
+      expect(find.text(_he.authErrorWrongCurrentPassword), findsOneWidget);
+      expect(auth.googlePicks, 0);
+
+      await tester.enterText(
+        inCard(find.byType(TextFormField)),
+        FakeAuthRepository.testPassword,
+      );
+      await _tapGoogle(tester);
+      expect(find.text(_he.googleConnected), findsOneWidget);
+      expect(
+        auth.isPassword(resident, FakeAuthRepository.testPassword),
+        isTrue,
+      );
+      expect(find.byType(ChangePasswordCard), findsOneWidget);
+      expect(_button, findsNothing, reason: 'no disconnect');
+    });
+
+    testWidgets('only Google: "add password" instead of "change password"', (
+      tester,
+    ) async {
+      final auth = await openProfile(
+        tester,
+        email: 'new@gmail.com',
+        withGoogle: true,
+      );
+      expect(find.byType(ChangePasswordCard), findsNothing);
+      expect(find.byType(ConnectGoogleCard), findsNothing);
+      expect(find.text(_he.emailVerified), findsOneWidget);
+      final fields = find.descendant(
+        of: find.byType(AddPasswordCard),
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(fields.at(0), 'abc123');
+      await tester.enterText(fields.at(1), 'abc124');
+      await _tapGoogle(tester);
+      expect(find.text(_he.passwordsDoNotMatch), findsOneWidget);
+
+      await tester.enterText(fields.at(1), 'abc123');
+      auth.googleEmail = 'other@gmail.com';
+      await _tapGoogle(tester);
+      expect(find.text(_he.googleOtherAccount), findsOneWidget);
+      expect(auth.isPassword('new@gmail.com', 'abc123'), isFalse);
+
+      auth.googleEmail = 'new@gmail.com';
+      await _tapGoogle(tester);
+      expect(find.text(_he.passwordAdded), findsOneWidget);
+      expect(auth.isPassword('new@gmail.com', 'abc123'), isTrue);
+      expect(find.byType(ChangePasswordCard), findsOneWidget);
+      expect(find.text(_he.googleConnected), findsOneWidget);
+    });
+
+    for (final language in ['he', 'ar', 'en']) {
+      for (final withGoogle in [false, true]) {
+        testWidgets('$language, ${withGoogle ? 'only Google' : 'password'}: '
+            '320x568 at 130% overflows nowhere', (tester) async {
+          setAppLanguage(language);
+          await openProfile(
+            tester,
+            email: withGoogle ? 'new@gmail.com' : resident,
+            withGoogle: withGoogle,
+          );
+          setAppLanguage(language);
+          tester.view.physicalSize = const Size(320, 568) * 3;
+          tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(_button);
+          await tester.pumpAndSettle();
+          // Not the guideline: it also counts buttons cut by the scrolling.
+          expect(tester.getSize(_button).height, greaterThanOrEqualTo(48));
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  });
+
   test('errors of the Google plugin', () {
     AuthFailure failure(GoogleSignInExceptionCode code, [String? text]) =>
         googleFailureFor(code, text);
@@ -251,6 +401,49 @@ void main() {
         repository.signInWithGoogle(language: 'he'),
         failsWith(AuthFailure.accountHasPassword),
       );
+    });
+
+    test(
+      'connecting Google: the password first, then Google is added',
+      () async {
+        await repository.linkGoogle(currentPassword: 'x');
+        expect(firebase.calls, ['check password', 'add google.com']);
+      },
+    );
+
+    test('connecting Google with a wrong password stops there', () async {
+      firebase.error = FirebaseAuthException(code: 'invalid-credential');
+      await expectLater(
+        repository.linkGoogle(currentPassword: 'x'),
+        failsWith(AuthFailure.wrongCurrentPassword),
+      );
+      expect(firebase.calls, ['check password']);
+    });
+
+    test('a Google account of somebody else is refused', () async {
+      firebase
+        ..failOn = 'add google.com'
+        ..error = FirebaseAuthException(code: 'credential-already-in-use');
+      await expectLater(
+        repository.linkGoogle(currentPassword: 'x'),
+        failsWith(AuthFailure.googleInUse),
+      );
+      expect(google.signOuts, 1);
+    });
+
+    test('adding a password: Google first, then the password is added; '
+        'nothing is ever removed', () async {
+      await repository.addPassword(newPassword: 'abc123');
+      expect(firebase.calls, ['check google.com', 'add password']);
+    });
+
+    test('adding a password with another Google account stops there', () async {
+      firebase.error = FirebaseAuthException(code: 'user-mismatch');
+      await expectLater(
+        repository.addPassword(newPassword: 'abc123'),
+        failsWith(AuthFailure.googleOtherAccount),
+      );
+      expect(firebase.calls, ['check google.com']);
     });
 
     test('sign-out reaches both, and Google cannot stop it', () async {

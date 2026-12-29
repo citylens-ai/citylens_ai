@@ -10,6 +10,8 @@ class AppUser {
     this.language,
     this.profileExists = true,
     this.emailVerified = false,
+    this.hasPassword = true,
+    this.hasGoogle = false,
   });
 
   final String uid;
@@ -31,4 +33,8 @@ class AppUser {
   /// The user opened the link of a verification email, or signed in with the
   /// Google account of this address (FR-72). It gives no permission.
   final bool emailVerified;
+
+  /// How this account can sign in. At least one of the two is true.
+  final bool hasPassword;
+  final bool hasGoogle;
 }

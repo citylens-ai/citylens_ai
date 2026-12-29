@@ -619,6 +619,60 @@ abstract class AppLocalizations {
   /// **'הדוא\"ל מאומת'**
   String get emailVerified;
 
+  /// No description provided for @connectGoogle.
+  ///
+  /// In he, this message translates to:
+  /// **'חיבור Google'**
+  String get connectGoogle;
+
+  /// No description provided for @connectGoogleBody.
+  ///
+  /// In he, this message translates to:
+  /// **'אחרי החיבור אפשר להיכנס גם עם Google. הסיסמה ממשיכה לעבוד.'**
+  String get connectGoogleBody;
+
+  /// No description provided for @googleConnected.
+  ///
+  /// In he, this message translates to:
+  /// **'Google מחובר. אפשר להיכנס איתו או עם הסיסמה'**
+  String get googleConnected;
+
+  /// No description provided for @googleInUse.
+  ///
+  /// In he, this message translates to:
+  /// **'חשבון Google הזה כבר שייך לחשבון אחר'**
+  String get googleInUse;
+
+  /// No description provided for @googleOtherAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'נבחר חשבון Google אחר. בחרו את החשבון שמחובר לכאן'**
+  String get googleOtherAccount;
+
+  /// No description provided for @addPasswordTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת סיסמה'**
+  String get addPasswordTitle;
+
+  /// No description provided for @addPasswordBody.
+  ///
+  /// In he, this message translates to:
+  /// **'לחשבון שלך אין סיסמה, והכניסה היא עם Google. אפשר להוסיף סיסמה, ו-Google ימשיך לעבוד. צריך לבחור שוב את חשבון Google.'**
+  String get addPasswordBody;
+
+  /// No description provided for @addPasswordButton.
+  ///
+  /// In he, this message translates to:
+  /// **'בחר חשבון Google והוסף'**
+  String get addPasswordButton;
+
+  /// No description provided for @passwordAdded.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה נוספה'**
+  String get passwordAdded;
+
   /// No description provided for @typePothole.
   ///
   /// In he, this message translates to:
