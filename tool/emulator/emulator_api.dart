@@ -115,8 +115,8 @@ Future<Object?> queryCollectionGroup(String collection, String? token) =>
       },
     });
 
-/// Writes documents in one atomic batch.
-Future<void> commit(List<Map<String, Object?>> writes, String token) =>
+/// Writes documents in one atomic batch; a null [token] is not signed in.
+Future<void> commit(List<Map<String, Object?>> writes, String? token) =>
     _send('POST', '$_firestoreApi:commit', token, {'writes': writes});
 
 /// A write that creates or replaces a whole document. [serverTimes] are
