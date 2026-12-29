@@ -158,6 +158,16 @@ class _ReportCardState extends State<_ReportCard> {
     _issue ??= AppServices.of(context).issues.watchIssue(widget.report.issueId);
   }
 
+  /// A report that waited on the phone can join another issue when it is sent
+  /// (SF-9): from then on, show the status of that issue.
+  @override
+  void didUpdateWidget(_ReportCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final issueId = widget.report.issueId;
+    if (issueId == oldWidget.report.issueId) return;
+    _issue = AppServices.of(context).issues.watchIssue(issueId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

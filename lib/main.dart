@@ -7,6 +7,7 @@ import 'app_check.dart';
 import 'features/auth/firebase_auth_repository.dart';
 import 'data/firestore_issue_repository.dart';
 import 'features/report/firestore_report_repository.dart';
+import 'features/report/safe_report_repository.dart';
 import 'media/on_device_photo_processor.dart';
 import 'firebase/default_firebase.dart';
 import 'firebase/emulator_config.dart';
@@ -53,7 +54,12 @@ Future<void> main() async {
     classificationService: GeminiClassificationService(
       modelCall: emulator == null ? null : fakeEmulatorModelCall,
     ),
-    reportRepository: FirestoreReportRepository(emulator?.firestore),
+    // Keeps a copy on the phone until each report is safe (SF-9, NFR-12).
+    reportRepository: SafeReportRepository(
+      FirestoreReportRepository(emulator?.firestore)
+        ..currentUserId = () =>
+            (emulator?.auth ?? defaultAuth()).currentUser?.uid,
+    ),
     // SF-3: free services, loaded only on crew and manager screens.
     priorityContext: PriorityContext(
       places: OverpassPlacesSource(),
