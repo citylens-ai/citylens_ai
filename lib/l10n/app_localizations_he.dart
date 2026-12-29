@@ -563,6 +563,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tabLiveMap => 'מפה חיה';
 
   @override
+  String get tabStatus => 'סטטוס ומשימות';
+
+  @override
   String get tabMetrics => 'מדדים';
 
   @override
@@ -621,6 +624,65 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get urgentFailed => 'לא ניתן לעדכן. נסה שוב';
+
+  @override
+  String get sectionPlanned => 'מתוכננות';
+
+  @override
+  String get sectionPlannedHint =>
+      'המנהל אישר אותן לטיפול. זה לא תאריך: את סדר העבודה קובע מסלול היום.';
+
+  @override
+  String get sectionReceived => 'התקבלו וטרם תוכננו';
+
+  @override
+  String get sectionReceivedHint =>
+      'גם תקלות שטרם תוכננו יכולות להופיע במסלול היום.';
+
+  @override
+  String get noPlanned => 'אין תקלות מתוכננות';
+
+  @override
+  String get noRecentlyFixed => 'לא תוקנו תקלות ב-7 הימים האחרונים';
+
+  @override
+  String get noReceived => 'אין תקלות שממתינות לתכנון';
+
+  @override
+  String get markPlannedAction => 'סמן כמתוכננת';
+
+  @override
+  String get unplanAction => 'החזר ל\"התקבל\"';
+
+  @override
+  String get markedPlanned => 'התקלה סומנה כמתוכננת';
+
+  @override
+  String get unplanned => 'התקלה חזרה לסטטוס \"התקבל\"';
+
+  @override
+  String get updateWaiting => 'השינוי נשמר בטלפון, ויישלח כשהחיבור יחזור';
+
+  @override
+  String get issueClosedMeanwhile => 'התקלה כבר נסגרה, ולכן השינוי לא נשמר';
+
+  @override
+  String get trendTitle => 'נפתחו ותוקנו ב-7 הימים האחרונים';
+
+  @override
+  String trendOpened(int count) {
+    return 'נפתחו: $count';
+  }
+
+  @override
+  String trendFixed(int count) {
+    return 'תוקנו: $count';
+  }
+
+  @override
+  String trendDay(String day, int opened, int fixed) {
+    return '$day: נפתחו $opened, תוקנו $fixed';
+  }
 
   @override
   String get metricUrgent => 'דחופות';

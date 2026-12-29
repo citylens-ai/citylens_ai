@@ -109,6 +109,29 @@ void _expectWhole(WidgetTester tester, Finder finder) {
   expect(rect.right, lessThanOrEqualTo(tester.view.physicalSize.width / 3));
 }
 
+/// Like [_expectWhole], but it may take more lines: no word is cut, and a
+/// line ends only between words.
+void _expectWholeWords(WidgetTester tester, Finder finder) {
+  final paragraph = tester.renderObject<RenderParagraph>(finder);
+  expect(paragraph.didExceedMaxLines, isFalse);
+  final painter = TextPainter(
+    text: paragraph.text,
+    textDirection: paragraph.textDirection,
+    textScaler: paragraph.textScaler,
+  );
+  for (final word in paragraph.text.toPlainText().split(' ')) {
+    painter
+      ..text = TextSpan(text: word, style: paragraph.text.style)
+      ..layout();
+    expect(
+      painter.width,
+      lessThanOrEqualTo(paragraph.size.width + 0.5),
+      reason: word,
+    );
+  }
+  painter.dispose();
+}
+
 /// Texts of at least 16 px (before the phone's text size; only the licence
 /// line of OpenStreetMap is smaller), and large touch targets.
 Future<void> _expectGood(WidgetTester tester) async {
@@ -178,8 +201,9 @@ void main() {
           ),
         );
         expect(find.byType(AppearanceButton), findsOneWidget);
-        _expectWhole(tester, find.text(l10n.tabLiveMap));
-        _expectWhole(tester, find.text(l10n.tabMetrics));
+        for (final tab in [l10n.tabLiveMap, l10n.tabStatus, l10n.tabMetrics]) {
+          _expectWholeWords(tester, find.text(tab));
+        }
         await _expectGood(tester);
         await _scrollToEnd(tester);
         expect(find.byType(IssueCard), findsWidgets);
@@ -206,6 +230,22 @@ void main() {
         expect(find.byType(OpsIssuesMap), findsNothing); // S-5 is open
       });
 
+      testWidgets('$name: status and tasks', (tester) async {
+        final l10n = await _open(
+          tester,
+          size: size,
+          textScale: scale,
+          language: language,
+        );
+        await tester.tap(find.text(l10n.tabStatus));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.sectionPlannedHint), findsOneWidget);
+        await _expectGood(tester);
+        await _scrollToEnd(tester);
+        expect(find.byType(IssueCard), findsWidgets);
+        await _expectGood(tester);
+      });
+
       testWidgets('$name: the metrics', (tester) async {
         final l10n = await _open(
           tester,
@@ -218,6 +258,16 @@ void main() {
         await _expectGood(tester);
         await _scrollToEnd(tester);
         expect(find.byType(OpenByTypeChart), findsOneWidget);
+        await _expectGood(tester);
+        await tester.scrollUntilVisible(
+          find.text(l10n.trendTitle),
+          -100,
+          scrollable: find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              )
+              .first,
+        );
         await _expectGood(tester);
       });
     }
@@ -424,6 +474,9 @@ void main() {
     // Right-to-left: the next tab comes from the left.
     await tester.fling(find.byType(TabBarView), const Offset(300, 0), 1000);
     await tester.pumpAndSettle();
-    expect(find.text(l10n.openByTypeTitle), findsOneWidget);
+    expect(find.text(l10n.sectionPlanned), findsOneWidget);
+    await tester.fling(find.byType(TabBarView), const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.metricUrgent), findsOneWidget);
   });
 }

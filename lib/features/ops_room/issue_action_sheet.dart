@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/app_services.dart';
@@ -12,27 +13,44 @@ import '../../widgets/severity_label.dart';
 import '../priority/priority_line.dart';
 import '../report/status_chip.dart';
 import 'issue_card.dart' show reportersText;
+import 'issue_update.dart';
 import 'urgent_badge.dart';
 
 /// The short card after tapping an issue on the live map or in the list:
-/// mark or cancel "urgent" (FR-25) and open the task details (S-5).
-Future<void> showIssueActionSheet(BuildContext context, Issue issue) {
+/// plan it or take it back (FR-68), mark or cancel "urgent" (FR-25), and open
+/// the task details (S-5).
+///
+/// [live] is the newest list of the ops room: when the issue changes while
+/// the sheet is open (the crew closes it), the sheet changes too.
+Future<void> showIssueActionSheet(
+  BuildContext context,
+  Issue issue, {
+  required ValueListenable<List<Issue>> live,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (sheetContext) => _IssueActionSheet(
       issue: issue,
+      live: live,
       // The screen's context: it stays valid after the sheet closes.
       screenContext: context,
     ),
   );
 }
 
+enum _Action { plan, urgent }
+
 class _IssueActionSheet extends StatefulWidget {
-  const _IssueActionSheet({required this.issue, required this.screenContext});
+  const _IssueActionSheet({
+    required this.issue,
+    required this.live,
+    required this.screenContext,
+  });
 
   final Issue issue;
+  final ValueListenable<List<Issue>> live;
   final BuildContext screenContext;
 
   @override
@@ -40,30 +58,99 @@ class _IssueActionSheet extends StatefulWidget {
 }
 
 class _IssueActionSheetState extends State<_IssueActionSheet> {
-  bool _saving = false;
+  late Issue _issue = widget.issue;
 
-  Future<void> _toggleUrgent() async {
+  /// The button that is waiting for an answer.
+  _Action? _saving;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.live.addListener(_onLiveIssues);
+  }
+
+  @override
+  void dispose() {
+    widget.live.removeListener(_onLiveIssues);
+    super.dispose();
+  }
+
+  void _onLiveIssues() {
+    // While saving, the phone already shows the new value: the button would
+    // turn into its opposite for a moment, before the sheet closes.
+    if (_saving != null) return;
+    for (final issue in widget.live.value) {
+      if (issue.id == _issue.id) setState(() => _issue = issue);
+    }
+  }
+
+  // The buttons pass the value that their text promises. Asking for "the
+  // opposite of now" would undo a change that another manager made a moment
+  // before the tap.
+
+  void _setUrgent(bool urgent) {
+    final l10n = AppLocalizations.of(context);
+    final issues = AppServices.of(context).issues;
+    _save(
+      _Action.urgent,
+      write: () => issues.setUrgent(_issue.id, urgent: urgent),
+      isDone: (issue) => issue.isUrgent == urgent,
+      message: urgent ? l10n.markedUrgent : l10n.urgentCancelled,
+    );
+  }
+
+  void _setPlanned(bool planned) {
+    final l10n = AppLocalizations.of(context);
+    final issues = AppServices.of(context).issues;
+    _save(
+      _Action.plan,
+      write: () => issues.setPlanned(_issue.id, planned: planned),
+      isDone: (issue) =>
+          issue.status ==
+          (planned ? IssueStatus.planned : IssueStatus.received),
+      message: planned ? l10n.markedPlanned : l10n.unplanned,
+    );
+  }
+
+  Future<void> _save(
+    _Action action, {
+    required Future<void> Function() write,
+    required bool Function(Issue) isDone,
+    required String message,
+  }) async {
+    // A second quick tap can arrive before the button is disabled.
+    if (_saving != null) return;
     final l10n = AppLocalizations.of(context);
     final issues = AppServices.of(context).issues;
     final messenger = ScaffoldMessenger.of(widget.screenContext);
     final navigator = Navigator.of(context);
-    final urgent = !widget.issue.isUrgent;
 
-    setState(() => _saving = true);
-    try {
-      await issues.setUrgent(widget.issue.id, urgent: urgent);
-    } catch (e) {
-      debugPrint('Urgent change of ${widget.issue.id} failed: $e');
-      if (mounted) setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.urgentFailed)));
-      return;
-    }
-    navigator.pop();
+    setState(() => _saving = action);
+    final result = await runIssueUpdate(
+      write: write,
+      read: () => issues.getIssue(_issue.id),
+      isDone: isDone,
+    );
     messenger.showSnackBar(
       SnackBar(
-        content: Text(urgent ? l10n.markedUrgent : l10n.urgentCancelled),
+        content: Text(switch (result) {
+          IssueUpdateResult.done => message,
+          IssueUpdateResult.waiting => l10n.updateWaiting,
+          IssueUpdateResult.closedMeanwhile => l10n.issueClosedMeanwhile,
+          IssueUpdateResult.failed => l10n.urgentFailed,
+        }),
       ),
     );
+    // The manager may have closed the sheet while it was saving (it can still
+    // be sliding out); a pop now would close the screen below it.
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    if (result == IssueUpdateResult.failed) {
+      // Stay open, so the manager can try again.
+      setState(() => _saving = null);
+      _onLiveIssues();
+    } else {
+      navigator.pop();
+    }
   }
 
   void _openDetails() {
@@ -71,7 +158,7 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
     Navigator.pushNamed(
       widget.screenContext,
       AppRoutes.taskDetails,
-      arguments: widget.issue.id,
+      arguments: _issue.id,
     );
   }
 
@@ -80,7 +167,7 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.appColors;
-    final issue = widget.issue;
+    final issue = _issue;
     final languageCode = Localizations.localeOf(context).languageCode;
     final isOpen = issue.status != IssueStatus.fixed;
 
@@ -144,8 +231,21 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
               style: theme.textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),
-            // Only open issues can be urgent: a fixed one is not routed.
+            // Only open issues can be planned or urgent: a fixed one is done.
             if (isOpen) ...[
+              SecondaryButton(
+                label: issue.status == IssueStatus.received
+                    ? l10n.markPlannedAction
+                    : l10n.unplanAction,
+                icon: issue.status == IssueStatus.received
+                    ? Icons.assignment_turned_in_outlined
+                    : Icons.undo,
+                isLoading: _saving == _Action.plan,
+                onPressed: _saving == null
+                    ? () => _setPlanned(issue.status == IssueStatus.received)
+                    : null,
+              ),
+              const SizedBox(height: 10),
               SecondaryButton(
                 label: issue.isUrgent
                     ? l10n.cancelUrgentAction
@@ -153,15 +253,17 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
                 icon: issue.isUrgent
                     ? Icons.remove_circle_outline
                     : Icons.priority_high,
-                isLoading: _saving,
-                onPressed: _toggleUrgent,
+                isLoading: _saving == _Action.urgent,
+                onPressed: _saving == null
+                    ? () => _setUrgent(!issue.isUrgent)
+                    : null,
               ),
               const SizedBox(height: 10),
             ],
             PrimaryButton(
               label: l10n.taskDetailsTitle,
               icon: Icons.open_in_new,
-              onPressed: _saving ? null : _openDetails,
+              onPressed: _saving == null ? _openDetails : null,
             ),
           ],
         ),

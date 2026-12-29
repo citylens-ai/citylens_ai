@@ -7,6 +7,7 @@ import '../../models/issue.dart';
 import '../../theme.dart';
 import 'metric_card.dart';
 import 'open_by_type_chart.dart';
+import 'weekly_trend_chart.dart';
 
 /// The "מדדים" tab of the ops room (S-8): real numbers computed on the
 /// device from the same issues stream as the map (no extra reads).
@@ -77,6 +78,7 @@ class MetricsTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
+        WeeklyTrendChart(days: metrics.days),
         OpenByTypeChart(counts: metrics.openByType),
       ],
     );

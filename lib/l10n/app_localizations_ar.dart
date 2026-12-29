@@ -250,7 +250,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusReceived => 'تم الاستلام';
 
   @override
-  String get statusPlanned => 'مُجدوَل';
+  String get statusPlanned => 'مخطَّط';
 
   @override
   String get statusFixed => 'تم الإصلاح';
@@ -574,6 +574,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabLiveMap => 'الخريطة الحية';
 
   @override
+  String get tabStatus => 'الحالة والمهام';
+
+  @override
   String get tabMetrics => 'المؤشرات';
 
   @override
@@ -636,6 +639,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get urgentFailed => 'تعذّر التحديث. حاول مرة أخرى';
+
+  @override
+  String get sectionPlanned => 'المخطَّطة';
+
+  @override
+  String get sectionPlannedHint =>
+      'وافق المدير على معالجتها. هذا ليس موعدًا: ترتيب العمل يحدده مسار اليوم.';
+
+  @override
+  String get sectionReceived => 'مستلَمة ولم تُخطَّط بعد';
+
+  @override
+  String get sectionReceivedHint =>
+      'قد تظهر في مسار اليوم أيضًا أعطال لم تُخطَّط بعد.';
+
+  @override
+  String get noPlanned => 'لا توجد أعطال مخطَّطة';
+
+  @override
+  String get noRecentlyFixed => 'لم تُصلَح أعطال في آخر 7 أيام';
+
+  @override
+  String get noReceived => 'لا توجد أعطال تنتظر التخطيط';
+
+  @override
+  String get markPlannedAction => 'ضع علامة مخطَّط';
+
+  @override
+  String get unplanAction => 'أعد إلى \"تم الاستلام\"';
+
+  @override
+  String get markedPlanned => 'تم وضع علامة مخطَّط على العطل';
+
+  @override
+  String get unplanned => 'عاد العطل إلى حالة \"تم الاستلام\"';
+
+  @override
+  String get updateWaiting =>
+      'حُفظ التغيير على الهاتف، وسيُرسل عند عودة الاتصال';
+
+  @override
+  String get issueClosedMeanwhile =>
+      'أُغلق العطل بالفعل، لذلك لم يُحفظ التغيير';
+
+  @override
+  String get trendTitle => 'فُتحت وأُصلحت في آخر 7 أيام';
+
+  @override
+  String trendOpened(int count) {
+    return 'فُتحت: $count';
+  }
+
+  @override
+  String trendFixed(int count) {
+    return 'أُصلحت: $count';
+  }
+
+  @override
+  String trendDay(String day, int opened, int fixed) {
+    return '$day: فُتحت $opened، أُصلحت $fixed';
+  }
 
   @override
   String get metricUrgent => 'عاجلة';

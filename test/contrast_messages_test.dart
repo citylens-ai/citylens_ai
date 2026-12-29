@@ -257,6 +257,9 @@ void main() {
         await tester.pumpWidget(const SizedBox()); // a new start of the app
         await ops.openOpsRoom(tester, issues: const []);
         await expectReadable(tester, 'S-8 empty');
+        await tester.tap(find.text(_l10n.tabStatus));
+        await tester.pumpAndSettle();
+        await expectReadable(tester, 'S-8 empty sections');
 
         await tester.pumpWidget(const SizedBox());
         await ops.openOpsRoom(tester, loadError: StateError('denied'));
