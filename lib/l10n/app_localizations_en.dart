@@ -171,6 +171,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Log out';
 
   @override
+  String get profileTitle => 'Personal area';
+
+  @override
+  String get profileDetailsTitle => 'My details';
+
+  @override
+  String get roleLabel => 'Role:';
+
+  @override
+  String get nameLabel => 'Name:';
+
+  @override
+  String nameHelper(int max) {
+    return 'Up to $max characters. Only you see the name';
+  }
+
+  @override
+  String nameTooLong(int max) {
+    return 'The name is too long: up to $max characters';
+  }
+
+  @override
+  String get saveName => 'Save name';
+
+  @override
+  String get nameSaved => 'The name was saved';
+
+  @override
+  String get nameRemoved => 'The name was removed';
+
+  @override
+  String get namePending =>
+      'No answer from the server. The name will be saved when there is a connection';
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get currentPasswordLabel => 'Current password:';
+
+  @override
+  String get newPasswordLabel => 'New password:';
+
+  @override
+  String get repeatNewPasswordLabel => 'Repeat the new password:';
+
+  @override
+  String get changePasswordButton => 'Change password';
+
+  @override
+  String get passwordChanged => 'The password was changed';
+
+  @override
+  String get changePasswordNote =>
+      'Other devices will need to log in again with the new password.';
+
+  @override
+  String get authErrorWrongCurrentPassword => 'The current password is wrong';
+
+  @override
   String get typePothole => 'Pothole';
 
   @override

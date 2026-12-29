@@ -10,7 +10,8 @@ import '../routes.dart';
 import '../theme.dart';
 import 'app_logo.dart';
 
-/// Side menu for the home screens: role screens, appearance and log out.
+/// Side menu for the home screens: role screens, personal area, appearance and
+/// log out.
 /// The language menu is in the AppBar, not here.
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -60,7 +61,8 @@ class AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     // Null for a moment during logout, before the screens are removed.
-    final role = AuthScope.of(context).user?.role;
+    final user = AuthScope.of(context).user;
+    final role = user?.role;
 
     // The drawer is not a route, and Flutter does not tell Android that it is
     // open, so on a home screen Back would close the app. While this PopScope
@@ -81,10 +83,13 @@ class AppDrawer extends StatelessWidget {
           // The header paints behind the status bar itself.
           padding: EdgeInsets.zero,
           children: [
-            _DrawerHeader(role: role),
+            _DrawerHeader(role: role, name: user?.name),
             const SizedBox(height: 8),
             if (role != null)
-              for (final (icon, title, route) in _itemsFor(role, l10n))
+              for (final (icon, title, route) in [
+                ..._itemsFor(role, l10n),
+                (Icons.person_outline, l10n.profileTitle, AppRoutes.profile),
+              ])
                 ListTile(
                   minTileHeight: 52,
                   leading: Icon(icon),
@@ -119,11 +124,13 @@ class AppDrawer extends StatelessWidget {
   }
 }
 
-/// Gradient header: small logo, app name and the current role as a chip.
+/// Gradient header: small logo, app name, the user's name if there is one, and
+/// the current role as a chip.
 class _DrawerHeader extends StatelessWidget {
-  const _DrawerHeader({required this.role});
+  const _DrawerHeader({required this.role, required this.name});
 
   final UserRole? role;
+  final String? name;
 
   @override
   Widget build(BuildContext context) {
@@ -150,6 +157,15 @@ class _DrawerHeader extends StatelessWidget {
               style: theme.textTheme.titleLarge?.copyWith(color: colors.onNavy),
             ),
             const SizedBox(height: 8),
+            if (name case final name?) ...[
+              Text(
+                name,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colors.onNavy,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             if (role case final role?)
               Container(
                 padding: const EdgeInsets.symmetric(
