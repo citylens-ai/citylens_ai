@@ -29,14 +29,14 @@ Not part of Sprint 01: drive mode (automatic photos from the crew vehicle) is
 planned for Sprint 2. Its prototype screens are in the code but hidden in the
 app. The resident village map comes later.
 
-## New after Sprint 01 (30.12.2026)
+## New after Sprint 01 (29.12.2026)
 
 | ID | Feature | Owner | Area | What it does | Feature PRD (Hebrew) | Status |
 |---|---|---|---|---|---|---|
-| SF-7 | Personal area | Adham Safadi | A0 Platform | Shows the name, email and role of the account; the user can edit the name and change the password | [md](docs/product/A0-platform/SF-7-personal-area.md) | Done; tested on the emulator, not yet on a real phone |
-| SF-9 | Automatic merge of duplicates | Ali Tellawi | A2 Resident report | A new report of the same type within 30 m of an open issue joins that issue, and the resident sees that it is already being handled | [md](docs/product/A2-smart-resident-report/SF-9-duplicate-merge.md) | Done; partly tested on a real phone |
-| SF-10 | Appearance: light, dark or follow the phone | Ali Tellawi | A0 Platform | The user chooses the appearance in the side menu; new colors, logo and layout | [md](docs/product/A0-platform/SF-10-app-appearance.md) | Done; partly tested on a real phone |
-| SF-11 | Automatic sign-out | Ali Tellawi | A0 Platform | An account that was not used for 14 days is signed out on the device | [md](docs/product/A0-platform/SF-11-auto-sign-out.md) | Done; partly tested on a real phone |
+| SF-7 | Personal area | Adham Safadi | A0 Platform | Shows the name, email and role of the account; the user can edit the name and change the password | [md](docs/product/A0-platform/SF-7-personal-area.md) · [PDF](docs/product/A0-platform/SF-7-personal-area.pdf) | Done; partly tested on a real phone |
+| SF-9 | Automatic merge of duplicates | Ali Tellawi | A2 Resident report | A new report of the same type within 30 m of an open issue joins that issue, and the resident sees that it is already being handled | [md](docs/product/A2-smart-resident-report/SF-9-duplicate-merge.md) · [PDF](docs/product/A2-smart-resident-report/SF-9-duplicate-merge.pdf) | Done; partly tested on a real phone |
+| SF-10 | Appearance: light, dark or follow the phone | Ali Tellawi | A0 Platform | The user chooses the appearance in the side menu; new colors, logo and layout | [md](docs/product/A0-platform/SF-10-app-appearance.md) · [PDF](docs/product/A0-platform/SF-10-app-appearance.pdf) | Done; partly tested on a real phone |
+| SF-11 | Automatic sign-out | Ali Tellawi | A0 Platform | An account that was not used for 14 days is signed out on the device | [md](docs/product/A0-platform/SF-11-auto-sign-out.md) · [PDF](docs/product/A0-platform/SF-11-auto-sign-out.pdf) | Done; partly tested on a real phone |
 
 What was tested on a phone, and what was not, is in section 12 of each document.
 

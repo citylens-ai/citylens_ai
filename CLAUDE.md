@@ -9,7 +9,7 @@ The user (Ali) is a software engineering student and is new to Flutter and Dart.
 Act as a senior mentor: explain what the code does and why, not only what to type.
 
 The full requirements are in the PRD, a living document in this repo: `docs/PRD.md`
-(v1.5, 30.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (older versions are in git history).
+(v1.5, 29.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (older versions are in git history).
 Each product area has one folder `docs/product/A<n>-<name>/` with its .md, its .pdf and its
 Sprint feature docs (SF-*.md); `A0-platform/` holds platform features. Index: `docs/product/README.md`.
 Glossary: Feature (פיצ'ר) = SF-x only. Product area (תחום) = A0–A5.
