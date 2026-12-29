@@ -45,6 +45,9 @@ class _Merge {
 
 class _AbandonedException implements Exception {}
 
+/// The resident signed out while the report was being sent.
+class SignedOutException implements Exception {}
+
 /// [ReportRepository] on Cloud Firestore.
 ///
 /// Online, a report is saved in ONE transaction that also looks for an open
@@ -63,6 +66,11 @@ class FirestoreReportRepository implements ReportRepository {
   /// How long the resident waits for the server.
   final Duration answerTimeout;
   final SaveHooks hooks;
+
+  /// Who is signed in now. A report is sent only in the name of its own
+  /// resident: after a sign-out Firestore would put it into the queue of the
+  /// next account, where the server refuses it. Null: not checked (tests).
+  String? Function()? currentUserId;
 
   /// Attempts of the transaction in total. Fewer than the 5 of the library,
   /// because each one may send the photo again (NFR-4).
@@ -101,11 +109,25 @@ class FirestoreReportRepository implements ReportRepository {
     final id = report.ids.reportId;
     final sending = _sending[id] ??= _save(report);
     try {
-      return await sending;
+      final result = await sending;
+      if (!result.isSafe) _sending.remove(id); // may be sent again
+      return result;
     } catch (_) {
       _sending.remove(id); // allow a retry after a failure
       rethrow;
     }
+  }
+
+  /// Firestore sends its own queue by itself.
+  @override
+  Future<void> sendUnsent(String userId) async {}
+
+  @override
+  Future<void> discard(String userId, ReportIds ids) async {}
+
+  bool _isSignedOut(ReportDocuments docs) {
+    final current = currentUserId;
+    return current != null && current() != docs.report.userId;
   }
 
   Future<SubmitResult> _save(NewReport report) async {
@@ -161,7 +183,7 @@ class FirestoreReportRepository implements ReportRepository {
     ReportDocuments docs,
     _Merge merge,
   ) async {
-    if (merge.abandoned) throw _AbandonedException();
+    if (merge.abandoned || _isSignedOut(docs)) throw _AbandonedException();
 
     // An earlier send of this draft did reach the server: nothing to save.
     final saved = await _savedResult(docs, tx.get);
@@ -286,6 +308,7 @@ class FirestoreReportRepository implements ReportRepository {
     ReportDocuments docs,
     Duration patience,
   ) async {
+    if (_isSignedOut(docs)) throw SignedOutException();
     final batch = _db.batch();
     _writeNewIssue(batch.set, docs);
     final commit = batch.commit();
@@ -296,9 +319,13 @@ class FirestoreReportRepository implements ReportRepository {
       // If the late transaction wins, the server refuses this batch. That is
       // no failure: the report is saved.
       commit.ignore();
-      await _waitUntilQueued(docs.report.id);
-      return const SubmitResult(SubmitOutcome.savedOffline);
+      final queued = await _waitUntilQueued(docs.report.id);
+      return SubmitResult(
+        SubmitOutcome.savedOffline,
+        isSafe: queued && _queueIsOnDisk && !_isSignedOut(docs),
+      );
     } on FirebaseException {
+      if (_isSignedOut(docs)) throw SignedOutException();
       final saved = await _savedResult(
         docs,
         (ref) => ref.get(const GetOptions(source: Source.server)),
@@ -308,18 +335,22 @@ class FirestoreReportRepository implements ReportRepository {
     }
   }
 
-  /// "Saved on the device" may be shown only when it is true (NFR-12).
-  Future<void> _waitUntilQueued(String reportId) async {
+  /// False in emulator mode, where Firestore keeps everything in memory.
+  bool get _queueIsOnDisk => _db.settings.persistenceEnabled ?? true;
+
+  /// Whether the report is in Firestore's queue on this phone (NFR-12).
+  Future<bool> _waitUntilQueued(String reportId) async {
     for (var i = 0; i < 20; i++) {
       try {
         final local = await _report(reportId)
             .get(const GetOptions(source: Source.cache));
-        if (local.exists) return;
+        if (local.exists) return true;
       } on FirebaseException {
         // Not there yet.
       }
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
+    return false;
   }
 
   // ------------------------------------------------------------- shared
