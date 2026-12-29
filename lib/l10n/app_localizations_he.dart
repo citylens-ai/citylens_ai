@@ -162,6 +162,30 @@ class AppLocalizationsHe extends AppLocalizations {
       'חשבונות לצוות ולמנהלים נפתחים על ידי ההנהלה.';
 
   @override
+  String get or => 'או';
+
+  @override
+  String get continueWithGoogle => 'המשך עם Google';
+
+  @override
+  String get googlePasswordHint =>
+      'יש לך כבר סיסמה? היכנסו איתה, ואז חברו את Google באזור האישי.';
+
+  @override
+  String get googleCancelled => 'הכניסה עם Google לא הושלמה';
+
+  @override
+  String get googleUnavailable =>
+      'אי אפשר להשתמש ב-Google במכשיר הזה. אפשר להיכנס עם דוא\"ל וסיסמה';
+
+  @override
+  String get accountDisabled => 'החשבון הזה מושבת. פנו להנהלה';
+
+  @override
+  String get accountHasPassword =>
+      'לדוא\"ל הזה יש חשבון עם סיסמה. היכנסו איתה, ואז חברו את Google באזור האישי';
+
+  @override
   String signedInAs(String role) {
     String _temp0 = intl.Intl.selectLogic(role, {
       'crew': 'נכנסת לחשבון צוות',

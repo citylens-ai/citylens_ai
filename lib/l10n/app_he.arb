@@ -68,6 +68,13 @@
   "roleCrewAbout": "מסלול היום, ניווט וסגירת משימות",
   "roleManagerAbout": "חדר המצב, מדדים ועדיפויות",
   "staffAccountsNote": "חשבונות לצוות ולמנהלים נפתחים על ידי ההנהלה.",
+  "or": "או",
+  "continueWithGoogle": "המשך עם Google",
+  "googlePasswordHint": "יש לך כבר סיסמה? היכנסו איתה, ואז חברו את Google באזור האישי.",
+  "googleCancelled": "הכניסה עם Google לא הושלמה",
+  "googleUnavailable": "אי אפשר להשתמש ב-Google במכשיר הזה. אפשר להיכנס עם דוא\"ל וסיסמה",
+  "accountDisabled": "החשבון הזה מושבת. פנו להנהלה",
+  "accountHasPassword": "לדוא\"ל הזה יש חשבון עם סיסמה. היכנסו איתה, ואז חברו את Google באזור האישי",
   "signedInAs": "{role, select, crew{נכנסת לחשבון צוות} manager{נכנסת לחשבון מנהל} other{נכנסת לחשבון תושב}}",
   "@signedInAs": {
     "description": "Once after a sign-in, when the account has another role than the one picked on S-0 (FR-70).",

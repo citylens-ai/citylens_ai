@@ -379,6 +379,48 @@ abstract class AppLocalizations {
   /// **'חשבונות לצוות ולמנהלים נפתחים על ידי ההנהלה.'**
   String get staffAccountsNote;
 
+  /// No description provided for @or.
+  ///
+  /// In he, this message translates to:
+  /// **'או'**
+  String get or;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In he, this message translates to:
+  /// **'המשך עם Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @googlePasswordHint.
+  ///
+  /// In he, this message translates to:
+  /// **'יש לך כבר סיסמה? היכנסו איתה, ואז חברו את Google באזור האישי.'**
+  String get googlePasswordHint;
+
+  /// No description provided for @googleCancelled.
+  ///
+  /// In he, this message translates to:
+  /// **'הכניסה עם Google לא הושלמה'**
+  String get googleCancelled;
+
+  /// No description provided for @googleUnavailable.
+  ///
+  /// In he, this message translates to:
+  /// **'אי אפשר להשתמש ב-Google במכשיר הזה. אפשר להיכנס עם דוא\"ל וסיסמה'**
+  String get googleUnavailable;
+
+  /// No description provided for @accountDisabled.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון הזה מושבת. פנו להנהלה'**
+  String get accountDisabled;
+
+  /// No description provided for @accountHasPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'לדוא\"ל הזה יש חשבון עם סיסמה. היכנסו איתה, ואז חברו את Google באזור האישי'**
+  String get accountHasPassword;
+
   /// Once after a sign-in, when the account has another role than the one picked on S-0 (FR-70).
   ///
   /// In he, this message translates to:

@@ -163,6 +163,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Crew and manager accounts are opened by the management.';
 
   @override
+  String get or => 'or';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get googlePasswordHint =>
+      'Already have a password? Log in with it first, then connect Google in the personal area.';
+
+  @override
+  String get googleCancelled => 'The Google sign-in was not completed';
+
+  @override
+  String get googleUnavailable =>
+      'Google cannot be used on this device. You can log in with email and password';
+
+  @override
+  String get accountDisabled =>
+      'This account is disabled. Contact the management';
+
+  @override
+  String get accountHasPassword =>
+      'This email has an account with a password. Log in with it, then connect Google in the personal area';
+
+  @override
   String signedInAs(String role) {
     String _temp0 = intl.Intl.selectLogic(role, {
       'crew': 'You are in a crew account',

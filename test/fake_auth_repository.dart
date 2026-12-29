@@ -6,7 +6,8 @@ import 'package:citylens_ai/features/auth/app_user.dart';
 import 'package:citylens_ai/features/auth/user_role.dart';
 
 typedef _Account = ({
-  String password,
+  // Null: a Google account without a password.
+  String? password,
   UserRole role,
   String? name,
   String? language,
@@ -17,7 +18,7 @@ typedef _Account = ({
 /// An in-memory [AuthRepository] for tests: no network, no Firebase.
 /// It behaves like the Firebase one for the cases the app handles.
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository() {
+  FakeAuthRepository({this.googleAvailable = false}) {
     // One test account per role, created before the language existed.
     for (final role in UserRole.values) {
       _accounts['${role.name}@test.com'] = (
@@ -29,6 +30,16 @@ class FakeAuthRepository implements AuthRepository {
       );
     }
   }
+
+  /// Whether this "build" has Google sign-in (SF-18).
+  @override
+  final bool googleAvailable;
+
+  /// The Google account that the user picks. Null: the choice is closed.
+  String? googleEmail;
+
+  /// How many times the Google choice was opened.
+  int googlePicks = 0;
 
   static const String testPassword = 'secret123';
 
@@ -182,6 +193,26 @@ class FakeAuthRepository implements AuthRepository {
     await Future<void>.delayed(Duration.zero); // let the app react to it
     _update(key, language: language, profileExists: true);
     _emitIfCurrent(key); // the document listener sees the new document
+  }
+
+  /// Like Firebase for a new Google account, or for one that already used
+  /// Google.
+  @override
+  Future<void> signInWithGoogle({required String language}) async {
+    googlePicks++;
+    _maybeFail();
+    final email = googleEmail;
+    if (email == null) throw const AuthException(AuthFailure.googleCancelled);
+    if (!_accounts.containsKey(email)) {
+      _accounts[email] = (
+        password: null,
+        role: UserRole.resident,
+        name: null,
+        language: language,
+        profileExists: true,
+      );
+    }
+    _emit(_userFor(email));
   }
 
   @override

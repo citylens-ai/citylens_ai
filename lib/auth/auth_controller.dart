@@ -60,6 +60,11 @@ class AuthController extends ChangeNotifier {
     required String language,
   }) => repository.signUp(email: email, password: password, language: language);
 
+  bool get googleAvailable => repository.googleAvailable;
+
+  Future<void> signInWithGoogle({required String language}) =>
+      repository.signInWithGoogle(language: language);
+
   Future<void> sendPasswordReset({required String email}) =>
       repository.sendPasswordReset(email: email);
 

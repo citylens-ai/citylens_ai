@@ -49,6 +49,13 @@
   "roleCrewAbout": "Today's route, navigation and closing tasks",
   "roleManagerAbout": "Ops room, metrics and priorities",
   "staffAccountsNote": "Crew and manager accounts are opened by the management.",
+  "or": "or",
+  "continueWithGoogle": "Continue with Google",
+  "googlePasswordHint": "Already have a password? Log in with it first, then connect Google in the personal area.",
+  "googleCancelled": "The Google sign-in was not completed",
+  "googleUnavailable": "Google cannot be used on this device. You can log in with email and password",
+  "accountDisabled": "This account is disabled. Contact the management",
+  "accountHasPassword": "This email has an account with a password. Log in with it, then connect Google in the personal area",
   "signedInAs": "{role, select, crew{You are in a crew account} manager{You are in a manager account} other{You are in a resident account}}",
 
   "menuLanguage": "Language",

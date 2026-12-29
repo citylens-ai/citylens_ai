@@ -14,6 +14,20 @@ enum AuthFailure {
   weakPassword,
   tooManyRequests,
   network,
+
+  /// Google sign-in (SF-18). The user closed the choice of an account.
+  googleCancelled,
+
+  /// No Google Play services, or this build is not set up for Google.
+  googleUnavailable,
+
+  /// The account is disabled. Said only after a Google sign-in, which proves
+  /// whose account it is. With a password it stays [invalidCredentials].
+  accountDisabled,
+
+  /// Firebase does not connect this Google account by itself to an account
+  /// with the same email and a password.
+  accountHasPassword,
   unknown,
 }
 
@@ -54,10 +68,20 @@ abstract class AuthRepository {
     required String language,
   });
 
+  /// Whether this build has Google sign-in (SF-18). When false, the app shows
+  /// nothing about Google and the Google methods must not be called.
+  bool get googleAvailable;
+
+  /// Lets the user pick a Google account and signs in with it. A new account
+  /// is a resident, like in [signUp]; an existing one keeps its role. Throws
+  /// [AuthException] on failure.
+  Future<void> signInWithGoogle({required String language});
+
   /// Sends a password reset link. Succeeds also when no account uses
   /// [email], so the app does not reveal which emails are registered.
   Future<void> sendPasswordReset({required String email});
 
+  /// Signs out of the app, and forgets the Google account on this phone.
   Future<void> signOut();
 
   /// Saves [name] in the account of [uid]; an empty name removes it (FR-57).
