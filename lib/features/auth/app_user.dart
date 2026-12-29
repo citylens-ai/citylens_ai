@@ -6,6 +6,7 @@ class AppUser {
     required this.uid,
     required this.email,
     required this.role,
+    this.name,
     this.language,
     this.profileExists = true,
   });
@@ -13,6 +14,9 @@ class AppUser {
   final String uid;
   final String email;
   final UserRole role;
+
+  /// The name the user chose in the personal area (FR-57), or null.
+  final String? name;
 
   /// The language saved in the account ('he', 'ar' or 'en'), or null if
   /// the account has none yet (FR-2).

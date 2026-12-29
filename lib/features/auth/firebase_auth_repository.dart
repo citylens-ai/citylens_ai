@@ -53,6 +53,7 @@ class FirebaseAuthRepository implements AuthRepository {
             // While the document is still being created, the user is a
             // resident: the role with the fewest permissions.
             role: UserRole.fromName(snap.data()?['role']),
+            name: _nameFrom(snap.data()?['name']),
             language: _languageFrom(snap.data()?['language']),
             profileExists: snap.exists,
           ),
@@ -170,6 +171,39 @@ class FirebaseAuthRepository implements AuthRepository {
     required String languageCode,
   }) => _userDoc(uid).update({'language': languageCode});
 
+  @override
+  Future<void> saveName({required String uid, required String name}) => _guard(
+    () =>
+        _userDoc(uid)
+            .update({'name': name.isEmpty ? FieldValue.delete() : name}),
+  );
+
+  /// Firebase replaces a password only soon after a sign-in, so the current
+  /// password is checked first. This also protects an unlocked phone.
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _guard(() async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      throw const AuthException(AuthFailure.unknown);
+    }
+    try {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: email, password: currentPassword),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'invalid-credential' && e.code != 'wrong-password') rethrow;
+      throw const AuthException(AuthFailure.wrongCurrentPassword);
+    }
+    await user.updatePassword(newPassword);
+  });
+
+  static String? _nameFrom(Object? value) =>
+      value is String && value.trim().isNotEmpty ? value : null;
+
   /// Only the three app languages are accepted; anything else is "none".
   static String? _languageFrom(Object? value) =>
       appLanguageCodes.contains(value) ? value as String : null;
@@ -218,7 +252,8 @@ class FirebaseAuthRepository implements AuthRepository {
     'user-disabled' => AuthFailure.invalidCredentials,
     'email-already-in-use' => AuthFailure.emailAlreadyInUse,
     'invalid-email' => AuthFailure.invalidEmail,
-    'weak-password' => AuthFailure.weakPassword,
+    'weak-password' ||
+    'password-does-not-meet-requirements' => AuthFailure.weakPassword,
     'too-many-requests' => AuthFailure.tooManyRequests,
     'network-request-failed' => AuthFailure.network,
     _ => AuthFailure.unknown,

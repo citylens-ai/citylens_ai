@@ -36,6 +36,7 @@ extension UserRoleLabel on UserRole {
 extension AuthFailureMessage on AuthFailure {
   String message(AppLocalizations l10n) => switch (this) {
     AuthFailure.invalidCredentials => l10n.authErrorInvalidCredentials,
+    AuthFailure.wrongCurrentPassword => l10n.authErrorWrongCurrentPassword,
     AuthFailure.emailAlreadyInUse => l10n.authErrorEmailInUse,
     AuthFailure.invalidEmail => l10n.emailInvalid,
     AuthFailure.weakPassword => l10n.authErrorWeakPassword,

@@ -397,6 +397,114 @@ abstract class AppLocalizations {
   /// **'התנתקות'**
   String get logout;
 
+  /// No description provided for @profileTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'אזור אישי'**
+  String get profileTitle;
+
+  /// No description provided for @profileDetailsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הפרטים שלי'**
+  String get profileDetailsTitle;
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'תפקיד:'**
+  String get roleLabel;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'שם:'**
+  String get nameLabel;
+
+  /// No description provided for @nameHelper.
+  ///
+  /// In he, this message translates to:
+  /// **'עד {max} תווים. השם מוצג רק לך'**
+  String nameHelper(int max);
+
+  /// No description provided for @nameTooLong.
+  ///
+  /// In he, this message translates to:
+  /// **'השם ארוך מדי: עד {max} תווים'**
+  String nameTooLong(int max);
+
+  /// No description provided for @saveName.
+  ///
+  /// In he, this message translates to:
+  /// **'שמור שם'**
+  String get saveName;
+
+  /// No description provided for @nameSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'השם נשמר'**
+  String get nameSaved;
+
+  /// No description provided for @nameRemoved.
+  ///
+  /// In he, this message translates to:
+  /// **'השם הוסר'**
+  String get nameRemoved;
+
+  /// No description provided for @namePending.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תשובה מהשרת. השם יישמר כשיהיה חיבור'**
+  String get namePending;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'החלפת סיסמה'**
+  String get changePasswordTitle;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'סיסמה נוכחית:'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'סיסמה חדשה:'**
+  String get newPasswordLabel;
+
+  /// No description provided for @repeatNewPasswordLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה על הסיסמה החדשה:'**
+  String get repeatNewPasswordLabel;
+
+  /// No description provided for @changePasswordButton.
+  ///
+  /// In he, this message translates to:
+  /// **'החלף סיסמה'**
+  String get changePasswordButton;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה הוחלפה'**
+  String get passwordChanged;
+
+  /// No description provided for @changePasswordNote.
+  ///
+  /// In he, this message translates to:
+  /// **'במכשירים אחרים תידרש כניסה מחדש עם הסיסמה החדשה.'**
+  String get changePasswordNote;
+
+  /// No description provided for @authErrorWrongCurrentPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה הנוכחית שגויה'**
+  String get authErrorWrongCurrentPassword;
+
   /// No description provided for @typePothole.
   ///
   /// In he, this message translates to:
