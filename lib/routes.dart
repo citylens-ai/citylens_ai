@@ -10,4 +10,5 @@ class AppRoutes {
   static const String newReport = '/new-report'; // S-6
   static const String myReports = '/my-reports'; // S-7
   static const String dashboard = '/dashboard'; // S-8
+  static const String profile = '/profile'; // S-12
 }

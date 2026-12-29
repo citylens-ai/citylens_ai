@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:citylens_ai/models/sensitive_place.dart';
-import 'package:citylens_ai/priority/places_source.dart';
+import 'package:citylens_ai/features/priority/sensitive_place.dart';
+import 'package:citylens_ai/features/priority/places_source.dart';
 
 /// [PlacesSource] for tests: [load] returns [places] (null: none), after
 /// [hold] when set, or throws [error]. [onDevice] returns [onDevicePlaces].

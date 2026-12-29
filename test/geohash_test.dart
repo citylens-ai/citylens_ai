@@ -1,4 +1,4 @@
-import 'package:citylens_ai/location/geohash.dart';
+import 'package:citylens_ai/features/report/geohash.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

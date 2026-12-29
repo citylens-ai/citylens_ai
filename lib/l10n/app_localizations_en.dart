@@ -46,6 +46,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hidePassword => 'Hide password';
 
   @override
+  String get rememberMe => 'Remember me';
+
+  @override
+  String signedOutInactive(int days) {
+    return 'You have not used the app for $days days, so please log in again.';
+  }
+
+  @override
   String get forgotPassword => 'Forgot password?';
 
   @override
@@ -94,7 +102,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrorUnknown => 'Something went wrong. Try again';
 
   @override
-  String get signUpTitle => 'Sign up';
+  String get signUpTitle => 'Create account';
 
   @override
   String get signUpIntro =>
@@ -105,6 +113,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUpButton => 'Create account';
+
+  @override
+  String get haveAccount => 'Already have an account? Log in';
 
   @override
   String get resetPasswordTitle => 'Reset password';
@@ -139,7 +150,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuLanguage => 'Language';
 
   @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
+  String get appearanceSystem => 'Follow the phone';
+
+  @override
+  String get switchToLight => 'Switch to light mode';
+
+  @override
+  String get switchToDark => 'Switch to dark mode';
+
+  @override
   String get logout => 'Log out';
+
+  @override
+  String get profileTitle => 'Personal area';
+
+  @override
+  String get profileDetailsTitle => 'My details';
+
+  @override
+  String get roleLabel => 'Role:';
+
+  @override
+  String get nameLabel => 'Name:';
+
+  @override
+  String nameHelper(int max) {
+    return 'Up to $max characters. Only you see the name';
+  }
+
+  @override
+  String nameTooLong(int max) {
+    return 'The name is too long: up to $max characters';
+  }
+
+  @override
+  String get saveName => 'Save name';
+
+  @override
+  String get nameSaved => 'The name was saved';
+
+  @override
+  String get nameRemoved => 'The name was removed';
+
+  @override
+  String get namePending =>
+      'No answer from the server. The name will be saved when there is a connection';
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get currentPasswordLabel => 'Current password:';
+
+  @override
+  String get newPasswordLabel => 'New password:';
+
+  @override
+  String get repeatNewPasswordLabel => 'Repeat the new password:';
+
+  @override
+  String get changePasswordButton => 'Change password';
+
+  @override
+  String get passwordChanged => 'The password was changed';
+
+  @override
+  String get changePasswordNote =>
+      'Other devices will need to log in again with the new password.';
+
+  @override
+  String get authErrorWrongCurrentPassword => 'The current password is wrong';
 
   @override
   String get typePothole => 'Pothole';
@@ -291,11 +380,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takeAfterPhoto => 'Take \"after\" photo';
 
   @override
+  String get closingTitle => 'Closing the task';
+
+  @override
   String get closeTask => 'Close task';
 
   @override
-  String get taskNotFound =>
-      'Task not found. It may have been deleted, or it is a demo task.';
+  String get taskNotFound => 'Task not found. It may have been deleted.';
 
   @override
   String get taskLoadError =>
@@ -404,6 +495,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmLocation => 'Confirm location';
+
+  @override
+  String get pickLocationMapLabel =>
+      'Map for choosing the location. The pin in the middle marks the issue.';
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get reportDetailsTitle => 'Issue details';
 
   @override
   String get sendReport => 'Send report';
@@ -618,6 +722,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'The report is saved on the device and will be sent when the connection returns.';
 
   @override
+  String get reportJoinedTitle => 'This issue is already being handled';
+
+  @override
+  String reportJoinedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count residents reported it.',
+      one: '1 resident reported it.',
+    );
+    return 'We added your report to an existing issue. Status: $status. $_temp0';
+  }
+
+  @override
+  String get reportRepeatedTitle => 'You already reported this issue';
+
+  @override
+  String reportRepeatedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count residents reported it.',
+      one: '1 resident reported it.',
+    );
+    return 'We saved your new report too. Status: $status. $_temp0';
+  }
+
+  @override
   String get sendFailed => 'Sending failed. Try again.';
 
   @override
@@ -714,4 +846,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weatherDataCredit => 'Weather data by Open-Meteo.com';
+
+  @override
+  String get detailsAfterPhoto => 'Filled in after the photo.';
+
+  @override
+  String get locationTitle => 'Location';
+
+  @override
+  String get locationAfterPhoto => 'Filled in after the photo.';
+
+  @override
+  String get photoBlurBadge => 'Face and plate blurring on the device';
+
+  @override
+  String dateToday(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String dateYesterday(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String dateAndTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get descriptionRequired =>
+      'For \"Other\", write a short description of the issue.';
 }

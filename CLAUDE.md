@@ -9,7 +9,7 @@ The user (Ali) is a software engineering student and is new to Flutter and Dart.
 Act as a senior mentor: explain what the code does and why, not only what to type.
 
 The full requirements are in the PRD, a living document in this repo: `docs/PRD.md`
-(v1.4, 15.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (older versions are in git history).
+(v1.5, 29.12.2026, Hebrew). Its submitted PDF is `docs/PRD.pdf` (older versions are in git history).
 Each product area has one folder `docs/product/A<n>-<name>/` with its .md, its .pdf and its
 Sprint feature docs (SF-*.md); `A0-platform/` holds platform features. Index: `docs/product/README.md`.
 Glossary: Feature (פיצ'ר) = SF-x only. Product area (תחום) = A0–A5.
@@ -45,9 +45,11 @@ and the route still works (NFR-21).
 | Crew | S-10 Shift start (PRD 1.4, FR-44), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
 | Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details |
 S-3 and S-4 are HIDDEN in Sprint 01 (prototype with mock data): no "Start drive" button on S-2, and
-`canOpenRoute` blocks both routes for every role. Sprint 2: reopen them in lib/auth/route_access.dart
-and lib/screens/daily_route_screen.dart once they work on real data.
+`canOpenRoute` blocks both routes for every role. Sprint 2: reopen them in lib/features/auth/route_access.dart
+and lib/features/daily_route/daily_route_screen.dart once they work on real data.
 S-1 is login and language choice; S-11 is sign-up (PRD 1.4; was S-9 in the login branch).
+S-12 is the personal area (SF-7, `lib/features/profile/`), for every role, opened from the side menu.
+It uses the new layout: `PlainHeader`, rounded cards, appearance and language buttons.
 Role comes from the account, never from user choice.
 Login: email + password (decided 11.12.2026); Google Sign-In later.
 Login is implemented on Firebase Auth (Sprint 01, SF-1): email + password, self sign-up as resident,
@@ -114,13 +116,42 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
     Sprint 01 uses gemini-3.5-flash-lite with MINIMAL thinking, for speed (US-1: 10 s).
     Measured on a real phone 13.12.2026: gemini-3.8-flash ~60 s (default thinking),
     15.5 s (LOW; it refuses MINIMAL); gemini-3.5-flash-lite 4.6 s. Model and thinking
-    level are constants in lib/ai/classification_prompt.dart.
+    level are constants in lib/features/report/classification_prompt.dart.
   - Push notifications on status change need a server -> status updates live in the app
     through Firestore listeners (FR-8).
 - The extra platform folders (linux, macos, web, windows) are kept on purpose. Do not delete them.
   Target platforms for the product are still Android and iOS.
-- TODO (M6, iOS build): replace the default iOS app icon with the CityLens logo
-  (assets/branding/app_icon.svg). The Android adaptive icon is already done.
+- Appearance (SF-10, FR-66, 22.12.2026): light, dark or follow the phone (default). Module:
+  `lib/features/appearance/`. The design credit appears once, at the top of SF-10: do not repeat or change it.
+  The only source of colours is `lib/theme.dart`
+  (`buildLightTheme`, `buildDarkTheme`, `context.appColors`). Brand colours: `#133533` dark teal, `#FFF2F3` light
+  background, `#8AB5B2` calm teal, `#D67D53` terracotta (AI, urgent), `#3D212E` plum. Changed by us after a
+  review on 23.12.2026 (marked "ours" in theme.dart, with the original value): light cards `#FFFDFC` and border
+  `#DCC3C8`; dark cards, sheets, dialogs and side menu `#0C2625`, border `#2F5C58`, top bars `#0A2120` to `#0D2A28`;
+  text on terracotta `#102D2B`; dark severity 5 `#D62424`. In dark mode plum is only a small accent.
+  Never write a fixed colour in a widget: `test/contrast_test.dart` and `test/contrast_messages_test.dart` check
+  4.5:1 in both modes. Camera screens stay black. The start screen colours
+  are repeated in `android/.../res/values*/colors.xml` and `MainActivity.kt`; change them together.
+  App icon: the source is `assets/branding/app_icon.svg`. The Android, iOS and macOS icons are made from it (web and
+  Windows still have the Flutter icon). Change them together. In the Android adaptive icon the drawing stays inside the 66 dp safe circle;
+  the iOS icons have no transparency and no rounded corners. TODO (M6): check it on an iPhone.
+- Login and sign-up (S-1, S-11) share `AuthLayout` (`lib/features/auth/auth_layout.dart`), the new
+  layout: plain background, no top bar, form in a card. On screens
+  lower than 700 it is tighter, so S-1 fits 360x640 without scrolling (`test/auth_layout_test.dart`). Google sign-in
+  and role selection from the original design were left out on purpose.
+- The crew screens S-2 and S-5 use the new layout too: `PlainHeader`
+  (`lib/widgets/plain_header.dart`, the title is never cut) instead of `GradientAppBar`, and on S-2 `MapAboveList`, which
+  gives the map the height that keeps the first task visible (`test/crew_layout_test.dart`).
+- The resident screens S-6, S-7 and the location picker also use `PlainHeader` and rounded cards
+  (`test/resident_layout_test.dart`). Left out of that design on purpose: a severity chosen by the resident (it would
+  raise the priority) and street names (we do not know them).
+- The ops room S-8 uses `PlainHeader`, `RoundedTabs`, `SidewaysRow` (filters), `IssueCard` and `OpenByTypeChart`
+  (`test/ops_layout_test.dart`). Its map markers show the severity number, not the type icon. Left
+  out of that design on purpose: a third tab "status and tasks" (new behaviour) and a weekly trend chart (we do not
+  calculate it). The hidden screens S-3 / S-4 still have the old top bar: restyle them in Sprint 2.
+- Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
+  the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
+- TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).
 - TODO (M6, iOS build): face detection (google_mlkit_face_detection, SwiftPM) needs
   `GoogleMVFaceDetectorResources.bundle` added to the Xcode Runner target
   (Build Phases > Copy Bundle Resources), from the d-date/google-mlkit-swiftpm release that
@@ -129,13 +160,19 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - TODO (M6, iOS build): plate blurring uses google_mlkit_text_recognition (Latin script). Like faces,
   iOS needs `LatinOCRResources.bundle` (same d-date/google-mlkit-swiftpm release) in the Runner target's
   Copy Bundle Resources. Without it text recognition fails and no photo is saved (fails closed).
+- Unsent reports (SF-9, 23.12.2026): `SafeReportRepository` keeps every report in a file (`unsent_report_store.dart`,
+  Android `noBackupFilesDir`) before it is sent, until it is on the server or in Firestore's queue. The file format has a
+  version: later versions must keep reading version 1. Account deletion (N1) must delete this folder too.
+- TODO (M6, iOS build): answer `noBackupFolder` on the channel `com.citylensai.app/private_storage` in AppDelegate.swift
+  (a folder marked `isExcludedFromBackup`). Until then iOS keeps no copy, and closing the app during "Sending…" can lose
+  a report.
 - TODO (M6): full App Check. Sprint 01 (decided 13.12.2026): App Check is UNENFORCED for every
   service, including Firebase AI Logic (service id firebaseml.googleapis.com, set with the App
   Check REST API, since the console has no "Unenforce" button), so AI classification works on any
   phone. Instead, AI Logic "Enforce authenticated-users mode" is ON: Gemini answers only signed-in
   users (firebase_ai sends the Firebase Auth ID token). The App Check SDK stays in the app (debug
   provider in debug builds), but the Gemini calls ask for no App Check token
-  (lib/ai/lenient_app_check.dart, realTokensEnabled = false): firebase_ai does not catch a
+  (lib/features/report/lenient_app_check.dart, realTokensEnabled = false): firebase_ai does not catch a
   failing token request, so on an unregistered phone the call was never sent. M6: set
   realTokensEnabled = true. Risk: a signed-in user could use up the free daily Gemini quota (no
   cost on Spark; classification then falls back to manual). Play Integrity registration failed:
@@ -149,14 +186,14 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   tag. Never write the numbers themselves in the repo, commits or PRs.
 
 ## Keeping the PRD up to date (mandatory)
-`docs/PRD.md` is the living PRD (currently v1.4, Hebrew).
+`docs/PRD.md` is the living PRD (currently v1.5, Hebrew).
 - Every change to requirements, team decisions, screens or app behavior must update
   `docs/PRD.md` IN THE SAME COMMIT as the code change.
 - Write the PRD text in Hebrew only. No Arabic characters anywhere in the PRD
   (not even example UI strings).
 - Add each change as a short line under "שינויים שטרם פורסמו" in section 1, and mark
   changed or new items in the relevant sections with "(עודכן ב-1.x)" / "(חדש ב-1.x)",
-  where x is the next version number (the next one is 1.5).
+  where x is the next version number (the next one is 1.6).
 - Keep FR/US/NFR/R IDs stable. Never renumber; new items get the next free number.
 - Do not regenerate the PDF. It is built separately before each submission.
 - Published PDFs live next to their .md (docs/PRD.pdf, docs/product/A<n>-<name>/A<n>-<name>.pdf);
@@ -198,15 +235,17 @@ Build the end-to-end core flow first (report -> priority -> route -> close), the
   When the village is chosen, also update in the same file `depot` and `villageBounds` (the
   Overpass search box, SF-3), and regenerate `assets/data/sensitive_places.json` (the bundled
   snapshot of sensitive places, built from the Kinneret area on 13.12.2026): run the query from
-  `overpassQuery()` in lib/priority/places_source.dart, keep only the four PRD types (same tag
+  `overpassQuery()` in lib/features/priority/places_source.dart, keep only the four PRD types (same tag
   mapping as `placeTypeOf`), drop the names, and set `fetchedAt` to the answer's OSM timestamp.
 
 ## Known risks to keep in mind
 1. Never put an AI API key or any secret inside the Flutter app or in git.
 2. No budget - see "Team decisions". Before adding any service, check it works on the free plan.
 3. There is no ready on-device license-plate detector in ML Kit. Plates are found with ML Kit text
-   recognition (Latin) plus an Israeli 7/8-digit rule (lib/media/plate_text.dart). Small, far or
-   angled plates and non-Israeli plates can be missed; test on real village photos before the pilot (R-3).
+   recognition (Latin) plus a "when in doubt, blur" rule: any number with 6 or more digits, on one
+   line or two neighbouring lines (lib/media/plate_text.dart). Dates and phone numbers are blurred too.
+   A plate the phone cannot read (far, dark, sharp angle) is still missed, even if a person can read
+   it; test on real village photos before the pilot (R-3).
 4. The 30 m merge needs geo queries (geohash) and a Firestore transaction to avoid duplicate issues.
 5. The scope is large for two first-time Flutter developers. Keep the MVP small.
 

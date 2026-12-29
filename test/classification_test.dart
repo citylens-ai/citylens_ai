@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:citylens_ai/ai/classification.dart';
-import 'package:citylens_ai/ai/classification_prompt.dart';
-import 'package:citylens_ai/ai/classification_service.dart';
+import 'package:citylens_ai/features/report/classification.dart';
+import 'package:citylens_ai/features/report/classification_prompt.dart';
+import 'package:citylens_ai/features/report/classification_service.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:citylens_ai/l10n/app_localizations.dart';
-import 'package:citylens_ai/widgets/ghost_camera_view.dart';
+import 'package:citylens_ai/features/close_task/ghost_camera_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

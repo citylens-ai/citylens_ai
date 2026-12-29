@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:citylens_ai/data/firestore_mappers.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/models/photo.dart';
-import 'package:citylens_ai/models/report.dart';
+import 'package:citylens_ai/features/report/report.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 

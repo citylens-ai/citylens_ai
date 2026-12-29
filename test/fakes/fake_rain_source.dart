@@ -1,4 +1,4 @@
-import 'package:citylens_ai/priority/rain_source.dart';
+import 'package:citylens_ai/features/priority/rain_source.dart';
 
 /// [RainSource] for tests: returns [mm] (null: unknown), or throws [error].
 class FakeRainSource implements RainSource {

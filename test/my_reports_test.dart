@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/models/report.dart';
+import 'package:citylens_ai/features/report/report.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'new_report_test.dart'
@@ -130,8 +130,8 @@ void main() {
     expect(find.text('מתוכנן'), findsOneWidget);
     expect(find.text('תוקן'), findsOneWidget);
     expect(find.textContaining('שקיות ליד הפח'), findsOneWidget);
-    expect(find.text('13.12'), findsOneWidget);
-    expect(find.text('8.12'), findsOneWidget);
+    expect(find.textContaining('13 בדצמ'), findsOneWidget);
+    expect(find.textContaining('8 בדצמ'), findsOneWidget);
 
     // Read-only in Sprint 01: no edit/delete menu.
     expect(find.byIcon(Icons.more_vert), findsNothing);
@@ -172,6 +172,28 @@ void main() {
     await openMyReports(tester, rig);
     expect(find.text('ממתין לשליחה'), findsOneWidget);
     expect(find.text('התקבל'), findsNothing);
+  });
+
+  testWidgets('a waiting report joins another issue: shows its status', (
+    tester,
+  ) async {
+    addReport(rig, 'r1', waitingToSend: true);
+    await openMyReports(tester, rig);
+    rig.reports.issues.put(issue('of-others', status: IssueStatus.planned));
+    rig.reports.putReport(
+      Report(
+        id: 'r1',
+        userId: me,
+        issueId: 'of-others',
+        photoId: 'photo-r1',
+        type: IssueType.pothole,
+        description: '',
+        createdAt: DateTime(2026, 12, 13),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ממתין לשליחה'), findsNothing);
+    expect(find.text('מתוכנן'), findsOneWidget);
   });
 
   testWidgets('a load error shows a message', (tester) async {

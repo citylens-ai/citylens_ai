@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:citylens_ai/data/report_repository.dart';
+import 'package:citylens_ai/features/report/report_repository.dart';
 import 'package:citylens_ai/models/photo.dart';
-import 'package:citylens_ai/models/report.dart';
+import 'package:citylens_ai/features/report/report.dart';
 
 import 'fake_issue_repository.dart';
 
@@ -25,12 +25,18 @@ class FakeReportRepository implements ReportRepository {
   /// When set, every write waits for this (to test the "sending" state).
   Completer<void>? holdWrites;
 
+  /// The answer of a successful send (SF-9: joined, already reported).
+  SubmitResult result = const SubmitResult(SubmitOutcome.newIssue);
+
   /// When set, the next write throws this error once.
   Object? failNextWrite;
 
   final StreamController<void> _changes = StreamController.broadcast();
   int _nextId = 0;
   final Map<String, Future<void>> _sending = {};
+
+  /// Like the real repository: without an answer it is saved on the device.
+  static const Duration answerTimeout = Duration(seconds: 10);
 
   @override
   ReportIds newIds() {
@@ -43,17 +49,31 @@ class FakeReportRepository implements ReportRepository {
   }
 
   @override
-  Future<void> submit(NewReport report) async {
+  Future<SubmitResult> submit(NewReport report) async {
     submitCalls++;
     final id = report.ids.reportId;
     final sending = _sending[id] ??= _write(report);
     try {
-      await sending;
+      await sending.timeout(answerTimeout);
+      return result;
+    } on TimeoutException {
+      return const SubmitResult(SubmitOutcome.savedOffline);
     } catch (_) {
       _sending.remove(id);
       rethrow;
     }
   }
+
+  /// What the app asked for, in order.
+  final List<String> sendUnsentCalls = [];
+  final List<ReportIds> discarded = [];
+
+  @override
+  Future<void> sendUnsent(String userId) async => sendUnsentCalls.add(userId);
+
+  @override
+  Future<void> discard(String userId, ReportIds ids) async =>
+      discarded.add(ids);
 
   Future<void> _write(NewReport report) async {
     final docs = buildReportDocuments(report);

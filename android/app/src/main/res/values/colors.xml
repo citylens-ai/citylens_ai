@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app background before Flutter draws: "canvas" of the light theme
+         in lib/theme.dart. The dark one is in values-night/colors.xml. -->
+    <color name="launch_background">#FFF2F3</color>
+</resources>

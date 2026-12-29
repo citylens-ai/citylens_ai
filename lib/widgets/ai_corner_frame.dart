@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// Draws amber "AI detection" corner brackets on top of [child]
-/// (the same corners as in the app logo).
+/// Draws terracotta "AI detection" corner brackets on top of [child].
 class AiCornerFrame extends StatelessWidget {
   const AiCornerFrame({super.key, required this.child});
 

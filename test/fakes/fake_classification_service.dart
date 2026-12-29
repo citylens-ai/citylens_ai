@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:citylens_ai/ai/classification.dart';
-import 'package:citylens_ai/ai/classification_service.dart';
+import 'package:citylens_ai/features/report/classification.dart';
+import 'package:citylens_ai/features/report/classification_service.dart';
 import 'package:citylens_ai/models/issue.dart';
 
 /// [ClassificationService] for tests: returns [outcome] (no network).

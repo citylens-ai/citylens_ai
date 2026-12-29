@@ -46,6 +46,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hidePassword => 'إخفاء كلمة المرور';
 
   @override
+  String get rememberMe => 'تذكّرني';
+
+  @override
+  String signedOutInactive(int days) {
+    return 'لم تستخدم التطبيق منذ $days يومًا، لذلك يجب تسجيل الدخول مرة أخرى.';
+  }
+
+  @override
   String get forgotPassword => 'نسيت كلمة المرور؟';
 
   @override
@@ -108,6 +116,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signUpButton => 'إنشاء الحساب';
 
   @override
+  String get haveAccount => 'لديك حساب بالفعل؟ تسجيل الدخول';
+
+  @override
   String get resetPasswordTitle => 'إعادة تعيين كلمة المرور';
 
   @override
@@ -140,7 +151,85 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuLanguage => 'اللغة';
 
   @override
+  String get appearanceTitle => 'المظهر';
+
+  @override
+  String get appearanceLight => 'فاتح';
+
+  @override
+  String get appearanceDark => 'داكن';
+
+  @override
+  String get appearanceSystem => 'حسب إعدادات الهاتف';
+
+  @override
+  String get switchToLight => 'التبديل إلى الوضع الفاتح';
+
+  @override
+  String get switchToDark => 'التبديل إلى الوضع الداكن';
+
+  @override
   String get logout => 'تسجيل الخروج';
+
+  @override
+  String get profileTitle => 'المنطقة الشخصية';
+
+  @override
+  String get profileDetailsTitle => 'بياناتي';
+
+  @override
+  String get roleLabel => 'الدور:';
+
+  @override
+  String get nameLabel => 'الاسم:';
+
+  @override
+  String nameHelper(int max) {
+    return 'حتى $max حرفًا. الاسم يظهر لك فقط';
+  }
+
+  @override
+  String nameTooLong(int max) {
+    return 'الاسم طويل جدًا: حتى $max حرفًا';
+  }
+
+  @override
+  String get saveName => 'احفظ الاسم';
+
+  @override
+  String get nameSaved => 'تم حفظ الاسم';
+
+  @override
+  String get nameRemoved => 'تمت إزالة الاسم';
+
+  @override
+  String get namePending =>
+      'لا يوجد رد من الخادم. سيُحفظ الاسم عند عودة الاتصال';
+
+  @override
+  String get changePasswordTitle => 'تغيير كلمة المرور';
+
+  @override
+  String get currentPasswordLabel => 'كلمة المرور الحالية:';
+
+  @override
+  String get newPasswordLabel => 'كلمة المرور الجديدة:';
+
+  @override
+  String get repeatNewPasswordLabel => 'أعد كتابة كلمة المرور الجديدة:';
+
+  @override
+  String get changePasswordButton => 'غيّر كلمة المرور';
+
+  @override
+  String get passwordChanged => 'تم تغيير كلمة المرور';
+
+  @override
+  String get changePasswordNote =>
+      'ستحتاج الأجهزة الأخرى إلى تسجيل الدخول من جديد بكلمة المرور الجديدة.';
+
+  @override
+  String get authErrorWrongCurrentPassword => 'كلمة المرور الحالية غير صحيحة';
 
   @override
   String get typePothole => 'حفرة في الشارع';
@@ -297,11 +386,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get takeAfterPhoto => 'التقط صورة \"بعد\"';
 
   @override
+  String get closingTitle => 'إغلاق المهمة';
+
+  @override
   String get closeTask => 'أغلق المهمة';
 
   @override
-  String get taskNotFound =>
-      'لم يتم العثور على المهمة. ربما حُذفت، أو أنها مهمة تجريبية.';
+  String get taskNotFound => 'لم يتم العثور على المهمة. ربما حُذفت.';
 
   @override
   String get taskLoadError =>
@@ -409,6 +500,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmLocation => 'تأكيد الموقع';
+
+  @override
+  String get pickLocationMapLabel =>
+      'خريطة لاختيار الموقع. الدبوس في المنتصف يحدد موقع المشكلة.';
+
+  @override
+  String get zoomIn => 'تكبير الخريطة';
+
+  @override
+  String get zoomOut => 'تصغير الخريطة';
+
+  @override
+  String get reportDetailsTitle => 'تفاصيل العطل';
 
   @override
   String get sendReport => 'أرسل البلاغ';
@@ -624,6 +728,40 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم حفظ البلاغ على الجهاز، وسيُرسل عند عودة الاتصال.';
 
   @override
+  String get reportJoinedTitle => 'العطل قيد المعالجة بالفعل';
+
+  @override
+  String reportJoinedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أبلغ عنه $count ساكن.',
+      many: 'أبلغ عنه $count ساكنًا.',
+      few: 'أبلغ عنه $count سكان.',
+      two: 'أبلغ عنه ساكنان.',
+      one: 'أبلغ عنه ساكن واحد.',
+    );
+    return 'أضفنا بلاغك إلى عطل قائم. الحالة: $status. $_temp0';
+  }
+
+  @override
+  String get reportRepeatedTitle => 'سبق أن أبلغت عن هذا العطل';
+
+  @override
+  String reportRepeatedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أبلغ عنه $count ساكن.',
+      many: 'أبلغ عنه $count ساكنًا.',
+      few: 'أبلغ عنه $count سكان.',
+      two: 'أبلغ عنه ساكنان.',
+      one: 'أبلغ عنه ساكن واحد.',
+    );
+    return 'حفظنا بلاغك الجديد أيضًا. الحالة: $status. $_temp0';
+  }
+
+  @override
   String get sendFailed => 'فشل الإرسال. حاولوا مرة أخرى.';
 
   @override
@@ -722,4 +860,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get weatherDataCredit => 'بيانات الطقس: Open-Meteo.com';
+
+  @override
+  String get detailsAfterPhoto => 'تُملأ بعد التقاط الصورة.';
+
+  @override
+  String get locationTitle => 'الموقع';
+
+  @override
+  String get locationAfterPhoto => 'يُملأ بعد التقاط الصورة.';
+
+  @override
+  String get photoBlurBadge => 'تمويه الوجوه واللوحات على الجهاز';
+
+  @override
+  String dateToday(String time) {
+    return 'اليوم، $time';
+  }
+
+  @override
+  String dateYesterday(String time) {
+    return 'أمس، $time';
+  }
+
+  @override
+  String dateAndTime(String date, String time) {
+    return '$date، $time';
+  }
+
+  @override
+  String get descriptionRequired =>
+      'عند اختيار \"أخرى\" يجب كتابة وصف قصير للعطل.';
 }

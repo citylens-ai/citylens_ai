@@ -1,42 +1,75 @@
-import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'ai/classification_service.dart';
+import 'features/appearance/appearance_controller.dart';
+import 'features/report/classification_service.dart';
 import 'app.dart';
 import 'app_check.dart';
-import 'auth/firebase_auth_repository.dart';
+import 'features/auth/firebase_auth_repository.dart';
 import 'data/firestore_issue_repository.dart';
-import 'data/firestore_report_repository.dart';
+import 'features/report/firestore_report_repository.dart';
+import 'features/report/safe_report_repository.dart';
 import 'media/on_device_photo_processor.dart';
-import 'firebase_options.dart';
+import 'firebase/default_firebase.dart';
+import 'firebase/emulator_config.dart';
+import 'firebase/emulator_firebase.dart';
+import 'features/report/emulator_classification.dart';
+import 'widgets/emulator_banner.dart';
+import 'widgets/startup_error_screen.dart';
 import 'locale_controller.dart';
-import 'priority/places_source.dart';
-import 'priority/priority_context.dart';
-import 'priority/rain_source.dart';
+import 'features/priority/places_source.dart';
+import 'features/priority/priority_context.dart';
+import 'features/priority/rain_source.dart';
 
 Future<void> main() async {
   // Needed before any plugin call that happens before runApp.
   WidgetsFlutterBinding.ensureInitialized();
-  // Connects to our Firebase project (settings from `flutterfire configure`).
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // Before any AI call: Firebase AI Logic refuses requests without a valid
-  // App Check token (enforced in the console).
-  await activateAppCheck();
+  // Before anything touches Firebase. Null in every normal build.
+  final problem = emulatorFlagProblem();
+  if (problem != null) {
+    runApp(StartupErrorScreen(message: problem));
+    throw StateError(problem); // also in the log
+  }
+  // Local development only (docs/dev/firebase-emulator.md). Null in every
+  // normal build: then the repositories use the real project, as always.
+  final emulator = useFirebaseEmulator ? await connectToEmulators() : null;
+  if (emulator == null) {
+    // Connects to our Firebase project (settings from `flutterfire configure`).
+    await initializeDefaultFirebase();
+    // Before any AI call: Firebase AI Logic refuses requests without a valid
+    // App Check token (enforced in the console).
+    await activateAppCheck();
+  }
   // The last language chosen on this device (FR-2), so the first frame is
   // already in that language.
   await loadSavedLanguage();
-  runApp(
-    CityLensApp(
-      authRepository: FirebaseAuthRepository(),
-      issueRepository: FirestoreIssueRepository(),
-      photoProcessor: OnDevicePhotoProcessor(),
-      classificationService: GeminiClassificationService(),
-      reportRepository: FirestoreReportRepository(),
-      // SF-3: free services, loaded only on crew and manager screens.
-      priorityContext: PriorityContext(
-        places: OverpassPlacesSource(),
-        rain: OpenMeteoRainSource(),
-      ),
+  // Light or dark (FR-66), so the first frame has the right colors.
+  await loadSavedAppearance();
+  final FirebaseFirestore firestore = emulator?.firestore ?? defaultFirestore();
+  final app = CityLensApp(
+    authRepository: FirebaseAuthRepository(
+      auth: emulator?.auth,
+      firestore: emulator?.firestore,
     ),
+    issueRepository: FirestoreIssueRepository(emulator?.firestore),
+    photoProcessor: OnDevicePhotoProcessor(),
+    // AI Logic has no emulator: emulator mode uses a fixed, labelled answer.
+    classificationService: GeminiClassificationService(
+      modelCall: emulator == null ? null : fakeEmulatorModelCall,
+    ),
+    // Keeps a copy on the phone until each report is safe (SF-9, NFR-12).
+    reportRepository: SafeReportRepository(
+      FirestoreReportRepository(emulator?.firestore)
+        ..currentUserId = () =>
+            (emulator?.auth ?? defaultAuth()).currentUser?.uid,
+    ),
+    // SF-3: free services, loaded only on crew and manager screens.
+    priorityContext: PriorityContext(
+      places: OverpassPlacesSource(),
+      rain: OpenMeteoRainSource(),
+    ),
+    // FR-65: before an automatic sign-out, the reports saved offline are sent.
+    sendWaitingReports: firestore.waitForPendingWrites,
   );
+  runApp(emulator == null ? app : EmulatorBanner(child: app));
 }

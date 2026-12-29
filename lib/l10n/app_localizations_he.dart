@@ -46,6 +46,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get hidePassword => 'הסתר סיסמה';
 
   @override
+  String get rememberMe => 'זכור אותי';
+
+  @override
+  String signedOutInactive(int days) {
+    return 'לא השתמשת באפליקציה במשך $days יום, לכן יש להיכנס שוב.';
+  }
+
+  @override
   String get forgotPassword => 'שכחתי סיסמה';
 
   @override
@@ -93,7 +101,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get authErrorUnknown => 'משהו השתבש. נסו שוב';
 
   @override
-  String get signUpTitle => 'הרשמה';
+  String get signUpTitle => 'יצירת חשבון';
 
   @override
   String get signUpIntro =>
@@ -104,6 +112,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get signUpButton => 'יצירת חשבון';
+
+  @override
+  String get haveAccount => 'כבר יש לך חשבון? כניסה';
 
   @override
   String get resetPasswordTitle => 'איפוס סיסמה';
@@ -138,7 +149,84 @@ class AppLocalizationsHe extends AppLocalizations {
   String get menuLanguage => 'שפה';
 
   @override
+  String get appearanceTitle => 'תצוגה';
+
+  @override
+  String get appearanceLight => 'בהיר';
+
+  @override
+  String get appearanceDark => 'כהה';
+
+  @override
+  String get appearanceSystem => 'לפי הטלפון';
+
+  @override
+  String get switchToLight => 'מעבר למצב בהיר';
+
+  @override
+  String get switchToDark => 'מעבר למצב כהה';
+
+  @override
   String get logout => 'התנתקות';
+
+  @override
+  String get profileTitle => 'אזור אישי';
+
+  @override
+  String get profileDetailsTitle => 'הפרטים שלי';
+
+  @override
+  String get roleLabel => 'תפקיד:';
+
+  @override
+  String get nameLabel => 'שם:';
+
+  @override
+  String nameHelper(int max) {
+    return 'עד $max תווים. השם מוצג רק לך';
+  }
+
+  @override
+  String nameTooLong(int max) {
+    return 'השם ארוך מדי: עד $max תווים';
+  }
+
+  @override
+  String get saveName => 'שמור שם';
+
+  @override
+  String get nameSaved => 'השם נשמר';
+
+  @override
+  String get nameRemoved => 'השם הוסר';
+
+  @override
+  String get namePending => 'אין תשובה מהשרת. השם יישמר כשיהיה חיבור';
+
+  @override
+  String get changePasswordTitle => 'החלפת סיסמה';
+
+  @override
+  String get currentPasswordLabel => 'סיסמה נוכחית:';
+
+  @override
+  String get newPasswordLabel => 'סיסמה חדשה:';
+
+  @override
+  String get repeatNewPasswordLabel => 'חזרה על הסיסמה החדשה:';
+
+  @override
+  String get changePasswordButton => 'החלף סיסמה';
+
+  @override
+  String get passwordChanged => 'הסיסמה הוחלפה';
+
+  @override
+  String get changePasswordNote =>
+      'במכשירים אחרים תידרש כניסה מחדש עם הסיסמה החדשה.';
+
+  @override
+  String get authErrorWrongCurrentPassword => 'הסיסמה הנוכחית שגויה';
 
   @override
   String get typePothole => 'בור בכביש';
@@ -289,11 +377,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get takeAfterPhoto => 'צלם תמונת \"אחרי\"';
 
   @override
+  String get closingTitle => 'סגירת המשימה';
+
+  @override
   String get closeTask => 'סגור משימה';
 
   @override
-  String get taskNotFound =>
-      'המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.';
+  String get taskNotFound => 'המשימה לא נמצאה. ייתכן שהיא נמחקה.';
 
   @override
   String get taskLoadError =>
@@ -400,6 +490,19 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get confirmLocation => 'אישור המיקום';
+
+  @override
+  String get pickLocationMapLabel =>
+      'מפה לבחירת מיקום. הסיכה באמצע מסמנת את מיקום התקלה.';
+
+  @override
+  String get zoomIn => 'הגדלת המפה';
+
+  @override
+  String get zoomOut => 'הקטנת המפה';
+
+  @override
+  String get reportDetailsTitle => 'פרטי התקלה';
 
   @override
   String get sendReport => 'שלח דיווח';
@@ -608,6 +711,36 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reportSavedOffline => 'הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.';
 
   @override
+  String get reportJoinedTitle => 'התקלה כבר מטופלת';
+
+  @override
+  String reportJoinedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'דיווחו עליה $count תושבים.',
+      two: 'דיווחו עליה שני תושבים.',
+      one: 'דיווח עליה תושב אחד.',
+    );
+    return 'צירפנו את הדיווח שלך לתקלה קיימת. סטטוס: $status. $_temp0';
+  }
+
+  @override
+  String get reportRepeatedTitle => 'כבר דיווחת על התקלה הזו';
+
+  @override
+  String reportRepeatedText(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'דיווחו עליה $count תושבים.',
+      two: 'דיווחו עליה שני תושבים.',
+      one: 'דיווח עליה תושב אחד.',
+    );
+    return 'שמרנו גם את הדיווח החדש. סטטוס: $status. $_temp0';
+  }
+
+  @override
   String get sendFailed => 'השליחה נכשלה. נסו שוב.';
 
   @override
@@ -703,4 +836,35 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get weatherDataCredit => 'נתוני מזג אוויר: Open-Meteo.com';
+
+  @override
+  String get detailsAfterPhoto => 'יתמלאו אחרי הצילום.';
+
+  @override
+  String get locationTitle => 'מיקום';
+
+  @override
+  String get locationAfterPhoto => 'יתמלא אחרי הצילום.';
+
+  @override
+  String get photoBlurBadge => 'טשטוש פנים ולוחיות במכשיר';
+
+  @override
+  String dateToday(String time) {
+    return 'היום, $time';
+  }
+
+  @override
+  String dateYesterday(String time) {
+    return 'אתמול, $time';
+  }
+
+  @override
+  String dateAndTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get descriptionRequired =>
+      'לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה.';
 }

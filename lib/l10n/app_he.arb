@@ -23,6 +23,12 @@
   "passwordLabel": "סיסמה:",
   "showPassword": "הצג סיסמה",
   "hidePassword": "הסתר סיסמה",
+  "rememberMe": "זכור אותי",
+  "signedOutInactive": "לא השתמשת באפליקציה במשך {days} יום, לכן יש להיכנס שוב.",
+  "@signedOutInactive": {
+    "description": "S-1, after an automatic sign-out (FR-65).",
+    "placeholders": { "days": { "type": "int" } }
+  },
   "forgotPassword": "שכחתי סיסמה",
   "createAccount": "אין לך חשבון? הרשמה",
   "emailRequired": "יש להזין דוא\"ל",
@@ -43,10 +49,11 @@
   "authErrorTooManyRequests": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות",
   "authErrorNetwork": "אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב",
   "authErrorUnknown": "משהו השתבש. נסו שוב",
-  "signUpTitle": "הרשמה",
+  "signUpTitle": "יצירת חשבון",
   "signUpIntro": "חשבון חדש נפתח כתושב. אנשי צוות ומנהלים מקבלים הרשאה מהמועצה.",
   "confirmPasswordLabel": "אימות סיסמה:",
   "signUpButton": "יצירת חשבון",
+  "haveAccount": "כבר יש לך חשבון? כניסה",
   "resetPasswordTitle": "איפוס סיסמה",
   "resetPasswordBody": "נשלח קישור לאיפוס הסיסמה לכתובת הדוא\"ל שלך.",
   "sendResetLink": "שלח קישור",
@@ -58,7 +65,41 @@
   "roleManager": "מנהל",
 
   "menuLanguage": "שפה",
+  "appearanceTitle": "תצוגה",
+  "@appearanceTitle": {
+    "description": "Side menu: title above the choices light, dark, follow the phone (FR-66)."
+  },
+  "appearanceLight": "בהיר",
+  "appearanceDark": "כהה",
+  "appearanceSystem": "לפי הטלפון",
+  "switchToLight": "מעבר למצב בהיר",
+  "switchToDark": "מעבר למצב כהה",
   "logout": "התנתקות",
+
+  "profileTitle": "אזור אישי",
+  "profileDetailsTitle": "הפרטים שלי",
+  "roleLabel": "תפקיד:",
+  "nameLabel": "שם:",
+  "nameHelper": "עד {max} תווים. השם מוצג רק לך",
+  "@nameHelper": {
+    "placeholders": { "max": { "type": "int" } }
+  },
+  "nameTooLong": "השם ארוך מדי: עד {max} תווים",
+  "@nameTooLong": {
+    "placeholders": { "max": { "type": "int" } }
+  },
+  "saveName": "שמור שם",
+  "nameSaved": "השם נשמר",
+  "nameRemoved": "השם הוסר",
+  "namePending": "אין תשובה מהשרת. השם יישמר כשיהיה חיבור",
+  "changePasswordTitle": "החלפת סיסמה",
+  "currentPasswordLabel": "סיסמה נוכחית:",
+  "newPasswordLabel": "סיסמה חדשה:",
+  "repeatNewPasswordLabel": "חזרה על הסיסמה החדשה:",
+  "changePasswordButton": "החלף סיסמה",
+  "passwordChanged": "הסיסמה הוחלפה",
+  "changePasswordNote": "במכשירים אחרים תידרש כניסה מחדש עם הסיסמה החדשה.",
+  "authErrorWrongCurrentPassword": "הסיסמה הנוכחית שגויה",
 
   "typePothole": "בור בכביש",
   "typeBrokenLight": "פנס שבור",
@@ -138,8 +179,9 @@
   },
   "navigateToTask": "נווט למשימה",
   "takeAfterPhoto": "צלם תמונת \"אחרי\"",
+  "closingTitle": "סגירת המשימה",
   "closeTask": "סגור משימה",
-  "taskNotFound": "המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.",
+  "taskNotFound": "המשימה לא נמצאה. ייתכן שהיא נמחקה.",
   "taskLoadError": "לא ניתן לטעון את המשימה. בדוק את החיבור ונסה שוב.",
   "openedOn": "נפתח ב-{date}",
   "@openedOn": {
@@ -182,6 +224,10 @@
   "pickLocationTitle": "בחירת מיקום",
   "pickLocationHint": "הזיזו את המפה כך שהסיכה תהיה בדיוק על התקלה",
   "confirmLocation": "אישור המיקום",
+  "pickLocationMapLabel": "מפה לבחירת מיקום. הסיכה באמצע מסמנת את מיקום התקלה.",
+  "zoomIn": "הגדלת המפה",
+  "zoomOut": "הקטנת המפה",
+  "reportDetailsTitle": "פרטי התקלה",
   "sendReport": "שלח דיווח",
   "reportSent": "הדיווח נשלח (הדגמה)",
   "myReportsTitle": "הדיווחים שלי",
@@ -274,6 +320,16 @@
   "sending": "שולח…",
   "reportSentTitle": "הדיווח נשלח. תודה!",
   "reportSavedOffline": "הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.",
+  "reportJoinedTitle": "התקלה כבר מטופלת",
+  "reportJoinedText": "צירפנו את הדיווח שלך לתקלה קיימת. סטטוס: {status}. {count, plural, =1{דיווח עליה תושב אחד.} =2{דיווחו עליה שני תושבים.} other{דיווחו עליה {count} תושבים.}}",
+  "@reportJoinedText": {
+    "placeholders": { "status": { "type": "String" }, "count": { "type": "int" } }
+  },
+  "reportRepeatedTitle": "כבר דיווחת על התקלה הזו",
+  "reportRepeatedText": "שמרנו גם את הדיווח החדש. סטטוס: {status}. {count, plural, =1{דיווח עליה תושב אחד.} =2{דיווחו עליה שני תושבים.} other{דיווחו עליה {count} תושבים.}}",
+  "@reportRepeatedText": {
+    "placeholders": { "status": { "type": "String" }, "count": { "type": "int" } }
+  },
   "sendFailed": "השליחה נכשלה. נסו שוב.",
   "photoOfReport": "תמונת הדיווח (מטושטשת)",
 
@@ -338,5 +394,22 @@
     "placeholders": { "meters": { "type": "int" } }
   },
   "priorityRain": "גשם מחר",
-  "weatherDataCredit": "נתוני מזג אוויר: Open-Meteo.com"
+  "weatherDataCredit": "נתוני מזג אוויר: Open-Meteo.com",
+  "detailsAfterPhoto": "יתמלאו אחרי הצילום.",
+  "locationTitle": "מיקום",
+  "locationAfterPhoto": "יתמלא אחרי הצילום.",
+  "photoBlurBadge": "טשטוש פנים ולוחיות במכשיר",
+  "dateToday": "היום, {time}",
+  "@dateToday": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "dateYesterday": "אתמול, {time}",
+  "@dateYesterday": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "dateAndTime": "{date}, {time}",
+  "@dateAndTime": {
+    "placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}
+  },
+  "descriptionRequired": "לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה."
 }

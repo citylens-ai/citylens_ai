@@ -1,7 +1,7 @@
-import '../auth/auth_repository.dart';
-import '../auth/auth_validators.dart';
+import '../features/auth/auth_repository.dart';
+import '../features/auth/auth_validators.dart';
 import '../models/issue.dart';
-import '../models/user_role.dart';
+import '../features/auth/user_role.dart';
 import 'app_localizations.dart';
 
 // Translated labels for enums. Enums stay language-free in the models;
@@ -36,6 +36,7 @@ extension UserRoleLabel on UserRole {
 extension AuthFailureMessage on AuthFailure {
   String message(AppLocalizations l10n) => switch (this) {
     AuthFailure.invalidCredentials => l10n.authErrorInvalidCredentials,
+    AuthFailure.wrongCurrentPassword => l10n.authErrorWrongCurrentPassword,
     AuthFailure.emailAlreadyInUse => l10n.authErrorEmailInUse,
     AuthFailure.invalidEmail => l10n.emailInvalid,
     AuthFailure.weakPassword => l10n.authErrorWeakPassword,

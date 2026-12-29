@@ -32,6 +32,7 @@ class Photo {
     required this.kind,
     required this.takenAt,
     required this.jpeg,
+    this.reportId,
   });
 
   /// Longest side of a stored photo, in pixels.
@@ -54,4 +55,9 @@ class Photo {
 
   /// The JPEG bytes, always blurred (FR-23). Never the original photo.
   final Uint8List jpeg;
+
+  /// The report this photo was sent with (SF-9): the photo of a merged
+  /// report is not the photo of the issue. Null in older photos and in
+  /// photos of other kinds.
+  final String? reportId;
 }

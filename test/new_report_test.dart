@@ -9,15 +9,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
-import 'package:citylens_ai/ai/classification.dart';
+import 'package:citylens_ai/features/report/classification.dart';
 import 'package:citylens_ai/app.dart';
+import 'package:citylens_ai/features/appearance/appearance_controller.dart';
+import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/location/location_service.dart';
 import 'package:citylens_ai/location/village.dart';
 import 'package:citylens_ai/media/photo_processor.dart';
-import 'package:citylens_ai/media/report_photo.dart';
+import 'package:citylens_ai/features/report/report_photo.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/report/new_report_controller.dart';
+import 'package:citylens_ai/features/report/new_report_controller.dart';
+import 'package:citylens_ai/features/report/report_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
@@ -215,6 +218,30 @@ void main() {
       expect(isEnabled(tester, sendLabel), isFalse);
     });
 
+    testWidgets('changing light / dark keeps a half filled report (US-33)', (
+      tester,
+    ) async {
+      addTearDown(() => appAppearance.value = ThemeMode.system);
+      await openNewReport(tester, rig);
+      await tapButton(tester, 'צלם תמונה');
+      await chooseType(tester, 'בור בכביש');
+      final field = await reveal(tester, find.byType(TextField));
+      await tester.enterText(field, 'חצי תיאור');
+
+      for (final mode in [ThemeMode.dark, ThemeMode.light]) {
+        appAppearance.value = mode;
+        await tester.pumpAndSettle();
+        expect(find.text('חצי תיאור'), findsOneWidget);
+        final chip = await reveal(
+          tester,
+          find.widgetWithText(ChoiceChip, 'בור בכביש'),
+        );
+        expect(tester.widget<ChoiceChip>(chip).selected, isTrue);
+      }
+      expect(rig.photosTaken, 1); // the photo is still there
+      expect(isEnabled(tester, sendLabel), isTrue);
+    });
+
     testWidgets('double tap on Send saves one report', (tester) async {
       rig.reports.holdWrites = Completer<void>();
       await openNewReport(tester, rig);
@@ -315,12 +342,95 @@ void main() {
       expect(find.text('הצעת AI'), findsNothing);
       expect(isEnabled(tester, sendLabel), isFalse);
 
+      // Below 0.5 the AI's text is not filled in, so "other" needs one.
       await chooseType(tester, 'אחר');
+      expect(isEnabled(tester, sendLabel), isFalse);
+      await tester.enterText(
+        await reveal(tester, find.byType(TextField)),
+        'ספסל שבור',
+      );
+      await tester.pumpAndSettle();
       await tapButton(tester, sendLabel);
       final issue = rig.reports.issues.issues.values.single;
       expect(issue.type, IssueType.other);
       expect(issue.severity, 4); // the AI did classify
       expect(issue.classificationPending, isFalse);
+    });
+
+    group('"other" needs a description', () {
+      const message = 'לסוג "אחר" צריך לכתוב תיאור קצר של התקלה.';
+
+      Future<void> type(WidgetTester tester, String text) async {
+        await tester.enterText(
+          await reveal(tester, find.byType(TextField)),
+          text,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('empty, spaces, text', (tester) async {
+        rig.classifier.outcome = const NoIssueFound();
+        await openNewReport(tester, rig);
+        await tapButton(tester, 'צלם תמונה');
+        expect(find.text(message), findsNothing); // no type yet
+        await chooseType(tester, 'אחר');
+        await reveal(tester, find.byType(TextField));
+        expect(find.text(message), findsOneWidget);
+        expect(isEnabled(tester, sendLabel), isFalse);
+
+        await type(tester, '   \n ');
+        expect(find.text(message), findsOneWidget);
+        expect(isEnabled(tester, sendLabel), isFalse);
+
+        await type(tester, ' ספסל שבור ');
+        expect(find.text(message), findsNothing);
+        expect(isEnabled(tester, sendLabel), isTrue);
+        await type(tester, '');
+        expect(isEnabled(tester, sendLabel), isFalse);
+
+        await type(tester, ' ספסל שבור ');
+        await tapButton(tester, sendLabel);
+        final report = rig.reports.reports.values.single;
+        expect(report.type, IssueType.other);
+        expect(report.description, 'ספסל שבור');
+      });
+
+      testWidgets('another type and back', (tester) async {
+        rig.classifier.outcome = const NoIssueFound();
+        await openNewReport(tester, rig);
+        await tapButton(tester, 'צלם תמונה');
+        await chooseType(tester, 'אחר');
+        expect(isEnabled(tester, sendLabel), isFalse);
+        await chooseType(tester, 'פסולת');
+        await reveal(tester, find.byType(TextField));
+        expect(find.text(message), findsNothing);
+        expect(isEnabled(tester, sendLabel), isTrue);
+        await chooseType(tester, 'אחר');
+        await reveal(tester, find.byType(TextField));
+        expect(find.text(message), findsOneWidget);
+        expect(isEnabled(tester, sendLabel), isFalse);
+        // Every other type is sent without a description, as before.
+        await chooseType(tester, 'פסולת');
+        await tapButton(tester, sendLabel);
+        expect(rig.reports.reports.values.single.description, '');
+      });
+
+      for (final (text, ready) in [('ספסל שבור', true), ('', false)]) {
+        testWidgets('suggested by the AI with "$text"', (tester) async {
+          rig.classifier.outcome = ClassificationSuggestion(
+            type: IssueType.other,
+            severity: 2,
+            confidence: 0.9,
+            descriptionHe: text,
+            descriptionAr: text,
+          );
+          await openNewReport(tester, rig);
+          await tapButton(tester, 'צלם תמונה');
+          await reveal(tester, find.byType(TextField));
+          expect(find.text(message), ready ? findsNothing : findsOneWidget);
+          expect(isEnabled(tester, sendLabel), ready);
+        });
+      }
     });
 
     testWidgets('no issue found: retake or choose by hand', (tester) async {
@@ -533,7 +643,124 @@ void main() {
     }
   });
 
+  // SF-9: the report joined an issue that is already known.
+  group('S-6 after a merge', () {
+    for (final (language, take, send, results) in [
+      (
+        'he',
+        'צלם תמונה',
+        sendLabel,
+        [
+          (
+            SubmitOutcome.joined,
+            2,
+            'התקלה כבר מטופלת',
+            'צירפנו את הדיווח שלך לתקלה קיימת. סטטוס: מתוכנן. '
+                'דיווחו עליה שני תושבים.',
+          ),
+          (
+            SubmitOutcome.joined,
+            14,
+            'התקלה כבר מטופלת',
+            'צירפנו את הדיווח שלך לתקלה קיימת. סטטוס: מתוכנן. '
+                'דיווחו עליה 14 תושבים.',
+          ),
+          (
+            SubmitOutcome.alreadyReported,
+            1,
+            'כבר דיווחת על התקלה הזו',
+            'שמרנו גם את הדיווח החדש. סטטוס: מתוכנן. '
+                'דיווח עליה תושב אחד.',
+          ),
+        ],
+      ),
+      (
+        'ar',
+        'التقط صورة',
+        'أرسل البلاغ',
+        [
+          (
+            SubmitOutcome.joined,
+            2,
+            'العطل قيد المعالجة بالفعل',
+            'أضفنا بلاغك إلى عطل قائم. الحالة: STATUS. أبلغ عنه ساكنان.',
+          ),
+          (
+            SubmitOutcome.joined,
+            3,
+            'العطل قيد المعالجة بالفعل',
+            'أضفنا بلاغك إلى عطل قائم. الحالة: STATUS. أبلغ عنه 3 سكان.',
+          ),
+          (
+            SubmitOutcome.alreadyReported,
+            1,
+            'سبق أن أبلغت عن هذا العطل',
+            'حفظنا بلاغك الجديد أيضًا. الحالة: STATUS. أبلغ عنه ساكن واحد.',
+          ),
+        ],
+      ),
+      (
+        'en',
+        'Take photo',
+        'Send report',
+        [
+          (
+            SubmitOutcome.joined,
+            2,
+            'This issue is already being handled',
+            'We added your report to an existing issue. Status: Planned. '
+                '2 residents reported it.',
+          ),
+          (
+            SubmitOutcome.alreadyReported,
+            1,
+            'You already reported this issue',
+            'We saved your new report too. Status: Planned. '
+                '1 resident reported it.',
+          ),
+        ],
+      ),
+    ]) {
+      for (final (outcome, count, title, text) in results) {
+        testWidgets('$language, ${outcome.name}, count $count, at 130%', (
+          tester,
+        ) async {
+          rig.reports.result = SubmitResult(
+            outcome,
+            status: IssueStatus.planned,
+            reportersCount: count,
+          );
+          await openNewReport(tester, rig, textScale: 1.3, language: language);
+          await tapButton(tester, take);
+          await tapButton(tester, send);
+          expect(find.text(title), findsOneWidget);
+          final planned = lookupAppLocalizations(Locale(language))
+              .statusPlanned;
+          expect(
+            find.text(text.replaceFirst('STATUS', planned)),
+            findsOneWidget,
+          );
+        });
+      }
+    }
+  });
+
   group('NewReportController', () {
+    test('a new photo after a failed send discards the old draft', () async {
+      final controller = rig.controller();
+      await controller.takePhoto();
+      rig.reports.failNextWrite = StateError('refused');
+      await controller.submit();
+      expect(controller.error, ReportError.sendFailed);
+      expect(rig.reports.discarded, isEmpty, reason: 'may be tried again');
+
+      await controller.takePhoto();
+      expect(rig.reports.discarded.single.reportId, 'report1');
+      await controller.submit();
+      expect(rig.reports.reports.keys, ['report2']);
+      controller.dispose();
+    });
+
     test('two quick submits write once', () async {
       final controller = rig.controller();
       addTearDown(controller.dispose);

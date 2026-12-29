@@ -6,12 +6,12 @@ import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/location/location_service.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/models/sensitive_place.dart';
-import 'package:citylens_ai/priority/priority_context.dart';
-import 'package:citylens_ai/screens/task_details_screen.dart';
-import 'package:citylens_ai/widgets/navigate_button.dart';
-import 'package:citylens_ai/widgets/priority_line.dart';
-import 'package:citylens_ai/widgets/task_card.dart';
+import 'package:citylens_ai/features/priority/sensitive_place.dart';
+import 'package:citylens_ai/features/priority/priority_context.dart';
+import 'package:citylens_ai/features/close_task/task_details_screen.dart';
+import 'package:citylens_ai/features/close_task/navigate_button.dart';
+import 'package:citylens_ai/features/priority/priority_line.dart';
+import 'package:citylens_ai/features/daily_route/task_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -222,8 +222,9 @@ void main() {
     tester.view.viewPadding = const FakeViewPadding(bottom: 48 * 3);
     await tester.pumpAndSettle();
     // The list builds its cards lazily, so its end moves: drag a few times.
-    for (var i = 0; i < 4; i++) {
-      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    for (var i = 0; i < 8; i++) {
+      // From the lower part: a drag on the map moves the map.
+      await tester.dragFrom(const Offset(180, 650), const Offset(0, -600));
       await tester.pumpAndSettle();
     }
 

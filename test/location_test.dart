@@ -1,8 +1,9 @@
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/location/location_service.dart';
 import 'package:citylens_ai/location/village.dart';
-import 'package:citylens_ai/screens/location_picker_screen.dart';
+import 'package:citylens_ai/features/report/location_picker_screen.dart';
 import 'package:citylens_ai/theme.dart';
+import 'package:citylens_ai/widgets/app_buttons.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -154,7 +155,7 @@ void main() {
       ) async {
         await openPicker(tester, locale: locale, textScale: 1.3);
         expect(tester.takeException(), isNull);
-        final button = tester.getSize(find.byType(ElevatedButton).last);
+        final button = tester.getSize(find.byType(PrimaryButton));
         expect(button.height, greaterThanOrEqualTo(48));
       });
     }

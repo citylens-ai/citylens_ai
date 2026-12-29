@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../models/app_user.dart';
-import 'auth_repository.dart';
+import '../features/auth/app_user.dart';
+import '../features/auth/auth_repository.dart';
 
 enum AuthStatus {
   /// App start: we do not know yet if someone is signed in.
@@ -64,6 +64,21 @@ class AuthController extends ChangeNotifier {
       repository.sendPasswordReset(email: email);
 
   Future<void> signOut() => repository.signOut();
+
+  /// Saves the name of the signed-in user; an empty one removes it (FR-57).
+  Future<void> saveName(String name) async {
+    final uid = _user?.uid;
+    if (uid == null) throw const AuthException(AuthFailure.unknown);
+    await repository.saveName(uid: uid, name: name);
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => repository.changePassword(
+    currentPassword: currentPassword,
+    newPassword: newPassword,
+  );
 
   /// Saves [languageCode] in the signed-in account, if it differs from what
   /// the account already has. Does nothing when signed out. A failure (for

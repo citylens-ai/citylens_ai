@@ -1,32 +1,39 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
-import 'ai/classification_service.dart';
+import 'features/appearance/appearance_controller.dart';
+import 'features/report/classification_service.dart';
 import 'auth/auth_controller.dart';
-import 'auth/auth_gate.dart';
-import 'auth/auth_repository.dart';
-import 'auth/route_access.dart';
+import 'features/auth/auth_gate.dart';
+import 'features/auth/auth_repository.dart';
+import 'features/auth/route_access.dart';
 import 'data/app_services.dart';
-import 'data/firestore_report_repository.dart';
+import 'features/report/firestore_report_repository.dart';
 import 'data/issue_repository.dart';
-import 'data/report_repository.dart';
+import 'features/report/report_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'location/location_service.dart';
-import 'logic/after_photo.dart';
+import 'features/close_task/after_photo.dart';
 import 'media/photo_processor.dart';
-import 'media/report_photo.dart';
-import 'models/app_user.dart';
-import 'models/user_role.dart';
-import 'priority/priority_context.dart';
+import 'features/report/report_photo.dart';
+import 'features/auth/app_user.dart';
+import 'features/auth/user_role.dart';
+import 'features/priority/priority_context.dart';
 import 'routes.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/daily_route_screen.dart';
+import 'features/ops_room/dashboard_screen.dart';
+import 'features/daily_route/daily_route_screen.dart';
 import 'screens/detections_review_screen.dart';
 import 'screens/drive_mode_screen.dart';
-import 'screens/my_reports_screen.dart';
-import 'screens/new_report_screen.dart';
-import 'screens/sign_up_screen.dart';
-import 'screens/task_details_screen.dart';
+import 'features/report/my_reports_screen.dart';
+import 'features/report/new_report_screen.dart';
+import 'features/profile/profile_screen.dart';
+import 'features/session/session_controller.dart';
+import 'features/session/session_gate.dart';
+import 'features/auth/remembered_email.dart';
+import 'features/auth/sign_up_screen.dart';
+import 'features/close_task/task_details_screen.dart';
 import 'theme.dart';
 
 /// Root widget: login state, theme, languages and the routes table.
@@ -45,6 +52,8 @@ class CityLensApp extends StatefulWidget {
     this.reportRepository,
     this.takeReportPhoto = takeReportPhotoWithCamera,
     this.priorityContext,
+    this.sendWaitingReports,
+    this.clock = DateTime.now,
   });
 
   final AuthRepository authRepository;
@@ -73,6 +82,13 @@ class CityLensApp extends StatefulWidget {
   /// main.dart passes the real services.
   final PriorityContext? priorityContext;
 
+  /// Completes when everything saved offline was sent. An automatic sign-out
+  /// (FR-65) waits for it. Null: nothing to wait for (tests).
+  final Future<void> Function()? sendWaitingReports;
+
+  /// The time for the automatic sign-out. Tests pass a fake clock.
+  final DateTime Function() clock;
+
   @override
   State<CityLensApp> createState() => _CityLensAppState();
 }
@@ -80,6 +96,14 @@ class CityLensApp extends StatefulWidget {
 class _CityLensAppState extends State<CityLensApp> {
   // Created once for the whole life of the app.
   late final AuthController _auth = AuthController(widget.authRepository);
+
+  /// Automatic sign-out after 14 days without use (FR-65).
+  late final SessionController _session = SessionController(
+    signOut: _auth.signOut,
+    sendWaiting: _sendWaiting,
+    onUse: (now) => keepRememberedEmail(now: now),
+    clock: widget.clock,
+  );
   late final ClassificationService _classifier =
       widget.classificationService ?? GeminiClassificationService();
   late final ReportRepository _reports =
@@ -102,11 +126,15 @@ class _CityLensAppState extends State<CityLensApp> {
     AppRoutes.newReport: (context) => const NewReportScreen(),
     AppRoutes.myReports: (context) => const MyReportsScreen(),
     AppRoutes.dashboard: (context) => const DashboardScreen(),
+    AppRoutes.profile: (context) => const ProfileScreen(),
   };
 
   // Who was signed in the last time the controller notified.
   String? _lastUid;
   UserRole? _lastRole;
+
+  // The account whose unsent reports were already picked up.
+  String? _unsentCheckedUid;
 
   // The account whose language was already synced at sign-in.
   String? _languageSyncedUid;
@@ -115,6 +143,7 @@ class _CityLensAppState extends State<CityLensApp> {
   void initState() {
     super.initState();
     _auth.addListener(_onAuthChanged);
+    _session.addListener(_sendUnsentReports);
     appLocale.addListener(_onLanguageChanged);
   }
 
@@ -122,10 +151,31 @@ class _CityLensAppState extends State<CityLensApp> {
   void dispose() {
     appLocale.removeListener(_onLanguageChanged);
     _auth.removeListener(_onAuthChanged);
+    _session.dispose();
     _auth.dispose();
     // Only the one created here; a given one belongs to whoever made it.
     if (widget.priorityContext == null) _priority.dispose();
     super.dispose();
+  }
+
+  /// Finishes the reports that this account left unsent on this phone, once
+  /// per app start or login. Not before the session check: an account that
+  /// was away too long is signed out first (FR-65).
+  void _sendUnsentReports() {
+    final uid = _auth.user?.uid;
+    if (_session.isBlocked && uid != null) return;
+    if (uid == _unsentCheckedUid) return;
+    _unsentCheckedUid = uid;
+    if (uid != null) unawaited(_reports.sendUnsent(uid));
+  }
+
+  /// Before an automatic sign-out: the unsent reports, and Firestore's queue.
+  Future<void> _sendWaiting() async {
+    final uid = _auth.user?.uid;
+    await Future.wait([
+      if (uid != null) _reports.sendUnsent(uid),
+      ?widget.sendWaitingReports?.call(),
+    ]);
   }
 
   /// Every language change while signed in is also saved in the account.
@@ -155,6 +205,8 @@ class _CityLensAppState extends State<CityLensApp> {
   /// This works wherever the change came from, not only from the drawer.
   void _onAuthChanged() {
     final user = _auth.user;
+    _session.onUserChanged(user?.uid);
+    _sendUnsentReports();
     if (user == null) _languageSyncedUid = null;
     if (user != null) _syncLanguageOnSignIn(user);
     if (user?.uid == _lastUid && user?.role == _lastRole) return;
@@ -180,38 +232,45 @@ class _CityLensAppState extends State<CityLensApp> {
     // AuthScope is above MaterialApp, so every route can read the user.
     return AuthScope(
       controller: _auth,
-      child: AppServices(
-        issues: widget.issueRepository,
-        photoProcessor: widget.photoProcessor,
-        takeAfterPhoto: widget.takeAfterPhoto,
-        location: widget.locationService,
-        classifier: _classifier,
-        reports: _reports,
-        takeReportPhoto: widget.takeReportPhoto,
-        priority: _priority,
-        // Rebuilds MaterialApp every time the language changes.
-        child: ValueListenableBuilder<Locale>(
-          valueListenable: appLocale,
-          builder: (context, locale, _) {
-            return MaterialApp(
-              navigatorKey: _navigatorKey,
-              onGenerateTitle: (context) =>
-                  AppLocalizations.of(context).appName,
-              debugShowCheckedModeBanner: false,
-              theme: buildAppTheme(),
-              locale: locale,
-              supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: const [
-                AppLocalizations.delegate, // our texts from the .arb files
-                // Built-in texts and RTL for Material, Cupertino and widgets.
-                // In Flutter 3.50 they come from material_ui.
-                ...GlobalMaterialLocalizations.delegates,
-              ],
-              initialRoute: AppRoutes.login,
-              // Every named route goes through the role check.
-              onGenerateRoute: _onGenerateRoute,
-            );
-          },
+      child: SessionScope(
+        controller: _session,
+        child: AppServices(
+          issues: widget.issueRepository,
+          photoProcessor: widget.photoProcessor,
+          takeAfterPhoto: widget.takeAfterPhoto,
+          location: widget.locationService,
+          classifier: _classifier,
+          reports: _reports,
+          takeReportPhoto: widget.takeReportPhoto,
+          priority: _priority,
+          // Rebuilds MaterialApp when the language or the appearance changes.
+          child: ListenableBuilder(
+            listenable: Listenable.merge([appLocale, appAppearance]),
+            builder: (context, _) {
+              return MaterialApp(
+                navigatorKey: _navigatorKey,
+                onGenerateTitle: (context) =>
+                    AppLocalizations.of(context).appName,
+                debugShowCheckedModeBanner: false,
+                theme: buildLightTheme(),
+                darkTheme: buildDarkTheme(),
+                themeMode: appAppearance.value,
+                locale: appLocale.value,
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: const [
+                  AppLocalizations.delegate, // our texts from the .arb files
+                  // Built-in texts and RTL for Material, Cupertino and widgets.
+                  // In Flutter 3.50 they come from material_ui.
+                  ...GlobalMaterialLocalizations.delegates,
+                ],
+                initialRoute: AppRoutes.login,
+                // Every named route goes through the role check.
+                onGenerateRoute: _onGenerateRoute,
+                // Above every screen: nothing shows before the session check.
+                builder: (context, child) => SessionGate(child: child!),
+              );
+            },
+          ),
         ),
       ),
     );

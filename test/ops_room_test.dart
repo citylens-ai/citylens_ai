@@ -1,6 +1,10 @@
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/widgets/ops_issues_map.dart';
+import 'package:citylens_ai/features/ops_room/issue_card.dart';
+import 'package:citylens_ai/features/ops_room/ops_issues_map.dart';
+import 'package:citylens_ai/features/priority/priority_context.dart';
+import 'package:citylens_ai/l10n/app_localizations.dart';
+import 'package:citylens_ai/l10n/labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_auth_repository.dart';
 import 'fake_issue_repository.dart';
 import 'fakes/fake_photo_processor.dart';
+import 'fakes/fake_rain_source.dart';
 
 // S-8 ops room (SF-6, FR-24, FR-25), in Hebrew.
 
@@ -17,6 +22,7 @@ Issue _issue(
   int severity, {
   IssueStatus status = IssueStatus.received,
   bool urgent = false,
+  int reporters = 1,
 }) => Issue(
   id: id,
   type: type,
@@ -26,7 +32,7 @@ Issue _issue(
   lng: 35.30,
   geohash: 's00000000',
   priorityScore: 10 * severity + 2,
-  reportersCount: 1,
+  reportersCount: reporters,
   createdAt: DateTime.now().subtract(const Duration(days: 2)),
   descriptionHe: 'תיאור $id',
   descriptionAr: 'ar $id',
@@ -46,18 +52,21 @@ final _issues = [
 Future<FakeIssueRepository> openOpsRoom(
   WidgetTester tester, {
   List<Issue>? issues,
+  PriorityContext? priority,
+  Object? loadError,
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
 
-  final repo = FakeIssueRepository();
+  final repo = FakeIssueRepository()..watchError = loadError;
   (issues ?? _issues).forEach(repo.put);
   await tester.pumpWidget(
     CityLensApp(
       authRepository: FakeAuthRepository(),
       issueRepository: repo,
       photoProcessor: FakePhotoProcessor(),
+      priorityContext: priority,
     ),
   );
   await tester.pumpAndSettle();
@@ -153,6 +162,43 @@ void main() {
     );
   });
 
+  /// The types in the list, from top to bottom.
+  List<String?> rows(WidgetTester tester) => [
+    for (final card in tester.widgetList<IssueCard>(find.byType(IssueCard)))
+      card.issue.type.label(lookupAppLocalizations(const Locale('he'))),
+  ];
+
+  testWidgets('a new reporter moves an issue up at once (SF-9)', (
+    tester,
+  ) async {
+    final repo = await openOpsRoom(
+      tester,
+      issues: [
+        _issue('light', IssueType.brokenLight, 3, reporters: 2),
+        _issue('waste', IssueType.waste, 3),
+      ],
+    );
+    expect(rows(tester), ['פנס שבור', 'פסולת']);
+
+    repo.put(_issue('waste', IssueType.waste, 3, reporters: 3));
+    await tester.pumpAndSettle();
+    expect(rows(tester), ['פסולת', 'פנס שבור']);
+  });
+
+  testWidgets('the list uses the boosts of this device (SF-3)', (tester) async {
+    final priority = PriorityContext(rain: FakeRainSource(mm: 5));
+    addTearDown(priority.dispose);
+    await openOpsRoom(
+      tester,
+      priority: priority,
+      issues: [
+        _issue('light', IssueType.brokenLight, 3, reporters: 2),
+        _issue('pothole', IssueType.pothole, 3), // rain: + 5
+      ],
+    );
+    expect(rows(tester), ['בור בכביש', 'פנס שבור']);
+  });
+
   testWidgets('a failed urgent change shows a message', (tester) async {
     final repo = await openOpsRoom(tester);
     repo.urgentError = StateError('permission-denied');
@@ -169,6 +215,12 @@ void main() {
     await tapText(tester, 'בור בכביש');
     await tapText(tester, 'פרטי משימה');
     expect(find.text('תיאור pothole'), findsOneWidget);
+  });
+
+  testWidgets('issues that do not load show a message', (tester) async {
+    await openOpsRoom(tester, loadError: StateError('permission-denied'));
+    expect(find.byIcon(Icons.cloud_off), findsOneWidget);
+    expect(find.byType(OpsIssuesMap), findsNothing);
   });
 
   testWidgets('no issues at all', (tester) async {

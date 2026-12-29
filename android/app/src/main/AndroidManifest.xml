@@ -6,8 +6,12 @@
     <!-- Report location (SF-2, FR-4): only while the app is open. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- No backup and no copy to a new phone: the app keeps the remembered
+         email and the last-use time on this device only (FR-64, FR-65). -->
     <application
         android:label="CityLens AI"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round">

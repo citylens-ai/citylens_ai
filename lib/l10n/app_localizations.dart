@@ -169,6 +169,18 @@ abstract class AppLocalizations {
   /// **'הסתר סיסמה'**
   String get hidePassword;
 
+  /// No description provided for @rememberMe.
+  ///
+  /// In he, this message translates to:
+  /// **'זכור אותי'**
+  String get rememberMe;
+
+  /// S-1, after an automatic sign-out (FR-65).
+  ///
+  /// In he, this message translates to:
+  /// **'לא השתמשת באפליקציה במשך {days} יום, לכן יש להיכנס שוב.'**
+  String signedOutInactive(int days);
+
   /// No description provided for @forgotPassword.
   ///
   /// In he, this message translates to:
@@ -256,7 +268,7 @@ abstract class AppLocalizations {
   /// No description provided for @signUpTitle.
   ///
   /// In he, this message translates to:
-  /// **'הרשמה'**
+  /// **'יצירת חשבון'**
   String get signUpTitle;
 
   /// No description provided for @signUpIntro.
@@ -276,6 +288,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'יצירת חשבון'**
   String get signUpButton;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר יש לך חשבון? כניסה'**
+  String get haveAccount;
 
   /// No description provided for @resetPasswordTitle.
   ///
@@ -337,11 +355,155 @@ abstract class AppLocalizations {
   /// **'שפה'**
   String get menuLanguage;
 
+  /// Side menu: title above the choices light, dark, follow the phone (FR-66).
+  ///
+  /// In he, this message translates to:
+  /// **'תצוגה'**
+  String get appearanceTitle;
+
+  /// No description provided for @appearanceLight.
+  ///
+  /// In he, this message translates to:
+  /// **'בהיר'**
+  String get appearanceLight;
+
+  /// No description provided for @appearanceDark.
+  ///
+  /// In he, this message translates to:
+  /// **'כהה'**
+  String get appearanceDark;
+
+  /// No description provided for @appearanceSystem.
+  ///
+  /// In he, this message translates to:
+  /// **'לפי הטלפון'**
+  String get appearanceSystem;
+
+  /// No description provided for @switchToLight.
+  ///
+  /// In he, this message translates to:
+  /// **'מעבר למצב בהיר'**
+  String get switchToLight;
+
+  /// No description provided for @switchToDark.
+  ///
+  /// In he, this message translates to:
+  /// **'מעבר למצב כהה'**
+  String get switchToDark;
+
   /// No description provided for @logout.
   ///
   /// In he, this message translates to:
   /// **'התנתקות'**
   String get logout;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'אזור אישי'**
+  String get profileTitle;
+
+  /// No description provided for @profileDetailsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הפרטים שלי'**
+  String get profileDetailsTitle;
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'תפקיד:'**
+  String get roleLabel;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'שם:'**
+  String get nameLabel;
+
+  /// No description provided for @nameHelper.
+  ///
+  /// In he, this message translates to:
+  /// **'עד {max} תווים. השם מוצג רק לך'**
+  String nameHelper(int max);
+
+  /// No description provided for @nameTooLong.
+  ///
+  /// In he, this message translates to:
+  /// **'השם ארוך מדי: עד {max} תווים'**
+  String nameTooLong(int max);
+
+  /// No description provided for @saveName.
+  ///
+  /// In he, this message translates to:
+  /// **'שמור שם'**
+  String get saveName;
+
+  /// No description provided for @nameSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'השם נשמר'**
+  String get nameSaved;
+
+  /// No description provided for @nameRemoved.
+  ///
+  /// In he, this message translates to:
+  /// **'השם הוסר'**
+  String get nameRemoved;
+
+  /// No description provided for @namePending.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תשובה מהשרת. השם יישמר כשיהיה חיבור'**
+  String get namePending;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'החלפת סיסמה'**
+  String get changePasswordTitle;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'סיסמה נוכחית:'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'סיסמה חדשה:'**
+  String get newPasswordLabel;
+
+  /// No description provided for @repeatNewPasswordLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה על הסיסמה החדשה:'**
+  String get repeatNewPasswordLabel;
+
+  /// No description provided for @changePasswordButton.
+  ///
+  /// In he, this message translates to:
+  /// **'החלף סיסמה'**
+  String get changePasswordButton;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה הוחלפה'**
+  String get passwordChanged;
+
+  /// No description provided for @changePasswordNote.
+  ///
+  /// In he, this message translates to:
+  /// **'במכשירים אחרים תידרש כניסה מחדש עם הסיסמה החדשה.'**
+  String get changePasswordNote;
+
+  /// No description provided for @authErrorWrongCurrentPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה הנוכחית שגויה'**
+  String get authErrorWrongCurrentPassword;
 
   /// No description provided for @typePothole.
   ///
@@ -583,6 +745,12 @@ abstract class AppLocalizations {
   /// **'צלם תמונת \"אחרי\"'**
   String get takeAfterPhoto;
 
+  /// No description provided for @closingTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'סגירת המשימה'**
+  String get closingTitle;
+
   /// No description provided for @closeTask.
   ///
   /// In he, this message translates to:
@@ -592,7 +760,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskNotFound.
   ///
   /// In he, this message translates to:
-  /// **'המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.'**
+  /// **'המשימה לא נמצאה. ייתכן שהיא נמחקה.'**
   String get taskNotFound;
 
   /// No description provided for @taskLoadError.
@@ -792,6 +960,30 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'אישור המיקום'**
   String get confirmLocation;
+
+  /// No description provided for @pickLocationMapLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'מפה לבחירת מיקום. הסיכה באמצע מסמנת את מיקום התקלה.'**
+  String get pickLocationMapLabel;
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In he, this message translates to:
+  /// **'הגדלת המפה'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In he, this message translates to:
+  /// **'הקטנת המפה'**
+  String get zoomOut;
+
+  /// No description provided for @reportDetailsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי התקלה'**
+  String get reportDetailsTitle;
 
   /// No description provided for @sendReport.
   ///
@@ -1165,6 +1357,30 @@ abstract class AppLocalizations {
   /// **'הדיווח נשמר במכשיר, ויישלח כשהחיבור יחזור.'**
   String get reportSavedOffline;
 
+  /// No description provided for @reportJoinedTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'התקלה כבר מטופלת'**
+  String get reportJoinedTitle;
+
+  /// No description provided for @reportJoinedText.
+  ///
+  /// In he, this message translates to:
+  /// **'צירפנו את הדיווח שלך לתקלה קיימת. סטטוס: {status}. {count, plural, =1{דיווח עליה תושב אחד.} =2{דיווחו עליה שני תושבים.} other{דיווחו עליה {count} תושבים.}}'**
+  String reportJoinedText(String status, int count);
+
+  /// No description provided for @reportRepeatedTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר דיווחת על התקלה הזו'**
+  String get reportRepeatedTitle;
+
+  /// No description provided for @reportRepeatedText.
+  ///
+  /// In he, this message translates to:
+  /// **'שמרנו גם את הדיווח החדש. סטטוס: {status}. {count, plural, =1{דיווח עליה תושב אחד.} =2{דיווחו עליה שני תושבים.} other{דיווחו עליה {count} תושבים.}}'**
+  String reportRepeatedText(String status, int count);
+
   /// No description provided for @sendFailed.
   ///
   /// In he, this message translates to:
@@ -1302,6 +1518,54 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'נתוני מזג אוויר: Open-Meteo.com'**
   String get weatherDataCredit;
+
+  /// No description provided for @detailsAfterPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'יתמלאו אחרי הצילום.'**
+  String get detailsAfterPhoto;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מיקום'**
+  String get locationTitle;
+
+  /// No description provided for @locationAfterPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'יתמלא אחרי הצילום.'**
+  String get locationAfterPhoto;
+
+  /// No description provided for @photoBlurBadge.
+  ///
+  /// In he, this message translates to:
+  /// **'טשטוש פנים ולוחיות במכשיר'**
+  String get photoBlurBadge;
+
+  /// No description provided for @dateToday.
+  ///
+  /// In he, this message translates to:
+  /// **'היום, {time}'**
+  String dateToday(String time);
+
+  /// No description provided for @dateYesterday.
+  ///
+  /// In he, this message translates to:
+  /// **'אתמול, {time}'**
+  String dateYesterday(String time);
+
+  /// No description provided for @dateAndTime.
+  ///
+  /// In he, this message translates to:
+  /// **'{date}, {time}'**
+  String dateAndTime(String date, String time);
+
+  /// No description provided for @descriptionRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה.'**
+  String get descriptionRequired;
 }
 
 class _AppLocalizationsDelegate

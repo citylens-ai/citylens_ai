@@ -5,11 +5,11 @@ import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/data/mock_data.dart';
 import 'package:citylens_ai/media/photo_processor.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/models/issue_closure.dart';
+import 'package:citylens_ai/features/close_task/issue_closure.dart';
 import 'package:citylens_ai/models/photo.dart';
 import 'package:citylens_ai/routes.dart';
-import 'package:citylens_ai/screens/task_details_screen.dart';
-import 'package:citylens_ai/widgets/task_card.dart';
+import 'package:citylens_ai/features/close_task/task_details_screen.dart';
+import 'package:citylens_ai/features/daily_route/task_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -284,9 +284,6 @@ void main() {
       arguments: 'no-such-issue',
     );
     await tester.pumpAndSettle();
-    expect(
-      find.text('המשימה לא נמצאה. ייתכן שהיא נמחקה, או שזו משימת דמה.'),
-      findsOneWidget,
-    );
+    expect(find.text('המשימה לא נמצאה. ייתכן שהיא נמחקה.'), findsOneWidget);
   });
 }

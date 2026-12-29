@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:citylens_ai/data/issue_repository.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/models/issue_closure.dart';
+import 'package:citylens_ai/features/close_task/issue_closure.dart';
 import 'package:citylens_ai/models/photo.dart';
 
 /// In-memory [IssueRepository] for tests. No Firebase needed.
@@ -22,6 +22,9 @@ class FakeIssueRepository implements IssueRepository {
 
   /// All stored closures, by issue id.
   Map<String, IssueClosure> get closures => Map.unmodifiable(_closures);
+
+  /// When set, the live streams of issues fail with it.
+  Object? watchError;
 
   /// When set, [closeIssue] throws it (for example to test an error message).
   Object? closeError;
@@ -43,6 +46,7 @@ class FakeIssueRepository implements IssueRepository {
 
   @override
   Stream<Issue?> watchIssue(String id) async* {
+    if (watchError case final error?) throw error;
     yield _issues[id];
     await for (final _ in _changes.stream) {
       yield _issues[id];
@@ -96,6 +100,7 @@ class FakeIssueRepository implements IssueRepository {
 
   @override
   Stream<List<Issue>> watchIssues() async* {
+    if (watchError case final error?) throw error;
     yield _issues.values.toList();
     await for (final _ in _changes.stream) {
       yield _issues.values.toList();

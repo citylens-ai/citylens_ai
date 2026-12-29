@@ -1,13 +1,14 @@
 import 'dart:async';
 
-import 'package:citylens_ai/auth/auth_repository.dart';
-import 'package:citylens_ai/auth/auth_validators.dart';
-import 'package:citylens_ai/models/app_user.dart';
-import 'package:citylens_ai/models/user_role.dart';
+import 'package:citylens_ai/features/auth/auth_repository.dart';
+import 'package:citylens_ai/features/auth/auth_validators.dart';
+import 'package:citylens_ai/features/auth/app_user.dart';
+import 'package:citylens_ai/features/auth/user_role.dart';
 
 typedef _Account = ({
   String password,
   UserRole role,
+  String? name,
   String? language,
   // False until `users/{uid}` is written (see [FakeAuthRepository.signUp]).
   bool profileExists,
@@ -22,6 +23,7 @@ class FakeAuthRepository implements AuthRepository {
       _accounts['${role.name}@test.com'] = (
         password: testPassword,
         role: role,
+        name: null,
         language: null,
         profileExists: true,
       );
@@ -44,6 +46,25 @@ class FakeAuthRepository implements AuthRepository {
   /// When set, the next call fails with this reason (e.g. no network).
   AuthFailure? failNextWith;
 
+  /// When set, [saveName] waits for it, like Firestore without a connection.
+  Completer<void>? nameAnswer;
+
+  /// How many times [saveName] and [changePassword] were called.
+  int nameSaves = 0;
+  int passwordChanges = 0;
+
+  /// The name saved in the account (`users/{uid}.name`).
+  String? nameOf(String email) => _accounts[email]?.name;
+
+  /// Sets the name directly, as if it was saved on another device.
+  void setNameOf(String email, String? name) {
+    _update(email, name: name, clearName: name == null);
+    _emitIfCurrent(email);
+  }
+
+  bool isPassword(String email, String password) =>
+      _accounts[email]?.password == password;
+
   UserRole? roleOf(String email) => _accounts[email]?.role;
 
   /// The language saved in the account (`users/{uid}.language`).
@@ -63,15 +84,19 @@ class FakeAuthRepository implements AuthRepository {
 
   void _update(
     String email, {
+    String? password,
     UserRole? role,
+    String? name,
+    bool clearName = false,
     String? language,
     bool clearLanguage = false,
     bool? profileExists,
   }) {
     final a = _accounts[email]!;
     _accounts[email] = (
-      password: a.password,
+      password: password ?? a.password,
       role: role ?? a.role,
+      name: clearName ? null : (name ?? a.name),
       language: clearLanguage ? null : (language ?? a.language),
       profileExists: profileExists ?? a.profileExists,
     );
@@ -91,6 +116,7 @@ class FakeAuthRepository implements AuthRepository {
       // Like the Firebase repository: no document yet -> resident, no
       // language.
       role: a.profileExists ? a.role : UserRole.resident,
+      name: a.profileExists ? a.name : null,
       language: a.profileExists ? a.language : null,
       profileExists: a.profileExists,
     );
@@ -148,6 +174,7 @@ class FakeAuthRepository implements AuthRepository {
     _accounts[key] = (
       password: password,
       role: UserRole.resident,
+      name: null,
       language: null,
       profileExists: false,
     );
@@ -165,6 +192,28 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async => _emit(null);
+
+  @override
+  Future<void> saveName({required String uid, required String name}) async {
+    nameSaves++;
+    _maybeFail();
+    await nameAnswer?.future;
+    setNameOf(uid, name.isEmpty ? null : name); // in the fake, uid == email
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    passwordChanges++;
+    _maybeFail();
+    final email = _current!.email;
+    if (!isPassword(email, currentPassword)) {
+      throw const AuthException(AuthFailure.wrongCurrentPassword);
+    }
+    _update(email, password: newPassword);
+  }
 
   /// Like Firestore `update`: fails when the document does not exist.
   @override
