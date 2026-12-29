@@ -138,7 +138,11 @@ Future<void> expectReadable(
 }
 
 /// Starts the app in [mode], signed out.
-Future<void> startApp(WidgetTester tester, ThemeMode mode) async {
+Future<void> startApp(
+  WidgetTester tester,
+  ThemeMode mode, {
+  FakeAuthRepository? auth,
+}) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
@@ -149,7 +153,7 @@ Future<void> startApp(WidgetTester tester, ThemeMode mode) async {
   mockRouteIssues.forEach(issues.put);
   await tester.pumpWidget(
     CityLensApp(
-      authRepository: FakeAuthRepository(),
+      authRepository: auth ?? FakeAuthRepository(),
       issueRepository: issues,
       photoProcessor: FakePhotoProcessor(),
       reportRepository: FakeReportRepository(issues: issues),
