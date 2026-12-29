@@ -7,7 +7,7 @@ import '../../widgets/language_menu_button.dart';
 import '../../widgets/round_surface.dart';
 import '../appearance/appearance_button.dart';
 
-/// The shared layout of S-1 and S-11, designed by simadokhan: a calm plain
+/// The shared layout of S-1 and S-11: a calm plain
 /// background, round buttons at the top, a small logo with a title, and the
 /// form in a rounded card. Colors come from the theme.
 class AuthLayout extends StatelessWidget {

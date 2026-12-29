@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 
 /// The card color with a soft border, round at both ends: a circle around an
-/// icon button, a pill around the language button. Designed by simadokhan.
+/// icon button, a pill around the language button.
 class RoundSurface extends StatelessWidget {
   const RoundSurface({super.key, required this.child});
 

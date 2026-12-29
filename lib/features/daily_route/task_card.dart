@@ -10,7 +10,7 @@ import '../priority/priority_breakdown.dart';
 import '../priority/priority_line.dart';
 import 'stop_badge.dart';
 
-/// One numbered stop in the daily route list (S-2). Layout by simadokhan:
+/// One numbered stop in the daily route list (S-2), in the new layout:
 /// the number in the color of the severity, a small pill with the priority
 /// score, and a terracotta border around urgent tasks.
 class TaskCard extends StatelessWidget {

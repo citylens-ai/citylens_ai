@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 // ---------------------------------------------------------------------------
 // CityLens AI — Approved Light & Dark Mode Palette Tokens
-// Designed by simadokhan. Tokens marked "ours" were changed after a review of
-// the screens (SF-10); the original value is next to each one.
+// Tokens marked "ours" differ from the original palette: they were changed after
+// a review of the screens (SF-10); the original value is next to each one.
 // theme.dart is the ONLY file with hard-coded colors: screens and widgets
 // read colors from Theme.of(context) and context.appColors.
 // ---------------------------------------------------------------------------

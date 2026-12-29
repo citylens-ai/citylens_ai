@@ -27,11 +27,22 @@ Semester A.
 
 Not part of Sprint 01: drive mode (automatic photos from the crew vehicle) is
 planned for Sprint 2. Its prototype screens are in the code but hidden in the
-app. Merging duplicate reports and the resident village map come later.
+app. The resident village map comes later.
+
+## New after Sprint 01 (29.12.2026)
+
+| ID | Feature | Owner | Area | What it does | Feature PRD (Hebrew) | Status |
+|---|---|---|---|---|---|---|
+| SF-9 | Automatic merge of duplicates | Ali Tellawi | A2 Resident report | A new report of the same type within 30 m of an open issue joins that issue, and the resident sees that it is already being handled | [md](docs/product/A2-smart-resident-report/SF-9-duplicate-merge.md) | Done; partly tested on a real phone |
+| SF-10 | Appearance: light, dark or follow the phone | Ali Tellawi | A0 Platform | The user chooses the appearance in the side menu; new colors, logo and layout | [md](docs/product/A0-platform/SF-10-app-appearance.md) | Done; partly tested on a real phone |
+| SF-11 | Automatic sign-out | Ali Tellawi | A0 Platform | An account that was not used for 14 days is signed out on the device | [md](docs/product/A0-platform/SF-11-auto-sign-out.md) | Done; partly tested on a real phone |
+
+What was tested on a phone, and what was not, is in section 12 of each document.
 
 ## Screenshots
 
-Taken on 15.12.2026 from the running app, with test data.
+Taken on 15.12.2026 from the running app, with test data. They show the look
+before SF-10.
 
 | Resident: report with an AI suggestion (S-6) | Resident: my reports with status (S-7) |
 |---|---|
@@ -53,15 +64,10 @@ Most of the older, numbered ones show the early UI prototype.
 ### Option A: install the APK (easiest)
 
 1. On a phone with Android 9 or newer, download one APK from the
-   [Sprint 01 release](https://github.com/citylens-ai/citylens_ai/releases/tag/v0.1-sprint01):
-   - If you are not sure, download the
-     [**universal APK**](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-universal.apk)
-     (125 MB). It works on every Android phone.
-   - Smaller files:
-     [arm64-v8a](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-arm64-v8a.apk)
-     (49 MB) for most phones since ~2019,
-     [armeabi-v7a](https://github.com/citylens-ai/citylens_ai/releases/download/v0.1-sprint01/citylens-ai-v0.1-sprint01-armeabi-v7a.apk)
-     (40 MB) for older 32-bit phones.
+   [v0.2-week1 release](https://github.com/citylens-ai/citylens_ai/releases/tag/v0.2-week1). If there are several files
+   and you are not sure, take the **universal** one: it works on every Android
+   phone. The older version is in the
+   [Sprint 01 release](https://github.com/citylens-ai/citylens_ai/releases/tag/v0.1-sprint01).
 2. Open the file and allow installing from this source when Android asks. If you
    see "App not installed", uninstall any older CityLens AI and try the universal
    APK.
@@ -164,7 +170,10 @@ The documents are in Hebrew.
   are a temporary point near Kinneret College, and sensitive places are loaded
   only for that area.
 - **Blur:** a face that is partly outside the photo can be missed. So can a plate
-  that is small, far away, at a sharp angle or not Israeli.
+  that is small, far away, at a sharp angle or not Israeli. Plate blurring is not
+  yet confirmed on real cars.
+- **Start screen:** on Android older than 12, when the app is dark and the phone is
+  light, a light screen shows for about 0.6 seconds at start.
 - **AI quota:** the free daily Gemini quota is shared by all users. When it runs
   out, the resident chooses the issue type by hand and can still send the report.
 - **App Check** is in the app but not enforced yet. Full enforcement is planned
