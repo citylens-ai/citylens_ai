@@ -33,7 +33,7 @@ app. The resident village map comes later.
 
 | ID | Feature | Owner | Area | What it does | Feature PRD (Hebrew) | Status |
 |---|---|---|---|---|---|---|
-| SF-7 | Personal area | Adham Safadi | A0 Platform | Shows the name, email and role of the account; the user can edit the name and change the password | [md](docs/product/A0-platform/SF-7-personal-area.md) | In development |
+| SF-7 | Personal area | Adham Safadi | A0 Platform | Shows the name, email and role of the account; the user can edit the name and change the password | [md](docs/product/A0-platform/SF-7-personal-area.md) | Done; tested on the emulator, not yet on a real phone |
 | SF-9 | Automatic merge of duplicates | Ali Tellawi | A2 Resident report | A new report of the same type within 30 m of an open issue joins that issue, and the resident sees that it is already being handled | [md](docs/product/A2-smart-resident-report/SF-9-duplicate-merge.md) | Done; partly tested on a real phone |
 | SF-10 | Appearance: light, dark or follow the phone | Ali Tellawi | A0 Platform | The user chooses the appearance in the side menu; new colors, logo and layout | [md](docs/product/A0-platform/SF-10-app-appearance.md) | Done; partly tested on a real phone |
 | SF-11 | Automatic sign-out | Ali Tellawi | A0 Platform | An account that was not used for 14 days is signed out on the device | [md](docs/product/A0-platform/SF-11-auto-sign-out.md) | Done; partly tested on a real phone |
