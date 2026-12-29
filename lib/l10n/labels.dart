@@ -46,6 +46,8 @@ extension AuthFailureMessage on AuthFailure {
     AuthFailure.googleUnavailable => l10n.googleUnavailable,
     AuthFailure.accountDisabled => l10n.accountDisabled,
     AuthFailure.accountHasPassword => l10n.accountHasPassword,
+    AuthFailure.googleInUse => l10n.googleInUse,
+    AuthFailure.googleOtherAccount => l10n.googleOtherAccount,
     AuthFailure.unknown => l10n.authErrorUnknown,
   };
 }

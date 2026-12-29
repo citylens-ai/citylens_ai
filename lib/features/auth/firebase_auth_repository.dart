@@ -75,6 +75,8 @@ class FirebaseAuthRepository implements AuthRepository {
             language: _languageFrom(snap.data()?['language']),
             profileExists: snap.exists,
             emailVerified: account.emailVerified,
+            hasPassword: _has(account, EmailAuthProvider.PROVIDER_ID),
+            hasGoogle: _has(account, GoogleAuthProvider.PROVIDER_ID),
           ),
         );
       }
@@ -211,6 +213,51 @@ class FirebaseAuthRepository implements AuthRepository {
     await _createUserDocOrSignOut(credential.user!, language);
   });
 
+  static bool _has(User user, String providerId) =>
+      user.providerData.any((info) => info.providerId == providerId);
+
+  @override
+  Future<void> linkGoogle({required String currentPassword}) =>
+      _guard(() async {
+        final user = await _checkCurrentPassword(currentPassword);
+        final token = await _google!.pickIdToken();
+        try {
+          await user.linkWithCredential(
+            GoogleAuthProvider.credential(idToken: token),
+          );
+        } on FirebaseAuthException catch (e) {
+          _forgetGoogleAccount();
+          throw switch (e.code) {
+            'credential-already-in-use' ||
+            'email-already-in-use' ||
+            'account-exists-with-different-credential' => const AuthException(
+              AuthFailure.googleInUse,
+            ),
+            _ => e,
+          };
+        }
+        _emitAgain?.call();
+      });
+
+  @override
+  Future<void> addPassword({required String newPassword}) => _guard(() async {
+    final user = _auth.currentUser!;
+    final token = await _google!.pickIdToken();
+    try {
+      await user.reauthenticateWithCredential(
+        GoogleAuthProvider.credential(idToken: token),
+      );
+    } on FirebaseAuthException catch (e) {
+      _forgetGoogleAccount();
+      if (e.code != 'user-mismatch' && e.code != 'user-not-found') rethrow;
+      throw const AuthException(AuthFailure.googleOtherAccount);
+    }
+    await user.linkWithCredential(
+      EmailAuthProvider.credential(email: user.email!, password: newPassword),
+    );
+    _emitAgain?.call();
+  });
+
   /// Google is signed out next to Firebase and not before it: a problem there
   /// (no Play services, no answer) must never keep the user signed in.
   @override
@@ -261,6 +308,13 @@ class FirebaseAuthRepository implements AuthRepository {
     required String currentPassword,
     required String newPassword,
   }) => _guard(() async {
+    final user = await _checkCurrentPassword(currentPassword);
+    await user.updatePassword(newPassword);
+  });
+
+  /// Returns the signed-in user, or fails when the password is not the right
+  /// one.
+  Future<User> _checkCurrentPassword(String currentPassword) async {
     final user = _auth.currentUser;
     final email = user?.email;
     if (user == null || email == null) {
@@ -274,8 +328,8 @@ class FirebaseAuthRepository implements AuthRepository {
       if (e.code != 'invalid-credential' && e.code != 'wrong-password') rethrow;
       throw const AuthException(AuthFailure.wrongCurrentPassword);
     }
-    await user.updatePassword(newPassword);
-  });
+    return user;
+  }
 
   static String? _nameFrom(Object? value) =>
       value is String && value.trim().isNotEmpty ? value : null;

@@ -20,8 +20,12 @@ class FakeFirebaseAuth extends Fake implements FirebaseAuth {
   /// The calls that change the account, in order.
   final List<String> calls = [];
 
+  /// Only the call with this name fails; null: every call.
+  String? failOn;
+
   void answer(String call) {
     calls.add(call);
+    if (failOn != null && failOn != call) return;
     if (error case final error?) throw error;
   }
 
@@ -64,6 +68,20 @@ class FakeUser extends Fake implements User {
 
   @override
   String? email = 'someone@gmail.com';
+
+  @override
+  Future<UserCredential> reauthenticateWithCredential(
+    AuthCredential credential,
+  ) async {
+    _auth.answer('check ${credential.providerId}');
+    return FakeUserCredential(this);
+  }
+
+  @override
+  Future<UserCredential> linkWithCredential(AuthCredential credential) async {
+    _auth.answer('add ${credential.providerId}');
+    return FakeUserCredential(this);
+  }
 }
 
 class FakeGoogleAccounts implements GoogleAccounts {

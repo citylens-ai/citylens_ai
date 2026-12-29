@@ -76,6 +76,12 @@ class AuthController extends ChangeNotifier {
   Future<void> signInWithGoogle({required String language}) =>
       repository.signInWithGoogle(language: language);
 
+  Future<void> linkGoogle({required String currentPassword}) =>
+      repository.linkGoogle(currentPassword: currentPassword);
+
+  Future<void> addPassword({required String newPassword}) =>
+      repository.addPassword(newPassword: newPassword);
+
   Future<void> sendPasswordReset({required String email}) =>
       repository.sendPasswordReset(email: email);
 

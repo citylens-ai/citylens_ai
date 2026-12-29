@@ -28,6 +28,12 @@ enum AuthFailure {
   /// Firebase does not connect this Google account by itself to an account
   /// with the same email and a password.
   accountHasPassword,
+
+  /// The picked Google account already belongs to another account.
+  googleInUse,
+
+  /// The user picked another Google account than the connected one.
+  googleOtherAccount,
   unknown,
 }
 
@@ -76,6 +82,16 @@ abstract class AuthRepository {
   /// is a resident, like in [signUp]; an existing one keeps its role. Throws
   /// [AuthException] on failure.
   Future<void> signInWithGoogle({required String language});
+
+  /// Checks [currentPassword], lets the user pick a Google account, and adds
+  /// it as a second way to sign in. The password stays. Throws
+  /// [AuthException] on failure, and then nothing was changed.
+  Future<void> linkGoogle({required String currentPassword});
+
+  /// Adds a password to an account that has only Google, after the user picked
+  /// that Google account again. Google stays. Throws [AuthException] on
+  /// failure, and then nothing was changed.
+  Future<void> addPassword({required String newPassword});
 
   /// Sends a password reset link. Succeeds also when no account uses
   /// [email], so the app does not reveal which emails are registered.

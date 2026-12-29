@@ -304,6 +304,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailVerified => 'The email is verified';
 
   @override
+  String get connectGoogle => 'Connect Google';
+
+  @override
+  String get connectGoogleBody =>
+      'After connecting you can also sign in with Google. The password keeps working.';
+
+  @override
+  String get googleConnected =>
+      'Google is connected. You can sign in with it or with the password';
+
+  @override
+  String get googleInUse =>
+      'This Google account already belongs to another account';
+
+  @override
+  String get googleOtherAccount =>
+      'Another Google account was picked. Pick the one connected here';
+
+  @override
+  String get addPasswordTitle => 'Add a password';
+
+  @override
+  String get addPasswordBody =>
+      'Your account has no password, and you sign in with Google. You can add a password, and Google keeps working. You need to pick the Google account again.';
+
+  @override
+  String get addPasswordButton => 'Pick Google account and add';
+
+  @override
+  String get passwordAdded => 'The password was added';
+
+  @override
   String get typePothole => 'Pothole';
 
   @override

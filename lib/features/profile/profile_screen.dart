@@ -4,8 +4,12 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/language_menu_button.dart';
 import '../../widgets/plain_header.dart';
 import '../appearance/appearance_button.dart';
+import '../../auth/auth_controller.dart';
+import '../auth/user_role.dart';
 import 'account_card.dart';
+import 'add_password_card.dart';
 import 'change_password_card.dart';
+import 'connect_google_card.dart';
 import 'email_verification_card.dart';
 
 /// S-12: the personal area (SF-7), for every role. Opened from the side menu.
@@ -41,8 +45,7 @@ class ProfileScreen extends StatelessWidget {
                         AccountCard(),
                         SizedBox(height: 12),
                         EmailVerificationCard(),
-                        SizedBox(height: 12),
-                        ChangePasswordCard(),
+                        _SignInMethods(),
                       ],
                     ),
                   ),
@@ -52,6 +55,36 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The cards about the password and Google, for what this account has and
+/// what this build can do.
+class _SignInMethods extends StatelessWidget {
+  const _SignInMethods();
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = AuthScope.of(context);
+    final user = auth.user;
+    // Null for a moment during logout.
+    final hasPassword = user?.hasPassword ?? true;
+    final google = auth.googleAvailable;
+    // The crew and the managers stay with a password only (SF-18). A Google
+    // account that is connected anyway is shown.
+    final canConnect =
+        user?.role == UserRole.resident || (user?.hasGoogle ?? false);
+    return Column(
+      children: [
+        for (final card in [
+          if (hasPassword)
+            const ChangePasswordCard()
+          else if (google)
+            const AddPasswordCard(),
+          if (hasPassword && google && canConnect) const ConnectGoogleCard(),
+        ]) ...[const SizedBox(height: 12), card],
+      ],
     );
   }
 }

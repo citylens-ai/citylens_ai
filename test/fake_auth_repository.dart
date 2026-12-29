@@ -56,6 +56,9 @@ class FakeAuthRepository implements AuthRepository {
 
   int verificationEmails = 0;
 
+  /// Accounts with a connected Google account.
+  final Set<String> withGoogle = {};
+
   /// Emails that asked for a password reset, in order.
   final List<String> resetRequests = [];
 
@@ -140,6 +143,8 @@ class FakeAuthRepository implements AuthRepository {
       language: a.profileExists ? a.language : null,
       profileExists: a.profileExists,
       emailVerified: verified.contains(email),
+      hasPassword: a.password != null,
+      hasGoogle: withGoogle.contains(email),
     );
   }
 
@@ -222,7 +227,42 @@ class FakeAuthRepository implements AuthRepository {
         profileExists: true,
       );
     }
+    withGoogle.add(email);
+    verified.add(email);
     _emit(_userFor(email));
+  }
+
+  @override
+  Future<void> linkGoogle({required String currentPassword}) async {
+    _maybeFail();
+    final email = _current!.email;
+    if (!isPassword(email, currentPassword)) {
+      throw const AuthException(AuthFailure.wrongCurrentPassword);
+    }
+    googlePicks++;
+    if (googleEmail == null) {
+      throw const AuthException(AuthFailure.googleCancelled);
+    }
+    if (withGoogle.contains(googleEmail)) {
+      throw const AuthException(AuthFailure.googleInUse);
+    }
+    withGoogle.add(email);
+    _emitIfCurrent(email);
+  }
+
+  @override
+  Future<void> addPassword({required String newPassword}) async {
+    _maybeFail();
+    googlePicks++;
+    final email = _current!.email;
+    if (googleEmail == null) {
+      throw const AuthException(AuthFailure.googleCancelled);
+    }
+    if (googleEmail != email) {
+      throw const AuthException(AuthFailure.googleOtherAccount);
+    }
+    _update(email, password: newPassword);
+    _emitIfCurrent(email);
   }
 
   @override
