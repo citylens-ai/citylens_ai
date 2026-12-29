@@ -37,7 +37,7 @@ app. The resident village map comes later.
 | SF-9 | Automatic merge of duplicates | Ali Tellawi | A2 Resident report | A new report of the same type within 30 m of an open issue joins that issue, and the resident sees that it is already being handled | [md](docs/product/A2-smart-resident-report/SF-9-duplicate-merge.md) | Done; partly tested on a real phone |
 | SF-10 | Appearance: light, dark or follow the phone | Ali Tellawi | A0 Platform | The user chooses the appearance in the side menu; new colors, logo and layout | [md](docs/product/A0-platform/SF-10-app-appearance.md) | Done; partly tested on a real phone |
 | SF-11 | Automatic sign-out | Ali Tellawi | A0 Platform | An account that was not used for 14 days is signed out on the device | [md](docs/product/A0-platform/SF-11-auto-sign-out.md) | Done; partly tested on a real phone |
-| SF-17 | Status and tasks in the ops room | Ali Tellawi | A5 Ops room | A tab with planned, recently fixed and not yet planned issues; the manager plans an issue or takes it back; a chart of the last 7 days | [md](docs/product/A5-ops-room/SF-17-ops-status.md) | In development, not submitted yet; its security rule is not deployed |
+| SF-17 | Status and tasks in the ops room | Ali Tellawi | A5 Ops room | A tab with not yet planned, planned and recently fixed issues; the manager plans an issue or takes it back; a chart of the last 7 days | [md](docs/product/A5-ops-room/SF-17-ops-status.md) | In development, not submitted yet; its security rule is not deployed |
 
 What was tested on a phone, and what was not, is in section 12 of each document.
 

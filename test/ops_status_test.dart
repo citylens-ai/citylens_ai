@@ -94,7 +94,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('the sections (FR-67)', () {
-    testWidgets('three sections, each with its count and its order', (
+    testWidgets('three sections in the order of the work, with counts', (
       tester,
     ) async {
       await _openTab(tester, [
@@ -106,11 +106,25 @@ void main() {
         _fixed('too-old', daysAgo: 7),
       ]);
       expect(_headers(tester), {
+        'התקבלו וטרם תוכננו': 2,
         'מתוכננות': 1,
         'תוקנו ב-7 הימים האחרונים': 2,
-        'התקבלו וטרם תוכננו': 2,
       });
-      expect(_cards(tester), ['p', 'f-new', 'f-old', 'r5', 'r1']);
+      expect(_cards(tester), ['r5', 'r1', 'p', 'f-new', 'f-old']);
+      // Comparing maps ignores the order, so check it on the screen, with
+      // each hint under its own title.
+      final fromTop = [
+        for (final text in [
+          _l10n.sectionReceived,
+          _l10n.sectionReceivedHint,
+          _l10n.sectionPlanned,
+          _l10n.sectionPlannedHint,
+          _l10n.metricFixed7Days,
+        ])
+          tester.getTopLeft(find.text(text)).dy,
+      ];
+      expect(fromTop, [...fromTop]..sort());
+      expect(fromTop.toSet(), hasLength(5));
       expect(find.byType(OpsIssuesMap), findsNothing);
     });
 

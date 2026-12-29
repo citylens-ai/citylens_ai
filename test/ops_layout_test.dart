@@ -239,7 +239,17 @@ void main() {
         );
         await tester.tap(find.text(l10n.tabStatus));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.sectionPlannedHint), findsOneWidget);
+        expect(find.text(l10n.sectionReceivedHint), findsOneWidget);
+        await _expectGood(tester);
+        await tester.scrollUntilVisible(
+          find.text(l10n.sectionPlannedHint),
+          100,
+          scrollable: find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              )
+              .first,
+        );
         await _expectGood(tester);
         await _scrollToEnd(tester);
         expect(find.byType(IssueCard), findsWidgets);
