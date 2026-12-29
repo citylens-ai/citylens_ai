@@ -239,5 +239,6 @@
   "photoBlurBadge": "تمويه الوجوه واللوحات على الجهاز",
   "dateToday": "اليوم، {time}",
   "dateYesterday": "أمس، {time}",
-  "dateAndTime": "{date}، {time}"
+  "dateAndTime": "{date}، {time}",
+  "descriptionRequired": "عند اختيار \"أخرى\" يجب كتابة وصف قصير للعطل."
 }

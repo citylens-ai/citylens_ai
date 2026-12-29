@@ -342,12 +342,95 @@ void main() {
       expect(find.text('הצעת AI'), findsNothing);
       expect(isEnabled(tester, sendLabel), isFalse);
 
+      // Below 0.5 the AI's text is not filled in, so "other" needs one.
       await chooseType(tester, 'אחר');
+      expect(isEnabled(tester, sendLabel), isFalse);
+      await tester.enterText(
+        await reveal(tester, find.byType(TextField)),
+        'ספסל שבור',
+      );
+      await tester.pumpAndSettle();
       await tapButton(tester, sendLabel);
       final issue = rig.reports.issues.issues.values.single;
       expect(issue.type, IssueType.other);
       expect(issue.severity, 4); // the AI did classify
       expect(issue.classificationPending, isFalse);
+    });
+
+    group('"other" needs a description', () {
+      const message = 'לסוג "אחר" צריך לכתוב תיאור קצר של התקלה.';
+
+      Future<void> type(WidgetTester tester, String text) async {
+        await tester.enterText(
+          await reveal(tester, find.byType(TextField)),
+          text,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('empty, spaces, text', (tester) async {
+        rig.classifier.outcome = const NoIssueFound();
+        await openNewReport(tester, rig);
+        await tapButton(tester, 'צלם תמונה');
+        expect(find.text(message), findsNothing); // no type yet
+        await chooseType(tester, 'אחר');
+        await reveal(tester, find.byType(TextField));
+        expect(find.text(message), findsOneWidget);
+        expect(isEnabled(tester, sendLabel), isFalse);
+
+        await type(tester, '   \n ');
+        expect(find.text(message), findsOneWidget);
+        expect(isEnabled(tester, sendLabel), isFalse);
+
+        await type(tester, ' ספסל שבור ');
+        expect(find.text(message), findsNothing);
+        expect(isEnabled(tester, sendLabel), isTrue);
+        await type(tester, '');
+        expect(isEnabled(tester, sendLabel), isFalse);
+
+        await type(tester, ' ספסל שבור ');
+        await tapButton(tester, sendLabel);
+        final report = rig.reports.reports.values.single;
+        expect(report.type, IssueType.other);
+        expect(report.description, 'ספסל שבור');
+      });
+
+      testWidgets('another type and back', (tester) async {
+        rig.classifier.outcome = const NoIssueFound();
+        await openNewReport(tester, rig);
+        await tapButton(tester, 'צלם תמונה');
+        await chooseType(tester, 'אחר');
+        expect(isEnabled(tester, sendLabel), isFalse);
+        await chooseType(tester, 'פסולת');
+        await reveal(tester, find.byType(TextField));
+        expect(find.text(message), findsNothing);
+        expect(isEnabled(tester, sendLabel), isTrue);
+        await chooseType(tester, 'אחר');
+        await reveal(tester, find.byType(TextField));
+        expect(find.text(message), findsOneWidget);
+        expect(isEnabled(tester, sendLabel), isFalse);
+        // Every other type is sent without a description, as before.
+        await chooseType(tester, 'פסולת');
+        await tapButton(tester, sendLabel);
+        expect(rig.reports.reports.values.single.description, '');
+      });
+
+      for (final (text, ready) in [('ספסל שבור', true), ('', false)]) {
+        testWidgets('suggested by the AI with "$text"', (tester) async {
+          rig.classifier.outcome = ClassificationSuggestion(
+            type: IssueType.other,
+            severity: 2,
+            confidence: 0.9,
+            descriptionHe: text,
+            descriptionAr: text,
+          );
+          await openNewReport(tester, rig);
+          await tapButton(tester, 'צלם תמונה');
+          await reveal(tester, find.byType(TextField));
+          expect(find.text(message), ready ? findsNothing : findsOneWidget);
+          expect(isEnabled(tester, sendLabel), ready);
+        });
+      }
     });
 
     testWidgets('no issue found: retake or choose by hand', (tester) async {

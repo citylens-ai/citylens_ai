@@ -827,4 +827,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String dateAndTime(String date, String time) {
     return '$date، $time';
   }
+
+  @override
+  String get descriptionRequired =>
+      'عند اختيار \"أخرى\" يجب كتابة وصف قصير للعطل.';
 }

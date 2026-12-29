@@ -122,6 +122,19 @@ void main() {
   }
 
   group('killed during "Sending…"', () {
+    test('an old "other" report without a description is still sent', () async {
+      await killWhileSending(
+        report('a', type: IssueType.other, description: ''),
+      );
+      expect(await count('reports'), 0);
+      final reopened = app();
+      await reopened.sendUnsent('a');
+      final saved = (await server.collection('reports').get()).docs.single;
+      expect(saved.data()['type'], IssueType.other.code);
+      expect(saved.data()['description'], '');
+      expect(files(), isEmpty);
+    });
+
     test('the report is there after reopening, and is sent', () async {
       await killWhileSending(report('a'));
       expect(await count('reports'), 0);

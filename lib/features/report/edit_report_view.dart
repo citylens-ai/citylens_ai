@@ -140,6 +140,17 @@ class _EditReportViewState extends State<EditReportView> {
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                     labelText: l10n.descriptionLabel,
+                    errorText:
+                        Report.lacksDescription(
+                          _type,
+                          _descriptionController.text,
+                        )
+                        ? l10n.descriptionRequired
+                        : null,
+                    errorMaxLines: 3,
+                    errorStyle: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
                     counterStyle: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

@@ -129,6 +129,13 @@ class ReportClassificationCard extends StatelessWidget {
                   // With the keyboard open: the label above, the counter below.
                   scrollPadding: const EdgeInsets.fromLTRB(20, 48, 20, 56),
                   decoration: InputDecoration(
+                    errorText: controller.descriptionMissing
+                        ? l10n.descriptionRequired
+                        : null,
+                    errorMaxLines: 3,
+                    errorStyle: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
                     counterStyle: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

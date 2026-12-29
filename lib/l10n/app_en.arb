@@ -239,5 +239,6 @@
   "photoBlurBadge": "Face and plate blurring on the device",
   "dateToday": "Today, {time}",
   "dateYesterday": "Yesterday, {time}",
-  "dateAndTime": "{date}, {time}"
+  "dateAndTime": "{date}, {time}",
+  "descriptionRequired": "For \"Other\", write a short description of the issue."
 }

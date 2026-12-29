@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +31,20 @@ class OpsIssuesMap extends StatelessWidget {
   /// 48 x 48: the minimum touch target. The circle inside is smaller.
   static const double _markerSize = 48;
 
+  /// From the bottom to the top: where markers overlap, the most severe one
+  /// is visible, and urgent issues are above all the others.
+  static List<Issue> markerOrder(Iterable<Issue> issues) {
+    final order = issues.toList();
+    // mergeSort keeps the order of equal issues; List.sort may not.
+    mergeSort(
+      order,
+      compare: (a, b) => a.isUrgent == b.isUrgent
+          ? a.severity.compareTo(b.severity)
+          : (a.isUrgent ? 1 : -1),
+    );
+    return order;
+  }
+
   @override
   Widget build(BuildContext context) {
     final points = [for (final i in issues) LatLng(i.lat, i.lng)];
@@ -54,11 +69,7 @@ class OpsIssuesMap extends StatelessWidget {
           layers: [
             MarkerLayer(
               markers: [
-                // Urgent last, so they are drawn on top.
-                for (final issue in [
-                  ...issues.where((i) => !i.isUrgent),
-                  ...issues.where((i) => i.isUrgent),
-                ])
+                for (final issue in markerOrder(issues))
                   Marker(
                     point: LatLng(issue.lat, issue.lng),
                     width: _markerSize,

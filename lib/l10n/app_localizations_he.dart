@@ -804,4 +804,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String dateAndTime(String date, String time) {
     return '$date, $time';
   }
+
+  @override
+  String get descriptionRequired =>
+      'לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה.';
 }

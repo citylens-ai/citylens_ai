@@ -444,6 +444,21 @@ void main() {
       expect(appAppearance.value, ThemeMode.dark);
       // What is typed stays.
       expect(find.text('TEST'), findsOneWidget);
+
+      // "Other" needs a description here too.
+      await tester.tap(find.byType(DropdownButtonFormField<IssueType>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(IssueType.other.label(l10n)).last);
+      await tester.pumpAndSettle();
+      bool canSave() =>
+          tester.widget<FilledButton>(find.byType(FilledButton)).enabled;
+      expect(canSave(), isTrue);
+      expect(find.text(l10n.descriptionRequired), findsNothing);
+      await tester.enterText(find.byType(TextField), '  ');
+      await tester.pumpAndSettle();
+      expect(canSave(), isFalse);
+      expect(find.text(l10n.descriptionRequired), findsOneWidget);
+      await _expectGood(tester);
     });
   }
 

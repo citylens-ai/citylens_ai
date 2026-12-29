@@ -813,4 +813,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String dateAndTime(String date, String time) {
     return '$date, $time';
   }
+
+  @override
+  String get descriptionRequired =>
+      'For \"Other\", write a short description of the issue.';
 }

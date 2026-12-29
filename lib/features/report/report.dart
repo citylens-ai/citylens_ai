@@ -23,6 +23,12 @@ class Report {
   /// Use this constant everywhere the limit matters (UI, validation, AI prompt).
   static const int maxDescriptionLength = 120;
 
+  /// The type "other" says nothing about the issue, so the resident has to
+  /// describe it. Checked only on the screens (S-6 and its edit mode): a
+  /// report that already waits on the phone is sent as it is.
+  static bool lacksDescription(IssueType? type, String description) =>
+      type == IssueType.other && description.trim().isEmpty;
+
   /// The Firestore document id (reportId in the PRD).
   final String id;
 

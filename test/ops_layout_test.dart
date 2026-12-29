@@ -254,6 +254,32 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('markers from the bottom to the top: by severity, then the '
+      'urgent ones by severity', (tester) async {
+    await _open(
+      tester,
+      issues: [
+        _issue(0, severity: 4),
+        _issue(1, severity: 5, urgent: true),
+        _issue(2, severity: 2),
+        _issue(3, severity: 1, urgent: true),
+        _issue(4, severity: 5),
+        _issue(5, severity: 3),
+      ],
+    );
+    final markers = find.descendant(
+      of: find.byType(OpsIssuesMap),
+      matching: find.byWidgetPredicate(
+        (w) => w is Text && RegExp(r'^[1-5]$').hasMatch(w.data ?? ''),
+      ),
+    );
+    // In the order they are painted: the last one is on top.
+    expect(
+      [for (final text in tester.widgetList<Text>(markers)) text.data],
+      ['2', '3', '4', '5', '1', '5'],
+    );
+  });
+
   testWidgets('a marker shows the severity number; the type is spoken', (
     tester,
   ) async {

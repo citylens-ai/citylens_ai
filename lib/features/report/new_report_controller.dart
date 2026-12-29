@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'classification.dart';
 import 'classification_service.dart';
+import 'report.dart';
 import 'report_repository.dart';
 import '../../location/location_service.dart';
 import '../../media/photo_processor.dart';
@@ -57,7 +58,9 @@ class NewReportController extends ChangeNotifier {
     required this.userId,
     required this.languageCode,
     this.classifyTimeout = const Duration(seconds: 12),
-  });
+  }) {
+    description.addListener(_onDescriptionChanged);
+  }
 
   final ReportPhotoTaker takePhotoFile;
   final PhotoProcessor processor;
@@ -106,6 +109,16 @@ class NewReportController extends ChangeNotifier {
   /// The resident's description (prefilled with the AI's, max 120).
   final TextEditingController description = TextEditingController();
 
+  /// True when the type is "other" and there is no description yet.
+  bool get descriptionMissing =>
+      Report.lacksDescription(_type, description.text);
+  bool _descriptionWasMissing = false;
+
+  /// Typing rebuilds the screen only when it changes what can be sent.
+  void _onDescriptionChanged() {
+    if (descriptionMissing != _descriptionWasMissing) _notify();
+  }
+
   bool get locating => _locating;
   bool _locating = false;
 
@@ -143,12 +156,13 @@ class NewReportController extends ChangeNotifier {
   }
 
   /// "Send report" is enabled only with a photo, a type and a location,
-  /// and after the AI answered (or gave up).
+  /// after the AI answered (or gave up). "Other" also needs a description.
   bool get canSend =>
       _step == ReportStep.ready &&
       _photo != null &&
       !_classifying &&
       _type != null &&
+      !descriptionMissing &&
       _point != null;
 
   /// How the report was saved, null until it was.
@@ -357,7 +371,9 @@ class NewReportController extends ChangeNotifier {
 
   /// notifyListeners, unless the screen is already gone.
   void _notify() {
-    if (!_disposed) notifyListeners();
+    if (_disposed) return;
+    _descriptionWasMissing = descriptionMissing;
+    notifyListeners();
   }
 
   @override

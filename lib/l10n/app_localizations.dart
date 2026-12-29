@@ -1452,6 +1452,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{date}, {time}'**
   String dateAndTime(String date, String time);
+
+  /// No description provided for @descriptionRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה.'**
+  String get descriptionRequired;
 }
 
 class _AppLocalizationsDelegate

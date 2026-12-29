@@ -385,5 +385,6 @@
   "dateAndTime": "{date}, {time}",
   "@dateAndTime": {
     "placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}
-  }
+  },
+  "descriptionRequired": "לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה."
 }
