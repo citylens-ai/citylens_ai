@@ -9,8 +9,10 @@ import '../../models/issue.dart';
 import 'report.dart';
 import '../../routes.dart';
 import '../../theme.dart';
+import '../../widgets/app_buttons.dart';
 import '../../widgets/app_drawer.dart';
-import '../../widgets/gradient_app_bar.dart';
+import '../../widgets/message_card.dart';
+import '../../widgets/plain_header.dart';
 import '../../widgets/issue_type_icon.dart';
 import '../../widgets/language_menu_button.dart';
 import 'status_chip.dart';
@@ -50,54 +52,58 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     }
   }
 
+  /// StreamBuilder rebuilds the list each time the stream sends a new list
+  /// (a new report, or "waiting to send" cleared).
+  Widget _list(AppLocalizations l10n) => StreamBuilder<List<Report>>(
+    stream: _reports,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return _Message(
+          icon: Icons.cloud_off_outlined,
+          text: l10n.reportsLoadError,
+        );
+      }
+      final reports = snapshot.data;
+      if (reports == null) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (reports.isEmpty) {
+        return _Message(icon: Icons.inbox_outlined, text: l10n.noReportsYet);
+      }
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        children: [
+          for (final report in reports)
+            // Stable key: each card keeps its own issue listener.
+            _ReportCard(key: ValueKey(report.id), report: report),
+        ],
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: GradientAppBar(
-        title: Text(l10n.myReportsTitle),
-        actions: const [LanguageMenuButton()],
-      ),
       drawer: const AppDrawer(),
-      // StreamBuilder rebuilds the list each time the stream sends a new
-      // list (a new report, or "waiting to send" cleared).
-      body: StreamBuilder<List<Report>>(
-        stream: _reports,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return _Message(
-              icon: Icons.cloud_off_outlined,
-              text: l10n.reportsLoadError,
-            );
-          }
-          final reports = snapshot.data;
-          if (reports == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (reports.isEmpty) {
-            return _Message(
-              icon: Icons.inbox_outlined,
-              text: l10n.noReportsYet,
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              for (final report in reports)
-                // Stable key: each card keeps its own issue listener.
-                _ReportCard(key: ValueKey(report.id), report: report),
-            ],
-          );
-        },
+      body: Column(
+        children: [
+          PlainHeader(
+            title: l10n.myReportsTitle,
+            leading: const DrawerButton(),
+            actions: const [LanguageMenuButton(iconOnly: true)],
+          ),
+          Expanded(child: _list(l10n)),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: ElevatedButton.icon(
+          child: PrimaryButton(
             onPressed: _openNewReport,
-            icon: const Icon(Icons.add),
-            label: Text(l10n.newReportTitle),
+            icon: Icons.add_a_photo_outlined,
+            label: l10n.newReportTitle,
           ),
         ),
       ),
@@ -105,7 +111,8 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   }
 }
 
-/// Empty list or load error: an icon and one line of text.
+/// Empty list or load error, in the middle of the screen. It scrolls when
+/// large text does not fit.
 class _Message extends StatelessWidget {
   const _Message({required this.icon, required this.text});
 
@@ -113,26 +120,12 @@ class _Message extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: 12),
-            Text(
-              text,
-              style: theme.textTheme.bodyLarge,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: MessageCard(icon: icon, title: text),
+    ),
+  );
 }
 
 /// One report: type icon and name, description, date, and the status of
@@ -172,85 +165,127 @@ class _ReportCardState extends State<_ReportCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final appColors = context.appColors;
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final colors = context.appColors;
     final report = widget.report;
 
     return Card(
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: appColors.tealTint,
-          foregroundColor: appColors.onTealTint,
-          child: Icon(report.type.icon),
-        ),
-        title: Text(
-          report.type.label(l10n),
-          style: theme.textTheme.titleMedium,
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // The resident's own text may be in another language than the
-              // UI. It can be empty (the description is optional).
-              if (report.description.isNotEmpty) ...[
-                Text(
-                  bidiIsolate(report.description),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: colors.calmTint,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: colors.calmAccent),
+                  ),
+                  child: Icon(report.type.icon, color: colors.onCalmTint),
                 ),
-                const SizedBox(height: 6),
-              ],
-              // Wrap: the chip moves under the date at 130% text.
-              Wrap(
-                spacing: 12,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: 18,
-                        color: muted,
+                      Text(
+                        report.type.label(l10n),
+                        style: theme.textTheme.titleMedium,
                       ),
-                      const SizedBox(width: 4),
-                      Text(_dateFormat.format(report.createdAt)),
+                      Text(
+                        _dateFormat.format(report.createdAt),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.mutedText,
+                        ),
+                      ),
                     ],
                   ),
-                  if (report.waitingToSend)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.cloud_upload_outlined,
-                          size: 18,
-                          color: muted,
-                        ),
-                        const SizedBox(width: 4),
-                        // Flexible: the text wraps instead of overflowing.
-                        Flexible(child: Text(l10n.waitingToSend)),
-                      ],
-                    )
-                  else
-                    StreamBuilder<Issue?>(
-                      stream: _issue,
-                      builder: (context, snapshot) {
-                        // No chip until the issue is read: better nothing
-                        // than a wrong status.
-                        final status = snapshot.data?.status;
-                        return status == null
-                            ? const SizedBox.shrink()
-                            : StatusChip(status: status);
-                      },
-                    ),
-                ],
+                ),
+              ],
+            ),
+            // The resident's own text may be in another language than the
+            // UI. It can be empty (the description is optional).
+            if (report.description.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                bidiIsolate(report.description),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium,
               ),
             ],
-          ),
+            if (report.waitingToSend)
+              const _ChipRow(child: _WaitingChip())
+            else
+              StreamBuilder<Issue?>(
+                stream: _issue,
+                builder: (context, snapshot) {
+                  // No chip until the issue is read: better nothing than a
+                  // wrong status.
+                  final status = snapshot.data?.status;
+                  return status == null
+                      ? const SizedBox.shrink()
+                      : _ChipRow(child: StatusChip(status: status));
+                },
+              ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+/// The chip at the start of its own line, only as wide as its text.
+class _ChipRow extends StatelessWidget {
+  const _ChipRow({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Align(alignment: AlignmentDirectional.centerStart, child: child),
+  );
+}
+
+/// "Waiting to send": the report is only on this phone. Same shape as
+/// [StatusChip], with a cloud instead of the dot.
+class _WaitingChip extends StatelessWidget {
+  const _WaitingChip();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: ShapeDecoration(
+        color: colors.urgentBadge,
+        shape: StadiumBorder(side: BorderSide(color: colors.urgentAccent)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.cloud_upload_outlined,
+            size: 18,
+            color: colors.onUrgentBadge,
+          ),
+          const SizedBox(width: 6),
+          // Flexible: the text wraps instead of overflowing.
+          Flexible(
+            child: Text(
+              AppLocalizations.of(context).waitingToSend,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: colors.onUrgentBadge,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -78,6 +78,7 @@
 **מבנה המסכים** *(עודכן ב-1.5)* (הקרדיט על העיצוב ב-[SF-10](../A0-platform/SF-10-app-appearance.md)):
 
 - **S-6:** כותרת חלקה; אזור צילום גדול שכולו כפתור; כרטיס "פרטי התקלה" עם תגית ה-AI, הודעה על מצב הסיווג, סוגי התקלות, החומרה והתיאור; כרטיס מיקום עם מפה קטנה, קואורדינטות וכפתור "שינוי"; כפתור ראשי אחד, "שלח דיווח". את החומרה קובע ה-AI, והתושב רק רואה אותה.
+- **S-7:** כרטיס לכל דיווח: אייקון הסוג, תאריך, תיאור ותגית סטטוס צבעונית, או "ממתין לשליחה".
 - **בחירת מיקום:** מפה על כל המסך עם סיכה קבועה באמצע, כפתורי הגדלה והקטנה, וכרטיס עם הקואורדינטות וכפתור אישור. שם רחוב אינו מוצג, כי האפליקציה אינה יודעת אותו.
 
 ![סקיצות המסכים S-1 עד S-8](../../wireframes.png)
@@ -169,6 +170,7 @@
 | שמירה | כתיבה אחת של Photo, Issue חדש בסטטוס "התקבל" ו-Report. מזהים נוצרים פעם אחת לכל טיוטה, ולכן לחיצה כפולה או ניסיון חוזר שומרים דיווח אחד. בלי אישור מהשרת בתוך 10 שניות: הודעה שהדיווח נשמר במכשיר ויישלח כשהחיבור יחזור. כללי האבטחה ב-`firestore.rules`. | `lib/features/report/firestore_report_repository.dart`, `lib/features/report/report_repository.dart` | `test/repositories_test.dart`, `test/new_report_test.dart` |
 | FR-7 | "הדיווחים שלי" (S-7) מ-Firestore: רק הדיווחים של התושב, מהחדש לישן (מיון במכשיר, בלי אינדקס מורכב). הסטטוס של כל דיווח נקרא מהתקלה ומתעדכן בזמן אמת. דיווח שעדיין לא הגיע לשרת מסומן "ממתין לשליחה". בלי עריכה ומחיקה עד M4. | `lib/features/report/my_reports_screen.dart`, `lib/features/report/firestore_report_repository.dart` | `test/my_reports_test.dart`, `test/repositories_test.dart` |
 | נגישות ושפות | עברית, ערבית ואנגלית; מימין לשמאל; טקסט מוגדל ל-130% בלי גלישה. | `lib/l10n/`, `lib/features/report/new_report_screen.dart` | `test/new_report_test.dart`, `test/widget_test.dart` |
+| מבנה המסכים *(חדש ב-1.5)* | המבנה שבסעיף 6: כותרת שאינה נחתכת, טקסט של 16 לפחות, כפתורים של 48 לפחות, טלפון קטן (320x568) בטקסט של 130%, ומקלדת פתוחה. | `lib/features/report/report_photo_area.dart`, `lib/features/report/my_reports_screen.dart`, `lib/features/report/location_picker_screen.dart` | `test/resident_layout_test.dart` |
 
 מגבלות ידועות:
 - פנים חלקיות בקצה התמונה אינן מזוהות ואינן מטושטשות (R-3). הקלה זולה תיבחן בספרינט הבא.

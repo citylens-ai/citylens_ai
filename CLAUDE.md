@@ -137,6 +137,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - The crew screens S-2 and S-5 use a layout by simadokhan from the same branch: `PlainHeader`
   (`lib/widgets/plain_header.dart`, the title is never cut) instead of `GradientAppBar`, and on S-2 `MapAboveList`, which
   gives the map the height that keeps the first task visible (`test/crew_layout_test.dart`).
+- The resident screens S-6, S-7 and the location picker also use `PlainHeader` and rounded cards
+  (`test/resident_layout_test.dart`). Left out of that design on purpose: a severity chosen by the resident (it would
+  raise the priority) and street names (we do not know them).
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
 - TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).
