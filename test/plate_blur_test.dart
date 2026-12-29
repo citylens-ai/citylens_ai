@@ -16,8 +16,16 @@ import 'photo_processing_test.dart'
 OcrWord _word(String text, double left, {double top = 10, double width = 40}) =>
     OcrWord(text, FaceBox(left, top, width, 20));
 
+/// True when [text], as one OCR line, gives a box to blur.
+bool _isBlurred(String text) => findPlateBoxes([
+  [
+    for (final (i, word) in text.split(' ').indexed)
+      if (word.isNotEmpty) _word(word, i * 45),
+  ],
+]).isNotEmpty;
+
 void main() {
-  group('isPlateText', () {
+  group('one line of text', () {
     test('Israeli plates, with the separators OCR may read', () {
       for (final text in [
         '12-345-67',
@@ -26,6 +34,7 @@ void main() {
         '12 345 67',
         '12:345:67',
         '12·345·67',
+        '123–45–678', // en dash
         '123.45.678',
         ' 12-345-67 ',
         '1234567', // separators lost
@@ -34,28 +43,109 @@ void main() {
         '123-45678',
         '12345-67',
       ]) {
-        expect(isPlateText(text), isTrue, reason: text);
+        expect(_isBlurred(text), isTrue, reason: text);
       }
     });
 
-    test('not plates', () {
+    test('Palestinian plates', () {
+      for (final text in ['6-1234-56', '6.1234.56', '6-1234-A']) {
+        expect(_isBlurred(text), isTrue, reason: text);
+      }
+    });
+
+    // The last letter can be any letter, not only one that looks like a
+    // digit (review of PR 46).
+    test('Palestinian plates that end with any letter', () {
+      for (final letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')) {
+        for (final text in [
+          '6-1234-$letter',
+          '6.1234.$letter',
+          '6 1234 $letter',
+          '6-1234 $letter',
+          '6 1234-$letter',
+          '61234$letter',
+          '6-1234-${letter.toLowerCase()}',
+        ]) {
+          expect(_isBlurred(text), isTrue, reason: text);
+        }
+      }
+    });
+
+    test('Palestinian plates with a letter and one digit misread', () {
       for (final text in [
-        '', '  -  ',
-        '123456', // 6 digits
-        '123456789', // 9 digits
-        '12-345-678', // 2-3-3
-        '1-2-3-4-5-6-7',
-        '13.12.2026', // a date: 2-2-4
-        '2026-12-13', // 4-2-2
-        '1.12.2026', // 1-2-4
-        '13/12/26', // "/" is not a plate separator
-        'IL 12-345-67', // letters: the plate part is found by the line rule
-        'Tel 04-6123456',
-        '050-1234567', // a mobile phone: 10 digits
-        '*2345678',
-        '12-345-6A',
+        'G-1234-C', // 6 read as G
+        'E-1234-C', // 6 read as a letter that is not a look-alike
+        'E 1234 C',
+        '6-I234-C',
+        '6-|234-C', // 1 read as a bar
+        '6-12E4-C',
+        '6.123n.H',
+        '612E4H',
+        '6-123-C', // one digit lost
       ]) {
-        expect(isPlateText(text), isFalse, reason: text);
+        expect(_isBlurred(text), isTrue, reason: text);
+      }
+    });
+
+    // Real ML Kit answers for drawn plates (Samsung SM-G611F, 23.12.2026).
+    // The first rule (exact 7/8-digit layout) missed all of them.
+    test('plates that the phone read with a mistake', () {
+      for (final text in [
+        '123-45-67D',
+        '123-45-67B',
+        '123-45-47n',
+        'J123-45-678',
+        '123-45-678|',
+        '12-345+67',
+        '123-45-67', // last digit lost
+      ]) {
+        expect(_isBlurred(text), isTrue, reason: text);
+      }
+    });
+
+    test('other mistakes: glued "IL", dirt, two digits lost', () {
+      for (final text in [
+        'IL12-345-67',
+        'IL 12-345-67',
+        '*12-345-67',
+        '12-345-6A',
+        '3-45-678',
+        '12-345-678',
+      ]) {
+        expect(_isBlurred(text), isTrue, reason: text);
+      }
+    });
+
+    // Team decision 23.12.2026: when in doubt, blur (R-3).
+    test('dates and phone numbers are blurred too', () {
+      for (final text in [
+        '13.12.2026',
+        '13/12/26',
+        'Tel 04-6123456',
+        '050-1234567',
+        '123456789',
+      ]) {
+        expect(_isBlurred(text), isTrue, reason: text);
+      }
+    });
+
+    test('words and short numbers stay readable', () {
+      for (final text in [
+        '',
+        '  -  ',
+        'STOP',
+        'GOOGLE',
+        'BOSS DOG', // look-alike letters only
+        '12345', // 5 digits, for example a street light pole
+        'Pole 1234',
+        'Pole 12345',
+        '123 A', // a house number
+        'A 12',
+        'C',
+        '08:30',
+        '50 km',
+      ]) {
+        expect(_isBlurred(text), isFalse, reason: text);
       }
     });
   });
@@ -96,16 +186,95 @@ void main() {
       expect(boxes.map((b) => b.left), [50, 150, 0]);
     });
 
-    test('dates, phone numbers and words are left alone', () {
+    // The boxes are the real ML Kit boxes from the phone.
+    test('a two-line plate gives one box around both rows', () {
+      for (final (rows, box) in [
+        (
+          [
+            const OcrWord('123', FaceBox(572, 488, 134, 42)),
+            const OcrWord('45-678', FaceBox(591, 529, 125, 44)),
+          ],
+          [572, 488, 144, 85],
+        ),
+        (
+          // At an angle: the boxes overlap.
+          [
+            const OcrWord('123', FaceBox(614, 488, 73, 47)),
+            const OcrWord('45-678', FaceBox(577, 516, 125, 71)),
+          ],
+          [577, 488, 125, 99],
+        ),
+        (
+          [
+            const OcrWord('12-345', FaceBox(576, 490, 140, 39)),
+            const OcrWord('67', FaceBox(623, 534, 48, 33)),
+          ],
+          [576, 490, 140, 77],
+        ),
+      ]) {
+        // The order of the OCR lines must not matter.
+        for (final order in [rows, rows.reversed]) {
+          final found = findPlateBoxes([
+            for (final row in order) [row],
+          ]);
+          expect(found, hasLength(1), reason: rows.first.text);
+          final b = found.single;
+          expect([b.left, b.top, b.width, b.height], box);
+        }
+      }
+    });
+
+    test('a plate with a last letter, split into two lines', () {
+      for (final (top, bottom) in [
+        ('6-1234', 'C'),
+        ('6', '1234-C'),
+        ('6-12', '34-H'),
+        ('E', '1234-C'), // the digit 6 misread
+      ]) {
+        final stacked = findPlateBoxes([
+          [_word(top, 100)],
+          [_word(bottom, 105, top: 32)],
+        ]);
+        expect(stacked, hasLength(1), reason: '$top / $bottom');
+        // The box covers both rows.
+        expect(stacked.single.top, 10);
+        expect(stacked.single.height, 42);
+
+        final beside = findPlateBoxes([
+          [_word(top, 100)],
+          [_word(bottom, 150)],
+        ]);
+        expect(beside, hasLength(1), reason: '$top | $bottom');
+      }
+    });
+
+    test('a plate that OCR split into two lines side by side', () {
+      final boxes = findPlateBoxes([
+        [_word('123', 100, width: 40)],
+        [_word('45-678', 150, width: 70)],
+      ]);
+      expect(boxes, hasLength(1));
+      expect([boxes.single.left, boxes.single.width], [100, 120]);
+    });
+
+    test('short numbers that are far apart are not joined', () {
       expect(
         findPlateBoxes([
-          [_word('Open', 0), _word('13.12.2026', 50)],
-          [_word('Call', 0), _word('050-1234567', 50)],
-          [_word('STOP', 0)],
-          [],
+          [_word('1234', 0)],
+          [_word('5678', 0, top: 60)], // two text heights below
+          [_word('4321', 200)], // far to the right
         ]),
         isEmpty,
       );
+    });
+
+    test('with 6 digits the box is wider, for the digits OCR lost', () {
+      final box = findPlateBoxes([
+        [_word('23-45-67', 100, width: 60)],
+        [_word('123456', 5, top: 200, width: 60)], // stops at the image edge
+      ]);
+      expect([box[0].left, box[0].width], [90, 80]);
+      expect([box[1].left, box[1].width], [0, 75]);
     });
   });
 
