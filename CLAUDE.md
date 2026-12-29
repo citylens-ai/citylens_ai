@@ -130,7 +130,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   Never write a fixed colour in a widget: `test/contrast_test.dart` and `test/contrast_messages_test.dart` check
   4.5:1 in both modes. Camera screens stay black. The start screen colours
   are repeated in `android/.../res/values*/colors.xml` and `MainActivity.kt`; change them together.
-  The app icon still shows the previous logo.
+  App icon: the source is `assets/branding/app_icon.svg`. The Android, iOS and macOS icons are made from it (web and
+  Windows still have the Flutter icon). Change them together. In the Android adaptive icon the drawing stays inside the 66 dp safe circle;
+  the iOS icons have no transparency and no rounded corners. TODO (M6): check it on an iPhone.
 - Login and sign-up (S-1, S-11) share `AuthLayout` (`lib/features/auth/auth_layout.dart`), the new
   layout: plain background, no top bar, form in a card. On screens
   lower than 700 it is tighter, so S-1 fits 360x640 without scrolling (`test/auth_layout_test.dart`). Google sign-in
@@ -147,8 +149,6 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
 - TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).
-- TODO (M6, iOS build): replace the default iOS app icon with the CityLens logo
-  (assets/branding/app_icon.svg). The Android adaptive icon is already done.
 - TODO (M6, iOS build): face detection (google_mlkit_face_detection, SwiftPM) needs
   `GoogleMVFaceDetectorResources.bundle` added to the Xcode Runner target
   (Build Phases > Copy Bundle Resources), from the d-date/google-mlkit-swiftpm release that
