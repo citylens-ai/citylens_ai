@@ -188,6 +188,11 @@
     "description": "S-5: opening date of the issue",
     "placeholders": { "date": { "type": "String" } }
   },
+  "fromResidents": "{count, plural, =1{מהתושב} other{מהתושבים}}",
+  "@fromResidents": {
+    "description": "S-5: title above what residents wrote. count = how many texts are shown.",
+    "placeholders": { "count": { "type": "int" } }
+  },
   "originalPhoto": "תמונה מקורית",
   "noOriginalPhoto": "אין תמונה מקורית לתקלה הזו",
   "originalPhotoLoadError": "לא ניתן לטעון את התמונה",

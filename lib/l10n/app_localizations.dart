@@ -775,6 +775,12 @@ abstract class AppLocalizations {
   /// **'נפתח ב-{date}'**
   String openedOn(String date);
 
+  /// S-5: title above what residents wrote. count = how many texts are shown.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{מהתושב} other{מהתושבים}}'**
+  String fromResidents(int count);
+
   /// No description provided for @originalPhoto.
   ///
   /// In he, this message translates to:

@@ -120,6 +120,26 @@ Future<void> main() async {
     () => commit([urgent(true)], crew),
   );
 
+  // SF-5 (FR-20): S-5 reads the texts of the reports of one issue.
+  Future<Object?> reportsOf(String issueId, String? token) =>
+      queryCollection('reports', token, field: 'issueId', value: issueId);
+  for (final (name, token) in [('crew', crew), ('manager', manager)]) {
+    await allowed('$name reads the reports of an issue', () async {
+      final answer = await reportsOf('seed-dup-base', token);
+      final found = (answer as List).where((row) => row['document'] != null);
+      if (found.isEmpty) throw StateError('The query found no report.');
+      return answer;
+    });
+  }
+  await denied(
+    'resident reads the reports of an issue',
+    () => reportsOf('seed-dup-base', resident),
+  );
+  await denied(
+    'not signed in, reads the reports of an issue',
+    () => reportsOf('seed-dup-base', null),
+  );
+
   final file = File('firestore.rules').readAsStringSync();
   String normalized(String text) => text.replaceAll('\r\n', '\n').trim();
   result(

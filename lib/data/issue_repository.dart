@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../features/close_task/resident_texts.dart';
 import '../models/issue.dart';
 import '../models/photo.dart';
 
@@ -27,6 +28,11 @@ abstract class IssueRepository {
   /// S-5), or null when it does not exist. Only crew and manager may read
   /// photos (firestore.rules).
   Future<Photo?> getPhoto(String photoId);
+
+  /// What residents wrote in the reports of the issue (FR-20), without who
+  /// wrote it. One read, at most [maxReportsRead] reports, in no order. Only
+  /// crew and manager may do this (firestore.rules).
+  Future<List<ResidentText>> getResidentTexts(String issueId);
 
   /// A new random photo id, made on the device. Nothing is written yet.
   /// Get it once per closing, so a retry writes the same documents.

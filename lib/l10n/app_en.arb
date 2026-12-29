@@ -122,6 +122,7 @@
   "taskNotFound": "Task not found. It may have been deleted.",
   "taskLoadError": "Can't load the task. Check the connection and try again.",
   "openedOn": "Opened on {date}",
+  "fromResidents": "{count, plural, =1{From the resident} other{From the residents}}",
   "originalPhoto": "Original photo",
   "noOriginalPhoto": "This issue has no original photo",
   "originalPhotoLoadError": "Can't load the photo",

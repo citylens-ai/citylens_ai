@@ -404,6 +404,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String fromResidents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من السكان',
+      one: 'من الساكن',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get originalPhoto => 'الصورة الأصلية';
 
   @override

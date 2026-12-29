@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:citylens_ai/data/issue_repository.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/features/close_task/issue_closure.dart';
+import 'package:citylens_ai/features/close_task/resident_texts.dart';
 import 'package:citylens_ai/models/photo.dart';
 
 /// In-memory [IssueRepository] for tests. No Firebase needed.
@@ -55,6 +56,26 @@ class FakeIssueRepository implements IssueRepository {
 
   @override
   Future<Photo?> getPhoto(String photoId) async => _photos[photoId];
+
+  /// The answer of [getResidentTexts], for every issue.
+  List<ResidentText> residentTexts = [];
+
+  /// When set, [getResidentTexts] throws it.
+  Object? residentTextsError;
+
+  /// When set, [getResidentTexts] answers only after this (slow network).
+  Future<void>? residentTextsWaitFor;
+
+  /// The issues [getResidentTexts] was asked for.
+  final List<String> residentTextReads = [];
+
+  @override
+  Future<List<ResidentText>> getResidentTexts(String issueId) async {
+    residentTextReads.add(issueId);
+    await residentTextsWaitFor;
+    if (residentTextsError case final error?) throw error;
+    return residentTexts;
+  }
 
   @override
   String newPhotoId() => 'photo-${_nextPhotoId++}';

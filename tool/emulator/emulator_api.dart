@@ -115,6 +115,31 @@ Future<Object?> queryCollectionGroup(String collection, String? token) =>
       },
     });
 
+/// The documents of [collection] where [field] is [value], [limit] at most.
+/// Without [field] it asks for the whole collection.
+Future<Object?> queryCollection(
+  String collection,
+  String? token, {
+  String? field,
+  String? value,
+  int limit = 20,
+}) => _send('POST', '$_firestoreApi:runQuery', token, {
+  'structuredQuery': {
+    'from': [
+      {'collectionId': collection},
+    ],
+    if (field != null)
+      'where': {
+        'fieldFilter': {
+          'field': {'fieldPath': field},
+          'op': 'EQUAL',
+          'value': {'stringValue': value},
+        },
+      },
+    'limit': limit,
+  },
+});
+
 /// Writes documents in one atomic batch.
 Future<void> commit(List<Map<String, Object?>> writes, String token) =>
     _send('POST', '$_firestoreApi:commit', token, {'writes': writes});

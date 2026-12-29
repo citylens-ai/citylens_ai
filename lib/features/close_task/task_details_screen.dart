@@ -14,6 +14,7 @@ import '../../models/photo.dart';
 import '../../theme.dart';
 import '../../widgets/app_buttons.dart';
 import 'issue_location_map.dart';
+import 'resident_texts.dart';
 import '../../widgets/issue_type_icon.dart';
 import '../../widgets/language_menu_button.dart';
 import '../../widgets/message_card.dart';
@@ -110,6 +111,9 @@ class _TaskDetailsState extends State<_TaskDetails> {
   Future<Photo?>? _original;
   String? _originalId;
 
+  /// What the residents wrote. Read once, when the screen opens.
+  Future<List<ResidentText>>? _residentTexts;
+
   /// The "after" photo, once taken (JPEG bytes ready to save).
   Uint8List? _after;
   bool _closing = false;
@@ -118,6 +122,8 @@ class _TaskDetailsState extends State<_TaskDetails> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _loadOriginal();
+    _residentTexts ??= AppServices.of(context).issues
+        .getResidentTexts(widget.issue.id);
   }
 
   @override
@@ -222,7 +228,11 @@ class _TaskDetailsState extends State<_TaskDetails> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _IssueHeaderCard(issue: issue, languageCode: languageCode),
+          _IssueHeaderCard(
+            issue: issue,
+            languageCode: languageCode,
+            residentTexts: _residentTexts,
+          ),
           if (!isOpen) _ClosedCard(issue: issue),
           _SectionCard(
             title: l10n.originalPhoto,
@@ -473,11 +483,68 @@ class _Problem extends StatelessWidget {
   );
 }
 
-/// Type, severity pill, reporters, opening date, place and AI description.
+/// "From the resident": what the residents wrote, when it adds something to
+/// the AI text. While it loads, without a connection or after an error there
+/// is nothing here: the task itself is complete without it.
+class _FromResidents extends StatelessWidget {
+  const _FromResidents({required this.texts, required this.issue});
+
+  final Future<List<ResidentText>>? texts;
+  final Issue issue;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    return FutureBuilder(
+      future: texts,
+      builder: (context, snapshot) {
+        final shown = textsForCrew(snapshot.data ?? const [], issue);
+        if (shown.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 12),
+            Semantics(
+              header: true,
+              child: Text(
+                AppLocalizations.of(context).fromResidents(shown.length),
+                style: theme.titleSmall,
+              ),
+            ),
+            for (final text in shown)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.chat_bubble_outline,
+                      size: 20,
+                      color: context.appColors.mutedText,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(text, style: theme.bodyLarge)),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Type, severity pill, reporters, opening date, place, the AI description and
+/// what the residents wrote.
 class _IssueHeaderCard extends StatelessWidget {
-  const _IssueHeaderCard({required this.issue, required this.languageCode});
+  const _IssueHeaderCard({
+    required this.issue,
+    required this.languageCode,
+    required this.residentTexts,
+  });
 
   final Issue issue;
+  final Future<List<ResidentText>>? residentTexts;
   final String languageCode;
 
   @override
@@ -542,10 +609,11 @@ class _IssueHeaderCard extends StatelessWidget {
               info(Icons.location_on_outlined, place),
               const SizedBox(height: 8),
             ],
-            Text(
-              issue.descriptionFor(languageCode),
-              style: theme.textTheme.bodyLarge,
-            ),
+            // Empty when the AI did not classify the photo.
+            if (issue.descriptionFor(languageCode) case final text
+                when text.isNotEmpty)
+              Text(text, style: theme.textTheme.bodyLarge),
+            _FromResidents(texts: residentTexts, issue: issue),
           ],
         ),
       ),
