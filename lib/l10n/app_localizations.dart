@@ -853,6 +853,24 @@ abstract class AppLocalizations {
   /// **'אישור המיקום'**
   String get confirmLocation;
 
+  /// No description provided for @zoomIn.
+  ///
+  /// In he, this message translates to:
+  /// **'הגדלת המפה'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In he, this message translates to:
+  /// **'הקטנת המפה'**
+  String get zoomOut;
+
+  /// No description provided for @reportDetailsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי התקלה'**
+  String get reportDetailsTitle;
+
   /// No description provided for @sendReport.
   ///
   /// In he, this message translates to:

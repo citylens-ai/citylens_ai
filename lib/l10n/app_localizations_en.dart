@@ -438,6 +438,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmLocation => 'Confirm location';
 
   @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get reportDetailsTitle => 'Issue details';
+
+  @override
   String get sendReport => 'Send report';
 
   @override

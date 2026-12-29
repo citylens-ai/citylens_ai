@@ -434,6 +434,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get confirmLocation => 'אישור המיקום';
 
   @override
+  String get zoomIn => 'הגדלת המפה';
+
+  @override
+  String get zoomOut => 'הקטנת המפה';
+
+  @override
+  String get reportDetailsTitle => 'פרטי התקלה';
+
+  @override
   String get sendReport => 'שלח דיווח';
 
   @override

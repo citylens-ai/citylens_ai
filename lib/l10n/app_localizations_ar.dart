@@ -443,6 +443,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmLocation => 'تأكيد الموقع';
 
   @override
+  String get zoomIn => 'تكبير الخريطة';
+
+  @override
+  String get zoomOut => 'تصغير الخريطة';
+
+  @override
+  String get reportDetailsTitle => 'تفاصيل العطل';
+
+  @override
   String get sendReport => 'أرسل البلاغ';
 
   @override
