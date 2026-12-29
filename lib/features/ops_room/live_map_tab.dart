@@ -6,7 +6,6 @@ import '../../models/issue.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/message_card.dart';
 import '../priority/priority_breakdown.dart';
-import 'issue_action_sheet.dart';
 import 'issue_card.dart';
 import 'issue_filter.dart';
 import 'issue_filter_bar.dart';
@@ -16,10 +15,13 @@ import 'ops_issues_map.dart';
 /// map of the matching issues, and the same issues as a list (easier with
 /// a screen reader or large text). Tapping an issue opens its action card.
 class LiveMapTab extends StatefulWidget {
-  const LiveMapTab({super.key, required this.issues});
+  const LiveMapTab({super.key, required this.issues, required this.onIssueTap});
 
   /// All issues from the stream (open and fixed).
   final List<Issue> issues;
+
+  /// Opens the action sheet of an issue.
+  final ValueChanged<Issue> onIssueTap;
 
   @override
   State<LiveMapTab> createState() => _LiveMapTabState();
@@ -72,7 +74,7 @@ class _LiveMapTabState extends State<LiveMapTab> {
               // A finger on the map moves the map, so on a small phone it
               // leaves enough of the list to scroll with.
               height: (constraints.maxHeight * 0.5).clamp(180, 280),
-              onIssueTap: (issue) => showIssueActionSheet(context, issue),
+              onIssueTap: widget.onIssueTap,
             ),
             const SizedBox(height: 12),
             Text(
@@ -84,7 +86,7 @@ class _LiveMapTabState extends State<LiveMapTab> {
               IssueCard(
                 key: ValueKey(issue.id),
                 issue: issue,
-                onTap: () => showIssueActionSheet(context, issue),
+                onTap: () => widget.onIssueTap(issue),
               ),
           ],
         ],

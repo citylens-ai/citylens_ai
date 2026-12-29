@@ -1,6 +1,7 @@
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/features/ops_room/issue_card.dart';
+import 'package:citylens_ai/features/ops_room/metric_card.dart';
 import 'package:citylens_ai/features/ops_room/ops_issues_map.dart';
 import 'package:citylens_ai/features/priority/priority_context.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
@@ -238,10 +239,27 @@ void main() {
 
     await tester.tap(find.text('מדדים'));
     await tester.pumpAndSettle();
-    expect(find.text('תקלות פתוחות לפי סוג'), findsOneWidget);
-    expect(find.text('4'), findsOneWidget); // open
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('פתוחות'),
+          matching: find.byType(MetricCard),
+        ),
+        matching: find.text('4'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('2.0'), findsOneWidget); // average waiting days
     // Urgent 1 and fixed this week 1, plus one per type with one issue.
     expect(find.text('1'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('תקלות פתוחות לפי סוג'),
+      200,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
   });
 }

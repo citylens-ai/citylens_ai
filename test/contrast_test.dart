@@ -13,6 +13,7 @@ import 'package:citylens_ai/features/appearance/appearance_controller.dart';
 import 'package:citylens_ai/features/close_task/ghost_camera_view.dart';
 import 'package:citylens_ai/features/daily_route/task_card.dart';
 import 'package:citylens_ai/features/report/location_picker_screen.dart';
+import 'package:citylens_ai/features/ops_room/weekly_trend_chart.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/screens/detections_review_screen.dart';
@@ -312,8 +313,13 @@ void main() {
         await tester.tapAt(const Offset(180, 60));
         await tester.pumpAndSettle();
 
+        await tapText(tester, 'סטטוס ומשימות');
+        await expectReadable(tester, 'S-8 status');
         await tapText(tester, 'מדדים');
         await expectReadable(tester, 'S-8 metrics');
+        await tester.ensureVisible(find.byType(WeeklyTrendChart));
+        await tester.pumpAndSettle();
+        await expectReadable(tester, 'S-8 weekly chart');
       });
 
       testWidgets('map picker, S-3 and S-4', (tester) async {

@@ -260,6 +260,7 @@
   "dashboardTitle": "חדר מצב",
   "metricOpen": "פתוחות",
   "tabLiveMap": "מפה חיה",
+  "tabStatus": "סטטוס ומשימות",
   "tabMetrics": "מדדים",
   "issuesLoadError": "לא ניתן לטעון את התקלות. בדוק את החיבור.",
   "filterChipLabel": "{label}: {value}",
@@ -289,6 +290,40 @@
   "markedUrgent": "התקלה סומנה כדחופה",
   "urgentCancelled": "סימון הדחופה בוטל",
   "urgentFailed": "לא ניתן לעדכן. נסה שוב",
+  "sectionPlanned": "מתוכננות",
+  "sectionPlannedHint": "המנהל אישר אותן לטיפול. זה לא תאריך: את סדר העבודה קובע מסלול היום.",
+  "@sectionPlannedHint": {
+    "description": "S-8: \"planned\" means approved for work, never a date."
+  },
+  "sectionReceived": "התקבלו וטרם תוכננו",
+  "sectionReceivedHint": "גם תקלות שטרם תוכננו יכולות להופיע במסלול היום.",
+  "noPlanned": "אין תקלות מתוכננות",
+  "noRecentlyFixed": "לא תוקנו תקלות ב-7 הימים האחרונים",
+  "noReceived": "אין תקלות שממתינות לתכנון",
+  "markPlannedAction": "סמן כמתוכננת",
+  "unplanAction": "החזר ל\"התקבל\"",
+  "markedPlanned": "התקלה סומנה כמתוכננת",
+  "unplanned": "התקלה חזרה לסטטוס \"התקבל\"",
+  "updateWaiting": "השינוי נשמר בטלפון, ויישלח כשהחיבור יחזור",
+  "issueClosedMeanwhile": "התקלה כבר נסגרה, ולכן השינוי לא נשמר",
+  "trendTitle": "נפתחו ותוקנו ב-7 הימים האחרונים",
+  "trendOpened": "נפתחו: {count}",
+  "@trendOpened": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "trendFixed": "תוקנו: {count}",
+  "@trendFixed": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "trendDay": "{day}: נפתחו {opened}, תוקנו {fixed}",
+  "@trendDay": {
+    "description": "S-8 chart, for screen readers: one day",
+    "placeholders": {
+      "day": { "type": "String" },
+      "opened": { "type": "int" },
+      "fixed": { "type": "int" }
+    }
+  },
   "metricUrgent": "דחופות",
   "metricFixed7Days": "תוקנו ב-7 הימים האחרונים",
   "metricAvgWaiting": "ימי המתנה בממוצע",

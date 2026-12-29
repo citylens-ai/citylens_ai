@@ -570,6 +570,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabLiveMap => 'Live map';
 
   @override
+  String get tabStatus => 'Status and tasks';
+
+  @override
   String get tabMetrics => 'Metrics';
 
   @override
@@ -628,6 +631,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get urgentFailed => 'Can\'t update. Try again';
+
+  @override
+  String get sectionPlanned => 'Planned';
+
+  @override
+  String get sectionPlannedHint =>
+      'The manager approved them for work. This is not a date: the daily route sets the order of work.';
+
+  @override
+  String get sectionReceived => 'Received, not planned yet';
+
+  @override
+  String get sectionReceivedHint =>
+      'Issues that are not planned yet can also be in the daily route.';
+
+  @override
+  String get noPlanned => 'No planned issues';
+
+  @override
+  String get noRecentlyFixed => 'No issues were fixed in the last 7 days';
+
+  @override
+  String get noReceived => 'No issues are waiting to be planned';
+
+  @override
+  String get markPlannedAction => 'Mark as planned';
+
+  @override
+  String get unplanAction => 'Move back to \"Received\"';
+
+  @override
+  String get markedPlanned => 'Marked as planned';
+
+  @override
+  String get unplanned => 'The issue is back to \"Received\"';
+
+  @override
+  String get updateWaiting =>
+      'The change is saved on the phone and will be sent when the connection returns';
+
+  @override
+  String get issueClosedMeanwhile =>
+      'The issue is already closed, so the change was not saved';
+
+  @override
+  String get trendTitle => 'Opened and fixed in the last 7 days';
+
+  @override
+  String trendOpened(int count) {
+    return 'Opened: $count';
+  }
+
+  @override
+  String trendFixed(int count) {
+    return 'Fixed: $count';
+  }
+
+  @override
+  String trendDay(String day, int opened, int fixed) {
+    return '$day: $opened opened, $fixed fixed';
+  }
 
   @override
   String get metricUrgent => 'Urgent';

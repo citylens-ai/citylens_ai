@@ -1099,6 +1099,12 @@ abstract class AppLocalizations {
   /// **'מפה חיה'**
   String get tabLiveMap;
 
+  /// No description provided for @tabStatus.
+  ///
+  /// In he, this message translates to:
+  /// **'סטטוס ומשימות'**
+  String get tabStatus;
+
   /// No description provided for @tabMetrics.
   ///
   /// In he, this message translates to:
@@ -1194,6 +1200,108 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לא ניתן לעדכן. נסה שוב'**
   String get urgentFailed;
+
+  /// No description provided for @sectionPlanned.
+  ///
+  /// In he, this message translates to:
+  /// **'מתוכננות'**
+  String get sectionPlanned;
+
+  /// S-8: "planned" means approved for work, never a date.
+  ///
+  /// In he, this message translates to:
+  /// **'המנהל אישר אותן לטיפול. זה לא תאריך: את סדר העבודה קובע מסלול היום.'**
+  String get sectionPlannedHint;
+
+  /// No description provided for @sectionReceived.
+  ///
+  /// In he, this message translates to:
+  /// **'התקבלו וטרם תוכננו'**
+  String get sectionReceived;
+
+  /// No description provided for @sectionReceivedHint.
+  ///
+  /// In he, this message translates to:
+  /// **'גם תקלות שטרם תוכננו יכולות להופיע במסלול היום.'**
+  String get sectionReceivedHint;
+
+  /// No description provided for @noPlanned.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תקלות מתוכננות'**
+  String get noPlanned;
+
+  /// No description provided for @noRecentlyFixed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא תוקנו תקלות ב-7 הימים האחרונים'**
+  String get noRecentlyFixed;
+
+  /// No description provided for @noReceived.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תקלות שממתינות לתכנון'**
+  String get noReceived;
+
+  /// No description provided for @markPlannedAction.
+  ///
+  /// In he, this message translates to:
+  /// **'סמן כמתוכננת'**
+  String get markPlannedAction;
+
+  /// No description provided for @unplanAction.
+  ///
+  /// In he, this message translates to:
+  /// **'החזר ל\"התקבל\"'**
+  String get unplanAction;
+
+  /// No description provided for @markedPlanned.
+  ///
+  /// In he, this message translates to:
+  /// **'התקלה סומנה כמתוכננת'**
+  String get markedPlanned;
+
+  /// No description provided for @unplanned.
+  ///
+  /// In he, this message translates to:
+  /// **'התקלה חזרה לסטטוס \"התקבל\"'**
+  String get unplanned;
+
+  /// No description provided for @updateWaiting.
+  ///
+  /// In he, this message translates to:
+  /// **'השינוי נשמר בטלפון, ויישלח כשהחיבור יחזור'**
+  String get updateWaiting;
+
+  /// No description provided for @issueClosedMeanwhile.
+  ///
+  /// In he, this message translates to:
+  /// **'התקלה כבר נסגרה, ולכן השינוי לא נשמר'**
+  String get issueClosedMeanwhile;
+
+  /// No description provided for @trendTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'נפתחו ותוקנו ב-7 הימים האחרונים'**
+  String get trendTitle;
+
+  /// No description provided for @trendOpened.
+  ///
+  /// In he, this message translates to:
+  /// **'נפתחו: {count}'**
+  String trendOpened(int count);
+
+  /// No description provided for @trendFixed.
+  ///
+  /// In he, this message translates to:
+  /// **'תוקנו: {count}'**
+  String trendFixed(int count);
+
+  /// S-8 chart, for screen readers: one day
+  ///
+  /// In he, this message translates to:
+  /// **'{day}: נפתחו {opened}, תוקנו {fixed}'**
+  String trendDay(String day, int opened, int fixed);
 
   /// No description provided for @metricUrgent.
   ///
