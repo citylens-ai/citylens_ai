@@ -58,6 +58,16 @@ abstract class IssueRepository {
   /// this (firestore.rules); an urgent issue is first in the next route.
   Future<void> setUrgent(String issueId, {required bool urgent});
 
+  // ---------------------------------------------------------------- SF-17
+
+  /// Marks a received issue as planned, or takes it back to "received"
+  /// (FR-68). Only a manager may do this, and never with a fixed issue
+  /// (firestore.rules). "Planned" means approved for work; it is not a date,
+  /// and the daily route does not depend on it.
+  ///
+  /// Offline, the returned Future waits for the server (see closeIssue).
+  Future<void> setPlanned(String issueId, {required bool planned});
+
   // ---------------------------------------------------------------- SF-4
 
   /// The open issues (status "received" or "planned") now and after every

@@ -101,6 +101,12 @@ class FirestoreIssueRepository implements IssueRepository {
   Future<void> setUrgent(String issueId, {required bool urgent}) =>
       _issues.doc(issueId).update(issueUrgentFields(urgent: urgent));
 
+  // A plain update, not a transaction: a transaction does not work offline,
+  // and the rules already refuse it when the issue was closed meanwhile.
+  @override
+  Future<void> setPlanned(String issueId, {required bool planned}) =>
+      _issues.doc(issueId).update(issuePlannedFields(planned: planned));
+
   @override
   Stream<List<Issue>> watchOpenIssues() => _issues
       // One field only: Firestore indexes it automatically, so this query

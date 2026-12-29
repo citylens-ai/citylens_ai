@@ -353,6 +353,26 @@ void main() {
       await issues.setUrgent(second.issueId, urgent: false);
       expect((await issues.getIssue(second.issueId))!.isUrgent, isFalse);
     });
+
+    test(
+      'setPlanned changes only the status, both ways (SF-17, FR-68)',
+      () async {
+        final db = FakeFirebaseFirestore();
+        final reports = FirestoreReportRepository(db);
+        final issues = FirestoreIssueRepository(db);
+        final ids = reports.newIds();
+        await reports.submit(newReport(ids));
+        Future<Map<String, dynamic>> stored() async =>
+            (await db.collection(Collections.issues).doc(ids.issueId).get())
+                .data()!;
+
+        final before = await stored();
+        await issues.setPlanned(ids.issueId, planned: true);
+        expect(await stored(), {...before, 'status': 'planned'});
+        await issues.setPlanned(ids.issueId, planned: false);
+        expect(await stored(), before);
+      },
+    );
   });
 
   group('FakeReportRepository', () {
