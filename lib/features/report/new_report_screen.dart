@@ -17,11 +17,14 @@ import '../../widgets/message_card.dart';
 import '../../widgets/plain_header.dart';
 import 'report_classification_card.dart';
 import 'report_location_card.dart';
+import 'report_more_photos.dart';
+import 'report_questions.dart';
 import 'report_pending_card.dart';
 import 'report_photo_area.dart';
 import 'edit_report_view.dart';
 
-/// S-6: a resident reports an issue with one photo (resident home, SF-2).
+/// S-6: report an issue with one to three photos (SF-2). The home screen of a
+/// resident; crew and managers open it from the side menu (FR-75).
 ///
 /// With a [Report] as route `arguments` (from S-7) it is the edit screen
 /// instead ([EditReportView], FR-31).
@@ -58,11 +61,14 @@ class _NewReportViewState extends State<_NewReportView> {
     final services = AppServices.of(context);
     _controller = NewReportController(
       takePhotoFile: services.takeReportPhoto,
+      pickPhotoFile: services.pickReportPhoto,
+      isStillThere: (takenAt) async =>
+          mounted && await askIsStillThere(context, takenAt),
       processor: services.photoProcessor,
       classifier: services.classifier,
       location: services.location,
       reports: services.reports,
-      // S-6 opens only for a signed-in resident (the route guard, FR-3).
+      // S-6 opens only for a signed-in user (the route guard, FR-3).
       userId: AuthScope.read(context).user!.uid,
       languageCode: () => appLocale.value.languageCode,
     );
@@ -106,6 +112,7 @@ class _NewReportViewState extends State<_NewReportView> {
                     const SizedBox(height: 6),
                     if (controller.photo != null &&
                         controller.step != ReportStep.processing) ...[
+                      ReportMorePhotos(controller: controller),
                       ReportClassificationCard(controller: controller),
                       ReportLocationCard(controller: controller),
                     ] else ...[
@@ -195,9 +202,19 @@ class _BottomBar extends StatelessWidget {
   String _message(AppLocalizations l10n, ReportError error) => switch (error) {
     ReportError.cameraDenied => l10n.cameraPermissionDenied,
     ReportError.cameraFailed => l10n.cameraFailed,
+    ReportError.galleryFailed => l10n.galleryFailed,
     ReportError.photoFailed => l10n.photoProcessingFailed,
     ReportError.sendFailed => l10n.sendFailed,
   };
+
+  /// Asks first when the AI saw no issue, once (FR-74).
+  Future<void> _send(BuildContext context) async {
+    if (controller.shouldAskAboutNoIssue) {
+      controller.noIssueAsked();
+      if (!await askSendAnyway(context) || !context.mounted) return;
+    }
+    await controller.submit();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +255,7 @@ class _BottomBar extends StatelessWidget {
               FilledButton.icon(
                 // null = disabled. While sending it stays disabled, so a
                 // second tap cannot send the report twice.
-                onPressed: controller.canSend ? controller.submit : null,
+                onPressed: controller.canSend ? () => _send(context) : null,
                 icon: sending
                     ? const SizedBox.square(
                         dimension: 20,

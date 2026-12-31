@@ -23,7 +23,7 @@ The village maintenance crew becomes a "moving sensor":
 - A phone in the crew vehicle takes one photo every 50 m (drive mode) and has a large "Capture now" button.
 - A multimodal AI model classifies each (blurred) photo: issue type, severity 1-5, confidence 0-1,
   and a short description in Hebrew and Arabic (optional English). Returns fixed JSON.
-- Residents report an issue with one photo; the AI suggests type, severity and description.
+- Residents report an issue with one photo (up to three, FR-73); the AI suggests type, severity and description.
 - A new report/detection of the same type within 30 m of an open issue is merged into that issue.
 - Each open issue gets a priority score; the top 15 form the crew's daily route.
   Stop order is computed on the device (nearest neighbour + 2-opt, not an LLM).
@@ -157,6 +157,11 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   is today and the 6 days before, whole days: always use `recent_days.dart`. Changes to an issue go through
   `runIssueUpdate` (`issue_update.dart`: offline, closed meanwhile, already done).
   TODO: its rule in `firestore.rules` is NOT deployed. After Adham's review: deploy, and only then release an APK with SF-17.
+- Photos of a report (SF-2, FR-73 to FR-76, PRD 1.6 unpublished): up to 3, camera or gallery; only the main one goes to the AI.
+  A gallery photo always needs the place confirmed on the map. Extra ids are in `reports/{id}.extraPhotoIds`, only when there are
+  any. Staff see all photos through `IssuePhotos`. Crew and managers also report from the side menu.
+  TODO: the rule for `extraPhotoIds` is NOT deployed. Do not release an APK with it before Adham's review and the deploy.
+  TODO (M6, iOS build): `NSPhotoLibraryUsageDescription` in Info.plist.
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
 - TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +14,7 @@ import 'features/google_sign_in/emulator_google_accounts.dart';
 import 'features/google_sign_in/google_accounts.dart';
 import 'features/report/firestore_report_repository.dart';
 import 'features/report/safe_report_repository.dart';
+import 'media/leftover_photos.dart';
 import 'media/on_device_photo_processor.dart';
 import 'firebase/default_firebase.dart';
 import 'firebase/emulator_config.dart';
@@ -43,6 +46,9 @@ Future<void> main() async {
     // App Check token (enforced in the console).
     await activateAppCheck();
   }
+  // Originals that a killed app left behind (FR-23). Not awaited: the first
+  // frame does not depend on it, and no camera can be open yet.
+  unawaited(deleteLeftoverPhotos());
   // The last language chosen on this device (FR-2), so the first frame is
   // already in that language.
   await loadSavedLanguage();

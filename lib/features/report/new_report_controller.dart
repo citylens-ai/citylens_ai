@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import 'classification_service.dart';
 import 'report.dart';
 import 'report_repository.dart';
 import '../../location/location_service.dart';
+import '../../media/image_ops.dart';
 import '../../media/photo_processor.dart';
 import 'report_photo.dart';
 import '../../models/issue.dart';
@@ -40,9 +42,27 @@ enum ReportStep {
 }
 
 /// A message to show on S-6. Only one at a time.
-enum ReportError { cameraDenied, cameraFailed, photoFailed, sendFailed }
+enum ReportError {
+  cameraDenied,
+  cameraFailed,
+  galleryFailed,
+  photoFailed,
+  sendFailed,
+}
 
-/// The logic of S-6 New report (SF-2): photo -> blur -> AI + location in
+/// One blurred photo of the draft. Never the original.
+class DraftPhoto {
+  const DraftPhoto(this.jpeg, {this.fromGallery = false});
+
+  final Uint8List jpeg;
+  final bool fromGallery;
+}
+
+/// Asks the resident whether the problem in an old photo is still there.
+/// Null: the photo does not say when it was taken.
+typedef OldPhotoQuestion = Future<bool> Function(DateTime? takenAt);
+
+/// The logic of S-6 New report (SF-2): up to three photos (FR-73) -> blur -> AI + location in
 /// parallel -> the resident checks -> send. Business logic outside of the
 /// widget, so it is tested without a screen.
 ///
@@ -51,6 +71,8 @@ enum ReportError { cameraDenied, cameraFailed, photoFailed, sendFailed }
 class NewReportController extends ChangeNotifier {
   NewReportController({
     required this.takePhotoFile,
+    required this.pickPhotoFile,
+    required this.isStillThere,
     required this.processor,
     required this.classifier,
     required this.location,
@@ -58,11 +80,15 @@ class NewReportController extends ChangeNotifier {
     required this.userId,
     required this.languageCode,
     this.classifyTimeout = const Duration(seconds: 12),
+    this.clock = DateTime.now,
   }) {
     description.addListener(_onDescriptionChanged);
   }
 
   final ReportPhotoTaker takePhotoFile;
+  final ReportPhotoPicker pickPhotoFile;
+  final OldPhotoQuestion isStillThere;
+  final DateTime Function() clock;
   final PhotoProcessor processor;
   final ClassificationService classifier;
   final LocationService location;
@@ -76,6 +102,9 @@ class NewReportController extends ChangeNotifier {
   /// (PRD section 11), so normally it answers first.
   final Duration classifyTimeout;
 
+  /// A gallery photo older than this may show a problem that is gone.
+  static const Duration oldPhotoAge = Duration(days: 7);
+
   /// Severity of an issue the AI did not classify (PRD 1.4, US-1).
   static const int defaultSeverity = 3;
 
@@ -87,9 +116,27 @@ class NewReportController extends ChangeNotifier {
   ReportError? get error => _error;
   ReportError? _error;
 
-  /// The blurred, compressed photo. Never the original.
-  Uint8List? get photo => _photo;
-  Uint8List? _photo;
+  /// The photos of the report, the main one first. At most
+  /// [Report.maxPhotos], from the camera, the gallery or both.
+  List<DraftPhoto> get photos => List.unmodifiable(_photos);
+  final List<DraftPhoto> _photos = [];
+
+  /// The main photo: the only one the AI sees. Never the original.
+  Uint8List? get photo => _photos.firstOrNull?.jpeg;
+
+  /// True while one more photo is being blurred. The rest of the screen
+  /// stays, unlike in [ReportStep.processing].
+  bool get addingPhoto => _addingPhoto;
+  bool _addingPhoto = false;
+
+  /// Whether another photo can be added now.
+  bool get canAddPhoto =>
+      _step == ReportStep.ready &&
+      !_addingPhoto &&
+      _photos.length < Report.maxPhotos;
+
+  /// True for the choice of the main photo and for removing one.
+  bool get canChangePhotos => _step == ReportStep.ready && !_addingPhoto;
 
   /// True while the AI works on the photo.
   bool get classifying => _classifying;
@@ -135,6 +182,15 @@ class NewReportController extends ChangeNotifier {
   bool get pointFromMap => _pointFromMap;
   bool _pointFromMap = false;
 
+  /// True while [point] is only the place that a gallery photo gave.
+  bool get pointFromPhoto => _pointFromPhoto;
+  bool _pointFromPhoto = false;
+
+  /// A gallery photo can be from anywhere: the resident has to confirm the
+  /// place on the map before sending (FR-73).
+  bool get mustConfirmPlace =>
+      !_pointFromMap && _photos.any((photo) => photo.fromGallery);
+
   /// Why there is no device location, null when there is no problem.
   LocationFailure? get locationFailure => _locationFailure;
   LocationFailure? _locationFailure;
@@ -157,14 +213,29 @@ class NewReportController extends ChangeNotifier {
   }
 
   /// "Send report" is enabled only with a photo, a type and a location,
-  /// after the AI answered (or gave up). "Other" also needs a description.
+  /// after the AI answered (or gave up). "Other" also needs a description,
+  /// and a gallery photo a confirmed place.
   bool get canSend =>
       _step == ReportStep.ready &&
-      _photo != null &&
+      _photos.isNotEmpty &&
+      !_addingPhoto &&
       !_classifying &&
       _type != null &&
       !descriptionMissing &&
-      _point != null;
+      _point != null &&
+      !mustConfirmPlace;
+
+  /// The AI saw no issue in the main photo, and the resident was not asked
+  /// yet whether to send it anyway. The question comes once per AI answer and
+  /// never blocks a report (FR-74).
+  bool get shouldAskAboutNoIssue => switch (_outcome) {
+    // An answer that made no sense says nothing about the photo.
+    NoIssueFound(:final invalidAnswer) => !invalidAnswer && !_askedNoIssue,
+    _ => false,
+  };
+  bool _askedNoIssue = false;
+
+  void noIssueAsked() => _askedNoIssue = true;
 
   /// How the report was saved, null until it was.
   SubmitResult? get result => _result;
@@ -180,64 +251,183 @@ class NewReportController extends ChangeNotifier {
   /// Counts [reset] calls, so a late location for an old draft is ignored.
   int _draftNumber = 0;
 
-  /// True from the tap until the camera closes, including the time the
-  /// permission dialog is shown. [step] does not change in that time.
+  /// The description that the AI filled in, to know the resident's own text.
+  String _aiText = '';
+
+  /// True from the tap until the camera or the gallery closes, including the
+  /// time a permission dialog or a question is shown. [step] does not change in that time.
   bool _cameraOpen = false;
   bool _disposed = false;
 
   // ----- Actions -----
 
-  /// Camera -> blur and compress -> AI and location together.
-  /// One tap opens the camera at most once: a tap while it is already
-  /// opening does nothing.
-  Future<void> takePhoto() async {
-    if (_cameraOpen) return;
+  /// Camera -> blur and compress -> AI and location together. With a photo
+  /// already there it takes the main photo again; the others stay.
+  Future<void> takePhoto() => _addPhoto(_fromCamera, replaceMain: true);
+
+  /// One more photo from the camera (FR-73).
+  Future<void> addPhotoFromCamera() => _addPhoto(_fromCamera);
+
+  /// One more photo from the gallery, or the first one (FR-73).
+  Future<void> addPhotoFromGallery() => _addPhoto(_fromGallery);
+
+  Future<PickedPhoto?> _fromCamera() async {
+    try {
+      final path = await takePhotoFile();
+      return path == null ? null : PickedPhoto(path);
+    } on CameraAccessDeniedException {
+      _error = ReportError.cameraDenied;
+    } catch (_) {
+      _error = ReportError.cameraFailed;
+    }
+    return null;
+  }
+
+  Future<PickedPhoto?> _fromGallery() async {
+    final PickedPhoto? picked;
+    try {
+      picked = await pickPhotoFile();
+    } catch (_) {
+      _error = ReportError.galleryFailed;
+      return null;
+    }
+    if (picked == null || !_isOld(picked.takenAt)) return picked;
+    if (!_disposed && await isStillThere(picked.takenAt)) return picked;
+    // Not used, so nobody else deletes this copy.
+    try {
+      await File(picked.path).delete();
+    } on FileSystemException catch (e) {
+      debugPrint('Could not delete a gallery photo that was not used: $e');
+    }
+    return null;
+  }
+
+  /// Also true without a date, or with one from the future: a wrong clock
+  /// says nothing about the age.
+  bool _isOld(DateTime? takenAt) {
+    if (takenAt == null) return true;
+    final age = clock().difference(takenAt);
+    return age > oldPhotoAge || age < const Duration(days: -1);
+  }
+
+  /// One tap opens the camera or the gallery at most once: a tap while one is
+  /// already opening does nothing.
+  Future<void> _addPhoto(
+    Future<PickedPhoto?> Function() open, {
+    bool replaceMain = false,
+  }) async {
+    if (_cameraOpen || _addingPhoto) return;
     if (_step == ReportStep.processing || _step == ReportStep.sending) return;
+    final hadPhoto = _photos.isNotEmpty;
+    final isMain = replaceMain || !hadPhoto;
+    if (!isMain && _photos.length >= Report.maxPhotos) return;
     _error = null;
-    final String? path;
+    final PickedPhoto? picked;
     _cameraOpen = true;
     try {
-      path = await takePhotoFile();
-    } on CameraAccessDeniedException {
-      return _fail(ReportError.cameraDenied);
-    } catch (_) {
-      return _fail(ReportError.cameraFailed);
+      picked = await open();
     } finally {
       // Always, also after an error, so the resident can try again.
       _cameraOpen = false;
     }
-    if (path == null) return _notify(); // closed the camera: keep the old one
+    if (picked == null) return _notify(); // nothing new: keep what there is
 
-    final hadPhoto = _photo != null;
-    _step = ReportStep.processing;
+    if (isMain) {
+      _step = ReportStep.processing;
+    } else {
+      _addingPhoto = true;
+    }
     _notify();
     final Uint8List jpeg;
     try {
-      jpeg = await processor.process(path);
+      jpeg = await processor.process(picked.path);
     } on PhotoProcessingException {
+      _addingPhoto = false;
       _step = hadPhoto ? ReportStep.ready : ReportStep.start;
       return _fail(ReportError.photoFailed);
     }
+    _addingPhoto = false;
+    _step = ReportStep.ready;
+    if (_disposed) return;
 
-    // A new photo is a new draft: new AI answer, new ids. The old draft has
-    // ids only if sending it failed, and then a copy waits on the phone.
-    final number = ++_photoNumber;
+    _startNewDraft();
+    final photo = DraftPhoto(jpeg, fromGallery: open == _fromGallery);
+    final place = picked.point;
+    if (!isMain) {
+      _photos.add(photo);
+      if (_point == null && place != null) _usePhotoPlace(place);
+      return _notify();
+    }
+    if (hadPhoto) _photos.removeAt(0);
+    _photos.insert(0, photo);
+    description.clear();
+    if (!_pointFromMap && place != null) _usePhotoPlace(place);
+    await Future.wait([
+      _classifyMain(),
+      // A point the resident chose on the map stays.
+      if (!_pointFromMap && place == null) locate(),
+    ]);
+  }
+
+  /// Only where the map starts: see [mustConfirmPlace].
+  void _usePhotoPlace(LatLng place) {
+    _draftNumber++; // a device location that is still on its way is dropped
+    _locating = false;
+    _locationFailure = null;
+    _point = place;
+    _accuracyMeters = null;
+    _pointFromPhoto = true;
+  }
+
+  /// Other photos are another draft, with new ids. The old draft has ids only
+  /// if sending it failed, and then a copy waits on the phone.
+  void _startNewDraft() {
     if (_ids case final replaced?) unawaited(reports.discard(userId, replaced));
     _ids = null;
-    _photo = jpeg;
+  }
+
+  /// Makes photo [index] the main one. The AI looks at it, because only the
+  /// main photo is classified (FR-73). A text the resident wrote stays.
+  Future<void> makeMain(int index) async {
+    if (!canChangePhotos || index < 1 || index >= _photos.length) return;
+    _startNewDraft();
+    _photos.insert(0, _photos.removeAt(index));
+    await _classifyMain();
+  }
+
+  /// Removes photo [index]. When it was the main one, the next photo takes
+  /// its place; without any photo the screen starts again.
+  Future<void> removePhoto(int index) async {
+    if (!canChangePhotos || index < 0 || index >= _photos.length) return;
+    _startNewDraft();
+    _photos.removeAt(index);
+    if (index > 0) return _notify();
+    if (_photos.isNotEmpty) return _classifyMain();
+    _photoNumber++; // an AI answer for it is not needed any more
+    _classifying = false;
+    _clearAnswer();
+    description.clear();
+    _step = ReportStep.start;
+    _notify();
+  }
+
+  void _clearAnswer() {
+    _error = null;
     _outcome = null;
+    _askedNoIssue = false;
     _type = null;
     _severity = defaultSeverity;
-    description.clear();
-    _classifying = true;
-    _step = ReportStep.ready;
-    _notify();
+    if (description.text == _aiText) description.clear();
+    _aiText = '';
+  }
 
-    await Future.wait([
-      _classify(jpeg, number),
-      // A point the resident chose on the map stays.
-      if (!_pointFromMap) locate(),
-    ]);
+  /// Sends the main photo to the AI, and nothing else.
+  Future<void> _classifyMain() async {
+    final number = ++_photoNumber;
+    _clearAnswer();
+    _classifying = true;
+    _notify();
+    await _classify(_photos.first.jpeg, number);
   }
 
   Future<void> _classify(Uint8List jpeg, int number) async {
@@ -261,7 +451,9 @@ class NewReportController extends ChangeNotifier {
       case final ClassificationSuggestion s:
         _type = s.type;
         _severity = s.severity;
-        description.text = shortenDescription(s.descriptionFor(languageCode()));
+        _aiText = shortenDescription(s.descriptionFor(languageCode()));
+        // The resident's own text wins (after a change of the main photo).
+        if (description.text.trim().isEmpty) description.text = _aiText;
       case NoIssueFound() || ClassificationUnavailable():
         _severity = defaultSeverity;
     }
@@ -281,6 +473,7 @@ class NewReportController extends ChangeNotifier {
       if (!_pointFromMap) {
         _point = found.point;
         _accuracyMeters = found.accuracyMeters;
+        _pointFromPhoto = false;
       }
     } on LocationException catch (e) {
       if (draft != _draftNumber) return;
@@ -294,6 +487,7 @@ class NewReportController extends ChangeNotifier {
   void setPointFromMap(LatLng point) {
     _point = point;
     _pointFromMap = true;
+    _pointFromPhoto = false;
     _accuracyMeters = null;
     _locationFailure = null;
     _notify();
@@ -324,25 +518,29 @@ class NewReportController extends ChangeNotifier {
     _error = null;
     _notify();
 
-    final ids = _ids ??= reports.newIds();
     final suggestion = this.suggestion;
-    final report = NewReport(
-      ids: ids,
-      userId: userId,
-      type: _type!,
-      severity: _severity,
-      lat: _point!.latitude,
-      lng: _point!.longitude,
-      description: shortenDescription(description.text.trim()),
-      // The issue gets only the AI's texts, never the resident's (residents
-      // can read issues, FR-33). Without an AI answer: empty.
-      descriptionHe: suggestion?.descriptionHe ?? '',
-      descriptionAr: suggestion?.descriptionAr ?? '',
-      descriptionEn: suggestion?.descriptionEn,
-      classificationPending: classificationPending,
-      jpeg: _photo!,
-    );
     try {
+      final extras = [
+        for (final photo in _photos.skip(1)) await shrinkExtraPhoto(photo.jpeg),
+      ];
+      final ids = _ids ??= reports.newIds(extraPhotos: extras.length);
+      final report = NewReport(
+        ids: ids,
+        userId: userId,
+        type: _type!,
+        severity: _severity,
+        lat: _point!.latitude,
+        lng: _point!.longitude,
+        description: shortenDescription(description.text.trim()),
+        // The issue gets only the AI's texts, never the resident's (residents
+        // can read issues, FR-33). Without an AI answer: empty.
+        descriptionHe: suggestion?.descriptionHe ?? '',
+        descriptionAr: suggestion?.descriptionAr ?? '',
+        descriptionEn: suggestion?.descriptionEn,
+        classificationPending: classificationPending,
+        jpeg: photo!,
+        extraJpegs: extras,
+      );
       final result = await reports.submit(report);
       _result = result;
       _step = result.outcome == SubmitOutcome.savedOffline
@@ -361,16 +559,16 @@ class NewReportController extends ChangeNotifier {
     _draftNumber++;
     _step = ReportStep.start;
     _error = null;
-    _photo = null;
+    _photos.clear();
+    _addingPhoto = false;
     _classifying = false;
-    _outcome = null;
-    _type = null;
-    _severity = defaultSeverity;
+    _clearAnswer();
     description.clear();
     _locating = false;
     _point = null;
     _accuracyMeters = null;
     _pointFromMap = false;
+    _pointFromPhoto = false;
     _locationFailure = null;
     _ids = null;
     _result = null;

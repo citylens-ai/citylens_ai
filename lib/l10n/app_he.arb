@@ -488,5 +488,44 @@
   "@dateAndTime": {
     "placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}
   },
-  "descriptionRequired": "לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה."
+  "descriptionRequired": "לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה.",
+  "chooseFromGallery": "בחירה מהגלריה",
+  "addPhotoTitle": "עוד תמונות (לא חובה)",
+  "photosCount": "{count} מתוך {max} תמונות",
+  "@photosCount": {
+    "placeholders": {"count": {"type": "int"}, "max": {"type": "int"}}
+  },
+  "mainPhotoHint": "ה-AI בודק רק את התמונה הראשית.",
+  "takeAnotherPhoto": "צילום",
+  "galleryButton": "גלריה",
+  "takeAnotherPhotoLabel": "צילום תמונה נוספת",
+  "galleryButtonLabel": "הוספת תמונה מהגלריה",
+  "extraPhoto": "תמונה {number}",
+  "@extraPhoto": {
+    "placeholders": {"number": {"type": "int"}}
+  },
+  "makeMainPhoto": "הפיכה לראשית",
+  "removePhoto": "הסרת התמונה",
+  "galleryFailed": "לא ניתן לפתוח את הגלריה. נסו שוב.",
+  "oldPhotoTitle": "הבעיה עדיין שם?",
+  "oldPhotoDate": "התמונה צולמה ב-{date}.",
+  "@oldPhotoDate": {
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "oldPhotoNoDate": "לא ידוע מתי צולמה התמונה.",
+  "oldPhotoYes": "כן, עדיין שם",
+  "oldPhotoNo": "לא",
+  "sendAnywayTitle": "ה-AI לא זיהה תקלה בתמונה. לשלוח בכל זאת?",
+  "sendAnywayText": "אם יש תקלה, אפשר לשלוח. הצוות יבדוק.",
+  "sendAnyway": "שליחה בכל זאת",
+  "backToReport": "חזרה לדיווח",
+  "locationFromPhoto": "המיקום נלקח מהתמונה",
+  "confirmPlaceNotice": "בחרתם תמונה מהגלריה. לפני השליחה, אשרו במפה איפה התקלה.",
+  "confirmPlaceButton": "אישור המקום במפה",
+  "photoOf": "תמונה {index} מתוך {total}",
+  "@photoOf": {
+    "placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "previousPhoto": "התמונה הקודמת",
+  "nextPhoto": "התמונה הבאה"
 }

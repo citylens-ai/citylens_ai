@@ -11,6 +11,8 @@ import '../../widgets/app_buttons.dart';
 import '../../widgets/issue_type_icon.dart';
 import '../../widgets/severity_label.dart';
 import '../priority/priority_line.dart';
+import '../close_task/issue_photos.dart';
+import '../close_task/resident_texts.dart';
 import '../report/status_chip.dart';
 import 'issue_card.dart' show reportersText;
 import 'issue_update.dart';
@@ -59,6 +61,15 @@ class _IssueActionSheet extends StatefulWidget {
 
 class _IssueActionSheetState extends State<_IssueActionSheet> {
   late Issue _issue = widget.issue;
+
+  /// Read once, when the sheet opens, for the photos (FR-76).
+  Future<List<IssueReport>>? _reports;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reports ??= AppServices.of(context).issues.getIssueReports(_issue.id);
+  }
 
   /// The button that is waiting for an answer.
   _Action? _saving;
@@ -230,6 +241,8 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
               bidiIsolate(issue.descriptionFor(languageCode)),
               style: theme.textTheme.bodyLarge,
             ),
+            const SizedBox(height: 12),
+            IssuePhotos(issue: issue, reports: _reports, height: 160),
             const SizedBox(height: 16),
             // Only open issues can be planned or urgent: a fixed one is done.
             if (isOpen) ...[

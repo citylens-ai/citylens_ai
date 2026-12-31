@@ -1063,4 +1063,96 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get descriptionRequired =>
       'For \"Other\", write a short description of the issue.';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get addPhotoTitle => 'More photos (optional)';
+
+  @override
+  String photosCount(int count, int max) {
+    return '$count of $max photos';
+  }
+
+  @override
+  String get mainPhotoHint => 'The AI checks only the main photo.';
+
+  @override
+  String get takeAnotherPhoto => 'Camera';
+
+  @override
+  String get galleryButton => 'Gallery';
+
+  @override
+  String get takeAnotherPhotoLabel => 'Take another photo';
+
+  @override
+  String get galleryButtonLabel => 'Add a photo from the gallery';
+
+  @override
+  String extraPhoto(int number) {
+    return 'Photo $number';
+  }
+
+  @override
+  String get makeMainPhoto => 'Make main';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get galleryFailed => 'Could not open the gallery. Please try again.';
+
+  @override
+  String get oldPhotoTitle => 'Is the problem still there?';
+
+  @override
+  String oldPhotoDate(String date) {
+    return 'The photo was taken on $date.';
+  }
+
+  @override
+  String get oldPhotoNoDate => 'We do not know when the photo was taken.';
+
+  @override
+  String get oldPhotoYes => 'Yes, still there';
+
+  @override
+  String get oldPhotoNo => 'No';
+
+  @override
+  String get sendAnywayTitle =>
+      'The AI found no issue in the photo. Send anyway?';
+
+  @override
+  String get sendAnywayText =>
+      'If there is a problem, you can send it. The crew will check.';
+
+  @override
+  String get sendAnyway => 'Send anyway';
+
+  @override
+  String get backToReport => 'Back to the report';
+
+  @override
+  String get locationFromPhoto => 'The place comes from the photo';
+
+  @override
+  String get confirmPlaceNotice =>
+      'You chose a photo from the gallery. Before sending, confirm on the map where the problem is.';
+
+  @override
+  String get confirmPlaceButton => 'Confirm the place on the map';
+
+  @override
+  String photoOf(int index, int total) {
+    return 'Photo $index of $total';
+  }
+
+  @override
+  String get previousPhoto => 'Previous photo';
+
+  @override
+  String get nextPhoto => 'Next photo';
 }

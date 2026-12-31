@@ -51,6 +51,11 @@ dependencies:
   firebase_ai: ^5.2.0
   firebase_app_check: ^0.5.2
   image_picker: ^1.2.4
+  # The switch to Android's own photo picker (no storage permission, FR-73).
+  image_picker_android: ^0.8.13+25
+  image_picker_platform_interface: ^2.11.2
+  # The cache folder, to delete originals that a killed app left there.
+  path_provider: ^2.1.6
   url_launcher: ^6.3.3
   http: ^1.7.0
   google_mlkit_text_recognition: ^1.0.3

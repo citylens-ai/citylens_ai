@@ -1074,4 +1074,96 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get descriptionRequired =>
       'عند اختيار \"أخرى\" يجب كتابة وصف قصير للعطل.';
+
+  @override
+  String get chooseFromGallery => 'اختيار من المعرض';
+
+  @override
+  String get addPhotoTitle => 'صور إضافية (اختياري)';
+
+  @override
+  String photosCount(int count, int max) {
+    return '$count من $max صور';
+  }
+
+  @override
+  String get mainPhotoHint => 'يفحص الذكاء الاصطناعي الصورة الرئيسية فقط.';
+
+  @override
+  String get takeAnotherPhoto => 'تصوير';
+
+  @override
+  String get galleryButton => 'المعرض';
+
+  @override
+  String get takeAnotherPhotoLabel => 'التقاط صورة إضافية';
+
+  @override
+  String get galleryButtonLabel => 'إضافة صورة من المعرض';
+
+  @override
+  String extraPhoto(int number) {
+    return 'صورة $number';
+  }
+
+  @override
+  String get makeMainPhoto => 'جعلها الرئيسية';
+
+  @override
+  String get removePhoto => 'إزالة الصورة';
+
+  @override
+  String get galleryFailed => 'تعذّر فتح المعرض. حاولوا مرة أخرى.';
+
+  @override
+  String get oldPhotoTitle => 'هل ما زالت المشكلة موجودة؟';
+
+  @override
+  String oldPhotoDate(String date) {
+    return 'التُقطت الصورة بتاريخ $date.';
+  }
+
+  @override
+  String get oldPhotoNoDate => 'لا يُعرف متى التُقطت الصورة.';
+
+  @override
+  String get oldPhotoYes => 'نعم، ما زالت موجودة';
+
+  @override
+  String get oldPhotoNo => 'لا';
+
+  @override
+  String get sendAnywayTitle =>
+      'لم يجد الذكاء الاصطناعي مشكلة في الصورة. هل تريدون الإرسال على أي حال؟';
+
+  @override
+  String get sendAnywayText =>
+      'إذا كانت هناك مشكلة فيمكنكم الإرسال. سيفحصها الطاقم.';
+
+  @override
+  String get sendAnyway => 'إرسال على أي حال';
+
+  @override
+  String get backToReport => 'العودة إلى البلاغ';
+
+  @override
+  String get locationFromPhoto => 'الموقع مأخوذ من الصورة';
+
+  @override
+  String get confirmPlaceNotice =>
+      'اخترتم صورة من المعرض. قبل الإرسال، أكّدوا على الخريطة مكان المشكلة.';
+
+  @override
+  String get confirmPlaceButton => 'تأكيد المكان على الخريطة';
+
+  @override
+  String photoOf(int index, int total) {
+    return 'صورة $index من $total';
+  }
+
+  @override
+  String get previousPhoto => 'الصورة السابقة';
+
+  @override
+  String get nextPhoto => 'الصورة التالية';
 }

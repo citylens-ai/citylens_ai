@@ -3,6 +3,7 @@
 // No Flutter, no platform code: these functions run in a background isolate
 // (Isolate.run) so the UI stays smooth, and they run in normal unit tests.
 
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -124,4 +125,15 @@ Uint8List encodeWithinBudget(
     );
   }
   throw StateError('Could not compress the photo below $maxBytes bytes');
+}
+
+/// A smaller copy of an already blurred photo, for the photos that are not the
+/// main one (FR-73). A photo that is small enough stays as it is.
+Future<Uint8List> shrinkExtraPhoto(Uint8List jpeg) async {
+  if (jpeg.length <= Photo.extraTargetBytes) return jpeg;
+  return Isolate.run(() {
+    final image = prepareImage(jpeg, maxLongSide: Photo.extraLongSide);
+    if (image == null) throw StateError('Not an image');
+    return encodeWithinBudget(image, targetBytes: Photo.extraTargetBytes);
+  });
 }

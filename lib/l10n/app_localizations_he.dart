@@ -1048,4 +1048,94 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get descriptionRequired =>
       'לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה.';
+
+  @override
+  String get chooseFromGallery => 'בחירה מהגלריה';
+
+  @override
+  String get addPhotoTitle => 'עוד תמונות (לא חובה)';
+
+  @override
+  String photosCount(int count, int max) {
+    return '$count מתוך $max תמונות';
+  }
+
+  @override
+  String get mainPhotoHint => 'ה-AI בודק רק את התמונה הראשית.';
+
+  @override
+  String get takeAnotherPhoto => 'צילום';
+
+  @override
+  String get galleryButton => 'גלריה';
+
+  @override
+  String get takeAnotherPhotoLabel => 'צילום תמונה נוספת';
+
+  @override
+  String get galleryButtonLabel => 'הוספת תמונה מהגלריה';
+
+  @override
+  String extraPhoto(int number) {
+    return 'תמונה $number';
+  }
+
+  @override
+  String get makeMainPhoto => 'הפיכה לראשית';
+
+  @override
+  String get removePhoto => 'הסרת התמונה';
+
+  @override
+  String get galleryFailed => 'לא ניתן לפתוח את הגלריה. נסו שוב.';
+
+  @override
+  String get oldPhotoTitle => 'הבעיה עדיין שם?';
+
+  @override
+  String oldPhotoDate(String date) {
+    return 'התמונה צולמה ב-$date.';
+  }
+
+  @override
+  String get oldPhotoNoDate => 'לא ידוע מתי צולמה התמונה.';
+
+  @override
+  String get oldPhotoYes => 'כן, עדיין שם';
+
+  @override
+  String get oldPhotoNo => 'לא';
+
+  @override
+  String get sendAnywayTitle => 'ה-AI לא זיהה תקלה בתמונה. לשלוח בכל זאת?';
+
+  @override
+  String get sendAnywayText => 'אם יש תקלה, אפשר לשלוח. הצוות יבדוק.';
+
+  @override
+  String get sendAnyway => 'שליחה בכל זאת';
+
+  @override
+  String get backToReport => 'חזרה לדיווח';
+
+  @override
+  String get locationFromPhoto => 'המיקום נלקח מהתמונה';
+
+  @override
+  String get confirmPlaceNotice =>
+      'בחרתם תמונה מהגלריה. לפני השליחה, אשרו במפה איפה התקלה.';
+
+  @override
+  String get confirmPlaceButton => 'אישור המקום במפה';
+
+  @override
+  String photoOf(int index, int total) {
+    return 'תמונה $index מתוך $total';
+  }
+
+  @override
+  String get previousPhoto => 'התמונה הקודמת';
+
+  @override
+  String get nextPhoto => 'התמונה הבאה';
 }

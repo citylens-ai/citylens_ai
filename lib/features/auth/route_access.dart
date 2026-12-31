@@ -13,9 +13,11 @@ bool canOpenRoute(String? route, UserRole? role) => switch (route) {
   AppRoutes.login => true,
   // Sign-up is only for people who are not signed in.
   AppRoutes.signUp => role == null,
-  // The personal area is for every signed-in user.
-  AppRoutes.profile => role != null,
-  AppRoutes.newReport || AppRoutes.myReports => role == UserRole.resident,
+  // The personal area is for every signed-in user. So is reporting: crew and
+  // managers see problems too (FR-75), and S-7 shows only their own reports.
+  AppRoutes.profile ||
+  AppRoutes.newReport ||
+  AppRoutes.myReports => role != null,
   // The manager can also do everything the crew can (PRD section 4).
   AppRoutes.dailyRoute ||
   AppRoutes.taskDetails => role == UserRole.crew || role == UserRole.manager,

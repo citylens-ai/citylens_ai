@@ -26,6 +26,7 @@ class AppServices extends InheritedWidget {
     required this.classifier,
     required this.reports,
     required this.takeReportPhoto,
+    required this.pickReportPhoto,
     required this.priority,
     required super.child,
   });
@@ -50,6 +51,9 @@ class AppServices extends InheritedWidget {
   /// Opens the camera for the report photo (SF-2, FR-4).
   final ReportPhotoTaker takeReportPhoto;
 
+  /// Opens the gallery for a report photo (SF-2, FR-73).
+  final ReportPhotoPicker pickReportPhoto;
+
   /// The priority boosts this device knows (SF-3, FR-39, FR-40).
   final PriorityContext priority;
 
@@ -68,5 +72,6 @@ class AppServices extends InheritedWidget {
       classifier != oldWidget.classifier ||
       reports != oldWidget.reports ||
       takeReportPhoto != oldWidget.takeReportPhoto ||
+      pickReportPhoto != oldWidget.pickReportPhoto ||
       priority != oldWidget.priority;
 }

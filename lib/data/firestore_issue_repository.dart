@@ -48,7 +48,7 @@ class FirestoreIssueRepository implements IssueRepository {
   }
 
   @override
-  Future<List<ResidentText>> getResidentTexts(String issueId) async {
+  Future<List<IssueReport>> getIssueReports(String issueId) async {
     // No orderBy: with the filter it would need a composite index in the
     // Firebase project. So an issue with more than [maxReportsRead] reports
     // may miss a new one; the screen sorts what was read.
@@ -64,7 +64,14 @@ class FirestoreIssueRepository implements IssueRepository {
           'description': final String text,
           'createdAt': final Timestamp sentAt,
         })
-          (text: text, sentAt: sentAt.toDate()),
+          (
+            text: text,
+            sentAt: sentAt.toDate(),
+            photoIds: [
+              if (doc.data()['photoId'] case final String id) id,
+              ...extraPhotoIdsOf(doc.data()),
+            ],
+          ),
     ];
   }
 

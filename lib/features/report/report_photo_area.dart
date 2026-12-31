@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme.dart';
 import '../../widgets/ai_corner_frame.dart';
+import '../../widgets/app_buttons.dart';
 import 'classification.dart';
 import 'new_report_controller.dart';
 import 'photo_blur_badge.dart';
 
 /// S-6: the large photo area (FR-4). Before the photo the whole area is one
-/// button that opens the camera; after it, the blurred photo and "retake".
+/// button that opens the camera, with the gallery under it; after it, the
+/// blurred main photo and "retake". The other photos are in ReportMorePhotos.
 class ReportPhotoArea extends StatelessWidget {
   const ReportPhotoArea({super.key, required this.controller});
 
@@ -32,7 +34,19 @@ class ReportPhotoArea extends StatelessWidget {
         return _working(context, before);
       }
       return controller.photo == null
-          ? _empty(context, before)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The button below is part of this third of the screen.
+                _empty(context, before - 56),
+                const SizedBox(height: 8),
+                SecondaryButton(
+                  onPressed: controller.addPhotoFromGallery,
+                  icon: Icons.photo_library_outlined,
+                  label: AppLocalizations.of(context).chooseFromGallery,
+                ),
+              ],
+            )
           : _photo(context, height);
     },
   );
@@ -151,18 +165,37 @@ class ReportPhotoArea extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(20),
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                backgroundColor: colors.surfaceCard,
-                // Readable on the card color also while it is disabled.
-                disabledForegroundColor: colors.mutedText,
-              ),
-              onPressed: controller.step == ReportStep.sending
-                  ? null
-                  : controller.takePhoto,
-              icon: const Icon(Icons.replay),
-              label: Text(l10n.retakePhoto),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton.outlined(
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    backgroundColor: colors.surfaceCard,
+                  ),
+                  tooltip: l10n.removePhoto,
+                  onPressed: controller.canChangePhotos
+                      ? () => controller.removePhoto(0)
+                      : null,
+                  icon: const Icon(Icons.delete_outline),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      backgroundColor: colors.surfaceCard,
+                      // Readable on the card color also while it is disabled.
+                      disabledForegroundColor: colors.mutedText,
+                    ),
+                    onPressed: controller.canChangePhotos
+                        ? controller.takePhoto
+                        : null,
+                    icon: const Icon(Icons.replay),
+                    label: Text(l10n.retakePhoto),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

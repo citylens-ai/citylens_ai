@@ -55,22 +55,28 @@ class FakeIssueRepository implements IssueRepository {
   }
 
   @override
-  Future<Photo?> getPhoto(String photoId) async => _photos[photoId];
+  Future<Photo?> getPhoto(String photoId) async {
+    photoReads.add(photoId);
+    return _photos[photoId];
+  }
 
-  /// The answer of [getResidentTexts], for every issue.
-  List<ResidentText> residentTexts = [];
+  /// Every photo id that was read, in order.
+  final List<String> photoReads = [];
 
-  /// When set, [getResidentTexts] throws it.
+  /// The answer of [getIssueReports], for every issue.
+  List<IssueReport> residentTexts = [];
+
+  /// When set, [getIssueReports] throws it.
   Object? residentTextsError;
 
-  /// When set, [getResidentTexts] answers only after this (slow network).
+  /// When set, [getIssueReports] answers only after this (slow network).
   Future<void>? residentTextsWaitFor;
 
-  /// The issues [getResidentTexts] was asked for.
+  /// The issues [getIssueReports] was asked for.
   final List<String> residentTextReads = [];
 
   @override
-  Future<List<ResidentText>> getResidentTexts(String issueId) async {
+  Future<List<IssueReport>> getIssueReports(String issueId) async {
     residentTextReads.add(issueId);
     await residentTextsWaitFor;
     if (residentTextsError case final error?) throw error;

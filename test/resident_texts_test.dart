@@ -47,8 +47,8 @@ Issue _issue({
   descriptionEn: en,
 );
 
-ResidentText _text(String text, int day) =>
-    (text: text, sentAt: DateTime(2026, 12, day));
+IssueReport _text(String text, int day) =>
+    (text: text, sentAt: DateTime(2026, 12, day), photoIds: const []);
 
 Future<(FakeIssueRepository, AppLocalizations)> _openTask(
   WidgetTester tester, {
@@ -122,7 +122,7 @@ void main() {
     });
   });
 
-  group('getResidentTexts', () {
+  group('getIssueReports', () {
     test('only this issue, at most 20, a broken report is left out', () async {
       final db = FakeFirebaseFirestore();
       Future<void> add(String id, Map<String, Object?> data) =>
@@ -139,14 +139,18 @@ void main() {
       await add('other issue', {'issueId': 'y'});
       await add('broken', {'createdAt': null});
       final repo = FirestoreIssueRepository(db);
-      expect(await repo.getResidentTexts('x'), [
-        (text: 'a', sentAt: DateTime(2026, 12, 1)),
-      ]);
+      expect(
+        [
+          for (final r in await repo.getIssueReports('x'))
+            (r.text, r.sentAt, r.photoIds.join()),
+        ],
+        [('a', DateTime(2026, 12, 1), 'p')],
+      );
 
       for (var i = 0; i < 30; i++) {
         await add('many$i', {'issueId': 'z'});
       }
-      expect(await repo.getResidentTexts('z'), hasLength(maxReportsRead));
+      expect(await repo.getIssueReports('z'), hasLength(maxReportsRead));
     });
   });
 

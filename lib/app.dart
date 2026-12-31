@@ -53,6 +53,7 @@ class CityLensApp extends StatefulWidget {
     this.classificationService,
     this.reportRepository,
     this.takeReportPhoto = takeReportPhotoWithCamera,
+    this.pickReportPhoto = pickReportPhotoFromGallery,
     this.priorityContext,
     this.sendWaitingReports,
     this.clock = DateTime.now,
@@ -79,6 +80,9 @@ class CityLensApp extends StatefulWidget {
 
   /// The camera for the report photo (SF-2). Tests pass a fake one.
   final ReportPhotoTaker takeReportPhoto;
+
+  /// The gallery for a report photo (SF-2, FR-73). Tests pass a fake one.
+  final ReportPhotoPicker pickReportPhoto;
 
   /// The priority boosts (SF-3). Null: no boosts are ever loaded (tests);
   /// main.dart passes the real services.
@@ -278,6 +282,7 @@ class _CityLensAppState extends State<CityLensApp> {
           classifier: _classifier,
           reports: _reports,
           takeReportPhoto: widget.takeReportPhoto,
+          pickReportPhoto: widget.pickReportPhoto,
           priority: _priority,
           // Rebuilds MaterialApp when the language or the appearance changes.
           child: ListenableBuilder(

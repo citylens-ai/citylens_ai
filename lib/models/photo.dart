@@ -41,6 +41,10 @@ class Photo {
   /// Size we aim for when compressing.
   static const int targetBytes = 300 * 1024;
 
+  /// The same for the other photos of a report (FR-73), to save storage.
+  static const int extraLongSide = 1024;
+  static const int extraTargetBytes = 200 * 1024;
+
   /// Hard limit: a Firestore document is at most 1 MiB.
   static const int maxBytes = 900 * 1024;
 

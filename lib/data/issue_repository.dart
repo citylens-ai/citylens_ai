@@ -29,10 +29,10 @@ abstract class IssueRepository {
   /// photos (firestore.rules).
   Future<Photo?> getPhoto(String photoId);
 
-  /// What residents wrote in the reports of the issue (FR-20), without who
-  /// wrote it. One read, at most [maxReportsRead] reports, in no order. Only
+  /// The texts (FR-20) and photo ids (FR-76) of the reports of the issue,
+  /// without who sent them. One read, at most [maxReportsRead] reports, in no order. Only
   /// crew and manager may do this (firestore.rules).
-  Future<List<ResidentText>> getResidentTexts(String issueId);
+  Future<List<IssueReport>> getIssueReports(String issueId);
 
   /// A new random photo id, made on the device. Nothing is written yet.
   /// Get it once per closing, so a retry writes the same documents.

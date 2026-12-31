@@ -200,7 +200,12 @@ void main() {
     expect(canOpenRoute(AppRoutes.signUp, null), isTrue);
     expect(canOpenRoute(AppRoutes.signUp, resident), isFalse);
     expect(canOpenRoute(AppRoutes.newReport, resident), isTrue);
-    expect(canOpenRoute(AppRoutes.newReport, crew), isFalse);
+    // Crew and managers report too (FR-75).
+    for (final route in [AppRoutes.newReport, AppRoutes.myReports]) {
+      expect(canOpenRoute(route, crew), isTrue);
+      expect(canOpenRoute(route, manager), isTrue);
+      expect(canOpenRoute(route, null), isFalse);
+    }
     expect(canOpenRoute(AppRoutes.dashboard, resident), isFalse);
     expect(canOpenRoute(AppRoutes.dashboard, crew), isFalse);
     expect(canOpenRoute(AppRoutes.dashboard, manager), isTrue);

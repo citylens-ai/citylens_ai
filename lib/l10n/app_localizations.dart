@@ -1860,6 +1860,168 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לסוג \"אחר\" צריך לכתוב תיאור קצר של התקלה.'**
   String get descriptionRequired;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In he, this message translates to:
+  /// **'בחירה מהגלריה'**
+  String get chooseFromGallery;
+
+  /// No description provided for @addPhotoTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד תמונות (לא חובה)'**
+  String get addPhotoTitle;
+
+  /// No description provided for @photosCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{count} מתוך {max} תמונות'**
+  String photosCount(int count, int max);
+
+  /// No description provided for @mainPhotoHint.
+  ///
+  /// In he, this message translates to:
+  /// **'ה-AI בודק רק את התמונה הראשית.'**
+  String get mainPhotoHint;
+
+  /// No description provided for @takeAnotherPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'צילום'**
+  String get takeAnotherPhoto;
+
+  /// No description provided for @galleryButton.
+  ///
+  /// In he, this message translates to:
+  /// **'גלריה'**
+  String get galleryButton;
+
+  /// No description provided for @takeAnotherPhotoLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'צילום תמונה נוספת'**
+  String get takeAnotherPhotoLabel;
+
+  /// No description provided for @galleryButtonLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת תמונה מהגלריה'**
+  String get galleryButtonLabel;
+
+  /// No description provided for @extraPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה {number}'**
+  String extraPhoto(int number);
+
+  /// No description provided for @makeMainPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'הפיכה לראשית'**
+  String get makeMainPhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת התמונה'**
+  String get removePhoto;
+
+  /// No description provided for @galleryFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לפתוח את הגלריה. נסו שוב.'**
+  String get galleryFailed;
+
+  /// No description provided for @oldPhotoTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הבעיה עדיין שם?'**
+  String get oldPhotoTitle;
+
+  /// No description provided for @oldPhotoDate.
+  ///
+  /// In he, this message translates to:
+  /// **'התמונה צולמה ב-{date}.'**
+  String oldPhotoDate(String date);
+
+  /// No description provided for @oldPhotoNoDate.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ידוע מתי צולמה התמונה.'**
+  String get oldPhotoNoDate;
+
+  /// No description provided for @oldPhotoYes.
+  ///
+  /// In he, this message translates to:
+  /// **'כן, עדיין שם'**
+  String get oldPhotoYes;
+
+  /// No description provided for @oldPhotoNo.
+  ///
+  /// In he, this message translates to:
+  /// **'לא'**
+  String get oldPhotoNo;
+
+  /// No description provided for @sendAnywayTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'ה-AI לא זיהה תקלה בתמונה. לשלוח בכל זאת?'**
+  String get sendAnywayTitle;
+
+  /// No description provided for @sendAnywayText.
+  ///
+  /// In he, this message translates to:
+  /// **'אם יש תקלה, אפשר לשלוח. הצוות יבדוק.'**
+  String get sendAnywayText;
+
+  /// No description provided for @sendAnyway.
+  ///
+  /// In he, this message translates to:
+  /// **'שליחה בכל זאת'**
+  String get sendAnyway;
+
+  /// No description provided for @backToReport.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה לדיווח'**
+  String get backToReport;
+
+  /// No description provided for @locationFromPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום נלקח מהתמונה'**
+  String get locationFromPhoto;
+
+  /// No description provided for @confirmPlaceNotice.
+  ///
+  /// In he, this message translates to:
+  /// **'בחרתם תמונה מהגלריה. לפני השליחה, אשרו במפה איפה התקלה.'**
+  String get confirmPlaceNotice;
+
+  /// No description provided for @confirmPlaceButton.
+  ///
+  /// In he, this message translates to:
+  /// **'אישור המקום במפה'**
+  String get confirmPlaceButton;
+
+  /// No description provided for @photoOf.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה {index} מתוך {total}'**
+  String photoOf(int index, int total);
+
+  /// No description provided for @previousPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'התמונה הקודמת'**
+  String get previousPhoto;
+
+  /// No description provided for @nextPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'התמונה הבאה'**
+  String get nextPhoto;
 }
 
 class _AppLocalizationsDelegate

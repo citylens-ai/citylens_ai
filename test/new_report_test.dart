@@ -23,6 +23,7 @@ import 'package:citylens_ai/features/report/new_report_controller.dart';
 import 'package:citylens_ai/features/report/report_repository.dart';
 import 'package:citylens_ai/features/report/severity_picker.dart';
 import 'package:citylens_ai/widgets/severity_label.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
@@ -72,8 +73,38 @@ class ReportRig {
     return file.path;
   }
 
+  /// The photo the resident picks from the gallery. Null: closed.
+  PickedPhoto? galleryPhoto;
+  Object? galleryError;
+
+  /// The dates that "is it still there?" was asked about, and the answer
+  /// (only when a test uses the controller without a screen).
+  final List<DateTime?> askedDates = [];
+  bool stillThere = true;
+
+  Future<PickedPhoto?> pickPhoto() async {
+    if (galleryError case final error?) throw error;
+    return galleryPhoto;
+  }
+
+  /// A file like the copy that the picker makes.
+  PickedPhoto newGalleryPhoto({DateTime? takenAt, LatLng? point}) {
+    final file = File('${dir.path}/gallery_${++photosTaken}.jpg')
+      ..writeAsBytesSync(const [1, 2, 3]);
+    return galleryPhoto = PickedPhoto(
+      file.path,
+      takenAt: takenAt,
+      point: point,
+    );
+  }
+
   NewReportController controller() => NewReportController(
     takePhotoFile: takePhoto,
+    pickPhotoFile: pickPhoto,
+    isStillThere: (takenAt) async {
+      askedDates.add(takenAt);
+      return stillThere;
+    },
     processor: processor,
     classifier: classifier,
     location: location,
@@ -107,6 +138,7 @@ Future<void> openNewReport(
       classificationService: rig.classifier,
       reportRepository: rig.reports,
       takeReportPhoto: rig.takePhoto,
+      pickReportPhoto: rig.pickPhoto,
     ),
   );
   await tester.pumpAndSettle();
@@ -309,6 +341,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(shown(), 5);
         await tapButton(tester, sendLabel);
+        if (name == 'no issue found') await tapButton(tester, 'שליחה בכל זאת');
 
         final issue = rig.reports.issues.issues.values.single;
         expect(issue.severity, 5);
@@ -461,6 +494,7 @@ void main() {
 
         await type(tester, ' ספסל שבור ');
         await tapButton(tester, sendLabel);
+        await tapButton(tester, 'שליחה בכל זאת'); // FR-74
         final report = rig.reports.reports.values.single;
         expect(report.type, IssueType.other);
         expect(report.description, 'ספסל שבור');
@@ -483,6 +517,7 @@ void main() {
         // Every other type is sent without a description, as before.
         await chooseType(tester, 'פסולת');
         await tapButton(tester, sendLabel);
+        await tapButton(tester, 'שליחה בכל זאת'); // FR-74
         expect(rig.reports.reports.values.single.description, '');
       });
 
@@ -891,6 +926,8 @@ void main() {
       () async {
         rig.classifier.hold = Completer<void>();
         final controller = NewReportController(
+          pickPhotoFile: () async => null,
+          isStillThere: (_) async => true,
           takePhotoFile: rig.takePhoto,
           processor: rig.processor,
           classifier: rig.classifier, // it would answer severity 4

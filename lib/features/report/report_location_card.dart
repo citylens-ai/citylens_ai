@@ -60,6 +60,8 @@ class ReportLocationCard extends StatelessWidget {
                   Text(
                     controller.pointFromMap
                         ? l10n.locationFromMap
+                        : controller.pointFromPhoto
+                        ? l10n.locationFromPhoto
                         : l10n.locationDetected,
                     style: theme.textTheme.titleMedium,
                   ),
@@ -70,7 +72,10 @@ class ReportLocationCard extends StatelessWidget {
             ),
           ],
         ),
-        if (controller.lowAccuracy && accuracy != null) ...[
+        if (controller.mustConfirmPlace) ...[
+          const SizedBox(height: 12),
+          NoticeBox(text: l10n.confirmPlaceNotice, needsAttention: true),
+        ] else if (controller.lowAccuracy && accuracy != null) ...[
           const SizedBox(height: 12),
           NoticeBox(
             text: l10n.locationLowAccuracy(accuracy.round()),
@@ -89,7 +94,9 @@ class ReportLocationCard extends StatelessWidget {
         SecondaryButton(
           onPressed: editable ? () => _pickOnMap(context) : null,
           icon: Icons.edit_location_alt_outlined,
-          label: l10n.changeLocation,
+          label: controller.mustConfirmPlace
+              ? l10n.confirmPlaceButton
+              : l10n.changeLocation,
         ),
       ];
     } else if (failure != null) {

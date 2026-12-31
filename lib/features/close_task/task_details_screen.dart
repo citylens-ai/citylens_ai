@@ -14,6 +14,7 @@ import '../../models/photo.dart';
 import '../../theme.dart';
 import '../../widgets/app_buttons.dart';
 import 'issue_location_map.dart';
+import 'issue_photos.dart';
 import 'resident_texts.dart';
 import '../../widgets/issue_type_icon.dart';
 import '../../widgets/language_menu_button.dart';
@@ -111,8 +112,9 @@ class _TaskDetailsState extends State<_TaskDetails> {
   Future<Photo?>? _original;
   String? _originalId;
 
-  /// What the residents wrote. Read once, when the screen opens.
-  Future<List<ResidentText>>? _residentTexts;
+  /// What the residents wrote, and their photos. Read once, when the screen
+  /// opens.
+  Future<List<IssueReport>>? _reports;
 
   /// The "after" photo, once taken (JPEG bytes ready to save).
   Uint8List? _after;
@@ -122,8 +124,8 @@ class _TaskDetailsState extends State<_TaskDetails> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _loadOriginal();
-    _residentTexts ??= AppServices.of(context).issues
-        .getResidentTexts(widget.issue.id);
+    _reports ??= AppServices.of(context).issues
+        .getIssueReports(widget.issue.id);
   }
 
   @override
@@ -231,13 +233,13 @@ class _TaskDetailsState extends State<_TaskDetails> {
           _IssueHeaderCard(
             issue: issue,
             languageCode: languageCode,
-            residentTexts: _residentTexts,
+            reports: _reports,
           ),
           if (!isOpen) _ClosedCard(issue: issue),
           _SectionCard(
             title: l10n.originalPhoto,
             children: [
-              _OriginalPhoto(photo: _original),
+              IssuePhotos(issue: issue, reports: _reports, first: _original),
               IssueLocationMap(lat: issue.lat, lng: issue.lng),
               // FR-14 (SF-4): Waze or Google Maps to the task.
               if (isOpen) NavigateButton(lat: issue.lat, lng: issue.lng),
@@ -302,35 +304,6 @@ class _CannotCloseYet extends StatelessWidget {
   }
 }
 
-/// The original photo: loading, the image, "no photo" or an error.
-class _OriginalPhoto extends StatelessWidget {
-  const _OriginalPhoto({required this.photo});
-
-  final Future<Photo?>? photo;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final photo = this.photo;
-    if (photo == null) return _PhotoNote(l10n.noOriginalPhoto);
-    return FutureBuilder<Photo?>(
-      future: photo,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) return _PhotoNote(l10n.originalPhotoLoadError);
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const SizedBox(
-            height: 200,
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-        final jpeg = snapshot.data?.jpeg;
-        if (jpeg == null) return _PhotoNote(l10n.noOriginalPhoto);
-        return _PhotoImage(jpeg: jpeg, label: l10n.originalPhoto);
-      },
-    );
-  }
-}
-
 /// The "after" photo once taken, or the button that opens the camera.
 class _AfterPhoto extends StatelessWidget {
   const _AfterPhoto({required this.jpeg, required this.onTake});
@@ -352,58 +325,13 @@ class _AfterPhoto extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _PhotoImage(jpeg: jpeg, label: l10n.afterPhoto),
+        PhotoImage(jpeg: jpeg, label: l10n.afterPhoto),
         const SizedBox(height: 12),
         SecondaryButton(
           onPressed: onTake,
           icon: Icons.photo_camera,
           label: l10n.retakeAfterPhoto,
         ),
-      ],
-    );
-  }
-}
-
-class _PhotoImage extends StatelessWidget {
-  const _PhotoImage({required this.jpeg, required this.label});
-
-  final Uint8List jpeg;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: Image.memory(
-        jpeg,
-        height: 220,
-        width: double.infinity,
-        fit: BoxFit.cover,
-        semanticLabel: label,
-        // Bytes that are not a valid image show a note, not a crash.
-        errorBuilder: (context, error, stack) =>
-            _PhotoNote(AppLocalizations.of(context).originalPhotoLoadError),
-      ),
-    );
-  }
-}
-
-class _PhotoNote extends StatelessWidget {
-  const _PhotoNote(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Icon(
-          Icons.image_not_supported_outlined,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
       ],
     );
   }
@@ -487,16 +415,16 @@ class _Problem extends StatelessWidget {
 /// the AI text. While it loads, without a connection or after an error there
 /// is nothing here: the task itself is complete without it.
 class _FromResidents extends StatelessWidget {
-  const _FromResidents({required this.texts, required this.issue});
+  const _FromResidents({required this.reports, required this.issue});
 
-  final Future<List<ResidentText>>? texts;
+  final Future<List<IssueReport>>? reports;
   final Issue issue;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
     return FutureBuilder(
-      future: texts,
+      future: reports,
       builder: (context, snapshot) {
         final shown = textsForCrew(snapshot.data ?? const [], issue);
         if (shown.isEmpty) return const SizedBox.shrink();
@@ -540,11 +468,11 @@ class _IssueHeaderCard extends StatelessWidget {
   const _IssueHeaderCard({
     required this.issue,
     required this.languageCode,
-    required this.residentTexts,
+    required this.reports,
   });
 
   final Issue issue;
-  final Future<List<ResidentText>>? residentTexts;
+  final Future<List<IssueReport>>? reports;
   final String languageCode;
 
   @override
@@ -613,7 +541,7 @@ class _IssueHeaderCard extends StatelessWidget {
             if (issue.descriptionFor(languageCode) case final text
                 when text.isNotEmpty)
               Text(text, style: theme.textTheme.bodyLarge),
-            _FromResidents(texts: residentTexts, issue: issue),
+            _FromResidents(reports: reports, issue: issue),
           ],
         ),
       ),
