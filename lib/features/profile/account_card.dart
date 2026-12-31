@@ -172,6 +172,11 @@ class _ReadOnlyValue extends StatelessWidget {
     child: Text(
       value,
       textDirection: textDirection,
+      // The start side of the screen, not of the text: an email is
+      // left-to-right, but in Hebrew and Arabic its lines start on the right.
+      textAlign: Directionality.of(context) == TextDirection.rtl
+          ? TextAlign.right
+          : TextAlign.left,
       style: Theme.of(context).textTheme.bodyLarge,
     ),
   );

@@ -22,6 +22,7 @@ import 'package:citylens_ai/routes.dart';
 import 'package:citylens_ai/widgets/app_drawer.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
 import 'package:citylens_ai/widgets/plain_header.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -190,6 +191,53 @@ void main() {
         // The name is the only field of the card.
         expect(_name, findsOneWidget);
         expect(_textOf(tester, _name), isEmpty);
+      });
+    }
+
+    for (final (language, onTheRight) in [
+      ('he', true),
+      ('ar', true),
+      ('en', false),
+    ]) {
+      testWidgets('$language: a long email starts on the side of the screen', (
+        tester,
+      ) async {
+        const long = 'a.very.long.name.for.a.small.phone@some.long.example.com';
+        // The fake waits for a real moment between account and document.
+        await tester.runAsync(() async {
+          await _auth.signUp(
+            email: long,
+            password: _oldPassword,
+            language: language,
+          );
+          await _auth.signOut();
+        });
+        await _open(
+          tester,
+          email: long,
+          language: language,
+          size: const Size(320, 640),
+          textScale: 1.3,
+        );
+        final email = find.descendant(
+          of: find.byType(AccountCard),
+          matching: find.text(long),
+        );
+        final text = tester.renderObject<RenderParagraph>(
+          find.descendant(of: email, matching: find.byType(RichText)),
+        );
+        final lines = text.getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: long.length),
+        );
+        expect(lines.length, greaterThan(1));
+        for (final line in lines) {
+          onTheRight
+              ? expect(
+                  line.right,
+                  moreOrLessEquals(text.size.width, epsilon: 1),
+                )
+              : expect(line.left, moreOrLessEquals(0, epsilon: 1));
+        }
       });
     }
 
