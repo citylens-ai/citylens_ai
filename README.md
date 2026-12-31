@@ -143,21 +143,32 @@ the app can never raise its own role. The permissions are enforced in
 
 ```
 lib/
-  ai/          AI prompt, classification and fallbacks
-  auth/        login, roles and route access
-  data/        Firestore repositories and app services
-  l10n/        translations (.arb) and generated code
-  location/    device location and the village area
-  logic/       priority score, route planning, filters and metrics
-  media/       photo processing: face and plate blur, compression
-  models/      Issue, Report, AppUser and other entities
-  navigation/  opening the phone's navigation app
-  priority/    sensitive places and rain forecast
-  report/      logic of the new report screen
-  route/       logic of the daily route screen
-  screens/     one file per screen
-  widgets/     shared widgets
-test/          unit and widget tests
+  main.dart, app.dart, routes.dart, theme.dart
+                      start of the app, the screens and all the colors
+  auth/               the signed-in user, for the whole app
+  data/               issues in Firestore, app services
+  features/           one folder per feature: its screens and its logic
+    appearance/         light, dark or follow the phone (SF-10)
+    auth/               choice of role, login, sign-up, route access (SF-1)
+    close_task/         task details, "after" photo, closing (SF-5)
+    daily_route/        the crew's daily route (SF-4)
+    google_sign_in/     sign in with Google, off by default (SF-18)
+    ops_room/           ops room: map, status and tasks, metrics (SF-6, SF-17)
+    priority/           sensitive places and rain forecast (SF-3)
+    profile/            personal area (SF-7)
+    report/             new report, AI classification, merge, my reports (SF-2, SF-9)
+    session/            automatic sign-out (SF-11)
+  firebase/           connection to Firebase or to the local emulators
+  l10n/               translations (.arb) and generated code
+  location/           device location and the village area
+  logic/              priority score and distances
+  media/              photo processing: face and plate blur, compression
+  models/             Issue, Photo and Detection
+  screens/            drive mode and detections review (hidden prototypes)
+  widgets/            shared widgets
+test/                 unit and widget tests
+integration_test/     tests that run on an Android emulator
+tool/emulator/        Firebase emulators: start, seed, security rule checks
 ```
 
 ## Documents
