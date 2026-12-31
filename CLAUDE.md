@@ -173,7 +173,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
 - Drive mode (SF-12): "Capture now" works only while the vehicle stands (`MotionDetector`; when in doubt "moving"). Photos are
   blurred at 1920 px and saved at 960 px. Photos and findings live in one `FindingsBox` that belongs to one account. At most 150
-  photos per phone per day, one AI call each; `UnavailableReason.quota` stops it.
+  photos per phone per day, one AI call each; `UnavailableReason.quota` stops it. SF-13: automatic photos (`DriveProgress`, every
+  50 m and at least 7 s apart). When 10 photos wait for the AI, the oldest automatic one is dropped, never one taken by hand.
+- TODO (M6, iOS build): answer `keepOn` on the channel `com.citylensai.app/screen` (isIdleTimerDisabled).
 - TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).
 - TODO (M6, iOS build): face detection (google_mlkit_face_detection, SwiftPM) needs
   `GoogleMVFaceDetectorResources.bundle` added to the Xcode Runner target
