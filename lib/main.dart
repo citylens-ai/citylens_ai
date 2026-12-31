@@ -17,6 +17,7 @@ import 'features/drive_mode/drive_camera.dart';
 import 'features/drive_mode/drive_config.dart';
 import 'features/drive_mode/drive_positions.dart';
 import 'features/drive_mode/drive_services.dart';
+import 'features/drive_mode/drive_store.dart';
 import 'features/drive_mode/findings_box.dart';
 import 'features/drive_mode/screen_awake.dart';
 import 'features/report/firestore_report_repository.dart';
@@ -58,8 +59,17 @@ DriveServices _driveServices({
       totalTimeout: const Duration(seconds: 20),
     ),
     reports: reports,
+    store: const DriveFileStore(),
   ),
 );
+
+Future<void> _deleteDrivePhotos() async {
+  try {
+    await const DriveFileStore().deleteOthers(null);
+  } catch (e) {
+    debugPrint('Old drive photos were not deleted: $e');
+  }
+}
 
 Future<void> main() async {
   // Needed before any plugin call that happens before runApp.
@@ -83,6 +93,8 @@ Future<void> main() async {
   // Originals that a killed app left behind (FR-23). Not awaited: the first
   // frame does not depend on it, and no camera can be open yet.
   unawaited(deleteLeftoverPhotos());
+  // Drive photos that a build with drive mode left on this phone (FR-87).
+  if (!driveModeFlag) unawaited(_deleteDrivePhotos());
   // The last language chosen on this device (FR-2), so the first frame is
   // already in that language.
   await loadSavedLanguage();

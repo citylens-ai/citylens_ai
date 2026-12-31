@@ -1465,4 +1465,43 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get correctFinding => 'תיקון סוג וחומרה';
+
+  @override
+  String get findingCorrected => 'תוקן על ידך';
+
+  @override
+  String findingsKept(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'תמונות שלא עברת עליהן נשמרות רק בטלפון הזה, מטושטשות, ונמחקות אחרי $days ימים.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get findingsNotKept =>
+      'לא ניתן לשמור את התמונות בטלפון. כדאי לעבור עליהן לפני סגירת האפליקציה.';
+
+  @override
+  String get logoutDeletesTitle => 'להתנתק ולמחוק את התמונות?';
+
+  @override
+  String logoutDeletesMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count תמונות מהנסיעה עוד מחכות לאישור. ההתנתקות תמחק אותן מהטלפון, ואי אפשר לשחזר.',
+      one: 'תמונה אחת מהנסיעה עוד מחכה לאישור. ההתנתקות תמחק אותה מהטלפון, ואי אפשר לשחזר.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logoutAndDelete => 'התנתקות ומחיקה';
 }

@@ -38,3 +38,6 @@ const double minStepMeters = 10;
 
 /// Nobody drives this fast in a village (150 km/h): the position jumped.
 const double jumpSpeed = 150 / 3.6;
+
+/// Photos that nobody reviewed are deleted from the phone after this (FR-87).
+const Duration keepPhotosFor = Duration(days: 7);

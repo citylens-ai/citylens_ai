@@ -10,22 +10,23 @@ import 'report_repository.dart';
 /// A finished report that is kept on this phone until it is safe.
 typedef UnsentReport = ({NewReport report, DateTime savedAt});
 
+const _channel = MethodChannel('com.citylensai.app/private_storage');
+
+/// A folder that is never in a backup. Android only for now: on iOS nobody
+/// answers and this throws (M6).
+Future<Directory> noBackupFolder() async =>
+    Directory((await _channel.invokeMethod<String>('noBackupFolder'))!);
+
 /// Keeps finished reports in files, so that closing the app while it shows
 /// "Sending…" loses nothing (SF-9, NFR-12).
 ///
 /// One file per report, in one folder per account, so one account never reads
 /// the reports of another. A file has only the blurred photo (FR-23).
 class UnsentReportStore {
-  const UnsentReportStore({this.privateFolder = _noBackupFolder});
+  const UnsentReportStore({this.privateFolder = noBackupFolder});
 
   /// A folder that only this app can read and that is never backed up.
   final Future<Directory> Function() privateFolder;
-
-  static const _channel = MethodChannel('com.citylensai.app/private_storage');
-
-  /// Android only for now: on iOS nobody answers and this throws (M6).
-  static Future<Directory> _noBackupFolder() async =>
-      Directory((await _channel.invokeMethod<String>('noBackupFolder'))!);
 
   /// The uid becomes a folder name, so it must not contain "/" or "..".
   Future<Directory> _folderOf(String userId) async {
@@ -168,7 +169,7 @@ Uint8List encodeUnsentReport(
     bytes.setAll(end, photo);
     end += photo.length;
   }
-  header.setUint32(0, _checksum(bytes));
+  header.setUint32(0, checksumOf(bytes));
   return bytes;
 }
 
@@ -178,7 +179,7 @@ Uint8List encodeUnsentReport(
 UnsentReport? decodeUnsentReport(Uint8List bytes) {
   if (bytes.length < _headerLength) throw const FormatException('too short');
   final header = ByteData.sublistView(bytes);
-  if (header.getUint32(0) != _checksum(bytes)) {
+  if (header.getUint32(0) != checksumOf(bytes)) {
     throw const FormatException('wrong checksum');
   }
   if (header.getUint8(4) > _version) return null;
@@ -227,7 +228,7 @@ UnsentReport? decodeUnsentReport(Uint8List bytes) {
 
 /// FNV-1a over everything after the checksum itself. It finds damage; it is
 /// not a protection against someone who changes the file on purpose.
-int _checksum(Uint8List bytes) {
+int checksumOf(Uint8List bytes) {
   var hash = 0x811c9dc5;
   for (var i = 4; i < bytes.length; i++) {
     hash = ((hash ^ bytes[i]) * 0x01000193) & 0xffffffff;

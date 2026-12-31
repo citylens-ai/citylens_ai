@@ -49,8 +49,12 @@ class FakeReportRepository implements ReportRepository {
     );
   }
 
+  /// Every call of [submit], in order.
+  final List<NewReport> submitted = [];
+
   @override
   Future<SubmitResult> submit(NewReport report) async {
+    submitted.add(report);
     submitCalls++;
     final id = report.ids.reportId;
     final sending = _sending[id] ??= _write(report);

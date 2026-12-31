@@ -474,7 +474,7 @@ void main() {
           throwsStateError,
         );
         const chosen = LatLng(32.7, 35.5);
-        rig.box.setPlace(finding, finding.withPoint(chosen));
+        rig.box.change(finding.withPoint(chosen));
         final moved = rig.box.findings.single;
         expect((moved.needsPlace, moved.point), (false, chosen));
         await rig.box.approve(moved, languageCode: 'he');

@@ -652,5 +652,18 @@
   "driveSkipped": "{count, plural, =1{תמונה אחת נמחקה בלי בדיקה, כי ה-AI לא הספיק.} other{{count} תמונות נמחקו בלי בדיקה, כי ה-AI לא הספיק.}}",
   "@driveSkipped": {
     "placeholders": {"count": {"type": "int"}}
-  }
+  },
+  "correctFinding": "תיקון סוג וחומרה",
+  "findingCorrected": "תוקן על ידך",
+  "findingsKept": "{days, plural, other{תמונות שלא עברת עליהן נשמרות רק בטלפון הזה, מטושטשות, ונמחקות אחרי {days} ימים.}}",
+  "@findingsKept": {
+    "placeholders": {"days": {"type": "int"}}
+  },
+  "findingsNotKept": "לא ניתן לשמור את התמונות בטלפון. כדאי לעבור עליהן לפני סגירת האפליקציה.",
+  "logoutDeletesTitle": "להתנתק ולמחוק את התמונות?",
+  "logoutDeletesMessage": "{count, plural, =1{תמונה אחת מהנסיעה עוד מחכה לאישור. ההתנתקות תמחק אותה מהטלפון, ואי אפשר לשחזר.} other{{count} תמונות מהנסיעה עוד מחכות לאישור. ההתנתקות תמחק אותן מהטלפון, ואי אפשר לשחזר.}}",
+  "@logoutDeletesMessage": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "logoutAndDelete": "התנתקות ומחיקה"
 }

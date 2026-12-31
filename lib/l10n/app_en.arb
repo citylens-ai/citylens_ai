@@ -421,5 +421,12 @@
   "findingNotSaved": "Could not save. The finding is still waiting, try again.",
   "findingsWaiting": "{count, plural, =1{1 photo is waiting for review} other{{count} photos are waiting for review}}",
   "drivePaused": "Paused",
-  "driveSkipped": "{count, plural, =1{1 photo was deleted without a check, because the AI was too slow.} other{{count} photos were deleted without a check, because the AI was too slow.}}"
+  "driveSkipped": "{count, plural, =1{1 photo was deleted without a check, because the AI was too slow.} other{{count} photos were deleted without a check, because the AI was too slow.}}",
+  "correctFinding": "Correct type and severity",
+  "findingCorrected": "Corrected by you",
+  "findingsKept": "{days, plural, other{Photos you did not review stay only on this phone, blurred, and are deleted after {days} days.}}",
+  "findingsNotKept": "The photos could not be kept on this phone. Review them before you close the app.",
+  "logoutDeletesTitle": "Log out and delete the photos?",
+  "logoutDeletesMessage": "{count, plural, =1{1 photo from the drive is still waiting for review. Logging out deletes it from this phone, and it cannot be restored.} other{{count} photos from the drive are still waiting for review. Logging out deletes them from this phone, and they cannot be restored.}}",
+  "logoutAndDelete": "Log out and delete"
 }

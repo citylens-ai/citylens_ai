@@ -541,7 +541,7 @@ void main() {
           );
       await pumpEventQueue();
       final sending = repository.submit(report('a'));
-      while (seen.last.isEmpty) {
+      while (seen.isEmpty || seen.last.isEmpty) {
         await Future<void>.delayed(const Duration(milliseconds: 5));
       }
       expect(seen.last, 'report-a-1 true');

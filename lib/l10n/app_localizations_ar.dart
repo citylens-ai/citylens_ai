@@ -1498,4 +1498,43 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get correctFinding => 'تصحيح النوع والخطورة';
+
+  @override
+  String get findingCorrected => 'تم التصحيح من قِبلك';
+
+  @override
+  String findingsKept(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'الصور التي لم تراجعها تُحفظ على هذا الهاتف فقط، بعد التمويه، وتُحذف بعد $days أيام.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get findingsNotKept =>
+      'تعذّر حفظ الصور على الهاتف. من الأفضل مراجعتها قبل إغلاق التطبيق.';
+
+  @override
+  String get logoutDeletesTitle => 'تسجيل الخروج وحذف الصور؟';
+
+  @override
+  String logoutDeletesMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'هناك صور من الجولة بانتظار المراجعة ($count). تسجيل الخروج سيحذفها من الهاتف ولا يمكن استعادتها.',
+      one: 'صورة واحدة من الجولة ما زالت بانتظار المراجعة. تسجيل الخروج سيحذفها من الهاتف ولا يمكن استعادتها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logoutAndDelete => 'خروج وحذف';
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
+import '../data/app_services.dart';
 import '../features/appearance/appearance_choices.dart';
 import '../features/auth/route_access.dart';
 import '../l10n/app_localizations.dart';
@@ -56,8 +57,42 @@ class AppDrawer extends StatelessWidget {
   /// AuthGate shows S-1 (see CityLensApp), so Back cannot return.
   Future<void> _logout(BuildContext context) async {
     final auth = AuthScope.read(context);
+    if (!await _mayDeleteDrivePhotos(context) || !context.mounted) return;
     Navigator.pop(context); // close the drawer
     await auth.signOut();
+  }
+
+  /// Drive photos that nobody reviewed are deleted at the sign-out (FR-87), so
+  /// the worker is asked first. True when there are none.
+  Future<bool> _mayDeleteDrivePhotos(BuildContext context) async {
+    final box = AppServices.of(context).drive?.findings;
+    if (box == null) return true;
+    // Right after the start of the app they are still being read.
+    await box.ready;
+    if (box.count == 0) return true;
+    if (!context.mounted) return false;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final l10n = AppLocalizations.of(dialogContext);
+        return AlertDialog(
+          scrollable: true,
+          title: Text(l10n.logoutDeletesTitle),
+          content: Text(l10n.logoutDeletesMessage(box.count)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.logoutAndDelete),
+            ),
+          ],
+        );
+      },
+    );
+    return confirmed ?? false;
   }
 
   @override

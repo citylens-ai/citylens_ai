@@ -5,12 +5,17 @@ import '../../theme.dart';
 
 /// Five buttons, severity 1 to 5, for S-6 when the AI gave no severity
 /// (SF-2, US-1). With an AI severity the screen shows SeverityLabel instead.
+/// A worker also corrects the severity of a drive finding with it (FR-18).
 class SeverityPicker extends StatelessWidget {
   const SeverityPicker({
     super.key,
     required this.severity,
     required this.onChanged,
+    this.title,
   });
+
+  /// Null: "Severity (optional)", for S-6.
+  final String? title;
 
   /// What is sent now: the default until the resident chooses.
   final int severity;
@@ -28,7 +33,7 @@ class SeverityPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.severityOptional, style: theme.titleSmall),
+        Text(title ?? l10n.severityOptional, style: theme.titleSmall),
         const SizedBox(height: 8),
         LayoutBuilder(
           builder: (context, constraints) => Row(

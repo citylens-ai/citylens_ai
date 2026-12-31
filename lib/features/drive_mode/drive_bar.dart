@@ -21,7 +21,7 @@ class DriveBar extends StatelessWidget {
         child: ListenableBuilder(
           listenable: box,
           builder: (context, _) {
-            final count = box.findings.length + box.waitingCount;
+            final count = box.count;
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

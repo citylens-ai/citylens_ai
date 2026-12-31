@@ -32,6 +32,15 @@ void main() {
       await tester.tap(find.text(l10n.endDrive).last);
       await tester.pumpAndSettle();
       await expectReadable(tester, 'S-4');
+      await tapText(tester, l10n.correctFinding);
+      await expectReadable(
+        tester,
+        'correct a finding',
+        within: find.byType(BottomSheet),
+      );
+      await tapText(tester, '5');
+      await tapText(tester, l10n.saveChanges);
+      await expectReadable(tester, 'S-4, corrected');
       await tapText(tester, l10n.reject);
       await expectReadable(tester, 'rejected', within: find.byType(SnackBar));
       await tester.pump(const Duration(seconds: 6));

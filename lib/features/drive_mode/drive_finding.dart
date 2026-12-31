@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:latlong2/latlong.dart';
 
 import '../../location/location_service.dart';
+import '../../models/issue.dart';
 import '../report/classification.dart';
 import '../report/report_repository.dart';
 
@@ -27,6 +28,13 @@ class DrivePhoto {
   /// Taken by the phone while driving (FR-15), not by a tap.
   final bool isAutomatic;
 
+  /// Its name on the phone, and the documents it becomes when a finding in it
+  /// is approved. Made once, so approving twice saves it only once.
+  ReportIds? ids;
+
+  /// Whose photo it is. Both are set by the FindingsBox.
+  String? owner;
+
   /// How often the AI was asked about it without an answer.
   int attempts = 0;
 }
@@ -39,16 +47,27 @@ class DriveFinding {
     required this.photo,
     required this.suggestion,
     this.chosenPoint,
+    this.chosenType,
+    this.chosenSeverity,
   });
 
-  /// The documents it becomes when it is approved. Made once, so approving
-  /// twice saves it only once.
   final ReportIds ids;
   final DrivePhoto photo;
   final ClassificationSuggestion suggestion;
 
   /// The place the worker chose on the map.
   final LatLng? chosenPoint;
+
+  /// What the worker corrected (FR-18). Null: as the AI said.
+  final IssueType? chosenType;
+  final int? chosenSeverity;
+
+  IssueType get type => chosenType ?? suggestion.type;
+  int get severity => chosenSeverity ?? suggestion.severity;
+
+  /// Whether it is no longer what the AI said.
+  bool get isCorrected =>
+      type != suggestion.type || severity != suggestion.severity;
 
   String get id => ids.reportId;
 
@@ -70,5 +89,17 @@ class DriveFinding {
     photo: photo,
     suggestion: suggestion,
     chosenPoint: point,
+    chosenType: chosenType,
+    chosenSeverity: chosenSeverity,
   );
+
+  DriveFinding corrected({required IssueType type, required int severity}) =>
+      DriveFinding(
+        ids: ids,
+        photo: photo,
+        suggestion: suggestion,
+        chosenPoint: chosenPoint,
+        chosenType: type,
+        chosenSeverity: severity,
+      );
 }

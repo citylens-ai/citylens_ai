@@ -20,12 +20,14 @@ import '../report/coordinates_text.dart';
 import '../report/issue_matching.dart';
 import '../report/location_picker_screen.dart';
 import '../report/report_repository.dart';
+import 'correct_finding_sheet.dart';
+import 'drive_config.dart';
 import 'drive_finding.dart';
 import 'findings_box.dart';
 
 /// S-4: the worker approves or rejects what the AI found in the drive photos
 /// (FR-18, FR-19), one finding after another. The findings wait in the
-/// [FindingsBox], so leaving the screen loses nothing.
+/// [FindingsBox], so leaving the screen or closing the app loses nothing.
 class FindingsScreen extends StatefulWidget {
   const FindingsScreen({super.key});
 
@@ -49,7 +51,9 @@ class _FindingsScreenState extends State<FindingsScreen> {
     super.didChangeDependencies();
     if (_box != null) return;
     final services = AppServices.of(context);
-    _box = services.drive!.findings;
+    final box = _box = services.drive!.findings;
+    // Not now: it tells its listeners, and this is during a build.
+    scheduleMicrotask(box.removeOld);
     // Without them the mark is missing, but approving still merges (FR-9).
     _issues = services.issues.watchOpenIssues().listen(
       (issues) => setState(() => _open = issues),
@@ -71,7 +75,12 @@ class _FindingsScreenState extends State<FindingsScreen> {
       context,
       initial: finding.point,
     );
-    if (point != null) _box!.setPlace(finding, finding.withPoint(point));
+    if (point != null) _box!.change(finding.withPoint(point));
+  }
+
+  Future<void> _correct(DriveFinding finding) async {
+    final corrected = await showCorrectFindingSheet(context, finding);
+    if (corrected != null) _box!.change(corrected);
   }
 
   void _reject(DriveFinding finding) {
@@ -193,9 +202,19 @@ class _FindingsScreenState extends State<FindingsScreen> {
           isSending: box.isSending(findings[_index]),
           onNext: findings.length > 1 ? () => _next(findings) : null,
           onChoosePlace: () => _choosePlace(findings[_index]),
+          onCorrect: () => _correct(findings[_index]),
           onApprove: () => _approve(findings[_index]),
           onReject: () => _reject(findings[_index]),
         ),
+      if (box.count > 0) ...[
+        const SizedBox(height: 12),
+        NoticeBox(
+          text: box.saveFailed
+              ? l10n.findingsNotKept
+              : l10n.findingsKept(keepPhotosFor.inDays),
+          needsAttention: box.saveFailed,
+        ),
+      ],
     ];
   }
 
@@ -206,7 +225,7 @@ class _FindingsScreenState extends State<FindingsScreen> {
         !finding.needsPlace &&
         matchingIssues(
           _open ?? const [],
-          type: finding.suggestion.type,
+          type: finding.type,
           point: point,
         ).isNotEmpty;
   }
@@ -263,6 +282,7 @@ class _FindingCard extends StatelessWidget {
     required this.isSending,
     required this.onNext,
     required this.onChoosePlace,
+    required this.onCorrect,
     required this.onApprove,
     required this.onReject,
   });
@@ -276,6 +296,7 @@ class _FindingCard extends StatelessWidget {
   /// Null when there is only one finding.
   final VoidCallback? onNext;
   final VoidCallback onChoosePlace;
+  final VoidCallback onCorrect;
   final VoidCallback onApprove;
   final VoidCallback onReject;
 
@@ -340,13 +361,27 @@ class _FindingCard extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    Text(suggestion.type.label(l10n), style: text.titleLarge),
-                    SeverityLabel(severity: suggestion.severity),
+                    Text(finding.type.label(l10n), style: text.titleLarge),
+                    SeverityLabel(severity: finding.severity),
                   ],
                 ),
                 Text(
                   suggestion.descriptionFor(language),
                   style: text.bodyLarge,
+                ),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  children: [
+                    if (finding.isCorrected)
+                      Text(l10n.findingCorrected, style: text.titleSmall),
+                    TextButton.icon(
+                      onPressed: isSending ? null : onCorrect,
+                      icon: const Icon(Icons.edit_outlined),
+                      label: Text(l10n.correctFinding),
+                    ),
+                  ],
                 ),
                 const Divider(),
                 _place(context, l10n),

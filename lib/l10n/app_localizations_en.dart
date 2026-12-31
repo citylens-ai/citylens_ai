@@ -1490,4 +1490,43 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get correctFinding => 'Correct type and severity';
+
+  @override
+  String get findingCorrected => 'Corrected by you';
+
+  @override
+  String findingsKept(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'Photos you did not review stay only on this phone, blurred, and are deleted after $days days.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get findingsNotKept =>
+      'The photos could not be kept on this phone. Review them before you close the app.';
+
+  @override
+  String get logoutDeletesTitle => 'Log out and delete the photos?';
+
+  @override
+  String logoutDeletesMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count photos from the drive are still waiting for review. Logging out deletes them from this phone, and they cannot be restored.',
+      one: '1 photo from the drive is still waiting for review. Logging out deletes it from this phone, and it cannot be restored.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logoutAndDelete => 'Log out and delete';
 }

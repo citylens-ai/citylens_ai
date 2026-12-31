@@ -156,6 +156,11 @@ void main() {
 
         await endDrive(tester);
         expect(find.text(l10n.detectionCounter(1, 1)), findsOneWidget);
+        await tapText(tester, l10n.correctFinding);
+        await tapText(tester, '5');
+        await tapText(tester, l10n.saveChanges);
+        expect(rig.box.findings.single.severity, 5);
+        await tapText(tester, l10n.findingsKept(7));
         await tapText(tester, l10n.approve);
         expect(rig.reports.writes, 1);
       });
@@ -281,6 +286,78 @@ void main() {
     await tester.tap(find.text(l10n.finishAndReturn));
     await tester.pumpAndSettle();
     expect(find.text(l10n.findingsWaiting(3)), findsOneWidget);
+  });
+
+  testWidgets('correcting the type and the severity (FR-18)', (tester) async {
+    await openRoute(tester);
+    await review(tester, [FakeDriveClassifier.finding()]);
+    expect(find.text(l10n.findingCorrected), findsNothing);
+    await tapText(tester, l10n.correctFinding);
+    expect(find.text(l10n.severityOptional), findsNothing);
+    await tester.tap(find.byType(DropdownButtonFormField<IssueType>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.typeWaste).last);
+    await tester.pumpAndSettle();
+    // Closing the sheet without saving changes nothing.
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(rig.box.findings.single.isCorrected, isFalse);
+
+    await tapText(tester, l10n.correctFinding);
+    await tester.tap(find.byType(DropdownButtonFormField<IssueType>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.typeWaste).last);
+    await tester.pumpAndSettle();
+    await tapText(tester, l10n.saveChanges);
+    expect(find.text(l10n.findingCorrected), findsOneWidget);
+    expect(find.text(l10n.typeWaste), findsOneWidget);
+    await tapText(tester, l10n.approve);
+    expect(rig.reports.submitted.single.type, IssueType.waste);
+  });
+
+  testWidgets('logging out asks before it deletes photos (FR-87)', (
+    tester,
+  ) async {
+    await openRoute(tester);
+    Future<void> logout() async {
+      tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+      await tester.pumpAndSettle();
+      await tapText(tester, l10n.logout);
+      await tester.pumpAndSettle();
+    }
+
+    await review(tester, [FakeDriveClassifier.finding()]);
+    await goBack(tester);
+    await logout();
+    expect(find.text(l10n.logoutDeletesMessage(1)), findsOneWidget);
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(rig.box.count, 1);
+    await tester.tap(find.text(l10n.logout));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.logoutAndDelete));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.dailyRouteTitle), findsNothing);
+    expect(rig.box.count, 0);
+    expect(rig.store.files, isEmpty);
+  });
+
+  testWidgets('logging out without photos asks nothing', (tester) async {
+    await openRoute(tester);
+    tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+    await tester.pumpAndSettle();
+    await tapText(tester, l10n.logout);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.logoutDeletesTitle), findsNothing);
+    expect(find.text(l10n.dailyRouteTitle), findsNothing);
+  });
+
+  testWidgets('a full phone is said on S-4', (tester) async {
+    await openRoute(tester);
+    rig.store.isFull = true;
+    await review(tester, [FakeDriveClassifier.finding()]);
+    await tapText(tester, l10n.findingsNotKept);
+    expect(find.text(l10n.findingsKept(7)), findsNothing);
   });
 
   testWidgets('already known, and the message after approving', (tester) async {

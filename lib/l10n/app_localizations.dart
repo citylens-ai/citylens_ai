@@ -2538,6 +2538,48 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{count, plural, =1{תמונה אחת נמחקה בלי בדיקה, כי ה-AI לא הספיק.} other{{count} תמונות נמחקו בלי בדיקה, כי ה-AI לא הספיק.}}'**
   String driveSkipped(int count);
+
+  /// No description provided for @correctFinding.
+  ///
+  /// In he, this message translates to:
+  /// **'תיקון סוג וחומרה'**
+  String get correctFinding;
+
+  /// No description provided for @findingCorrected.
+  ///
+  /// In he, this message translates to:
+  /// **'תוקן על ידך'**
+  String get findingCorrected;
+
+  /// No description provided for @findingsKept.
+  ///
+  /// In he, this message translates to:
+  /// **'{days, plural, other{תמונות שלא עברת עליהן נשמרות רק בטלפון הזה, מטושטשות, ונמחקות אחרי {days} ימים.}}'**
+  String findingsKept(int days);
+
+  /// No description provided for @findingsNotKept.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לשמור את התמונות בטלפון. כדאי לעבור עליהן לפני סגירת האפליקציה.'**
+  String get findingsNotKept;
+
+  /// No description provided for @logoutDeletesTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'להתנתק ולמחוק את התמונות?'**
+  String get logoutDeletesTitle;
+
+  /// No description provided for @logoutDeletesMessage.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{תמונה אחת מהנסיעה עוד מחכה לאישור. ההתנתקות תמחק אותה מהטלפון, ואי אפשר לשחזר.} other{{count} תמונות מהנסיעה עוד מחכות לאישור. ההתנתקות תמחק אותן מהטלפון, ואי אפשר לשחזר.}}'**
+  String logoutDeletesMessage(int count);
+
+  /// No description provided for @logoutAndDelete.
+  ///
+  /// In he, this message translates to:
+  /// **'התנתקות ומחיקה'**
+  String get logoutAndDelete;
 }
 
 class _AppLocalizationsDelegate

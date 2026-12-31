@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show FileSystemException;
 import 'dart:math' show min;
 
 import 'package:citylens_ai/features/drive_mode/daily_photo_limit.dart';
@@ -7,6 +8,7 @@ import 'package:citylens_ai/features/drive_mode/drive_config.dart';
 import 'package:citylens_ai/features/drive_mode/drive_motion.dart';
 import 'package:citylens_ai/features/drive_mode/drive_positions.dart';
 import 'package:citylens_ai/features/drive_mode/drive_services.dart';
+import 'package:citylens_ai/features/drive_mode/drive_store.dart';
 import 'package:citylens_ai/features/drive_mode/findings_box.dart';
 import 'package:citylens_ai/features/report/classification.dart';
 import 'package:citylens_ai/features/report/classification_service.dart';
@@ -71,6 +73,34 @@ class FakeDrivePositions implements DrivePositions {
   void fail(Object error) => _stream!.addError(error);
 }
 
+/// Real file contents, in memory.
+class FakeDriveStore implements DriveStore {
+  final Map<String, Map<String, Uint8List>> files = {};
+  bool isFull = false;
+
+  int countOf(String owner) => files[owner]?.length ?? 0;
+
+  @override
+  Future<void> save(String owner, KeptPhoto kept) async {
+    if (isFull) throw const FileSystemException('No space left');
+    (files[owner] ??= {})[kept.photo.ids!.reportId] = encodeKeptPhoto(kept);
+  }
+
+  @override
+  Future<void> delete(String owner, String id) async =>
+      files[owner]?.remove(id);
+
+  @override
+  Future<List<KeptPhoto>> load(String owner) async => [
+    for (final bytes in files[owner]?.values ?? const <Uint8List>[])
+      decodeKeptPhoto(bytes),
+  ];
+
+  @override
+  Future<void> deleteOthers(String? owner) async =>
+      files.removeWhere((key, _) => key != owner);
+}
+
 /// Answers from [answers] in order, then [FakeDriveClassifier.pothole].
 class FakeDriveClassifier implements ClassificationService {
   static ClassificationSuggestion finding({
@@ -105,8 +135,19 @@ class DriveRig {
     : issues = issues ?? FakeIssueRepository() {
     limit = DailyPhotoLimit(max: maxPhotos, clock: () => now);
     reports = FakeReportRepository(issues: this.issues);
-    box = FindingsBox(classifier: ai, reports: reports)..onUserChanged('crew');
+    box = newBox()..onUserChanged('crew');
   }
+
+  /// The files on the phone. They stay when the app is closed.
+  final FakeDriveStore store = FakeDriveStore();
+
+  /// The app after it was closed and opened again.
+  FindingsBox newBox() => FindingsBox(
+    classifier: ai,
+    reports: reports,
+    store: store,
+    clock: () => now,
+  );
 
   static const place = LatLng(32.7101, 35.5602);
 
