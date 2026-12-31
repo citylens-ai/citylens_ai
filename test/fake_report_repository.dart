@@ -39,12 +39,13 @@ class FakeReportRepository implements ReportRepository {
   static const Duration answerTimeout = Duration(seconds: 10);
 
   @override
-  ReportIds newIds() {
+  ReportIds newIds({int extraPhotos = 0}) {
     final n = ++_nextId;
     return ReportIds(
       reportId: 'report$n',
       issueId: 'issue$n',
       photoId: 'photo$n',
+      extraPhotoIds: [for (var i = 1; i <= extraPhotos; i++) 'photo$n-$i'],
     );
   }
 
@@ -84,7 +85,9 @@ class FakeReportRepository implements ReportRepository {
       failNextWrite = null;
       throw error;
     }
-    photos[docs.photo.id] = docs.photo;
+    for (final photo in [docs.photo, ...docs.extraPhotos]) {
+      photos[photo.id] = photo;
+    }
     issues.put(docs.issue);
     reports[docs.report.id] = docs.report;
     writes++;

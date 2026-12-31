@@ -63,11 +63,13 @@ void main() {
     IssueType type = IssueType.pothole,
     String description = 'text',
     int bytes = 100,
+    int extras = 0,
   }) => NewReport(
     ids: ReportIds(
       reportId: 'report-$userId-$id',
       issueId: 'issue-$userId-$id',
       photoId: 'photo-$userId-$id',
+      extraPhotoIds: [for (var i = 0; i < extras; i++) 'extra$i-$userId-$id'],
     ),
     userId: userId,
     type: type,
@@ -80,6 +82,10 @@ void main() {
     descriptionEn: null,
     classificationPending: true,
     jpeg: Uint8List.fromList([for (var i = 0; i < bytes; i++) i % 256]),
+    extraJpegs: [
+      for (var i = 0; i < extras; i++)
+        Uint8List.fromList([9, i, ...List.filled(i, 7)]),
+    ],
   );
 
   Future<int> count(String collection) async =>
@@ -149,6 +155,21 @@ void main() {
       expect(sent.id, 'report-a-1');
       expect(sent.waitingToSend, isFalse);
       expect(await count('photos'), 1);
+      expect(files(), isEmpty);
+    });
+
+    test('with three photos: all of them are sent together (FR-73)', () async {
+      await killWhileSending(report('a', extras: 2));
+      expect(await count('photos'), 0);
+      await app().sendUnsent('a');
+      final sent = (await app().watchMyReports('a').first).single;
+      expect(sent.extraPhotoIds, ['extra0-a-1', 'extra1-a-1']);
+      for (final id in [sent.photoId, ...sent.extraPhotoIds]) {
+        final photo = (await server.doc('photos/$id').get()).data()!;
+        expect(photo['reportId'], sent.id);
+        expect(photo['issueId'], sent.issueId);
+      }
+      expect(await count('photos'), 3);
       expect(files(), isEmpty);
     });
 
@@ -478,10 +499,24 @@ void main() {
       expect(unsent.report.jpeg, [0, 1, 2]);
     });
 
+    test('three photos come back in their order, as version 2 (FR-73)', () {
+      final before = report('a', extras: 2);
+      final bytes = encodeUnsentReport(before, now);
+      expect(bytes[4], 2);
+      final after = decodeUnsentReport(bytes)!.report;
+      expect(after.ids.extraPhotoIds, before.ids.extraPhotoIds);
+      expect(after.jpeg, before.jpeg);
+      expect(after.extraJpegs, before.extraJpegs);
+    });
+
+    test('one photo is still version 1, so version 0.2 can read it', () {
+      expect(encodeUnsentReport(report('a'), now)[4], 1);
+    });
+
     test('a file of a newer version is left alone', () async {
       await store.save(report('a'), now);
       final file = files().single;
-      final newer = encodeUnsentReport(report('a'), now, version: 2);
+      final newer = encodeUnsentReport(report('a'), now, version: 3);
       file.writeAsBytesSync(newer);
       expect(await store.load('a'), isEmpty);
       expect(file.existsSync(), isTrue);

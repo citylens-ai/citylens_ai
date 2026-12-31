@@ -6,7 +6,7 @@ import '../../models/issue.dart';
 import '../../models/photo.dart';
 import 'report.dart';
 
-/// The three document ids of one report. They are created ONCE per report
+/// The document ids of one report. They are created ONCE per report
 /// draft, before sending. If the resident taps "Send" twice, or the app
 /// retries, the same ids are used again, so only one report is saved.
 class ReportIds {
@@ -14,11 +14,17 @@ class ReportIds {
     required this.reportId,
     required this.issueId,
     required this.photoId,
+    this.extraPhotoIds = const [],
   });
 
   final String reportId;
   final String issueId;
+
+  /// The main photo.
   final String photoId;
+
+  /// One id for each of [NewReport.extraJpegs], in the same order.
+  final List<String> extraPhotoIds;
 }
 
 /// Everything the resident's new report needs (S-6, SF-2).
@@ -36,6 +42,7 @@ class NewReport {
     this.descriptionEn,
     required this.classificationPending,
     required this.jpeg,
+    this.extraJpegs = const [],
   });
 
   final ReportIds ids;
@@ -59,8 +66,11 @@ class NewReport {
   /// True when the AI did not classify the photo ("ממתין לסיווג").
   final bool classificationPending;
 
-  /// The blurred, compressed photo. Never the original (FR-23).
+  /// The blurred, compressed main photo. Never the original (FR-23).
   final Uint8List jpeg;
+
+  /// The other photos (FR-73), blurred too, and smaller than the main one.
+  final List<Uint8List> extraJpegs;
 }
 
 /// How a report was saved (SF-9).
@@ -101,10 +111,11 @@ class SubmitResult {
 /// Saves residents' reports. Interface with a Firestore implementation and
 /// a fake for tests (same pattern as AuthRepository).
 abstract class ReportRepository {
-  /// New, unused ids for one report draft.
-  ReportIds newIds();
+  /// New, unused ids for one report draft with [extraPhotos] photos besides
+  /// the main one.
+  ReportIds newIds({int extraPhotos = 0});
 
-  /// Saves the photo and the report, and either joins the nearest open issue
+  /// Saves the photos and the report, and either joins the nearest open issue
   /// of the same type up to 30 m away or opens a new one (SF-9, FR-9).
   /// Everything is saved together or not at all.
   ///
@@ -134,7 +145,12 @@ abstract class ReportRepository {
 List<Report> newestFirst(Iterable<Report> reports) =>
     reports.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-typedef ReportDocuments = ({Issue issue, Report report, Photo photo});
+typedef ReportDocuments = ({
+  Issue issue,
+  Report report,
+  Photo photo,
+  List<Photo> extraPhotos,
+});
 
 /// The issue, report and photo that [report] creates when it opens a new
 /// issue. Shared by the real
@@ -144,6 +160,15 @@ ReportDocuments buildReportDocuments(NewReport report) {
   _check(report);
   final now = DateTime.now();
   final ids = report.ids;
+  Photo photo(String id, Uint8List jpeg) => Photo(
+    id: id,
+    issueId: ids.issueId,
+    takenBy: report.userId,
+    kind: PhotoKind.report,
+    takenAt: now,
+    jpeg: jpeg,
+    reportId: ids.reportId,
+  );
   return (
     issue: Issue(
       id: ids.issueId,
@@ -172,16 +197,13 @@ ReportDocuments buildReportDocuments(NewReport report) {
       createdAt: now,
       lat: report.lat,
       lng: report.lng,
+      extraPhotoIds: ids.extraPhotoIds,
     ),
-    photo: Photo(
-      id: ids.photoId,
-      issueId: ids.issueId,
-      takenBy: report.userId,
-      kind: PhotoKind.report,
-      takenAt: now,
-      jpeg: report.jpeg,
-      reportId: ids.reportId,
-    ),
+    photo: photo(ids.photoId, report.jpeg),
+    extraPhotos: [
+      for (final (i, id) in ids.extraPhotoIds.indexed)
+        photo(id, report.extraJpegs[i]),
+    ],
   );
 }
 
@@ -203,11 +225,23 @@ void _check(NewReport r) {
       throw ArgumentError.value(text, name, 'must be at most $max characters');
     }
   });
-  if (r.jpeg.isEmpty || r.jpeg.length >= Photo.maxBytes) {
+  for (final jpeg in [r.jpeg, ...r.extraJpegs]) {
+    if (jpeg.isEmpty || jpeg.length >= Photo.maxBytes) {
+      throw ArgumentError.value(
+        jpeg.length,
+        'jpeg',
+        'must be 1 to ${Photo.maxBytes - 1} bytes',
+      );
+    }
+  }
+  final extraIds = r.ids.extraPhotoIds;
+  if (extraIds.length != r.extraJpegs.length ||
+      extraIds.length > Report.maxExtraPhotos ||
+      {r.ids.photoId, ...extraIds}.length != extraIds.length + 1) {
     throw ArgumentError.value(
-      r.jpeg.length,
-      'jpeg',
-      'must be 1 to ${Photo.maxBytes - 1} bytes',
+      extraIds,
+      'extraPhotoIds',
+      'one different id per photo, at most ${Report.maxExtraPhotos}',
     );
   }
 }

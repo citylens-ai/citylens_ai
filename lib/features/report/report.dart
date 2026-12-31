@@ -15,6 +15,7 @@ class Report {
     required this.createdAt,
     this.lat,
     this.lng,
+    this.extraPhotoIds = const [],
     this.status = IssueStatus.received,
     this.waitingToSend = false,
   });
@@ -22,6 +23,10 @@ class Report {
   /// Max length of a report description (PRD FR-5 and FR-31).
   /// Use this constant everywhere the limit matters (UI, validation, AI prompt).
   static const int maxDescriptionLength = 120;
+
+  /// At most 3 photos in one report: the main one and two more.
+  static const int maxPhotos = 3;
+  static const int maxExtraPhotos = maxPhotos - 1;
 
   /// The type "other" says nothing about the issue, so the resident has to
   /// describe it. Checked only on the screens (S-6 and its edit mode): a
@@ -36,7 +41,8 @@ class Report {
   final String userId;
   final String issueId;
 
-  /// The blurred photo of this report (a document in `photos`).
+  /// The main blurred photo of this report (a document in `photos`): the one
+  /// the AI looked at.
   final String photoId;
   final IssueType type;
 
@@ -48,6 +54,10 @@ class Report {
   /// (SF-9). Null in reports sent before SF-9.
   final double? lat;
   final double? lng;
+
+  /// The other photos of this report, in the resident's order. At most
+  /// [maxExtraPhotos]; empty in reports with one photo (PRD 1.6, FR-73).
+  final List<String> extraPhotoIds;
 
   /// Status of the issue this report belongs to. Display only: it is NOT
   /// stored in the report document, it is read from the linked issue.
@@ -73,6 +83,7 @@ class Report {
     createdAt: createdAt,
     lat: lat,
     lng: lng,
+    extraPhotoIds: extraPhotoIds,
     status: status,
     waitingToSend: waitingToSend,
   );

@@ -96,12 +96,16 @@ class FirestoreReportRepository implements ReportRepository {
   ) => _issue(issueId).collection(Collections.reporters).doc(userId);
 
   @override
-  ReportIds newIds() => ReportIds(
+  ReportIds newIds({int extraPhotos = 0}) => ReportIds(
     // doc() without a path creates a random id on the device. Nothing is
     // written yet.
     reportId: _db.collection(Collections.reports).doc().id,
     issueId: _db.collection(Collections.issues).doc().id,
     photoId: _db.collection(Collections.photos).doc().id,
+    extraPhotoIds: [
+      for (var i = 0; i < extraPhotos; i++)
+        _db.collection(Collections.photos).doc().id,
+    ],
   );
 
   @override
@@ -210,7 +214,7 @@ class FirestoreReportRepository implements ReportRepository {
 
     await _readyToCommit(merge);
     final now = FieldValue.serverTimestamp();
-    _writePhotoAndReport(tx.set, docs, issueId: target.id);
+    _writePhotosAndReport(tx.set, docs, issueId: target.id);
     if (!hasRecord) {
       tx.set(
         reporterRef,
@@ -384,7 +388,7 @@ class FirestoreReportRepository implements ReportRepository {
   void _writeNewIssue(_SetDocument set, ReportDocuments docs) {
     final issue = docs.issue;
     final now = FieldValue.serverTimestamp();
-    _writePhotoAndReport(set, docs, issueId: issue.id);
+    _writePhotosAndReport(set, docs, issueId: issue.id);
     set(_issue(issue.id), issueToFirestore(issue)..['createdAt'] = now);
     set(
       _reporter(issue.id, docs.report.userId),
@@ -406,7 +410,9 @@ class FirestoreReportRepository implements ReportRepository {
     }
   }
 
-  void _writePhotoAndReport(
+  /// All photos and the report in the same write: the server has all of them
+  /// or none.
+  void _writePhotosAndReport(
     _SetDocument set,
     ReportDocuments docs, {
     required String issueId,
@@ -414,12 +420,14 @@ class FirestoreReportRepository implements ReportRepository {
     // The security rules require createdAt / takenAt == request.time, so
     // the server writes the time, not the phone.
     final now = FieldValue.serverTimestamp();
-    set(
-      _db.collection(Collections.photos).doc(docs.photo.id),
-      photoToFirestore(docs.photo)
-        ..['issueId'] = issueId
-        ..['takenAt'] = now,
-    );
+    for (final photo in [docs.photo, ...docs.extraPhotos]) {
+      set(
+        _db.collection(Collections.photos).doc(photo.id),
+        photoToFirestore(photo)
+          ..['issueId'] = issueId
+          ..['takenAt'] = now,
+      );
+    }
     set(
       _report(docs.report.id),
       reportToFirestore(docs.report)

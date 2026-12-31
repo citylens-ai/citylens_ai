@@ -114,18 +114,24 @@ class UnsentReportStore {
 // ...       the text part, JSON
 // ...       the photo, JPEG
 //
-// Later versions of the app must be able to read version 1: a report can wait
-// here during an app update.
+// Version 2 (PRD 1.6, FR-73): the text part also has "extraPhotos", the id and
+// the size of every other photo, and those photos follow the main one. A
+// report with one photo is still written as version 1, so that the app of
+// version 0.2 can read it too.
+//
+// Later versions of the app must be able to read versions 1 and 2: a report
+// can wait here during an app update.
 
-const int _version = 1;
+const int _version = 2;
 const int _headerLength = 9;
 
 @visibleForTesting
 Uint8List encodeUnsentReport(
   NewReport report,
   DateTime savedAt, {
-  int version = _version,
+  int? version,
 }) {
+  final extras = report.extraJpegs;
   final text = utf8.encode(
     jsonEncode({
       'savedAt': savedAt.millisecondsSinceEpoch,
@@ -142,15 +148,26 @@ Uint8List encodeUnsentReport(
       'descriptionAr': report.descriptionAr,
       'descriptionEn': report.descriptionEn,
       'classificationPending': report.classificationPending,
+      if (extras.isNotEmpty)
+        'extraPhotos': [
+          for (final (i, id) in report.ids.extraPhotoIds.indexed)
+            {'id': id, 'size': extras[i].length},
+        ],
     }),
   );
-  final bytes = Uint8List(_headerLength + text.length + report.jpeg.length);
+  final photos = [report.jpeg, ...extras];
+  final bytes = Uint8List(
+    photos.fold(_headerLength + text.length, (sum, p) => sum + p.length),
+  );
   final header = ByteData.sublistView(bytes)
-    ..setUint8(4, version)
+    ..setUint8(4, version ?? (extras.isEmpty ? 1 : _version))
     ..setUint32(5, text.length);
-  bytes
-    ..setAll(_headerLength, text)
-    ..setAll(_headerLength + text.length, report.jpeg);
+  bytes.setAll(_headerLength, text);
+  var end = _headerLength + text.length;
+  for (final photo in photos) {
+    bytes.setAll(end, photo);
+    end += photo.length;
+  }
   header.setUint32(0, _checksum(bytes));
   return bytes;
 }
@@ -170,6 +187,13 @@ UnsentReport? decodeUnsentReport(Uint8List bytes) {
     final text = jsonDecode(
       utf8.decode(Uint8List.sublistView(bytes, _headerLength, photoStart)),
     ) as Map<String, dynamic>;
+    final extras = [
+      for (final extra in text['extraPhotos'] as List? ?? const [])
+        (id: extra['id'] as String, size: extra['size'] as int),
+    ];
+    // The other photos are at the end of the file, in their order.
+    var next = extras.fold(bytes.length, (end, extra) => end - extra.size);
+    final jpeg = Uint8List.sublistView(bytes, photoStart, next);
     return (
       savedAt: DateTime.fromMillisecondsSinceEpoch(text['savedAt'] as int),
       report: NewReport(
@@ -177,6 +201,7 @@ UnsentReport? decodeUnsentReport(Uint8List bytes) {
           reportId: text['reportId'] as String,
           issueId: text['issueId'] as String,
           photoId: text['photoId'] as String,
+          extraPhotoIds: [for (final extra in extras) extra.id],
         ),
         userId: text['userId'] as String,
         type: IssueType.values.byName(text['type'] as String),
@@ -188,7 +213,11 @@ UnsentReport? decodeUnsentReport(Uint8List bytes) {
         descriptionAr: text['descriptionAr'] as String,
         descriptionEn: text['descriptionEn'] as String?,
         classificationPending: text['classificationPending'] as bool,
-        jpeg: Uint8List.sublistView(bytes, photoStart),
+        jpeg: jpeg,
+        extraJpegs: [
+          for (final extra in extras)
+            Uint8List.sublistView(bytes, next, next += extra.size),
+        ],
       ),
     );
   } catch (e) {

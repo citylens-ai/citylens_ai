@@ -158,6 +158,7 @@ Future<bool> _check() async {
     String type = 'pothole',
     double north = 5,
     bool place = true,
+    Object? extras,
   }) => setWrite(
     'reports/$id',
     {
@@ -166,6 +167,7 @@ Future<bool> _check() async {
       'photoId': '$id-p',
       'type': type,
       'description': '',
+      'extraPhotoIds': ?extras,
       if (place) 'lat': _lat + north * _metre,
       if (place) 'lng': _lng,
     },
@@ -334,6 +336,119 @@ Future<bool> _check() async {
   await expect('crew closes an issue that a resident joined', true, () async {
     await commit(join(joined), tokenB);
     await commit(close(joined, seedCrew.uid), crew);
+  });
+
+  // FR-73: up to two more photos in one report.
+  var lastExtra = '';
+  List<Map<String, Object?>> withExtras(
+    List<Map<String, Object?>> writes,
+    String issueId,
+    String reportId, {
+    int photos = 2,
+    Object? extras,
+    int north = 5,
+    int skipPhotos = 0,
+    String? otherReport,
+  }) {
+    final names = ['$reportId-2', '$reportId-3', '$reportId-4'].take(photos);
+    lastExtra = '${names.last}-p';
+    return [
+      writes.first,
+      report(
+        issueId,
+        reportId,
+        b,
+        north: north.toDouble(),
+        extras: extras ?? [for (final name in names) '$name-p'],
+      ),
+      ...writes.skip(2),
+      for (final name in names.skip(skipPhotos))
+        photo(issueId, name, b, reportId: otherReport ?? reportId),
+    ];
+  }
+
+  List<Map<String, Object?>> newWithExtras({
+    int photos = 2,
+    Object? extras,
+    int skipPhotos = 0,
+    String? otherReport,
+  }) {
+    final id = 'new${next++}';
+    return withExtras(
+      create(id),
+      id,
+      '$id-r',
+      photos: photos,
+      extras: extras,
+      north: 0,
+      skipPhotos: skipPhotos,
+      otherReport: otherReport,
+    );
+  }
+
+  stdout.writeln('--- more photos in one report (FR-73)');
+  await expect('new issue, three photos', true, () {
+    return commit(newWithExtras(), tokenB);
+  });
+  await expect('crew reads an extra photo', true, () {
+    return getDocument('photos/$lastExtra', crew);
+  });
+  await expect('a resident reads an extra photo', false, () {
+    return getDocument('photos/$lastExtra', tokenB);
+  });
+  await expect('new issue, two photos', true, () {
+    return commit(newWithExtras(photos: 1), tokenB);
+  });
+  final forThree = await existing();
+  await expect('join with three photos', true, () {
+    final writes = join(forThree);
+    return commit(withExtras(writes, forThree, 'report${next - 1}'), tokenB);
+  });
+  await expect('crew sends a report of its own, three photos', true, () {
+    // The same writes, in the name of the crew.
+    final id = 'new${next++}', me = seedCrew.uid;
+    return commit([
+      photo(id, '$id-r', me, reportId: '$id-r'),
+      report(id, '$id-r', me, north: 0, extras: ['$id-2-p', '$id-3-p']),
+      setWrite(
+        'issues/$id',
+        _issue(photoId: '$id-r-p'),
+        serverTimes: ['createdAt'],
+      ),
+      record(id, '$id-r', me),
+      guard(id),
+      photo(id, '$id-2', me, reportId: '$id-r'),
+      photo(id, '$id-3', me, reportId: '$id-r'),
+    ], crew);
+  });
+  await expect('four photos', false, () {
+    return commit(newWithExtras(photos: 3), tokenB);
+  });
+  await expect('a named photo that is not in the write', false, () {
+    return commit(newWithExtras(skipPhotos: 1), tokenB);
+  });
+  await expect('an extra photo that the report does not name', false, () {
+    return commit(newWithExtras(extras: <String>[]), tokenB);
+  });
+  await expect('the same photo twice', false, () {
+    final id = 'new$next-r-2-p';
+    return commit(newWithExtras(photos: 1, extras: [id, id]), tokenB);
+  });
+  await expect('the main photo again as an extra one', false, () {
+    final id = 'new$next-r';
+    return commit(
+      newWithExtras(photos: 1, extras: ['$id-p', '$id-2-p']),
+      tokenB,
+    );
+  });
+  await expect('a text instead of a list', false, () {
+    return commit(newWithExtras(extras: 'x'), tokenB);
+  });
+  await expect('an extra photo of another report', false, () {
+    return commit(newWithExtras(otherReport: '$received-r'), tokenB);
+  });
+  await expect('a photo added later to a saved report', false, () {
+    return commit([photo(received, 'late', b, reportId: 'again')], tokenB);
   });
 
   stdout.writeln('--- must be blocked: the count');

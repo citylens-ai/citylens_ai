@@ -144,6 +144,8 @@ Map<String, Object?> reportToFirestore(Report report) => {
   'description': report.description,
   'lat': ?report.lat,
   'lng': ?report.lng,
+  // Only when there are more photos: a report with one looks as before.
+  if (report.extraPhotoIds.isNotEmpty) 'extraPhotoIds': report.extraPhotoIds,
   'createdAt': Timestamp.fromDate(report.createdAt),
 };
 
@@ -165,11 +167,18 @@ Report reportFromFirestore(
     description: reader.string('description'),
     lat: reader.optionalDecimal('lat'),
     lng: reader.optionalDecimal('lng'),
+    extraPhotoIds: extraPhotoIdsOf(data),
     createdAt: reader.dateTime('createdAt'),
     status: status,
     waitingToSend: waitingToSend,
   );
 }
+
+/// The other photos of a report document (FR-73); empty when it has one photo.
+List<String> extraPhotoIdsOf(Map<String, Object?> report) => [
+  if (report['extraPhotoIds'] case final List<Object?> ids)
+    ...ids.whereType<String>(),
+];
 
 // ---------------------------------------------------------------- Photo
 

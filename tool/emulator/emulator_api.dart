@@ -241,5 +241,10 @@ Map<String, Object?> _value(Object? value) => switch (value) {
   final String v => {'stringValue': v},
   final DateTime v => {'timestampValue': v.toUtc().toIso8601String()},
   final Uint8List v => {'bytesValue': base64Encode(v)},
+  final List<Object?> v => {
+    'arrayValue': {
+      'values': [for (final item in v) _value(item)],
+    },
+  },
   _ => throw ArgumentError.value(value, 'value', 'unsupported type'),
 };

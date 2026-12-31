@@ -146,6 +146,21 @@ service cloud.firestore {
         && report.get('lng', issue.lng) == issue.lng;
     }
 
+    // FR-73: at most two photos besides the main one. Each one is created in
+    // the same write (its own rule checks that), so a report never names a
+    // photo that is not there. One read per extra photo: with two of them a
+    // new issue reads at most 19 documents, and joining an issue too (limit
+    // 20, SF-9 document, section 7).
+    function validExtraPhotos(report, reportId) {
+      let ids = report.get('extraPhotoIds', []);
+      return ids is list
+        && ids.size() <= 2
+        && !(report.photoId in ids)
+        && (ids.size() < 1 || photoAfter(ids[0]).reportId == reportId)
+        && (ids.size() < 2
+            || (ids[0] != ids[1] && photoAfter(ids[1]).reportId == reportId));
+    }
+
     // The app merges up to 30 m. A little more here, because the phone and
     // the server do not calculate the distance in exactly the same way.
     function isNear(report, issue) {
@@ -173,7 +188,10 @@ service cloud.firestore {
             // photo of a merged report is not the photo of the issue.
             ? (!exists(reportPath(request.resource.data.reportId))
                && isMyReportOn(request.resource.data.reportId, request.resource.data.issueId)
-               && getAfter(reportPath(request.resource.data.reportId)).data.photoId == photoId)
+               // FR-73: the main photo, or one of the others that the
+               // report names. No new reads: the same two as above.
+               && (getAfter(reportPath(request.resource.data.reportId)).data.photoId == photoId
+                   || photoId in getAfter(reportPath(request.resource.data.reportId)).data.get('extraPhotoIds', [])))
             // Sprint 01 app: the issue is created in the same batch and
             // points to this photo. It must be new: residents can read the
             // photoId of every issue, so if a photo is ever deleted, nobody
@@ -410,8 +428,8 @@ service cloud.firestore {
         && (resource.data.userId == request.auth.uid || isStaff());
 
       allow create: if signedIn()
-        // SF-9: "lat" and "lng" are new and optional.
-        && request.resource.data.keys().hasOnly(['userId', 'issueId', 'photoId', 'type', 'description', 'createdAt', 'lat', 'lng'])
+        // SF-9: "lat" and "lng" are optional. FR-73: so is "extraPhotoIds".
+        && request.resource.data.keys().hasOnly(['userId', 'issueId', 'photoId', 'type', 'description', 'createdAt', 'lat', 'lng', 'extraPhotoIds'])
         && request.resource.data.keys().hasAll(['userId', 'issueId', 'photoId', 'type', 'description', 'createdAt'])
         && request.resource.data.userId == request.auth.uid
         && validType(request.resource.data.type)
@@ -423,6 +441,7 @@ service cloud.firestore {
         // this user.
         && photoAfter(request.resource.data.photoId).takenBy == request.auth.uid
         && photoAfter(request.resource.data.photoId).issueId == request.resource.data.issueId
+        && validExtraPhotos(request.resource.data, reportId)
         && (
           // A new issue, created in the same write with this photo. Without
           // "new", whoever took the photo of an issue could add reports to

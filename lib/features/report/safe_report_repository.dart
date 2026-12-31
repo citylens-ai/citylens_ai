@@ -40,7 +40,8 @@ class SafeReportRepository implements ReportRepository {
   final StreamController<String?> _changes = StreamController.broadcast();
 
   @override
-  ReportIds newIds() => inner.newIds();
+  ReportIds newIds({int extraPhotos = 0}) =>
+      inner.newIds(extraPhotos: extraPhotos);
 
   @override
   Future<SubmitResult> submit(NewReport report) {
@@ -197,6 +198,7 @@ class SafeReportRepository implements ReportRepository {
       createdAt: unsent.savedAt,
       lat: report.lat,
       lng: report.lng,
+      extraPhotoIds: report.ids.extraPhotoIds,
       waitingToSend: true,
     );
   }
