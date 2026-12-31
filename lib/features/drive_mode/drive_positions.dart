@@ -22,28 +22,32 @@ class GeolocatorDrivePositions implements DrivePositions {
   @override
   Stream<GpsFix> watch() async* {
     await ensureLocationAllowed();
-    try {
-      yield* Geolocator.getPositionStream(
-        locationSettings: defaultTargetPlatform == TargetPlatform.android
-            ? AndroidSettings(
-                accuracy: LocationAccuracy.best,
-                intervalDuration: _second,
-              )
-            : const LocationSettings(accuracy: LocationAccuracy.best),
-      ).map(
-        (position) => GpsFix(
-          point: LatLng(position.latitude, position.longitude),
-          accuracyMeters: position.accuracy,
-          time: DateTime.now(),
-          speed: _knownSpeed(position),
-        ),
-      );
-    } on LocationServiceDisabledException catch (e) {
-      throw LocationException(LocationFailure.serviceDisabled, e);
-    } on PermissionDeniedException catch (e) {
-      throw LocationException(LocationFailure.permissionDenied, e);
-    }
+    // An error of the stream passes through "yield*", so a try/catch around it
+    // would never see it.
+    yield* Geolocator.getPositionStream(
+          locationSettings: defaultTargetPlatform == TargetPlatform.android
+              ? AndroidSettings(
+                  accuracy: LocationAccuracy.best,
+                  intervalDuration: _second,
+                )
+              : const LocationSettings(accuracy: LocationAccuracy.best),
+        )
+        .handleError((Object e) => throw _problem(e))
+        .map(
+          (position) => GpsFix(
+            point: LatLng(position.latitude, position.longitude),
+            accuracyMeters: position.accuracy,
+            time: DateTime.now(),
+            speed: _knownSpeed(position),
+          ),
+        );
   }
+
+  static LocationException _problem(Object e) => LocationException(switch (e) {
+    LocationServiceDisabledException() => LocationFailure.serviceDisabled,
+    PermissionDeniedException() => LocationFailure.permissionDenied,
+    _ => LocationFailure.unavailable,
+  }, e);
 
   /// The plugin says 0 (Android) or a negative number (iOS) when the phone
   /// does not know the speed. A real 0 comes with an accuracy.

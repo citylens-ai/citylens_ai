@@ -84,7 +84,10 @@ class DriveController extends ChangeNotifier {
     services.keepScreenOn(true);
     services.dailyLimit.load().then((_) => _changed());
     // The signal can be lost without any event.
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) => _changed());
+    _tick = Timer.periodic(const Duration(seconds: 1), (tick) {
+      if (tick.tick % 5 == 0) _watchAgainIfOff();
+      _changed();
+    });
     _watchPositions();
     _openCamera();
   }
@@ -93,9 +96,20 @@ class DriveController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  void _watchPositions() {
+  /// The driver does not touch the phone, so the drive goes on by itself when
+  /// the location is back. Not without a permission: that would ask again and
+  /// again.
+  void _watchAgainIfOff() {
+    if (_inFront &&
+        (locationProblem == LocationFailure.serviceDisabled ||
+            locationProblem == LocationFailure.unavailable)) {
+      _watchPositions(keepProblem: true);
+    }
+  }
+
+  void _watchPositions({bool keepProblem = false}) {
     _positions?.cancel();
-    locationProblem = null;
+    if (!keepProblem) locationProblem = null;
     _positions = services.positions.watch().listen(
       (fix) {
         locationProblem = null;

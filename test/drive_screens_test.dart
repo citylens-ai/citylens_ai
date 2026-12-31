@@ -224,6 +224,24 @@ void main() {
     expect(find.text(l10n.driveLocationOff), findsOneWidget);
     await tester.tap(find.text(l10n.openSettings));
     expect(location.locationSettingsOpened, 1);
+
+    // Turned on again: the drive goes on without a tap (US-44).
+    final watched = rig.positions.watched;
+    await tester.pump(const Duration(seconds: 6));
+    expect(rig.positions.watched, watched + 1);
+    expect(find.text(l10n.driveLocationOff), findsOneWidget); // no flicker
+    rig.move();
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.driveMoving), findsOneWidget);
+
+    // A refused permission is not asked for again by itself.
+    rig.positions.fail(
+      const LocationException(LocationFailure.permissionDenied),
+    );
+    rig.now = rig.now.add(const Duration(seconds: 12));
+    await tester.pump(const Duration(seconds: 12));
+    expect(rig.positions.watched, watched + 1);
+    expect(find.text(l10n.driveLocationDenied), findsOneWidget);
   });
 
   testWidgets('the daily limit and the quota say so', (tester) async {
