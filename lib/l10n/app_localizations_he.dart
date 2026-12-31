@@ -413,16 +413,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get captureNow => 'צלם\nעכשיו';
 
   @override
-  String get photoCaptured => 'תמונה צולמה (הדגמה)';
-
-  @override
   String get endDrive => 'סיום נסיעה';
 
   @override
   String get endDriveTitle => 'לסיים את הנסיעה?';
 
   @override
-  String get endDriveMessage => 'הצילום האוטומטי ייעצר ותעבור לבדיקת הממצאים.';
+  String get endDriveMessage =>
+      'תעברו עכשיו על הממצאים, ותאשרו או תדחו כל אחד.';
 
   @override
   String get detectionsReviewTitle => 'תקלות שזוהו';
@@ -433,19 +431,10 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get detectionPhoto => 'תמונת הממצא\n(מטושטשת)';
-
-  @override
   String get approve => 'אישור';
 
   @override
   String get reject => 'דחייה';
-
-  @override
-  String get detectionApproved => 'הממצא אושר ונפתחה תקלה (הדגמה)';
-
-  @override
-  String get detectionRejected => 'הממצא נדחה (הדגמה)';
 
   @override
   String get nextDetection => 'הממצא הבא';
@@ -1349,5 +1338,116 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String nameHelperStaff(int max) {
     return 'עד $max תווים. גם המנהל רואה את השם';
+  }
+
+  @override
+  String get driveSafety => 'הנהג לא נוגע בטלפון בזמן נהיגה.';
+
+  @override
+  String driveChecking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תמונות מחכות לבדיקה של ה-AI…',
+      one: 'ה-AI בודק תמונה אחת…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get driveFound => 'נמצאה תקלה בתמונה האחרונה.';
+
+  @override
+  String get driveNoIssue => 'לא נמצאה תקלה בתמונה האחרונה. היא נמחקה.';
+
+  @override
+  String driveNoAnswer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ה-AI לא ענה על $count תמונות. הן מחכות.',
+      one: 'ה-AI לא ענה על תמונה אחת. היא מחכה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drivePhotoNotUsed => 'התמונה האחרונה לא נשמרה. צלמו שוב.';
+
+  @override
+  String get driveMoving => 'הרכב בתנועה. אפשר לצלם רק כשהוא עומד.';
+
+  @override
+  String get driveNoSignal => 'אין מיקום. מחכים לאות GPS…';
+
+  @override
+  String get driveLocationOff =>
+      'שירותי המיקום כבויים. בלי מיקום אי אפשר לצלם.';
+
+  @override
+  String get driveLocationDenied => 'אין הרשאת מיקום. בלי מיקום אי אפשר לצלם.';
+
+  @override
+  String get driveCameraOpening => 'המצלמה נפתחת…';
+
+  @override
+  String get driveWaitingForAi => 'יותר מדי תמונות מחכות ל-AI.';
+
+  @override
+  String driveDailyLimit(int max) {
+    return 'צולמו היום $max תמונות בטלפון הזה, וזה המקסימום ליום. אפשר להמשיך מחר.';
+  }
+
+  @override
+  String get driveAiQuota =>
+      'המכסה החינמית של ה-AI נגמרה לעכשיו. הצילום נעצר, והתמונות שלא נבדקו מחכות.';
+
+  @override
+  String get checkAgain => 'בדיקה נוספת';
+
+  @override
+  String get deleteWaitingPhotos => 'מחיקת התמונות שלא נבדקו';
+
+  @override
+  String get waitingPhotosDeleted => 'התמונות שלא נבדקו נמחקו';
+
+  @override
+  String get noFindings => 'אין ממצאים לאישור';
+
+  @override
+  String get noFindingsText => 'תקלות שה-AI ימצא בתמונות מהרכב יחכו כאן.';
+
+  @override
+  String get findingUnsure => 'ה-AI לא בטוח. בדקו היטב לפני האישור.';
+
+  @override
+  String get findingAlreadyKnown =>
+      'כבר ידוע: יש כאן תקלה פתוחה מאותו סוג. האישור יצורף אליה.';
+
+  @override
+  String get findingNeedsPlace =>
+      'המיקום חסר או לא מדויק. בחרו אותו במפה לפני האישור.';
+
+  @override
+  String get findingOpenedIssue => 'הממצא אושר ונפתחה תקלה חדשה';
+
+  @override
+  String get findingJoinedIssue => 'הממצא אושר וצורף לתקלה קיימת';
+
+  @override
+  String get findingRejected => 'הממצא נדחה והתמונה נמחקה';
+
+  @override
+  String get findingNotSaved => 'לא הצלחנו לשמור. הממצא עדיין מחכה, נסו שוב.';
+
+  @override
+  String findingsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תמונות מחכות לאישור',
+      one: 'תמונה אחת מחכה לאישור',
+    );
+    return '$_temp0';
   }
 }

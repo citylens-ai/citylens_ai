@@ -25,8 +25,9 @@ import 'features/priority/priority_context.dart';
 import 'routes.dart';
 import 'features/ops_room/dashboard_screen.dart';
 import 'features/daily_route/daily_route_screen.dart';
-import 'screens/detections_review_screen.dart';
-import 'screens/drive_mode_screen.dart';
+import 'features/drive_mode/drive_mode_screen.dart';
+import 'features/drive_mode/drive_services.dart';
+import 'features/drive_mode/findings_screen.dart';
 import 'features/report/my_reports_screen.dart';
 import 'features/report/new_report_screen.dart';
 import 'features/profile/profile_screen.dart';
@@ -59,6 +60,7 @@ class CityLensApp extends StatefulWidget {
     this.pickReportPhoto = pickReportPhotoFromGallery,
     this.priorityContext,
     this.staffRepository,
+    this.drive,
     this.sendWaitingReports,
     this.clock = DateTime.now,
   });
@@ -94,6 +96,10 @@ class CityLensApp extends StatefulWidget {
 
   /// The workers of the manager (SF-21). Null: tests without those screens.
   final StaffRepository? staffRepository;
+
+  /// Drive mode (SF-12). Null: the build does not have it, and S-3 and S-4 are
+  /// closed.
+  final DriveServices? drive;
 
   /// Completes when everything saved offline was sent. An automatic sign-out
   /// (FR-65) waits for it. Null: nothing to wait for (tests).
@@ -137,7 +143,7 @@ class _CityLensAppState extends State<CityLensApp> {
     AppRoutes.signUp: (context) => const SignUpScreen(),
     AppRoutes.dailyRoute: (context) => const DailyRouteScreen(),
     AppRoutes.driveMode: (context) => const DriveModeScreen(),
-    AppRoutes.detectionsReview: (context) => const DetectionsReviewScreen(),
+    AppRoutes.detectionsReview: (context) => const FindingsScreen(),
     AppRoutes.taskDetails: (context) => const TaskDetailsScreen(),
     AppRoutes.newReport: (context) => const NewReportScreen(),
     AppRoutes.myReports: (context) => const MyReportsScreen(),
@@ -256,6 +262,8 @@ class _CityLensAppState extends State<CityLensApp> {
     final user = _auth.user;
     _session.onUserChanged(user?.uid);
     _sendUnsentReports();
+    // The findings of a drive belong to one account.
+    widget.drive?.findings.onUserChanged(user?.uid);
     if (user == null) _languageSyncedUid = null;
     if (user != null) _syncLanguageOnSignIn(user);
     _compareChosenRole(user);
@@ -301,6 +309,7 @@ class _CityLensAppState extends State<CityLensApp> {
           pickReportPhoto: widget.pickReportPhoto,
           priority: _priority,
           staff: widget.staffRepository,
+          drive: widget.drive,
           // Rebuilds MaterialApp when the language or the appearance changes.
           child: ListenableBuilder(
             listenable: Listenable.merge([appLocale, appAppearance]),
@@ -351,7 +360,12 @@ class _RoleGuard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = AuthScope.of(context).user;
-    return canOpenRoute(routeName, user?.role) && (user?.active ?? true)
+    return canOpenRoute(
+              routeName,
+              user?.role,
+              driveMode: AppServices.of(context).drive != null,
+            ) &&
+            (user?.active ?? true)
         ? child(context)
         : const AuthGate();
   }

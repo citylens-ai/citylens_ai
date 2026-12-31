@@ -40,21 +40,24 @@ img.Image? prepareImage(
   // bakeOrientation rotates the pixels, so the tag is no longer needed.
   var image = img.bakeOrientation(decoded);
 
-  final longSide = max(image.width, image.height);
-  if (longSide > maxLongSide) {
-    image = img.copyResize(
-      image,
-      width: image.width >= image.height ? maxLongSide : null,
-      height: image.height > image.width ? maxLongSide : null,
-      interpolation: img.Interpolation.average, // best for shrinking
-    );
-  }
+  image = shrinkTo(image, maxLongSide);
 
   // Privacy: no metadata leaves the phone (GPS, camera model, time).
   image.exif = img.ExifData();
   image.iccProfile = null;
   image.textData = null;
   return image;
+}
+
+/// [image] with a long side of at most [maxLongSide]. A smaller one stays.
+img.Image shrinkTo(img.Image image, int maxLongSide) {
+  if (max(image.width, image.height) <= maxLongSide) return image;
+  return img.copyResize(
+    image,
+    width: image.width >= image.height ? maxLongSide : null,
+    height: image.height > image.width ? maxLongSide : null,
+    interpolation: img.Interpolation.average, // best for shrinking
+  );
 }
 
 /// Blurs every box in [faces] so a face cannot be recognized.

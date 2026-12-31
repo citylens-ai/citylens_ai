@@ -7,8 +7,8 @@ import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/features/report/report.dart';
 import 'package:citylens_ai/routes.dart';
-import 'package:citylens_ai/screens/detections_review_screen.dart';
-import 'package:citylens_ai/screens/drive_mode_screen.dart';
+import 'package:citylens_ai/features/drive_mode/findings_screen.dart';
+import 'package:citylens_ai/features/drive_mode/drive_mode_screen.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
 import 'package:citylens_ai/features/daily_route/task_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -302,7 +302,7 @@ void main() {
     expect(find.text('שלח דיווח'), findsOneWidget);
   });
 
-  testWidgets('Sprint 01: crew and manager cannot reach S-3 or S-4', (
+  testWidgets('without the build flag nobody can reach S-3 or S-4 (SF-12)', (
     tester,
   ) async {
     await startApp(tester);
@@ -318,7 +318,7 @@ void main() {
         Navigator.pushNamed(tester.element(find.text(home).first), route);
         await tester.pumpAndSettle();
         expect(find.byType(DriveModeScreen), findsNothing);
-        expect(find.byType(DetectionsReviewScreen), findsNothing);
+        expect(find.byType(FindingsScreen), findsNothing);
         expect(find.text(home), findsWidgets); // the home screen instead
       }
 

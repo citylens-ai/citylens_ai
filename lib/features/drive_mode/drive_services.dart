@@ -1,0 +1,27 @@
+import '../../media/photo_processor.dart';
+import 'daily_photo_limit.dart';
+import 'drive_camera.dart';
+import 'drive_positions.dart';
+import 'findings_box.dart';
+
+/// What drive mode needs from outside (SF-12). It exists only when the build
+/// has the flag (see drive_config.dart); without it S-3 and S-4 are closed.
+class DriveServices {
+  const DriveServices({
+    required this.newCamera,
+    required this.positions,
+    required this.photoProcessor,
+    required this.dailyLimit,
+    required this.findings,
+    this.clock = DateTime.now,
+  });
+
+  final DriveCamera Function() newCamera;
+  final DrivePositions positions;
+
+  /// Blurs on a larger image than the one it returns.
+  final PhotoProcessor photoProcessor;
+  final DailyPhotoLimit dailyLimit;
+  final FindingsBox findings;
+  final DateTime Function() clock;
+}

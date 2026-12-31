@@ -34,10 +34,14 @@ class GeminiClassificationService implements ClassificationService {
     ModelCall? modelCall,
     this.totalTimeout = const Duration(seconds: 10),
     this.retryWithin = const Duration(seconds: 5),
+    this.maxCalls = 2,
   }) : _injectedCall = modelCall;
 
   final Duration totalTimeout;
   final Duration retryWithin;
+
+  /// Calls per photo. Drive mode makes only one (PRD section 11).
+  final int maxCalls;
 
   /// A test double for the model call; null in the app.
   final ModelCall? _injectedCall;
@@ -60,13 +64,13 @@ class GeminiClassificationService implements ClassificationService {
     Uint8List jpeg,
     Stopwatch clock,
   ) async {
-    for (var attempt = 1; attempt <= 2; attempt++) {
+    for (var attempt = 1; attempt <= maxCalls; attempt++) {
       final remaining = totalTimeout - clock.elapsed;
       if (remaining <= Duration.zero) {
         return const ClassificationUnavailable(UnavailableReason.timeout);
       }
       // A second call only after a quick first one.
-      bool mayRetry() => attempt == 1 && clock.elapsed < retryWithin;
+      bool mayRetry() => attempt < maxCalls && clock.elapsed < retryWithin;
 
       final String? text;
       try {
@@ -74,6 +78,9 @@ class GeminiClassificationService implements ClassificationService {
       } on TimeoutException catch (e) {
         _debugLog('attempt $attempt timed out after ${clock.elapsed}');
         return ClassificationUnavailable(UnavailableReason.timeout, e);
+      } on QuotaExceeded catch (e) {
+        _debugLog('attempt $attempt: no quota left');
+        return ClassificationUnavailable(UnavailableReason.quota, e);
       } catch (e) {
         _debugLog('attempt $attempt failed: ${e.runtimeType}: $e');
         if (mayRetry()) continue;

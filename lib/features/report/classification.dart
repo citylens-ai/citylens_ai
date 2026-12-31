@@ -93,8 +93,11 @@ enum UnavailableReason {
   /// No answer within 10 seconds (also: no internet).
   timeout,
 
-  /// The service refused or failed (quota, App Check, server error).
+  /// The service refused or failed (App Check, server error).
   error,
+
+  /// The free quota of the AI is used up. Asking again does not help now.
+  quota,
 }
 
 /// The AI could not be reached in time: manual choice (US-1).

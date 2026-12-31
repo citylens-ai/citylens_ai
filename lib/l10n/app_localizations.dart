@@ -805,12 +805,6 @@ abstract class AppLocalizations {
   /// **'צלם\nעכשיו'**
   String get captureNow;
 
-  /// No description provided for @photoCaptured.
-  ///
-  /// In he, this message translates to:
-  /// **'תמונה צולמה (הדגמה)'**
-  String get photoCaptured;
-
   /// No description provided for @endDrive.
   ///
   /// In he, this message translates to:
@@ -826,7 +820,7 @@ abstract class AppLocalizations {
   /// No description provided for @endDriveMessage.
   ///
   /// In he, this message translates to:
-  /// **'הצילום האוטומטי ייעצר ותעבור לבדיקת הממצאים.'**
+  /// **'תעברו עכשיו על הממצאים, ותאשרו או תדחו כל אחד.'**
   String get endDriveMessage;
 
   /// No description provided for @detectionsReviewTitle.
@@ -841,12 +835,6 @@ abstract class AppLocalizations {
   /// **'{current} מתוך {total}'**
   String detectionCounter(int current, int total);
 
-  /// No description provided for @detectionPhoto.
-  ///
-  /// In he, this message translates to:
-  /// **'תמונת הממצא\n(מטושטשת)'**
-  String get detectionPhoto;
-
   /// No description provided for @approve.
   ///
   /// In he, this message translates to:
@@ -858,18 +846,6 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'דחייה'**
   String get reject;
-
-  /// No description provided for @detectionApproved.
-  ///
-  /// In he, this message translates to:
-  /// **'הממצא אושר ונפתחה תקלה (הדגמה)'**
-  String get detectionApproved;
-
-  /// No description provided for @detectionRejected.
-  ///
-  /// In he, this message translates to:
-  /// **'הממצא נדחה (הדגמה)'**
-  String get detectionRejected;
 
   /// No description provided for @nextDetection.
   ///
@@ -2388,6 +2364,168 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'עד {max} תווים. גם המנהל רואה את השם'**
   String nameHelperStaff(int max);
+
+  /// No description provided for @driveSafety.
+  ///
+  /// In he, this message translates to:
+  /// **'הנהג לא נוגע בטלפון בזמן נהיגה.'**
+  String get driveSafety;
+
+  /// No description provided for @driveChecking.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{ה-AI בודק תמונה אחת…} other{{count} תמונות מחכות לבדיקה של ה-AI…}}'**
+  String driveChecking(int count);
+
+  /// No description provided for @driveFound.
+  ///
+  /// In he, this message translates to:
+  /// **'נמצאה תקלה בתמונה האחרונה.'**
+  String get driveFound;
+
+  /// No description provided for @driveNoIssue.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נמצאה תקלה בתמונה האחרונה. היא נמחקה.'**
+  String get driveNoIssue;
+
+  /// No description provided for @driveNoAnswer.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{ה-AI לא ענה על תמונה אחת. היא מחכה.} other{ה-AI לא ענה על {count} תמונות. הן מחכות.}}'**
+  String driveNoAnswer(int count);
+
+  /// No description provided for @drivePhotoNotUsed.
+  ///
+  /// In he, this message translates to:
+  /// **'התמונה האחרונה לא נשמרה. צלמו שוב.'**
+  String get drivePhotoNotUsed;
+
+  /// No description provided for @driveMoving.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב בתנועה. אפשר לצלם רק כשהוא עומד.'**
+  String get driveMoving;
+
+  /// No description provided for @driveNoSignal.
+  ///
+  /// In he, this message translates to:
+  /// **'אין מיקום. מחכים לאות GPS…'**
+  String get driveNoSignal;
+
+  /// No description provided for @driveLocationOff.
+  ///
+  /// In he, this message translates to:
+  /// **'שירותי המיקום כבויים. בלי מיקום אי אפשר לצלם.'**
+  String get driveLocationOff;
+
+  /// No description provided for @driveLocationDenied.
+  ///
+  /// In he, this message translates to:
+  /// **'אין הרשאת מיקום. בלי מיקום אי אפשר לצלם.'**
+  String get driveLocationDenied;
+
+  /// No description provided for @driveCameraOpening.
+  ///
+  /// In he, this message translates to:
+  /// **'המצלמה נפתחת…'**
+  String get driveCameraOpening;
+
+  /// No description provided for @driveWaitingForAi.
+  ///
+  /// In he, this message translates to:
+  /// **'יותר מדי תמונות מחכות ל-AI.'**
+  String get driveWaitingForAi;
+
+  /// No description provided for @driveDailyLimit.
+  ///
+  /// In he, this message translates to:
+  /// **'צולמו היום {max} תמונות בטלפון הזה, וזה המקסימום ליום. אפשר להמשיך מחר.'**
+  String driveDailyLimit(int max);
+
+  /// No description provided for @driveAiQuota.
+  ///
+  /// In he, this message translates to:
+  /// **'המכסה החינמית של ה-AI נגמרה לעכשיו. הצילום נעצר, והתמונות שלא נבדקו מחכות.'**
+  String get driveAiQuota;
+
+  /// No description provided for @checkAgain.
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה נוספת'**
+  String get checkAgain;
+
+  /// No description provided for @deleteWaitingPhotos.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת התמונות שלא נבדקו'**
+  String get deleteWaitingPhotos;
+
+  /// No description provided for @waitingPhotosDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'התמונות שלא נבדקו נמחקו'**
+  String get waitingPhotosDeleted;
+
+  /// No description provided for @noFindings.
+  ///
+  /// In he, this message translates to:
+  /// **'אין ממצאים לאישור'**
+  String get noFindings;
+
+  /// No description provided for @noFindingsText.
+  ///
+  /// In he, this message translates to:
+  /// **'תקלות שה-AI ימצא בתמונות מהרכב יחכו כאן.'**
+  String get noFindingsText;
+
+  /// No description provided for @findingUnsure.
+  ///
+  /// In he, this message translates to:
+  /// **'ה-AI לא בטוח. בדקו היטב לפני האישור.'**
+  String get findingUnsure;
+
+  /// No description provided for @findingAlreadyKnown.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר ידוע: יש כאן תקלה פתוחה מאותו סוג. האישור יצורף אליה.'**
+  String get findingAlreadyKnown;
+
+  /// No description provided for @findingNeedsPlace.
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום חסר או לא מדויק. בחרו אותו במפה לפני האישור.'**
+  String get findingNeedsPlace;
+
+  /// No description provided for @findingOpenedIssue.
+  ///
+  /// In he, this message translates to:
+  /// **'הממצא אושר ונפתחה תקלה חדשה'**
+  String get findingOpenedIssue;
+
+  /// No description provided for @findingJoinedIssue.
+  ///
+  /// In he, this message translates to:
+  /// **'הממצא אושר וצורף לתקלה קיימת'**
+  String get findingJoinedIssue;
+
+  /// No description provided for @findingRejected.
+  ///
+  /// In he, this message translates to:
+  /// **'הממצא נדחה והתמונה נמחקה'**
+  String get findingRejected;
+
+  /// No description provided for @findingNotSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לשמור. הממצא עדיין מחכה, נסו שוב.'**
+  String get findingNotSaved;
+
+  /// No description provided for @findingsWaiting.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{תמונה אחת מחכה לאישור} other{{count} תמונות מחכות לאישור}}'**
+  String findingsWaiting(int count);
 }
 
 class _AppLocalizationsDelegate

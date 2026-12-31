@@ -25,9 +25,8 @@ Semester A.
 | SF-5 | Task details and closing | Adham Safadi | A4 Smart shift | Full details of one issue, and closing it with an "after" photo; a transparent ghost of the original photo helps take it from the same spot | [md](docs/product/A4-smart-shift/SF-5-task-close-ghost.md) · [PDF](docs/product/A4-smart-shift/SF-5-task-close-ghost.pdf) | Done |
 | SF-6 | Ops room for the manager | Adham Safadi | A5 Ops room | Live map of all issues with filters, "urgent" marking, metrics | [md](docs/product/A5-ops-room/SF-6-ops-room.md) · [PDF](docs/product/A5-ops-room/SF-6-ops-room.pdf) | Done (FR-43 addition later, needs S-10) |
 
-Not part of Sprint 01: drive mode (automatic photos from the crew vehicle) is
-planned for Sprint 2. Its prototype screens are in the code but hidden in the
-app. The resident village map comes later.
+Not part of Sprint 01: drive mode (photos from the crew vehicle), see SF-12
+below. The resident village map comes later.
 
 ## New after Sprint 01 (29.12.2026)
 
@@ -37,6 +36,7 @@ app. The resident village map comes later.
 | SF-9 | Automatic merge of duplicates | Ali Tellawi | A2 Resident report | A new report of the same type within 30 m of an open issue joins that issue, and the resident sees that it is already being handled | [md](docs/product/A2-smart-resident-report/SF-9-duplicate-merge.md) · [PDF](docs/product/A2-smart-resident-report/SF-9-duplicate-merge.pdf) | Done; partly tested on a real phone |
 | SF-10 | Appearance: light, dark or follow the phone | Ali Tellawi | A0 Platform | The user chooses the appearance in the side menu; new colors, logo and layout | [md](docs/product/A0-platform/SF-10-app-appearance.md) · [PDF](docs/product/A0-platform/SF-10-app-appearance.pdf) | Done; partly tested on a real phone |
 | SF-11 | Automatic sign-out | Ali Tellawi | A0 Platform | An account that was not used for 14 days is signed out on the device | [md](docs/product/A0-platform/SF-11-auto-sign-out.md) · [PDF](docs/product/A0-platform/SF-11-auto-sign-out.pdf) | Done; partly tested on a real phone |
+| SF-12 | Photos from the vehicle and review of the findings | Ali Tellawi | A1 Drive mode | "Capture now" while the vehicle is standing, blur on the device, AI findings that a worker approves or rejects, at most 150 photos a day | [md](docs/product/A1-drive-mode/SF-12-drive-capture.md) | In development, not submitted yet; off by default (`--dart-define=DRIVE_MODE=true`) until the plate blur is checked on a real car |
 | SF-17 | Status and tasks in the ops room | Ali Tellawi | A5 Ops room | A tab with not yet planned, planned and recently fixed issues; the manager plans an issue or takes it back; a chart of the last 7 days | [md](docs/product/A5-ops-room/SF-17-ops-status.md) | In development, not submitted yet; its security rule is not deployed |
 | SF-20 | Staff sign-in with a fixed code | Ali Tellawi | A0 Platform | A worker signs in with a personal code or an email; advice to change the first password; the code keeps working after an email change | [md](docs/product/A0-platform/SF-20-staff-code-sign-in.md) | In development, not submitted yet; its security rules are not deployed |
 | SF-21 | The manager adds and removes workers | Ali Tellawi | A0 Platform | A list of the workers; adding one creates the account, the code and a first password; removing one switches the access off at the server | [md](docs/product/A0-platform/SF-21-manage-workers.md) | In development, not submitted yet; its security rules are not deployed |
@@ -156,6 +156,7 @@ lib/
     daily_route/        the crew's daily route (SF-4)
     google_sign_in/     sign in with Google, off by default (SF-18)
     ops_room/           ops room: map, status and tasks, metrics (SF-6, SF-17)
+    drive_mode/         photos from the vehicle and review of the findings, off by default (SF-12)
     staff/              worker codes, list of workers, adding a worker (SF-20, SF-21)
     priority/           sensitive places and rain forecast (SF-3)
     profile/            personal area (SF-7)
@@ -167,7 +168,6 @@ lib/
   logic/              priority score and distances
   media/              photo processing: face and plate blur, compression
   models/             Issue, Photo and Detection
-  screens/            drive mode and detections review (hidden prototypes)
   widgets/            shared widgets
 test/                 unit and widget tests
 integration_test/     tests that run on an Android emulator

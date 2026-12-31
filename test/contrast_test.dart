@@ -19,8 +19,7 @@ import 'package:citylens_ai/features/report/severity_picker.dart';
 import 'package:citylens_ai/features/staff/staff_repository.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/models/issue.dart';
-import 'package:citylens_ai/screens/detections_review_screen.dart';
-import 'package:citylens_ai/screens/drive_mode_screen.dart';
+import 'package:citylens_ai/features/drive_mode/drive_services.dart';
 import 'package:citylens_ai/theme.dart';
 import 'package:citylens_ai/widgets/issue_type_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,6 +144,7 @@ Future<void> startApp(
   ThemeMode mode, {
   FakeAuthRepository? auth,
   StaffRepository? staff,
+  DriveServices? drive,
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
@@ -162,6 +162,7 @@ Future<void> startApp(
       reportRepository: FakeReportRepository(issues: issues),
       locationService: FakeLocationService(),
       staffRepository: staff,
+      drive: drive,
     ),
   );
   await tester.pumpAndSettle();
@@ -360,13 +361,9 @@ void main() {
         }
       });
 
-      testWidgets('map picker, S-3 and S-4', (tester) async {
+      testWidgets('map picker', (tester) async {
         await showAlone(tester, mode, const LocationPickerScreen());
         await expectReadable(tester, 'map picker');
-        await showAlone(tester, mode, const DriveModeScreen());
-        await expectReadable(tester, 'S-3');
-        await showAlone(tester, mode, const DetectionsReviewScreen());
-        await expectReadable(tester, 'S-4');
       });
 
       testWidgets('camera overlay', (tester) async {

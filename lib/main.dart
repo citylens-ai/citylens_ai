@@ -12,7 +12,14 @@ import 'features/auth/firebase_auth_repository.dart';
 import 'data/firestore_issue_repository.dart';
 import 'features/google_sign_in/emulator_google_accounts.dart';
 import 'features/google_sign_in/google_accounts.dart';
+import 'features/drive_mode/daily_photo_limit.dart';
+import 'features/drive_mode/drive_camera.dart';
+import 'features/drive_mode/drive_config.dart';
+import 'features/drive_mode/drive_positions.dart';
+import 'features/drive_mode/drive_services.dart';
+import 'features/drive_mode/findings_box.dart';
 import 'features/report/firestore_report_repository.dart';
+import 'features/report/report_repository.dart';
 import 'features/report/safe_report_repository.dart';
 import 'media/leftover_photos.dart';
 import 'media/on_device_photo_processor.dart';
@@ -27,6 +34,30 @@ import 'locale_controller.dart';
 import 'features/priority/places_source.dart';
 import 'features/priority/priority_context.dart';
 import 'features/priority/rain_source.dart';
+
+/// Drive mode (SF-12), only in a build with the flag.
+DriveServices _driveServices({
+  required ReportRepository reports,
+  required bool isEmulator,
+}) => DriveServices(
+  newCamera: PhoneDriveCamera.new,
+  positions: const GeolocatorDrivePositions(),
+  photoProcessor: OnDevicePhotoProcessor(
+    blurLongSide: blurLongSide,
+    savedLongSide: savedLongSide,
+  ),
+  dailyLimit: DailyPhotoLimit(),
+  findings: FindingsBox(
+    // One call per photo. Nobody waits for the answer, so it may take longer
+    // than for a resident.
+    classifier: GeminiClassificationService(
+      modelCall: isEmulator ? fakeEmulatorDriveCall() : null,
+      maxCalls: 1,
+      totalTimeout: const Duration(seconds: 20),
+    ),
+    reports: reports,
+  ),
+);
 
 Future<void> main() async {
   // Needed before any plugin call that happens before runApp.
@@ -58,6 +89,12 @@ Future<void> main() async {
   // S-0 or straight to the login screen (FR-70).
   await loadChosenRole();
   final FirebaseFirestore firestore = emulator?.firestore ?? defaultFirestore();
+  // Keeps a copy on the phone until each report is safe (SF-9, NFR-12).
+  final reports = SafeReportRepository(
+    FirestoreReportRepository(emulator?.firestore)
+      ..currentUserId = () =>
+          (emulator?.auth ?? defaultAuth()).currentUser?.uid,
+  );
   final app = CityLensApp(
     authRepository: FirebaseAuthRepository(
       auth: emulator?.auth,
@@ -76,12 +113,10 @@ Future<void> main() async {
     classificationService: GeminiClassificationService(
       modelCall: emulator == null ? null : fakeEmulatorModelCall,
     ),
-    // Keeps a copy on the phone until each report is safe (SF-9, NFR-12).
-    reportRepository: SafeReportRepository(
-      FirestoreReportRepository(emulator?.firestore)
-        ..currentUserId = () =>
-            (emulator?.auth ?? defaultAuth()).currentUser?.uid,
-    ),
+    reportRepository: reports,
+    drive: driveModeFlag
+        ? _driveServices(reports: reports, isEmulator: emulator != null)
+        : null,
     // SF-21: a new account is made in a second Firebase app, next to this one.
     staffRepository: FirebaseStaffRepository(
       firestore: firestore,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/app_services.dart';
 import '../../l10n/app_localizations.dart';
+import '../drive_mode/drive_bar.dart';
 import 'route_planner.dart';
 import 'daily_route_controller.dart';
 import '../../routes.dart';
@@ -107,8 +108,9 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
           ],
         ),
       ),
-      // Sprint 2: the "Start drive" button (l10n.startDrive) goes here, when
-      // drive mode (S-3) works on real data. See route_access.dart.
+      bottomNavigationBar: AppServices.of(context).drive == null
+          ? null
+          : const DriveBar(),
     );
   }
 }

@@ -14,8 +14,6 @@ import 'package:citylens_ai/features/report/classification.dart';
 import 'package:citylens_ai/l10n/app_localizations_he.dart';
 import 'package:citylens_ai/locale_controller.dart';
 import 'package:citylens_ai/location/location_service.dart';
-import 'package:citylens_ai/screens/detections_review_screen.dart';
-import 'package:citylens_ai/screens/drive_mode_screen.dart';
 import 'package:citylens_ai/theme.dart';
 import 'package:citylens_ai/widgets/language_menu_button.dart';
 import 'package:citylens_ai/widgets/startup_error_screen.dart';
@@ -327,27 +325,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(_l10n.mapLoadFailed), findsOneWidget);
         await expectReadable(tester, 'map did not load');
-      });
-
-      testWidgets('S-3: end drive dialog; S-4: message with Undo', (
-        tester,
-      ) async {
-        await showAlone(tester, mode, const DriveModeScreen());
-        await tapText(tester, _l10n.captureNow);
-        await expectReadable(tester, 'photo captured', within: _message);
-        await tester.pump(const Duration(seconds: 5)); // it covers the button
-        await tester.pumpAndSettle();
-        await tapText(tester, _l10n.endDrive);
-        await expectReadable(
-          tester,
-          'end drive',
-          within: find.byType(AlertDialog),
-        );
-
-        await tester.pumpWidget(const SizedBox());
-        await showAlone(tester, mode, const DetectionsReviewScreen());
-        await tapText(tester, _l10n.reject);
-        await expectReadable(tester, 'rejected', within: _message);
       });
     });
   }

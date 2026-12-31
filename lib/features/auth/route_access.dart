@@ -8,7 +8,13 @@ import '../../routes.dart';
 /// cannot reach the ops room even with `Navigator.pushNamed('/dashboard')`.
 /// The real protection of the data is in firestore.rules; this check keeps
 /// the screens consistent with them.
-bool canOpenRoute(String? route, UserRole? role) => switch (route) {
+///
+/// [driveMode]: this build has drive mode (SF-12). It is off by default.
+bool canOpenRoute(
+  String? route,
+  UserRole? role, {
+  bool driveMode = false,
+}) => switch (route) {
   // AuthGate itself decides what to show.
   AppRoutes.login => true,
   // Sign-up is only for people who are not signed in.
@@ -24,9 +30,8 @@ bool canOpenRoute(String? route, UserRole? role) => switch (route) {
   AppRoutes.dashboard ||
   AppRoutes.staff ||
   AppRoutes.addStaff => role == UserRole.manager,
-  // S-3 and S-4 are still a prototype with mock data, so nobody can open
-  // them. Sprint 2: allow crew and manager, like the daily route.
-  AppRoutes.driveMode || AppRoutes.detectionsReview => false,
+  AppRoutes.driveMode || AppRoutes.detectionsReview =>
+    driveMode && (role == UserRole.crew || role == UserRole.manager),
   // Unknown route names are never allowed.
   _ => false,
 };

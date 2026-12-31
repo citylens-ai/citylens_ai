@@ -419,9 +419,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get captureNow => 'صوّر\nالآن';
 
   @override
-  String get photoCaptured => 'تم التقاط صورة (عرض تجريبي)';
-
-  @override
   String get endDrive => 'إنهاء القيادة';
 
   @override
@@ -429,7 +426,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get endDriveMessage =>
-      'سيتوقف التصوير التلقائي وتنتقل إلى مراجعة الاكتشافات.';
+      'ستراجع الآن ما عُثر عليه، وتوافق على كل بند أو ترفضه.';
 
   @override
   String get detectionsReviewTitle => 'الأعطال المكتشفة';
@@ -440,19 +437,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get detectionPhoto => 'صورة الاكتشاف\n(مموّهة)';
-
-  @override
   String get approve => 'موافقة';
 
   @override
   String get reject => 'رفض';
-
-  @override
-  String get detectionApproved => 'تمت الموافقة وفُتح عطل جديد (عرض تجريبي)';
-
-  @override
-  String get detectionRejected => 'تم رفض الاكتشاف (عرض تجريبي)';
 
   @override
   String get nextDetection => 'الاكتشاف التالي';
@@ -1379,5 +1367,120 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String nameHelperStaff(int max) {
     return 'حتى $max حرفًا. المدير يرى الاسم أيضًا';
+  }
+
+  @override
+  String get driveSafety => 'السائق لا يلمس الهاتف أثناء القيادة.';
+
+  @override
+  String driveChecking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صور تنتظر فحص الذكاء الاصطناعي…',
+      one: 'الذكاء الاصطناعي يفحص صورة واحدة…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get driveFound => 'عُثر على مشكلة في الصورة الأخيرة.';
+
+  @override
+  String get driveNoIssue => 'لم يُعثر على مشكلة في الصورة الأخيرة. تم حذفها.';
+
+  @override
+  String driveNoAnswer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم يُجب الذكاء الاصطناعي عن $count صور. هي في الانتظار.',
+      one: 'لم يُجب الذكاء الاصطناعي عن صورة واحدة. هي في الانتظار.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drivePhotoNotUsed => 'لم تُحفظ الصورة الأخيرة. التقطها مرة أخرى.';
+
+  @override
+  String get driveMoving => 'المركبة تتحرك. يمكن التصوير فقط عندما تكون واقفة.';
+
+  @override
+  String get driveNoSignal => 'لا يوجد موقع. بانتظار إشارة GPS…';
+
+  @override
+  String get driveLocationOff =>
+      'خدمات الموقع مغلقة. لا يمكن التصوير بدون موقع.';
+
+  @override
+  String get driveLocationDenied =>
+      'لا يوجد إذن للموقع. لا يمكن التصوير بدون موقع.';
+
+  @override
+  String get driveCameraOpening => 'يتم فتح الكاميرا…';
+
+  @override
+  String get driveWaitingForAi => 'صور كثيرة تنتظر الذكاء الاصطناعي.';
+
+  @override
+  String driveDailyLimit(int max) {
+    return 'تم التقاط $max صورة اليوم على هذا الهاتف، وهذا هو الحد اليومي. يمكن المتابعة غدًا.';
+  }
+
+  @override
+  String get driveAiQuota =>
+      'انتهت الحصة المجانية للذكاء الاصطناعي حاليًا. توقف التصوير، والصور التي لم تُفحص في الانتظار.';
+
+  @override
+  String get checkAgain => 'فحص مرة أخرى';
+
+  @override
+  String get deleteWaitingPhotos => 'حذف الصور التي لم تُفحص';
+
+  @override
+  String get waitingPhotosDeleted => 'تم حذف الصور التي لم تُفحص';
+
+  @override
+  String get noFindings => 'لا توجد نتائج للمراجعة';
+
+  @override
+  String get noFindingsText =>
+      'المشاكل التي يجدها الذكاء الاصطناعي في صور المركبة ستنتظر هنا.';
+
+  @override
+  String get findingUnsure =>
+      'الذكاء الاصطناعي غير متأكد. افحص جيدًا قبل الموافقة.';
+
+  @override
+  String get findingAlreadyKnown =>
+      'معروفة مسبقًا: توجد هنا مشكلة مفتوحة من النوع نفسه. ستُضاف الموافقة إليها.';
+
+  @override
+  String get findingNeedsPlace =>
+      'الموقع ناقص أو غير دقيق. اختره على الخريطة قبل الموافقة.';
+
+  @override
+  String get findingOpenedIssue => 'تمت الموافقة وفُتحت مشكلة جديدة';
+
+  @override
+  String get findingJoinedIssue => 'تمت الموافقة وأُضيفت إلى مشكلة قائمة';
+
+  @override
+  String get findingRejected => 'رُفضت النتيجة وحُذفت الصورة';
+
+  @override
+  String get findingNotSaved =>
+      'لم نتمكن من الحفظ. النتيجة ما زالت في الانتظار، حاول مرة أخرى.';
+
+  @override
+  String findingsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صور تنتظر المراجعة',
+      one: 'صورة واحدة تنتظر المراجعة',
+    );
+    return '$_temp0';
   }
 }

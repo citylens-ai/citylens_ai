@@ -1,7 +1,6 @@
 // Fake data for the visual prototype. Nothing here comes from a server.
 // TODO: Replace with Firestore data (milestones M3-M6).
 
-import '../models/detection.dart';
 import '../models/issue.dart';
 import '../features/report/report.dart';
 
@@ -116,36 +115,6 @@ final List<Issue> mockRouteIssues = [
 /// Route summary from the Routes API (S-2).
 const int mockRouteKm = 14;
 const String mockRouteDuration = '2:40';
-
-/// Drive session counters (S-3).
-const int mockCaptureEveryMeters = 50;
-const int mockCapturedCount = 42;
-const int mockDetectedCount = 2;
-
-/// AI detections waiting for review (S-4).
-const List<Detection> mockDetections = [
-  Detection(
-    id: 'd1',
-    type: IssueType.brokenLight,
-    severity: 4,
-    place: 'רחוב ראשי, ליד הצומת',
-    confidence: 0.87,
-  ),
-  Detection(
-    id: 'd2',
-    type: IssueType.pothole,
-    severity: 3,
-    place: 'רחוב הגפן 12',
-    confidence: 0.74,
-  ),
-  Detection(
-    id: 'd3',
-    type: IssueType.waste,
-    severity: 2,
-    place: 'ליד הגן הציבורי',
-    confidence: 0.66,
-  ),
-];
 
 /// What the AI "suggests" for the resident's new report (S-6).
 const IssueType mockSuggestedType = IssueType.brokenLight;

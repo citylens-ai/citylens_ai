@@ -211,10 +211,16 @@ void main() {
     expect(canOpenRoute(AppRoutes.dashboard, manager), isTrue);
     expect(canOpenRoute(AppRoutes.dailyRoute, resident), isFalse);
     expect(canOpenRoute(AppRoutes.dailyRoute, manager), isTrue);
-    // Prototype screens: closed for everybody until Sprint 2.
+    // Drive mode (SF-12): closed for everybody in a build without its flag.
     for (final role in [null, ...UserRole.values]) {
       expect(canOpenRoute(AppRoutes.driveMode, role), isFalse);
       expect(canOpenRoute(AppRoutes.detectionsReview, role), isFalse);
+    }
+    for (final route in [AppRoutes.driveMode, AppRoutes.detectionsReview]) {
+      expect(canOpenRoute(route, null, driveMode: true), isFalse);
+      expect(canOpenRoute(route, resident, driveMode: true), isFalse);
+      expect(canOpenRoute(route, crew, driveMode: true), isTrue);
+      expect(canOpenRoute(route, manager, driveMode: true), isTrue);
     }
     expect(canOpenRoute('/no-such-screen', manager), isFalse);
   });

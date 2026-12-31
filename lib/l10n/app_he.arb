@@ -182,13 +182,12 @@
     }
   },
   "captureNow": "צלם\nעכשיו",
-  "photoCaptured": "תמונה צולמה (הדגמה)",
   "endDrive": "סיום נסיעה",
   "endDriveTitle": "לסיים את הנסיעה?",
   "@endDriveTitle": {
     "description": "S-3: confirmation dialog before ending the drive (button, back arrow, back gesture)."
   },
-  "endDriveMessage": "הצילום האוטומטי ייעצר ותעבור לבדיקת הממצאים.",
+  "endDriveMessage": "תעברו עכשיו על הממצאים, ותאשרו או תדחו כל אחד.",
 
   "detectionsReviewTitle": "תקלות שזוהו",
   "detectionCounter": "{current} מתוך {total}",
@@ -198,11 +197,8 @@
       "total": { "type": "int" }
     }
   },
-  "detectionPhoto": "תמונת הממצא\n(מטושטשת)",
   "approve": "אישור",
   "reject": "דחייה",
-  "detectionApproved": "הממצא אושר ונפתחה תקלה (הדגמה)",
-  "detectionRejected": "הממצא נדחה (הדגמה)",
   "nextDetection": "הממצא הבא",
   "finishAndReturn": "סיום וחזרה למסלול",
 
@@ -612,5 +608,44 @@
   "nameHelperStaff": "עד {max} תווים. גם המנהל רואה את השם",
   "@nameHelperStaff": {
     "placeholders": {"max": {"type": "int"}}
+  },
+  "driveSafety": "הנהג לא נוגע בטלפון בזמן נהיגה.",
+  "driveChecking": "{count, plural, =1{ה-AI בודק תמונה אחת…} other{{count} תמונות מחכות לבדיקה של ה-AI…}}",
+  "@driveChecking": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "driveFound": "נמצאה תקלה בתמונה האחרונה.",
+  "driveNoIssue": "לא נמצאה תקלה בתמונה האחרונה. היא נמחקה.",
+  "driveNoAnswer": "{count, plural, =1{ה-AI לא ענה על תמונה אחת. היא מחכה.} other{ה-AI לא ענה על {count} תמונות. הן מחכות.}}",
+  "@driveNoAnswer": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "drivePhotoNotUsed": "התמונה האחרונה לא נשמרה. צלמו שוב.",
+  "driveMoving": "הרכב בתנועה. אפשר לצלם רק כשהוא עומד.",
+  "driveNoSignal": "אין מיקום. מחכים לאות GPS…",
+  "driveLocationOff": "שירותי המיקום כבויים. בלי מיקום אי אפשר לצלם.",
+  "driveLocationDenied": "אין הרשאת מיקום. בלי מיקום אי אפשר לצלם.",
+  "driveCameraOpening": "המצלמה נפתחת…",
+  "driveWaitingForAi": "יותר מדי תמונות מחכות ל-AI.",
+  "driveDailyLimit": "צולמו היום {max} תמונות בטלפון הזה, וזה המקסימום ליום. אפשר להמשיך מחר.",
+  "@driveDailyLimit": {
+    "placeholders": {"max": {"type": "int"}}
+  },
+  "driveAiQuota": "המכסה החינמית של ה-AI נגמרה לעכשיו. הצילום נעצר, והתמונות שלא נבדקו מחכות.",
+  "checkAgain": "בדיקה נוספת",
+  "deleteWaitingPhotos": "מחיקת התמונות שלא נבדקו",
+  "waitingPhotosDeleted": "התמונות שלא נבדקו נמחקו",
+  "noFindings": "אין ממצאים לאישור",
+  "noFindingsText": "תקלות שה-AI ימצא בתמונות מהרכב יחכו כאן.",
+  "findingUnsure": "ה-AI לא בטוח. בדקו היטב לפני האישור.",
+  "findingAlreadyKnown": "כבר ידוע: יש כאן תקלה פתוחה מאותו סוג. האישור יצורף אליה.",
+  "findingNeedsPlace": "המיקום חסר או לא מדויק. בחרו אותו במפה לפני האישור.",
+  "findingOpenedIssue": "הממצא אושר ונפתחה תקלה חדשה",
+  "findingJoinedIssue": "הממצא אושר וצורף לתקלה קיימת",
+  "findingRejected": "הממצא נדחה והתמונה נמחקה",
+  "findingNotSaved": "לא הצלחנו לשמור. הממצא עדיין מחכה, נסו שוב.",
+  "findingsWaiting": "{count, plural, =1{תמונה אחת מחכה לאישור} other{{count} תמונות מחכות לאישור}}",
+  "@findingsWaiting": {
+    "placeholders": {"count": {"type": "int"}}
   }
 }

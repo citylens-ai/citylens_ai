@@ -1,0 +1,151 @@
+import 'dart:async';
+
+import 'package:citylens_ai/features/drive_mode/daily_photo_limit.dart';
+import 'package:citylens_ai/features/drive_mode/drive_camera.dart';
+import 'package:citylens_ai/features/drive_mode/drive_config.dart';
+import 'package:citylens_ai/features/drive_mode/drive_motion.dart';
+import 'package:citylens_ai/features/drive_mode/drive_positions.dart';
+import 'package:citylens_ai/features/drive_mode/drive_services.dart';
+import 'package:citylens_ai/features/drive_mode/findings_box.dart';
+import 'package:citylens_ai/features/report/classification.dart';
+import 'package:citylens_ai/features/report/classification_service.dart';
+import 'package:citylens_ai/models/issue.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../fake_issue_repository.dart';
+import '../fake_report_repository.dart';
+import 'fake_photo_processor.dart';
+
+class FakeDriveCamera implements DriveCamera {
+  int opened = 0;
+  int closed = 0;
+  int photos = 0;
+  bool isOpen = false;
+
+  /// When set, [open] throws it.
+  DriveCameraProblem? problem;
+
+  /// When set, [open] waits for it (a permission dialog).
+  Completer<void>? hold;
+
+  @override
+  Future<void> open() async {
+    opened++;
+    await hold?.future;
+    if (problem case final problem?) throw DriveCameraException(problem);
+    isOpen = true;
+  }
+
+  @override
+  Future<void> close() async {
+    closed++;
+    isOpen = false;
+  }
+
+  @override
+  Future<String> takePhoto() async {
+    if (!isOpen) throw const DriveCameraException(DriveCameraProblem.failed);
+    return 'no-such-folder/CAP${++photos}.jpg';
+  }
+
+  @override
+  Widget preview() => const SizedBox.expand(key: Key('preview'));
+}
+
+class FakeDrivePositions implements DrivePositions {
+  StreamController<GpsFix>? _stream;
+  int watched = 0;
+
+  bool get isWatched => _stream?.hasListener ?? false;
+
+  @override
+  Stream<GpsFix> watch() {
+    watched++;
+    return (_stream = StreamController(sync: true)).stream;
+  }
+
+  void send(GpsFix fix) => _stream!.add(fix);
+  void fail(Object error) => _stream!.addError(error);
+}
+
+/// Answers from [answers] in order, then [FakeDriveClassifier.pothole].
+class FakeDriveClassifier implements ClassificationService {
+  static ClassificationSuggestion finding({
+    IssueType type = IssueType.pothole,
+    double confidence = 0.9,
+    int severity = 3,
+  }) => ClassificationSuggestion(
+    type: type,
+    severity: severity,
+    confidence: confidence,
+    descriptionHe: 'he: ${type.code}',
+    descriptionAr: 'ar: ${type.code}',
+    descriptionEn: 'en: ${type.code}',
+  );
+
+  final List<ClassificationOutcome> answers = [];
+  final List<Uint8List> asked = [];
+  Completer<void>? hold;
+
+  @override
+  Future<ClassificationOutcome> classify(Uint8List jpeg) async {
+    asked.add(jpeg);
+    await hold?.future;
+    return answers.isEmpty ? finding() : answers.removeAt(0);
+  }
+}
+
+/// Everything drive mode needs, without a phone. The time stands still until
+/// [stand] or [move] sends positions.
+class DriveRig {
+  DriveRig({int maxPhotos = maxPhotosPerDay, FakeIssueRepository? issues})
+    : issues = issues ?? FakeIssueRepository() {
+    limit = DailyPhotoLimit(max: maxPhotos, clock: () => now);
+    reports = FakeReportRepository(issues: this.issues);
+    box = FindingsBox(classifier: ai, reports: reports)..onUserChanged('crew');
+  }
+
+  static const place = LatLng(32.7101, 35.5602);
+
+  DateTime now = DateTime(2027, 1, 3, 8);
+  final FakeIssueRepository issues;
+  late final FakeReportRepository reports;
+  final FakeDriveCamera camera = FakeDriveCamera();
+  final FakeDrivePositions positions = FakeDrivePositions();
+  final FakePhotoProcessor processor = FakePhotoProcessor();
+  final FakeDriveClassifier ai = FakeDriveClassifier();
+  late final DailyPhotoLimit limit;
+  late final FindingsBox box;
+
+  late final DriveServices services = DriveServices(
+    newCamera: () => camera,
+    positions: positions,
+    photoProcessor: processor,
+    dailyLimit: limit,
+    findings: box,
+    clock: () => now,
+  );
+
+  void fix({
+    LatLng point = place,
+    double? speed = 0,
+    double accuracy = 6,
+    int afterSeconds = 1,
+  }) {
+    now = now.add(Duration(seconds: afterSeconds));
+    positions.send(
+      GpsFix(point: point, accuracyMeters: accuracy, time: now, speed: speed),
+    );
+  }
+
+  /// Four seconds at the same place.
+  void stand({LatLng point = place, double accuracy = 6}) {
+    for (var i = 0; i < 4; i++) {
+      fix(point: point, accuracy: accuracy);
+    }
+  }
+
+  void move() => fix(speed: 10);
+}

@@ -336,6 +336,32 @@ void main() {
       },
     );
 
+    test('drive mode (SF-12): blurred at 1920, saved at 960', () async {
+      final photo = noisyImage(2400, 1350);
+      final file = File('${temp.path}/drive.jpg')
+        ..writeAsBytesSync(img.encodeJpg(photo, quality: 95));
+      // In pixels of the 1920 image; half of that in the result.
+      final plates = FakePlateBoxDetector(
+        plates: const [FaceBox(800, 600, 200, 60)],
+      );
+      final faces = FakeFaceBoxDetector();
+      final jpeg = await OnDevicePhotoProcessor(
+        faceDetector: faces,
+        plateDetector: plates,
+        tempRoot: workRoot,
+        blurLongSide: 1920,
+        savedLongSide: 960,
+      ).process(file.path);
+
+      expect(faces.seenImage!.width, 1920);
+      final out = img.decodeJpg(jpeg)!;
+      expect((out.width, out.height), (960, 540));
+      final sharp = variance(out, 100, 100, 20);
+      expect(variance(out, 435, 303, 20), lessThan(sharp / 4));
+      expect(file.existsSync(), isFalse);
+      expect(workRoot.listSync(), isEmpty);
+    });
+
     test('fails closed when text recognition fails: nothing returned, the '
         'input and the temp copy are deleted', () async {
       final file = input();

@@ -418,9 +418,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureNow => 'Capture\nnow';
 
   @override
-  String get photoCaptured => 'Photo captured (demo)';
-
-  @override
   String get endDrive => 'End drive';
 
   @override
@@ -428,7 +425,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get endDriveMessage =>
-      'Automatic photos will stop and you will review the detections.';
+      'You will now review the findings, and approve or reject each one.';
 
   @override
   String get detectionsReviewTitle => 'Detected issues';
@@ -439,20 +436,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get detectionPhoto => 'Detection photo\n(blurred)';
-
-  @override
   String get approve => 'Approve';
 
   @override
   String get reject => 'Reject';
-
-  @override
-  String get detectionApproved =>
-      'Detection approved and a new issue was opened (demo)';
-
-  @override
-  String get detectionRejected => 'Detection rejected (demo)';
 
   @override
   String get nextDetection => 'Next detection';
@@ -1369,5 +1356,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String nameHelperStaff(int max) {
     return 'Up to $max characters. Your manager also sees the name';
+  }
+
+  @override
+  String get driveSafety =>
+      'The driver does not touch the phone while driving.';
+
+  @override
+  String driveChecking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos are waiting for the AI…',
+      one: 'AI is checking 1 photo…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get driveFound => 'An issue was found in the last photo.';
+
+  @override
+  String get driveNoIssue => 'No issue in the last photo. It was deleted.';
+
+  @override
+  String driveNoAnswer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The AI did not answer about $count photos. They are waiting.',
+      one: 'The AI did not answer about 1 photo. It is waiting.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drivePhotoNotUsed =>
+      'The last photo was not saved. Take it again.';
+
+  @override
+  String get driveMoving =>
+      'The vehicle is moving. Photos are possible only when it stands.';
+
+  @override
+  String get driveNoSignal => 'No location. Waiting for a GPS signal…';
+
+  @override
+  String get driveLocationOff =>
+      'Location services are off. Photos need a location.';
+
+  @override
+  String get driveLocationDenied =>
+      'No location permission. Photos need a location.';
+
+  @override
+  String get driveCameraOpening => 'The camera is opening…';
+
+  @override
+  String get driveWaitingForAi => 'Too many photos are waiting for the AI.';
+
+  @override
+  String driveDailyLimit(int max) {
+    return 'This phone took $max photos today, the most for one day. You can go on tomorrow.';
+  }
+
+  @override
+  String get driveAiQuota =>
+      'The free quota of the AI is used up for now. Taking photos stopped, and the unchecked photos are waiting.';
+
+  @override
+  String get checkAgain => 'Check again';
+
+  @override
+  String get deleteWaitingPhotos => 'Delete the unchecked photos';
+
+  @override
+  String get waitingPhotosDeleted => 'The unchecked photos were deleted';
+
+  @override
+  String get noFindings => 'No findings to review';
+
+  @override
+  String get noFindingsText =>
+      'Issues that the AI finds in photos from the vehicle will wait here.';
+
+  @override
+  String get findingUnsure =>
+      'The AI is not sure. Look carefully before you approve.';
+
+  @override
+  String get findingAlreadyKnown =>
+      'Already known: there is an open issue of this type here. Approving adds to it.';
+
+  @override
+  String get findingNeedsPlace =>
+      'The location is missing or not accurate. Choose it on the map before you approve.';
+
+  @override
+  String get findingOpenedIssue => 'Approved. A new issue was opened';
+
+  @override
+  String get findingJoinedIssue => 'Approved and added to an existing issue';
+
+  @override
+  String get findingRejected => 'Rejected. The photo was deleted';
+
+  @override
+  String get findingNotSaved =>
+      'Could not save. The finding is still waiting, try again.';
+
+  @override
+  String findingsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos are waiting for review',
+      one: '1 photo is waiting for review',
+    );
+    return '$_temp0';
   }
 }

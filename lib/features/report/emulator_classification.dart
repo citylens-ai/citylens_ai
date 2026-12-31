@@ -17,3 +17,25 @@ Future<String?> fakeEmulatorModelCall(Uint8List jpeg) async => jsonEncode({
   'descriptionAr': '$fakeAiLabel Pothole in the road',
   'descriptionEn': '$fakeAiLabel Pothole in the road',
 });
+
+/// The same for drive mode (SF-12): in turn a pothole, no issue, and a waste
+/// finding the "AI" is not sure about.
+Future<String?> Function(Uint8List) fakeEmulatorDriveCall() {
+  var calls = 0;
+  return (jpeg) async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    return switch (calls++ % 3) {
+      0 => await fakeEmulatorModelCall(jpeg),
+      1 => jsonEncode({'issueFound': false}),
+      _ => jsonEncode({
+        'issueFound': true,
+        'type': 'waste',
+        'severity': 2,
+        'confidence': 0.6,
+        'descriptionHe': '$fakeAiLabel Waste next to the road',
+        'descriptionAr': '$fakeAiLabel Waste next to the road',
+        'descriptionEn': '$fakeAiLabel Waste next to the road',
+      }),
+    };
+  };
+}

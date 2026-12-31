@@ -44,9 +44,9 @@ and the route still works (NFR-21).
 | Resident (default for every new account) | S-6 New report, S-7 My reports, S-9 Village map (PRD 1.3, FR-33) |
 | Crew | S-10 Shift start (PRD 1.4, FR-44), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
 | Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details, S-13 Workers and S-14 Add a worker (SF-21) |
-S-3 and S-4 are HIDDEN in Sprint 01 (prototype with mock data): no "Start drive" button on S-2, and
-`canOpenRoute` blocks both routes for every role. Sprint 2: reopen them in lib/features/auth/route_access.dart
-and lib/features/daily_route/daily_route_screen.dart once they work on real data.
+S-3 and S-4 (SF-12, `lib/features/drive_mode/`) are OFF by default: build flag `--dart-define=DRIVE_MODE=true`, for crew and
+manager. Without it `CityLensApp.drive` is null, there is no "Start drive" on S-2, and `canOpenRoute` blocks both routes. Do not
+turn it on for users before the plate blur was checked on a real car (R-3).
 S-0 is the role choice before login (FR-70, an improvement of SF-1): remembered on the phone, it only adapts S-1 and never
 gives a role. A signed-in user never sees it; Back on S-1 returns to it.
 S-1 is login and language choice; S-11 is sign-up (PRD 1.4; was S-9 in the login branch).
@@ -150,7 +150,7 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   (`test/resident_layout_test.dart`). Left out of that design on purpose: street names (we do not know them).
   The resident chooses a severity only when the AI gave none (`severity_picker.dart`, PRD 1.6); an AI severity is never editable.
 - The ops room S-8 uses `PlainHeader`, `RoundedTabs`, `SidewaysRow` (filters), `IssueCard` and `OpenByTypeChart`
-  (`test/ops_layout_test.dart`). Its map markers show the severity number, not the type icon. The hidden screens S-3 / S-4 still have the old top bar: restyle them in Sprint 2.
+  (`test/ops_layout_test.dart`). Its map markers show the severity number, not the type icon.
 - SF-17 (Ali, IN DEVELOPMENT, PRD 1.6 unpublished): the S-8 tab "Status and tasks" (`status_tab.dart`), planning an issue
   (received <-> planned, manager only) and a chart of the last 7 days. "Planned" means approved for work, never a date; the
   daily route does not depend on it. Escalations (FR-47) will be a section inside this tab, not a fourth tab. "Last 7 days"
@@ -171,6 +171,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   TODO (real project): password reset, email change and undo links by real email, and whether Auth accepts `.invalid`.
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
+- Drive mode (SF-12): "Capture now" works only while the vehicle stands (`MotionDetector`; when in doubt "moving"). Photos are
+  blurred at 1920 px and saved at 960 px. Photos and findings live in one `FindingsBox` that belongs to one account. At most 150
+  photos per phone per day, one AI call each; `UnavailableReason.quota` stops it.
 - TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).
 - TODO (M6, iOS build): face detection (google_mlkit_face_detection, SwiftPM) needs
   `GoogleMVFaceDetectorResources.bundle` added to the Xcode Runner target

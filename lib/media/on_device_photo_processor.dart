@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
+import '../models/photo.dart';
 import 'face_box_detector.dart';
 import 'image_ops.dart';
 import 'photo_processor.dart';
@@ -11,8 +12,8 @@ import 'plate_detector.dart';
 
 /// [PhotoProcessor] that does everything on the device:
 ///
-/// 1. Read the photo, turn it upright, shrink it to 1280 px and remove all
-///    metadata (background isolate).
+/// 1. Read the photo, turn it upright, shrink it to [blurLongSide] and remove
+///    all metadata (background isolate).
 /// 2. Write that upright copy to a private temp folder and find faces and
 ///    license plates with ML Kit (on the device, both at once).
 /// 3. Blur the faces and plates and compress to about 300 KB (background
@@ -26,11 +27,19 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
     FaceBoxDetector? faceDetector,
     PlateBoxDetector? plateDetector,
     this.tempRoot,
+    this.blurLongSide = Photo.maxLongSide,
+    this.savedLongSide = Photo.maxLongSide,
   }) : _faceDetector = faceDetector ?? MlKitFaceBoxDetector(),
        _plateDetector = plateDetector ?? MlKitPlateBoxDetector();
 
   final FaceBoxDetector _faceDetector;
   final PlateBoxDetector _plateDetector;
+
+  /// The size at which faces and plates are looked for and blurred.
+  final int blurLongSide;
+
+  /// The size of the result, when it is smaller than [blurLongSide].
+  final int savedLongSide;
 
   /// Where the temp folder is made (default: the system temp folder).
   final Directory? tempRoot;
@@ -46,7 +55,8 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
         throw PhotoProcessingException(PhotoProcessingFailure.unreadable, e);
       }
 
-      final prepared = await Isolate.run(() => _prepare(original));
+      final (blurSize, savedSize) = (blurLongSide, savedLongSide);
+      final prepared = await Isolate.run(() => _prepare(original, blurSize));
       if (prepared == null) {
         throw const PhotoProcessingException(PhotoProcessingFailure.unreadable);
       }
@@ -73,7 +83,9 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
       final plates = await platesFuture;
 
       final image = prepared.image;
-      return await Isolate.run(() => _blurAndEncode(image, faces, plates));
+      return await Isolate.run(
+        () => _blurAndEncode(image, faces, plates, savedSize),
+      );
     } on PhotoProcessingException {
       rethrow;
     } catch (e) {
@@ -105,8 +117,11 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
 // Top-level functions: Isolate.run must not capture `this` (the detector is
 // native and cannot move to another isolate).
 
-({img.Image image, Uint8List detectJpeg})? _prepare(Uint8List bytes) {
-  final image = prepareImage(bytes);
+({img.Image image, Uint8List detectJpeg})? _prepare(
+  Uint8List bytes,
+  int maxLongSide,
+) {
+  final image = prepareImage(bytes, maxLongSide: maxLongSide);
   if (image == null) return null;
   // High quality copy for face detection only; it is deleted afterwards.
   return (image: image, detectJpeg: img.encodeJpg(image, quality: 95));
@@ -116,10 +131,12 @@ Uint8List _blurAndEncode(
   img.Image image,
   List<FaceBox> faces,
   List<FaceBox> plates,
+  int savedLongSide,
 ) {
   blurFaces(image, faces);
   blurPlates(image, plates);
-  return encodeWithinBudget(image);
+  // Smaller only after the blur.
+  return encodeWithinBudget(shrinkTo(image, savedLongSide));
 }
 
 Future<void> _deleteQuietly(FileSystemEntity entity) async {
