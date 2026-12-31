@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'emulator_config.dart';
+import 'second_auth.dart';
 
 /// The emulator's Auth and Firestore, given to the repositories by main.dart.
 typedef EmulatorServices = ({FirebaseAuth auth, FirebaseFirestore firestore});
@@ -45,6 +46,21 @@ Future<EmulatorServices> connectToEmulators() async {
     );
   debugPrint('Firebase EMULATOR mode: ${app.options.projectId} at $host');
   return (auth: auth, firestore: firestore);
+}
+
+/// See [SecondAuth]. The same emulator and the same made-up project.
+Future<SecondAuth> openSecondEmulatorAuth() async {
+  final app = await Firebase.initializeApp(
+    name: secondAppName,
+    options: emulatorOptions,
+  );
+  final auth = FirebaseAuth.instanceFor(app: app);
+  await auth.useAuthEmulator(
+    emulatorHost(),
+    authEmulatorPort,
+    automaticHostMapping: false,
+  );
+  return SecondAuth(auth, app.delete);
 }
 
 Future<void> _checkRunning(String host, int port) async {

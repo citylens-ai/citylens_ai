@@ -5,6 +5,7 @@ import 'auth_validators.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../widgets/notice_box.dart';
+import '../staff/staff_code.dart';
 
 /// Title above a form field ("Email:"), in the style used on S-1.
 class FieldTitle extends StatelessWidget {
@@ -31,16 +32,44 @@ class EmailField extends StatelessWidget {
     super.key,
     required this.controller,
     this.textInputAction = TextInputAction.next,
+    this.enabled = true,
+    this.optional = false,
+    this.sameAs,
+    this.notThis,
   });
 
   final TextEditingController controller;
   final TextInputAction textInputAction;
+  final bool enabled;
+
+  /// True: an empty field is fine.
+  final bool optional;
+
+  /// The first field, when the email is typed twice.
+  final ValueGetter<String>? sameAs;
+
+  /// The address the account already has, when a new one is asked for.
+  final String? notThis;
+
+  String? _validate(AppLocalizations l10n, String input) {
+    if (sameAs case final first?) {
+      return normalizeEmail(input) == normalizeEmail(first())
+          ? null
+          : l10n.staffEmailsDiffer;
+    }
+    if (optional && input.trim().isEmpty) return null;
+    if (normalizeEmail(input) == notThis) return l10n.sameEmail;
+    // Nobody can receive a link there, and the app would hide the address.
+    if (isHiddenEmail(normalizeEmail(input))) return l10n.emailInvalid;
+    return validateEmail(input)?.message(l10n);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return TextFormField(
       controller: controller,
+      enabled: enabled,
       keyboardType: TextInputType.emailAddress,
       autofillHints: const [AutofillHints.email],
       autocorrect: false,
@@ -52,7 +81,7 @@ class EmailField extends StatelessWidget {
         hintText: l10n.emailHint,
         prefixIcon: const Icon(Icons.email_outlined),
       ),
-      validator: (value) => validateEmail(value ?? '')?.message(l10n),
+      validator: (value) => _validate(l10n, value ?? ''),
     );
   }
 }

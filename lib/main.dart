@@ -19,6 +19,7 @@ import 'media/on_device_photo_processor.dart';
 import 'firebase/default_firebase.dart';
 import 'firebase/emulator_config.dart';
 import 'firebase/emulator_firebase.dart';
+import 'features/staff/firebase_staff_repository.dart';
 import 'features/report/emulator_classification.dart';
 import 'widgets/emulator_banner.dart';
 import 'widgets/startup_error_screen.dart';
@@ -80,6 +81,14 @@ Future<void> main() async {
       FirestoreReportRepository(emulator?.firestore)
         ..currentUserId = () =>
             (emulator?.auth ?? defaultAuth()).currentUser?.uid,
+    ),
+    // SF-21: a new account is made in a second Firebase app, next to this one.
+    staffRepository: FirebaseStaffRepository(
+      firestore: firestore,
+      managerId: () => (emulator?.auth ?? defaultAuth()).currentUser?.uid,
+      openSecondAuth: emulator == null
+          ? openSecondAuth
+          : openSecondEmulatorAuth,
     ),
     // SF-3: free services, loaded only on crew and manager screens.
     priorityContext: PriorityContext(

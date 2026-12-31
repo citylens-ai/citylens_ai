@@ -33,6 +33,7 @@ class AppDrawer extends StatelessWidget {
       (Icons.dashboard, l10n.dashboardTitle, AppRoutes.dashboard),
       (Icons.route, l10n.dailyRouteTitle, AppRoutes.dailyRoute),
       (Icons.add_a_photo, l10n.newReportTitle, AppRoutes.newReport),
+      (Icons.groups_outlined, l10n.staffTitle, AppRoutes.staff),
     ],
   };
 

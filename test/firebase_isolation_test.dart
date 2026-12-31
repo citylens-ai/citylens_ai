@@ -132,6 +132,9 @@ void main() {
         unorderedEquals([
           'Firebase.initializeApp',
           'FirebaseAuth.instance',
+          // SF-21: a second app of the same project, for a new worker.
+          'Firebase.initializeApp',
+          'FirebaseAuth.instanceFor',
           'FirebaseFirestore.instance',
           'FirebaseAppCheck.instance',
           'FirebaseAI.googleAI',
@@ -146,11 +149,17 @@ void main() {
           'Firebase.initializeApp',
           'FirebaseAuth.instanceFor',
           'FirebaseFirestore.instanceFor',
+          // SF-21: a second app of the emulator, for a new worker.
+          'Firebase.initializeApp',
+          'FirebaseAuth.instanceFor',
         ]),
       );
+      // The second one is also only the emulator.
+      expect('options: emulatorOptions'.allMatches(emulator), hasLength(2));
+      expect('.useAuthEmulator('.allMatches(emulator), hasLength(2));
       // Always the named emulator app, never the default one.
       expect(emulator, contains('name: emulatorAppName'));
-      expect('instanceFor(app: app)'.allMatches(emulator), hasLength(2));
+      expect('instanceFor(app: app)'.allMatches(emulator), hasLength(3));
     });
   });
 
@@ -203,7 +212,7 @@ void main() {
           r"^  refuseInEmulatorMode\('",
           multiLine: true,
         ).allMatches(source),
-        hasLength(5),
+        hasLength(6),
       );
     });
 

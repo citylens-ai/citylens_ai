@@ -30,6 +30,9 @@ import 'screens/drive_mode_screen.dart';
 import 'features/report/my_reports_screen.dart';
 import 'features/report/new_report_screen.dart';
 import 'features/profile/profile_screen.dart';
+import 'features/staff/add_staff_screen.dart';
+import 'features/staff/staff_repository.dart';
+import 'features/staff/staff_screen.dart';
 import 'features/session/session_controller.dart';
 import 'features/session/session_gate.dart';
 import 'features/auth/remembered_email.dart';
@@ -55,6 +58,7 @@ class CityLensApp extends StatefulWidget {
     this.takeReportPhoto = takeReportPhotoWithCamera,
     this.pickReportPhoto = pickReportPhotoFromGallery,
     this.priorityContext,
+    this.staffRepository,
     this.sendWaitingReports,
     this.clock = DateTime.now,
   });
@@ -87,6 +91,9 @@ class CityLensApp extends StatefulWidget {
   /// The priority boosts (SF-3). Null: no boosts are ever loaded (tests);
   /// main.dart passes the real services.
   final PriorityContext? priorityContext;
+
+  /// The workers of the manager (SF-21). Null: tests without those screens.
+  final StaffRepository? staffRepository;
 
   /// Completes when everything saved offline was sent. An automatic sign-out
   /// (FR-65) waits for it. Null: nothing to wait for (tests).
@@ -136,11 +143,14 @@ class _CityLensAppState extends State<CityLensApp> {
     AppRoutes.myReports: (context) => const MyReportsScreen(),
     AppRoutes.dashboard: (context) => const DashboardScreen(),
     AppRoutes.profile: (context) => const ProfileScreen(),
+    AppRoutes.staff: (context) => const StaffScreen(),
+    AppRoutes.addStaff: (context) => const AddStaffScreen(),
   };
 
   // Who was signed in the last time the controller notified.
   String? _lastUid;
   UserRole? _lastRole;
+  bool? _lastActive;
 
   // The account whose unsent reports were already picked up.
   String? _unsentCheckedUid;
@@ -249,7 +259,13 @@ class _CityLensAppState extends State<CityLensApp> {
     if (user == null) _languageSyncedUid = null;
     if (user != null) _syncLanguageOnSignIn(user);
     _compareChosenRole(user);
-    if (user?.uid == _lastUid && user?.role == _lastRole) return;
+    // A removed worker leaves every screen at once (SF-21).
+    if (user?.uid == _lastUid &&
+        user?.role == _lastRole &&
+        user?.active == _lastActive) {
+      return;
+    }
+    _lastActive = user?.active;
     _lastUid = user?.uid;
     _lastRole = user?.role;
     _navigatorKey.currentState?.popUntil((route) => route.isFirst);
@@ -284,6 +300,7 @@ class _CityLensAppState extends State<CityLensApp> {
           takeReportPhoto: widget.takeReportPhoto,
           pickReportPhoto: widget.pickReportPhoto,
           priority: _priority,
+          staff: widget.staffRepository,
           // Rebuilds MaterialApp when the language or the appearance changes.
           child: ListenableBuilder(
             listenable: Listenable.merge([appLocale, appAppearance]),
@@ -333,7 +350,9 @@ class _RoleGuard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final role = AuthScope.of(context).user?.role;
-    return canOpenRoute(routeName, role) ? child(context) : const AuthGate();
+    final user = AuthScope.of(context).user;
+    return canOpenRoute(routeName, user?.role) && (user?.active ?? true)
+        ? child(context)
+        : const AuthGate();
   }
 }

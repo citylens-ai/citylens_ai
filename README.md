@@ -38,6 +38,8 @@ app. The resident village map comes later.
 | SF-10 | Appearance: light, dark or follow the phone | Ali Tellawi | A0 Platform | The user chooses the appearance in the side menu; new colors, logo and layout | [md](docs/product/A0-platform/SF-10-app-appearance.md) · [PDF](docs/product/A0-platform/SF-10-app-appearance.pdf) | Done; partly tested on a real phone |
 | SF-11 | Automatic sign-out | Ali Tellawi | A0 Platform | An account that was not used for 14 days is signed out on the device | [md](docs/product/A0-platform/SF-11-auto-sign-out.md) · [PDF](docs/product/A0-platform/SF-11-auto-sign-out.pdf) | Done; partly tested on a real phone |
 | SF-17 | Status and tasks in the ops room | Ali Tellawi | A5 Ops room | A tab with not yet planned, planned and recently fixed issues; the manager plans an issue or takes it back; a chart of the last 7 days | [md](docs/product/A5-ops-room/SF-17-ops-status.md) | In development, not submitted yet; its security rule is not deployed |
+| SF-20 | Staff sign-in with a fixed code | Ali Tellawi | A0 Platform | A worker signs in with a personal code or an email; advice to change the first password; the code keeps working after an email change | [md](docs/product/A0-platform/SF-20-staff-code-sign-in.md) | In development, not submitted yet; its security rules are not deployed |
+| SF-21 | The manager adds and removes workers | Ali Tellawi | A0 Platform | A list of the workers; adding one creates the account, the code and a first password; removing one switches the access off at the server | [md](docs/product/A0-platform/SF-21-manage-workers.md) | In development, not submitted yet; its security rules are not deployed |
 
 What was tested on a phone, and what was not, is in section 12 of each document.
 
@@ -154,6 +156,7 @@ lib/
     daily_route/        the crew's daily route (SF-4)
     google_sign_in/     sign in with Google, off by default (SF-18)
     ops_room/           ops room: map, status and tasks, metrics (SF-6, SF-17)
+    staff/              worker codes, list of workers, adding a worker (SF-20, SF-21)
     priority/           sensitive places and rain forecast (SF-3)
     profile/            personal area (SF-7)
     report/             new report, AI classification, merge, my reports (SF-2, SF-9)

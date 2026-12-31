@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import '../firebase_options.dart';
 import 'emulator_config.dart';
+import 'second_auth.dart';
 
 // The ONLY file that touches the default Firebase app, which is the real
 // project. Everything else asks here, and in emulator mode every function
@@ -20,6 +21,16 @@ Future<void> initializeDefaultFirebase() async {
 FirebaseAuth defaultAuth() {
   refuseInEmulatorMode('FirebaseAuth');
   return FirebaseAuth.instance;
+}
+
+/// See [SecondAuth].
+Future<SecondAuth> openSecondAuth() async {
+  refuseInEmulatorMode('A second FirebaseAuth');
+  final app = await Firebase.initializeApp(
+    name: secondAppName,
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  return SecondAuth(FirebaseAuth.instanceFor(app: app), app.delete);
 }
 
 FirebaseFirestore defaultFirestore() {

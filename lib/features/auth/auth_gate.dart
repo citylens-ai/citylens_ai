@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../staff/first_password_screen.dart';
+import '../staff/removed_account_screen.dart';
+import 'app_user.dart';
 import 'user_role.dart';
 import '../ops_room/dashboard_screen.dart';
 import '../daily_route/daily_route_screen.dart';
@@ -15,6 +18,8 @@ import '../../auth/auth_controller.dart';
 /// - still checking -> a loading indicator
 /// - signed out -> S-1 Login, or S-0 while no role was picked on this device
 ///   (FR-70). Back on S-1 also leads to S-0.
+/// - removed by the manager -> only a message (SF-21)
+/// - a new worker -> a question about the first password, once (SF-20)
 /// - signed in -> the home screen of the account's role (FR-3)
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -67,7 +72,11 @@ class _AuthGateState extends State<AuthGate> {
         body: Center(child: CircularProgressIndicator()),
       ),
       AuthStatus.signedOut => _signedOut(),
-      AuthStatus.signedIn => AuthGate.homeScreenFor(auth.user!.role),
+      AuthStatus.signedIn => switch (auth.user!) {
+        AppUser(active: false) => const RemovedAccountScreen(),
+        AppUser(firstPassword: true) => const FirstPasswordScreen(),
+        AppUser(:final role) => AuthGate.homeScreenFor(role),
+      },
     };
   }
 }

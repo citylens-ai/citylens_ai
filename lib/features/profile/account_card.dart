@@ -8,6 +8,7 @@ import '../../l10n/labels.dart';
 import '../../widgets/app_buttons.dart';
 import '../auth/auth_fields.dart';
 import '../auth/auth_repository.dart';
+import '../staff/staff_code.dart';
 import 'profile_card.dart';
 import 'profile_name.dart';
 
@@ -113,8 +114,20 @@ class _AccountCardState extends State<AccountCard> {
       title: l10n.profileDetailsTitle,
       children: [
         FieldTitle(l10n.emailLabel),
-        // Email addresses are always written left-to-right.
-        _ReadOnlyValue(user?.email ?? '', textDirection: TextDirection.ltr),
+        // Email addresses are always written left-to-right. A worker without
+        // one has a hidden address, which is never shown (SF-20).
+        if (user?.hasEmail ?? true)
+          _ReadOnlyValue(user?.email ?? '', textDirection: TextDirection.ltr)
+        else
+          _ReadOnlyValue(l10n.noEmailYet),
+        if (user?.staffCode case final code?) ...[
+          const SizedBox(height: 16),
+          FieldTitle(l10n.staffCodeLabel),
+          _ReadOnlyValue(
+            formatStaffCode(code),
+            textDirection: TextDirection.ltr,
+          ),
+        ],
         const SizedBox(height: 16),
         FieldTitle(l10n.roleLabel),
         _ReadOnlyValue(user?.role.label(l10n) ?? ''),
@@ -132,7 +145,10 @@ class _AccountCardState extends State<AccountCard> {
             scrollPadding: const EdgeInsets.fromLTRB(20, 56, 20, 88),
             onFieldSubmitted: (_) => _save(),
             decoration: InputDecoration(
-              helperText: l10n.nameHelper(maxNameLength),
+              // The manager sees the name of a worker (SF-21).
+              helperText: user?.staffCode == null
+                  ? l10n.nameHelper(maxNameLength)
+                  : l10n.nameHelperStaff(maxNameLength),
               helperMaxLines: 3,
               errorMaxLines: 3,
               prefixIcon: const Icon(Icons.person_outline),

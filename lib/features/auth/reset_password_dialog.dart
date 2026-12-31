@@ -4,6 +4,8 @@ import '../../auth/auth_controller.dart';
 import 'auth_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
+import '../staff/staff_code.dart';
+import '../staff/staff_login_field.dart';
 import 'auth_fields.dart';
 
 /// "Forgot password" (FR-1): asks for the email and sends a reset link.
@@ -11,18 +13,26 @@ import 'auth_fields.dart';
 Future<bool> showResetPasswordDialog(
   BuildContext context, {
   String initialEmail = '',
+  bool isStaff = false,
 }) async {
   final sent = await showDialog<bool>(
     context: context,
-    builder: (_) => _ResetPasswordDialog(initialEmail: initialEmail),
+    builder: (_) =>
+        _ResetPasswordDialog(initialEmail: initialEmail, isStaff: isStaff),
   );
   return sent ?? false;
 }
 
 class _ResetPasswordDialog extends StatefulWidget {
-  const _ResetPasswordDialog({required this.initialEmail});
+  const _ResetPasswordDialog({
+    required this.initialEmail,
+    required this.isStaff,
+  });
 
   final String initialEmail;
+
+  /// The crew and the managers can also type a worker's code (SF-20).
+  final bool isStaff;
 
   @override
   State<_ResetPasswordDialog> createState() => _ResetPasswordDialogState();
@@ -47,10 +57,17 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
       _failure = null;
     });
     try {
-      await AuthScope.read(context).sendPasswordReset(email: _email.text);
+      final auth = AuthScope.read(context);
+      final code = widget.isStaff ? normalizeStaffCode(_email.text) : null;
+      await (code == null
+          ? auth.sendPasswordReset(email: _email.text)
+          : auth.sendPasswordResetByCode(code: code));
       if (mounted) Navigator.pop(context, true);
     } on AuthException catch (e) {
-      if (mounted) {
+      // For staff every answer of the server looks the same (SF-20).
+      if (widget.isStaff && e.failure != AuthFailure.network) {
+        if (mounted) Navigator.pop(context, true);
+      } else if (mounted) {
         setState(() {
           _busy = false;
           _failure = e.failure;
@@ -71,12 +88,20 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.resetPasswordBody),
-              const SizedBox(height: 16),
-              EmailField(
-                controller: _email,
-                textInputAction: TextInputAction.send,
+              Text(
+                widget.isStaff ? l10n.staffResetBody : l10n.resetPasswordBody,
               ),
+              const SizedBox(height: 16),
+              if (widget.isStaff)
+                StaffLoginField(
+                  controller: _email,
+                  textInputAction: TextInputAction.send,
+                )
+              else
+                EmailField(
+                  controller: _email,
+                  textInputAction: TextInputAction.send,
+                ),
               if (_failure != null) ...[
                 const SizedBox(height: 12),
                 AuthErrorBanner(_failure!.message(l10n)),

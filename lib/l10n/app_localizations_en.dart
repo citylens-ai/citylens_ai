@@ -1155,4 +1155,219 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextPhoto => 'Next photo';
+
+  @override
+  String get staffTitle => 'Workers';
+
+  @override
+  String get staffEmpty => 'No workers yet. You can add the first one.';
+
+  @override
+  String get staffLoadError => 'We could not load the workers.';
+
+  @override
+  String get staffAdd => 'Add a worker';
+
+  @override
+  String get staffActive => 'Active';
+
+  @override
+  String get staffRemoved => 'Removed';
+
+  @override
+  String get staffRemove => 'Remove worker';
+
+  @override
+  String get staffRestore => 'Restore worker';
+
+  @override
+  String get staffWaiting => 'Waiting for the server…';
+
+  @override
+  String staffRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get staffRemoveText =>
+      'Access stops at once, also after a password reset. Finished work is kept, and you can restore access at any time.';
+
+  @override
+  String staffRemovedDone(String name) {
+    return 'Access of $name is off.';
+  }
+
+  @override
+  String staffRestoredDone(String name) {
+    return 'Access of $name is on again.';
+  }
+
+  @override
+  String get staffCodeLabel => 'Worker code:';
+
+  @override
+  String staffAddedOn(String date) {
+    return 'Added on $date';
+  }
+
+  @override
+  String get staffNameLabel => 'Full name:';
+
+  @override
+  String get staffNameRequired => 'Enter the full name';
+
+  @override
+  String get staffEmailOptional => 'Email (optional):';
+
+  @override
+  String get staffEmailRepeat => 'Email again:';
+
+  @override
+  String get staffEmailsDiffer => 'The two addresses are not the same';
+
+  @override
+  String get staffNoEmailNote =>
+      'Without an email, a forgotten password cannot be recovered until the worker adds an address in the personal area.';
+
+  @override
+  String get staffNeedsConnection =>
+      'Adding a worker needs an internet connection.';
+
+  @override
+  String get staffCreate => 'Create the account';
+
+  @override
+  String get staffTryAgain => 'Try again';
+
+  @override
+  String staffCreatedTitle(String name) {
+    return 'The account of $name is ready';
+  }
+
+  @override
+  String get staffPasswordOnce =>
+      'The password is shown only now and cannot be shown again. Give it to the worker before you close this screen.';
+
+  @override
+  String get staffFirstPasswordLabel => 'First password:';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String staffShareText(String code, String password, String role) {
+    return 'Sign in to CityLens AI\nWorker code: $code\nFirst password: $password\nIn the app choose \"$role\", and sign in with the code and the password.';
+  }
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get staffCloseTitle => 'Did the worker get the password?';
+
+  @override
+  String get staffCloseText =>
+      'After this screen is closed it cannot be seen again.';
+
+  @override
+  String get staffCloseYes => 'Yes, close';
+
+  @override
+  String get staffErrorEmailInUse =>
+      'This address belongs to another account. That account was not changed. Choose another address, or continue without an email.';
+
+  @override
+  String get staffErrorNotCreated =>
+      'The account was not created, and nothing is left of it. You can try again.';
+
+  @override
+  String get staffErrorUnfinished =>
+      'The connection broke in the middle, and it is not known whether the account was finished. Try again to continue from there.';
+
+  @override
+  String get staffErrorNotAllowed =>
+      'This was not allowed. Make sure that you are signed in as a manager.';
+
+  @override
+  String get staffErrorNetwork =>
+      'The server did not answer, so nothing was confirmed. Check the connection and try again.';
+
+  @override
+  String get staffLoginLabel => 'Worker code or email:';
+
+  @override
+  String get staffLoginRequired => 'Enter a worker code or an email';
+
+  @override
+  String get staffLoginInvalid =>
+      'This does not look like a worker code (8 characters) or an email';
+
+  @override
+  String get staffLoginError => 'Wrong code, email or password';
+
+  @override
+  String get staffResetBody =>
+      'Enter a worker code or an email, and we will send a link to reset the password.';
+
+  @override
+  String get staffResetSent =>
+      'If this account has an email, a link was sent. If nothing arrives, ask your manager.';
+
+  @override
+  String get firstPasswordTitle => 'We recommend a new password';
+
+  @override
+  String get firstPasswordText =>
+      'You signed in with the first password, which your manager also saw. A password that only you know protects the account better.';
+
+  @override
+  String get firstPasswordChange => 'Change now';
+
+  @override
+  String get firstPasswordKeep => 'Keep this password';
+
+  @override
+  String get removedAccountTitle => 'This account is no longer active';
+
+  @override
+  String get removedAccountText =>
+      'The manager removed the access of this account. If this is a mistake, ask your manager.';
+
+  @override
+  String get noEmailYet => 'The account has no email';
+
+  @override
+  String get changeEmailTitle => 'Change the email';
+
+  @override
+  String get addEmailTitle => 'Add an email';
+
+  @override
+  String get changeEmailText =>
+      'We send a link to the new address, and it counts only after you open the link. Then you may have to sign in again. The worker code does not change.';
+
+  @override
+  String get newEmailLabel => 'New email:';
+
+  @override
+  String get changeEmailButton => 'Send a link';
+
+  @override
+  String changeEmailWaiting(String email) {
+    return 'Waiting for: $email. Open the link that was sent to this address.';
+  }
+
+  @override
+  String get sameEmail => 'This is already the address of the account';
+
+  @override
+  String nameHelperStaff(int max) {
+    return 'Up to $max characters. Your manager also sees the name';
+  }
 }

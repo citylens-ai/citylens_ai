@@ -56,6 +56,38 @@ class FakeAuthRepository implements AuthRepository {
 
   int verificationEmails = 0;
 
+  /// Workers with a code (SF-20): code -> sign-in email.
+  final Map<String, String> staffCodes = {};
+
+  /// Workers that a manager removed, and those with the first password.
+  final Set<String> removed = {};
+  final Set<String> withFirstPassword = {};
+
+  /// New addresses that wait for their link: email -> new email.
+  final Map<String, String> waitingEmails = {};
+
+  /// Codes that asked for a password reset, in order.
+  final List<String> codeResets = [];
+
+  /// Adds a worker, as the manager's screen does.
+  void addWorker(String email, {required String code, String? name}) {
+    _accounts[email] = (
+      password: testPassword,
+      role: UserRole.crew,
+      name: name,
+      language: null,
+      profileExists: true,
+    );
+    staffCodes[code] = email;
+    withFirstPassword.add(email);
+  }
+
+  /// Like a manager who switches the access off or on, on another phone.
+  void setRemoved(String email, bool value) {
+    value ? removed.add(email) : removed.remove(email);
+    _emitIfCurrent(email);
+  }
+
   /// Accounts with a connected Google account.
   final Set<String> withGoogle = {};
 
@@ -145,6 +177,12 @@ class FakeAuthRepository implements AuthRepository {
       emailVerified: verified.contains(email),
       hasPassword: a.password != null,
       hasGoogle: withGoogle.contains(email),
+      staffCode: staffCodes.entries
+          .where((entry) => entry.value == email)
+          .firstOrNull
+          ?.key,
+      active: !removed.contains(email),
+      firstPassword: withFirstPassword.contains(email),
     );
   }
 
@@ -178,6 +216,49 @@ class FakeAuthRepository implements AuthRepository {
       throw const AuthException(AuthFailure.invalidCredentials);
     }
     _emit(_userFor(key));
+  }
+
+  @override
+  Future<void> signInWithCode({
+    required String code,
+    required String password,
+    required String language,
+  }) => signIn(
+    email: staffCodes[code] ?? 'nobody',
+    password: password,
+    language: language,
+  );
+
+  @override
+  Future<void> sendPasswordResetByCode({required String code}) async {
+    _maybeFail();
+    codeResets.add(code);
+  }
+
+  @override
+  Future<void> finishFirstPassword({required String uid}) async {
+    _maybeFail();
+    withFirstPassword.remove(uid); // in the fake, uid == email
+    _emitIfCurrent(uid);
+  }
+
+  @override
+  Future<String?> waitingEmail({required String code}) async =>
+      waitingEmails[staffCodes[code]];
+
+  @override
+  Future<void> changeEmail({
+    required String code,
+    required String currentPassword,
+    required String newEmail,
+    required String language,
+  }) async {
+    _maybeFail();
+    final email = _current!.email;
+    if (!isPassword(email, currentPassword)) {
+      throw const AuthException(AuthFailure.wrongCurrentPassword);
+    }
+    waitingEmails[email] = newEmail;
   }
 
   /// Like Firebase: the account is created and signed in first, and the app

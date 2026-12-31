@@ -65,6 +65,18 @@ abstract class AuthRepository {
     required String language,
   });
 
+  /// Like [signIn], for a worker's fixed code (SF-20). A code that does not
+  /// exist fails exactly like a wrong password.
+  Future<void> signInWithCode({
+    required String code,
+    required String password,
+    required String language,
+  });
+
+  /// Like [sendPasswordReset], for a worker's code. Succeeds also when the code
+  /// does not exist or its account has no email.
+  Future<void> sendPasswordResetByCode({required String code});
+
   /// Creates the account and its `users/{uid}` document with the role
   /// "resident" and [language] (the current app language), then signs the
   /// user in. Throws [AuthException] on failure.
@@ -118,6 +130,23 @@ abstract class AuthRepository {
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
+  });
+
+  /// The worker of [uid] answered the message about the first password.
+  Future<void> finishFirstPassword({required String uid});
+
+  /// The address that waits for its link, or null (SF-20).
+  Future<String?> waitingEmail({required String code});
+
+  /// Checks [currentPassword] and sends a link to [newEmail]. The address of
+  /// the account changes only when the link is opened, and then the user has to
+  /// sign in again. [code] works before, during and after that. Throws
+  /// [AuthException] on failure.
+  Future<void> changeEmail({
+    required String code,
+    required String currentPassword,
+    required String newEmail,
+    required String language,
   });
 
   /// Saves [languageCode] ('he', 'ar' or 'en') in the account of [uid], so

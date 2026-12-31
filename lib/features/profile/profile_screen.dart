@@ -8,6 +8,7 @@ import '../../auth/auth_controller.dart';
 import '../auth/user_role.dart';
 import 'account_card.dart';
 import 'add_password_card.dart';
+import 'change_email_card.dart';
 import 'change_password_card.dart';
 import 'connect_google_card.dart';
 import 'email_verification_card.dart';
@@ -44,7 +45,7 @@ class ProfileScreen extends StatelessWidget {
                       children: [
                         AccountCard(),
                         SizedBox(height: 12),
-                        EmailVerificationCard(),
+                        _EmailCards(),
                         _SignInMethods(),
                       ],
                     ),
@@ -55,6 +56,26 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Only a real address can be verified. A worker with a code can also add or
+/// change it (SF-20).
+class _EmailCards extends StatelessWidget {
+  const _EmailCards();
+
+  @override
+  Widget build(BuildContext context) {
+    final user = AuthScope.of(context).user;
+    final hasEmail = user?.hasEmail ?? true;
+    final hasCode = user?.staffCode != null;
+    return Column(
+      children: [
+        if (hasEmail) const EmailVerificationCard(),
+        if (hasEmail && hasCode) const SizedBox(height: 12),
+        if (hasCode) const ChangeEmailCard(),
+      ],
     );
   }
 }

@@ -167,6 +167,18 @@ dart run tool/emulator/check_status_rules.dart
 It checks who may change `received` to `planned` and back, that no other field or status can change with it, and that a
 planned issue can still be closed. It creates its own issues and deletes them at the end.
 
+### Rules for staff accounts (SF-20, SF-21)
+
+After seeding:
+
+```powershell
+dart run tool/emulator/check_staff_rules.dart
+```
+
+It checks who may add, read and switch off a worker, that nobody can give a role, that the codes can never be listed, and
+that a worker who was switched off is refused, also after a password reset. It opens the links of the Auth emulator by
+itself. Seed again afterwards: the accounts it made stay.
+
 ## 4. Start an Android emulator
 
 List the devices you have, then start one by its id:

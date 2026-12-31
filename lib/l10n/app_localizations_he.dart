@@ -1138,4 +1138,216 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get nextPhoto => 'התמונה הבאה';
+
+  @override
+  String get staffTitle => 'עובדים';
+
+  @override
+  String get staffEmpty => 'עוד אין עובדים. אפשר להוסיף את הראשון.';
+
+  @override
+  String get staffLoadError => 'לא הצלחנו לטעון את רשימת העובדים.';
+
+  @override
+  String get staffAdd => 'הוספת עובד';
+
+  @override
+  String get staffActive => 'פעיל';
+
+  @override
+  String get staffRemoved => 'הוסר';
+
+  @override
+  String get staffRemove => 'הסרת העובד';
+
+  @override
+  String get staffRestore => 'החזרת העובד';
+
+  @override
+  String get staffWaiting => 'ממתין לאישור מהשרת…';
+
+  @override
+  String staffRemoveTitle(String name) {
+    return 'להסיר את $name?';
+  }
+
+  @override
+  String get staffRemoveText =>
+      'הגישה תיחסם מיד, גם אחרי איפוס סיסמה. מה שכבר נעשה נשמר, ואפשר להחזיר את הגישה בכל עת.';
+
+  @override
+  String staffRemovedDone(String name) {
+    return 'הגישה של $name נחסמה.';
+  }
+
+  @override
+  String staffRestoredDone(String name) {
+    return 'הגישה של $name הוחזרה.';
+  }
+
+  @override
+  String get staffCodeLabel => 'קוד עובד:';
+
+  @override
+  String staffAddedOn(String date) {
+    return 'נוסף ב-$date';
+  }
+
+  @override
+  String get staffNameLabel => 'שם מלא:';
+
+  @override
+  String get staffNameRequired => 'יש להזין שם מלא';
+
+  @override
+  String get staffEmailOptional => 'דוא\"ל (לא חובה):';
+
+  @override
+  String get staffEmailRepeat => 'הדוא\"ל שוב:';
+
+  @override
+  String get staffEmailsDiffer => 'שתי הכתובות אינן זהות';
+
+  @override
+  String get staffNoEmailNote =>
+      'בלי דוא\"ל אי אפשר לשחזר סיסמה שנשכחה, עד שהעובד יוסיף כתובת באזור האישי.';
+
+  @override
+  String get staffNeedsConnection => 'להוספת עובד צריך חיבור לאינטרנט.';
+
+  @override
+  String get staffCreate => 'יצירת החשבון';
+
+  @override
+  String get staffTryAgain => 'ניסיון נוסף';
+
+  @override
+  String staffCreatedTitle(String name) {
+    return 'החשבון של $name מוכן';
+  }
+
+  @override
+  String get staffPasswordOnce =>
+      'הסיסמה מוצגת רק עכשיו, ואי אפשר להציג אותה שוב. מסרו אותה לעובד לפני שסוגרים את המסך.';
+
+  @override
+  String get staffFirstPasswordLabel => 'סיסמה ראשונה:';
+
+  @override
+  String get copy => 'העתקה';
+
+  @override
+  String get share => 'שיתוף';
+
+  @override
+  String get copied => 'הועתק';
+
+  @override
+  String staffShareText(String code, String password, String role) {
+    return 'כניסה ל-CityLens AI\nקוד עובד: $code\nסיסמה ראשונה: $password\nבאפליקציה בוחרים \"$role\", ונכנסים עם הקוד והסיסמה.';
+  }
+
+  @override
+  String get done => 'סיום';
+
+  @override
+  String get staffCloseTitle => 'הסיסמה נמסרה לעובד?';
+
+  @override
+  String get staffCloseText => 'אחרי סגירת המסך אי אפשר לראות אותה שוב.';
+
+  @override
+  String get staffCloseYes => 'כן, לסגור';
+
+  @override
+  String get staffErrorEmailInUse =>
+      'הכתובת הזו שייכת לחשבון אחר. החשבון ההוא לא השתנה. בחרו כתובת אחרת, או המשיכו בלי דוא\"ל.';
+
+  @override
+  String get staffErrorNotCreated =>
+      'החשבון לא נוצר, ולא נשאר ממנו דבר. אפשר לנסות שוב.';
+
+  @override
+  String get staffErrorUnfinished =>
+      'החיבור נותק באמצע, ולא ידוע אם החשבון הושלם. נסו שוב כדי להמשיך מאותו מקום. עד אז אין לו גישה של צוות.';
+
+  @override
+  String get staffErrorNotAllowed =>
+      'הפעולה לא אושרה. ודאו שנכנסתם בחשבון של מנהל.';
+
+  @override
+  String get staffErrorNetwork =>
+      'השרת לא ענה, ולכן שום דבר לא אושר. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get staffLoginLabel => 'קוד עובד או דוא\"ל:';
+
+  @override
+  String get staffLoginRequired => 'יש להזין קוד עובד או דוא\"ל';
+
+  @override
+  String get staffLoginInvalid => 'זה לא נראה כמו קוד עובד (8 תווים) או דוא\"ל';
+
+  @override
+  String get staffLoginError => 'הקוד, הדוא\"ל או הסיסמה שגויים';
+
+  @override
+  String get staffResetBody =>
+      'הזינו קוד עובד או דוא\"ל, ונשלח קישור לאיפוס הסיסמה.';
+
+  @override
+  String get staffResetSent =>
+      'אם יש לחשבון הזה דוא\"ל, נשלח אליו קישור. אם לא מגיע דבר, פנו למנהל.';
+
+  @override
+  String get firstPasswordTitle => 'כדאי להחליף את הסיסמה';
+
+  @override
+  String get firstPasswordText =>
+      'נכנסתם עם הסיסמה הראשונה, שגם המנהל ראה. סיסמה שרק אתם מכירים שומרת טוב יותר על החשבון.';
+
+  @override
+  String get firstPasswordChange => 'החלפה עכשיו';
+
+  @override
+  String get firstPasswordKeep => 'להשאיר את הסיסמה הזו';
+
+  @override
+  String get removedAccountTitle => 'החשבון אינו פעיל';
+
+  @override
+  String get removedAccountText =>
+      'המנהל הסיר את הגישה של החשבון הזה. אם זו טעות, פנו למנהל.';
+
+  @override
+  String get noEmailYet => 'אין דוא\"ל בחשבון';
+
+  @override
+  String get changeEmailTitle => 'החלפת דוא\"ל';
+
+  @override
+  String get addEmailTitle => 'הוספת דוא\"ל';
+
+  @override
+  String get changeEmailText =>
+      'נשלח קישור לכתובת החדשה, והיא תיכנס לתוקף רק אחרי שתפתחו אותו. אחר כך ייתכן שתצטרכו להיכנס שוב. קוד העובד לא משתנה.';
+
+  @override
+  String get newEmailLabel => 'דוא\"ל חדש:';
+
+  @override
+  String get changeEmailButton => 'שליחת קישור';
+
+  @override
+  String changeEmailWaiting(String email) {
+    return 'ממתין לאישור: $email. פתחו את הקישור שנשלח לכתובת הזו.';
+  }
+
+  @override
+  String get sameEmail => 'זו כבר הכתובת של החשבון';
+
+  @override
+  String nameHelperStaff(int max) {
+    return 'עד $max תווים. גם המנהל רואה את השם';
+  }
 }

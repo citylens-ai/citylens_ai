@@ -1166,4 +1166,218 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nextPhoto => 'الصورة التالية';
+
+  @override
+  String get staffTitle => 'العاملون';
+
+  @override
+  String get staffEmpty => 'لا يوجد عاملون بعد. يمكنك إضافة الأول.';
+
+  @override
+  String get staffLoadError => 'تعذّر تحميل قائمة العاملين.';
+
+  @override
+  String get staffAdd => 'إضافة عامل';
+
+  @override
+  String get staffActive => 'فعّال';
+
+  @override
+  String get staffRemoved => 'تمت إزالته';
+
+  @override
+  String get staffRemove => 'إزالة العامل';
+
+  @override
+  String get staffRestore => 'إعادة العامل';
+
+  @override
+  String get staffWaiting => 'بانتظار تأكيد الخادم…';
+
+  @override
+  String staffRemoveTitle(String name) {
+    return 'هل تريد إزالة $name؟';
+  }
+
+  @override
+  String get staffRemoveText =>
+      'سيُحظر الوصول فورًا، حتى بعد إعادة تعيين كلمة المرور. ما أُنجز يبقى محفوظًا، ويمكن إعادة الوصول في أي وقت.';
+
+  @override
+  String staffRemovedDone(String name) {
+    return 'تم حظر وصول $name.';
+  }
+
+  @override
+  String staffRestoredDone(String name) {
+    return 'أُعيد وصول $name.';
+  }
+
+  @override
+  String get staffCodeLabel => 'رمز العامل:';
+
+  @override
+  String staffAddedOn(String date) {
+    return 'أُضيف في $date';
+  }
+
+  @override
+  String get staffNameLabel => 'الاسم الكامل:';
+
+  @override
+  String get staffNameRequired => 'يجب إدخال الاسم الكامل';
+
+  @override
+  String get staffEmailOptional => 'البريد الإلكتروني (اختياري):';
+
+  @override
+  String get staffEmailRepeat => 'البريد الإلكتروني مرة أخرى:';
+
+  @override
+  String get staffEmailsDiffer => 'العنوانان غير متطابقين';
+
+  @override
+  String get staffNoEmailNote =>
+      'بدون بريد إلكتروني لا يمكن استعادة كلمة مرور منسية، إلى أن يضيف العامل عنوانًا في المنطقة الشخصية.';
+
+  @override
+  String get staffNeedsConnection => 'إضافة عامل تحتاج إلى اتصال بالإنترنت.';
+
+  @override
+  String get staffCreate => 'إنشاء الحساب';
+
+  @override
+  String get staffTryAgain => 'محاولة أخرى';
+
+  @override
+  String staffCreatedTitle(String name) {
+    return 'حساب $name جاهز';
+  }
+
+  @override
+  String get staffPasswordOnce =>
+      'تظهر كلمة المرور الآن فقط، ولا يمكن عرضها مرة أخرى. سلّمها للعامل قبل إغلاق الشاشة.';
+
+  @override
+  String get staffFirstPasswordLabel => 'كلمة المرور الأولى:';
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get share => 'مشاركة';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String staffShareText(String code, String password, String role) {
+    return 'الدخول إلى CityLens AI\nرمز العامل: $code\nكلمة المرور الأولى: $password\nفي التطبيق اختر \"$role\"، وادخل بالرمز وكلمة المرور.';
+  }
+
+  @override
+  String get done => 'إنهاء';
+
+  @override
+  String get staffCloseTitle => 'هل سُلّمت كلمة المرور للعامل؟';
+
+  @override
+  String get staffCloseText => 'بعد إغلاق الشاشة لا يمكن رؤيتها مرة أخرى.';
+
+  @override
+  String get staffCloseYes => 'نعم، إغلاق';
+
+  @override
+  String get staffErrorEmailInUse =>
+      'هذا العنوان تابع لحساب آخر. ذلك الحساب لم يتغير. اختر عنوانًا آخر، أو تابع بدون بريد إلكتروني.';
+
+  @override
+  String get staffErrorNotCreated =>
+      'لم يُنشأ الحساب، ولم يبقَ منه شيء. يمكن المحاولة مرة أخرى.';
+
+  @override
+  String get staffErrorUnfinished =>
+      'انقطع الاتصال في المنتصف، ولا يُعرف إن اكتمل الحساب. حاول مرة أخرى للمتابعة من المكان نفسه.';
+
+  @override
+  String get staffErrorNotAllowed =>
+      'لم تتم الموافقة على العملية. تأكد من أنك دخلت بحساب مدير.';
+
+  @override
+  String get staffErrorNetwork =>
+      'لم يُجب الخادم، ولذلك لم يتأكد أي شيء. افحص الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get staffLoginLabel => 'رمز العامل أو البريد الإلكتروني:';
+
+  @override
+  String get staffLoginRequired => 'يجب إدخال رمز العامل أو البريد الإلكتروني';
+
+  @override
+  String get staffLoginInvalid =>
+      'هذا لا يشبه رمز عامل (8 خانات) أو بريدًا إلكترونيًا';
+
+  @override
+  String get staffLoginError =>
+      'الرمز أو البريد الإلكتروني أو كلمة المرور غير صحيحة';
+
+  @override
+  String get staffResetBody =>
+      'أدخل رمز العامل أو البريد الإلكتروني، وسنرسل رابطًا لإعادة تعيين كلمة المرور.';
+
+  @override
+  String get staffResetSent =>
+      'إذا كان لهذا الحساب بريد إلكتروني، فقد أُرسل إليه رابط. إن لم يصل شيء، توجّه إلى المدير.';
+
+  @override
+  String get firstPasswordTitle => 'يُفضّل تغيير كلمة المرور';
+
+  @override
+  String get firstPasswordText =>
+      'دخلت بكلمة المرور الأولى، التي رآها المدير أيضًا. كلمة مرور تعرفها وحدك تحمي الحساب أفضل.';
+
+  @override
+  String get firstPasswordChange => 'تغيير الآن';
+
+  @override
+  String get firstPasswordKeep => 'الاحتفاظ بكلمة المرور هذه';
+
+  @override
+  String get removedAccountTitle => 'الحساب غير فعّال';
+
+  @override
+  String get removedAccountText =>
+      'أزال المدير وصول هذا الحساب. إن كان ذلك خطأً، توجّه إلى المدير.';
+
+  @override
+  String get noEmailYet => 'لا يوجد بريد إلكتروني في الحساب';
+
+  @override
+  String get changeEmailTitle => 'تغيير البريد الإلكتروني';
+
+  @override
+  String get addEmailTitle => 'إضافة بريد إلكتروني';
+
+  @override
+  String get changeEmailText =>
+      'سنرسل رابطًا إلى العنوان الجديد، ولن يسري إلا بعد أن تفتحه. بعد ذلك قد تحتاج إلى الدخول من جديد. رمز العامل لا يتغير.';
+
+  @override
+  String get newEmailLabel => 'البريد الإلكتروني الجديد:';
+
+  @override
+  String get changeEmailButton => 'إرسال رابط';
+
+  @override
+  String changeEmailWaiting(String email) {
+    return 'بانتظار التأكيد: $email. افتح الرابط الذي أُرسل إلى هذا العنوان.';
+  }
+
+  @override
+  String get sameEmail => 'هذا هو عنوان الحساب الحالي';
+
+  @override
+  String nameHelperStaff(int max) {
+    return 'حتى $max حرفًا. المدير يرى الاسم أيضًا';
+  }
 }

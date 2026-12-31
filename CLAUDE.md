@@ -43,7 +43,7 @@ and the route still works (NFR-21).
 |---|---|
 | Resident (default for every new account) | S-6 New report, S-7 My reports, S-9 Village map (PRD 1.3, FR-33) |
 | Crew | S-10 Shift start (PRD 1.4, FR-44), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
-| Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details |
+| Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details, S-13 Workers and S-14 Add a worker (SF-21) |
 S-3 and S-4 are HIDDEN in Sprint 01 (prototype with mock data): no "Start drive" button on S-2, and
 `canOpenRoute` blocks both routes for every role. Sprint 2: reopen them in lib/features/auth/route_access.dart
 and lib/features/daily_route/daily_route_screen.dart once they work on real data.
@@ -59,7 +59,7 @@ Crew and managers stay on email + password.
 Login is implemented on Firebase Auth (Sprint 01, SF-1): email + password, self sign-up as resident,
 password reset by email. Firebase project `citylens-338cc`, app ID `com.citylensai.app` (Android and iOS),
 role in Firestore `users/{uid}.role`, AuthGate at "/" picks the home screen, rules in `firestore.rules`.
-Crew/manager roles are set only in the Firebase console. Tests use test/fake_auth_repository.dart.
+Manager roles are set only in the Firebase console; a manager adds crew in the app (SF-21). Tests use test/fake_auth_repository.dart.
 
 ## Team decisions 11.12.2026 (published in PRD 1.4, 15.12.2026)
 - Product direction: the manager and the crew are the center ("עיניים, מוח וידיים"):
@@ -162,6 +162,13 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   any. Staff see all photos through `IssuePhotos`. Crew and managers also report from the side menu.
   TODO: the rule for `extraPhotoIds` is NOT deployed. Do not release an APK with it before Adham's review and the deploy.
   TODO (M6, iOS build): `NSPhotoLibraryUsageDescription` in Info.plist.
+- Staff accounts (SF-20, SF-21, Ali, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/staff/`. A worker has a fixed code
+  (`staffCodes/{code}`: public `get`, never `list`, so it holds only uid and addresses) and a first password that is shown once
+  and never stored or logged. A worker without an email has a hidden address (`isHiddenEmail`): never show it, use
+  `AppUser.hasEmail`. New accounts are made in a second Firebase app (`second_auth.dart`). `users/{uid}.active == false` switches
+  a worker off; a missing field means active. Changes that must not look finished offline use a transaction.
+  TODO: these rules are NOT deployed. Deploy after Adham's review, and only then release an APK with them.
+  TODO (real project): password reset, email change and undo links by real email, and whether Auth accepts `.invalid`.
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
 - TODO (M6, iOS build): make the iOS start screen follow the phone's light / dark mode (Android is done).

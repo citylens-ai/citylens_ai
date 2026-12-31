@@ -135,9 +135,21 @@ void main() {
       for (final role in UserRole.values) {
         chosenRole.value = role;
         await startApp(tester);
-        await logIn(tester, 'crew@test.com', password: 'wrong-pass');
-        expect(find.text(_he.authErrorInvalidCredentials), findsOneWidget);
-        expect(find.byType(RolePill), findsOneWidget);
+        // The text depends only on the field that the choice shows (SF-20),
+        // never on the account: also not on whether it exists.
+        final wrong = role == UserRole.resident
+            ? _he.authErrorInvalidCredentials
+            : _he.staffLoginError;
+        for (final email in [
+          'crew@test.com',
+          'manager@test.com',
+          'resident@test.com',
+          'nobody@test.com',
+        ]) {
+          await logIn(tester, email, password: 'wrong-pass');
+          expect(find.text(wrong), findsOneWidget, reason: email);
+          expect(find.byType(RolePill), findsOneWidget);
+        }
         await tester.pumpWidget(const SizedBox());
       }
     });

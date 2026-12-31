@@ -16,6 +16,7 @@ import 'package:citylens_ai/features/daily_route/task_card.dart';
 import 'package:citylens_ai/features/report/location_picker_screen.dart';
 import 'package:citylens_ai/features/ops_room/weekly_trend_chart.dart';
 import 'package:citylens_ai/features/report/severity_picker.dart';
+import 'package:citylens_ai/features/staff/staff_repository.dart';
 import 'package:citylens_ai/l10n/app_localizations.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/screens/detections_review_screen.dart';
@@ -143,6 +144,7 @@ Future<void> startApp(
   WidgetTester tester,
   ThemeMode mode, {
   FakeAuthRepository? auth,
+  StaffRepository? staff,
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
@@ -159,6 +161,7 @@ Future<void> startApp(
       photoProcessor: FakePhotoProcessor(),
       reportRepository: FakeReportRepository(issues: issues),
       locationService: FakeLocationService(),
+      staffRepository: staff,
     ),
   );
   await tester.pumpAndSettle();

@@ -65,6 +65,19 @@ class AuthController extends ChangeNotifier {
     required String language,
   }) => repository.signIn(email: email, password: password, language: language);
 
+  Future<void> signInWithCode({
+    required String code,
+    required String password,
+    required String language,
+  }) => repository.signInWithCode(
+    code: code,
+    password: password,
+    language: language,
+  );
+
+  Future<void> sendPasswordResetByCode({required String code}) =>
+      repository.sendPasswordResetByCode(code: code);
+
   Future<void> signUp({
     required String email,
     required String password,
@@ -132,10 +145,50 @@ class AuthController extends ChangeNotifier {
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
-  }) => repository.changePassword(
-    currentPassword: currentPassword,
-    newPassword: newPassword,
-  );
+  }) async {
+    await repository.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
+    finishFirstPassword();
+  }
+
+  /// The worker changed the first password, or decided to keep it (SF-20).
+  /// Not awaited: without a connection the answer waits on the phone. If it is
+  /// lost, the message comes once more.
+  void finishFirstPassword() {
+    final user = _user;
+    if (user == null || !user.firstPassword) return;
+    unawaited(
+      repository
+          .finishFirstPassword(uid: user.uid)
+          .catchError(
+            (Object e) => debugPrint('Could not save the answer: $e'),
+          ),
+    );
+  }
+
+  /// The new address of the signed-in worker that waits for its link, or null.
+  Future<String?> waitingEmail() async {
+    final code = _user?.staffCode;
+    return code == null ? null : repository.waitingEmail(code: code);
+  }
+
+  /// Only for a worker with a code (SF-20).
+  Future<void> changeEmail({
+    required String currentPassword,
+    required String newEmail,
+    required String language,
+  }) async {
+    final code = _user?.staffCode;
+    if (code == null) throw const AuthException(AuthFailure.unknown);
+    await repository.changeEmail(
+      code: code,
+      currentPassword: currentPassword,
+      newEmail: newEmail,
+      language: language,
+    );
+  }
 
   /// Saves [languageCode] in the signed-in account, if it differs from what
   /// the account already has. Does nothing when signed out. A failure (for

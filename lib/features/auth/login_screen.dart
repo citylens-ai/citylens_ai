@@ -13,6 +13,8 @@ import '../../widgets/demo_snack_bar.dart';
 import '../../widgets/notice_box.dart';
 import '../google_sign_in/google_button.dart';
 import '../session/session_notice.dart';
+import '../staff/staff_code.dart';
+import '../staff/staff_login_field.dart';
 import 'remembered_email.dart';
 import 'reset_password_dialog.dart';
 import 'role_look.dart';
@@ -48,6 +50,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _rememberMe = false;
   AuthFailure? _failure;
 
+  /// The crew and the managers can also sign in with a worker's code (SF-20).
+  bool get _isStaff => widget.role != UserRole.resident;
+
   @override
   void initState() {
     super.initState();
@@ -59,6 +64,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _fillRememberedEmail() async {
     final email = await loadRememberedEmail();
     if (email == null || !mounted || _email.text.isNotEmpty) return;
+    // A saved code does not fit the field of a resident.
+    if (!_isStaff && !email.contains('@')) return;
     setState(() {
       _email.text = email;
       _rememberMe = true;
@@ -80,14 +87,25 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _busy = true);
     // Read before the await: after a login this screen is already gone.
-    final email = normalizeEmail(_email.text);
+    final code = _isStaff ? normalizeStaffCode(_email.text) : null;
+    final email = code == null
+        ? normalizeEmail(_email.text)
+        : formatStaffCode(code);
     final rememberMe = _rememberMe;
     try {
-      await AuthScope.read(context).signIn(
-        email: _email.text,
-        password: _password.text,
-        language: Localizations.localeOf(context).languageCode,
-      );
+      final auth = AuthScope.read(context);
+      final language = Localizations.localeOf(context).languageCode;
+      await (code == null
+          ? auth.signIn(
+              email: _email.text,
+              password: _password.text,
+              language: language,
+            )
+          : auth.signInWithCode(
+              code: code,
+              password: _password.text,
+              language: language,
+            ));
       // Success: AuthGate replaces this screen with the role's home screen.
       await (rememberMe ? rememberEmail(email) : forgetEmail());
     } on AuthException catch (e) {
@@ -121,8 +139,14 @@ class _LoginScreenState extends State<LoginScreen> {
     final sent = await showResetPasswordDialog(
       context,
       initialEmail: _email.text,
+      isStaff: _isStaff,
     );
-    if (sent && mounted) showDemoSnackBar(context, l10n.resetLinkSent);
+    if (sent && mounted) {
+      showDemoSnackBar(
+        context,
+        _isStaff ? l10n.staffResetSent : l10n.resetLinkSent,
+      );
+    }
   }
 
   @override
@@ -160,8 +184,11 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SessionNotice(),
-              FieldTitle(l10n.emailLabel),
-              EmailField(controller: _email),
+              FieldTitle(_isStaff ? l10n.staffLoginLabel : l10n.emailLabel),
+              if (_isStaff)
+                StaffLoginField(controller: _email)
+              else
+                EmailField(controller: _email),
               const SizedBox(height: 12),
               FieldTitle(l10n.passwordLabel),
               PasswordField(
@@ -192,7 +219,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               if (_failure != null) ...[
-                AuthFailureNotice(_failure!),
+                if (_isStaff && _failure == AuthFailure.invalidCredentials)
+                  AuthErrorBanner(l10n.staffLoginError)
+                else
+                  AuthFailureNotice(_failure!),
                 const SizedBox(height: 12),
               ],
               PrimaryButton(

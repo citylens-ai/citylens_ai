@@ -1,3 +1,4 @@
+import '../staff/staff_code.dart';
 import 'user_role.dart';
 
 /// The signed-in user: Firebase Auth account + the `users/{uid}` document.
@@ -12,6 +13,9 @@ class AppUser {
     this.emailVerified = false,
     this.hasPassword = true,
     this.hasGoogle = false,
+    this.staffCode,
+    this.active = true,
+    this.firstPassword = false,
   });
 
   final String uid;
@@ -37,4 +41,19 @@ class AppUser {
   /// How this account can sign in. At least one of the two is true.
   final bool hasPassword;
   final bool hasGoogle;
+
+  /// The fixed code of a worker that a manager added (SF-20), or null.
+  final String? staffCode;
+
+  /// False after a manager removed the worker (SF-21). The security rules
+  /// refuse the account then; the app only explains it.
+  final bool active;
+
+  /// The worker still has the password from the manager and was not asked yet
+  /// whether to change it.
+  final bool firstPassword;
+
+  /// The account has a real address. A worker without an email has a hidden one
+  /// that is never shown.
+  bool get hasEmail => email.isNotEmpty && !isHiddenEmail(email);
 }

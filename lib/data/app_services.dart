@@ -8,6 +8,7 @@ import '../features/report/report_photo.dart';
 import '../features/priority/priority_context.dart';
 import 'issue_repository.dart';
 import '../features/report/report_repository.dart';
+import '../features/staff/staff_repository.dart';
 
 /// The data services every screen can use, given once above MaterialApp.
 ///
@@ -28,6 +29,7 @@ class AppServices extends InheritedWidget {
     required this.takeReportPhoto,
     required this.pickReportPhoto,
     required this.priority,
+    this.staff,
     required super.child,
   });
 
@@ -57,6 +59,10 @@ class AppServices extends InheritedWidget {
   /// The priority boosts this device knows (SF-3, FR-39, FR-40).
   final PriorityContext priority;
 
+  /// The workers, for the manager's screens (SF-21). Null in tests that do not
+  /// open them.
+  final StaffRepository? staff;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -73,5 +79,6 @@ class AppServices extends InheritedWidget {
       reports != oldWidget.reports ||
       takeReportPhoto != oldWidget.takeReportPhoto ||
       pickReportPhoto != oldWidget.pickReportPhoto ||
-      priority != oldWidget.priority;
+      priority != oldWidget.priority ||
+      staff != oldWidget.staff;
 }

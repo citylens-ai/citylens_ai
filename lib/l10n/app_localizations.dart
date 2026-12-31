@@ -2022,6 +2022,372 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'התמונה הבאה'**
   String get nextPhoto;
+
+  /// No description provided for @staffTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עובדים'**
+  String get staffTitle;
+
+  /// No description provided for @staffEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד אין עובדים. אפשר להוסיף את הראשון.'**
+  String get staffEmpty;
+
+  /// No description provided for @staffLoadError.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לטעון את רשימת העובדים.'**
+  String get staffLoadError;
+
+  /// No description provided for @staffAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת עובד'**
+  String get staffAdd;
+
+  /// No description provided for @staffActive.
+  ///
+  /// In he, this message translates to:
+  /// **'פעיל'**
+  String get staffActive;
+
+  /// No description provided for @staffRemoved.
+  ///
+  /// In he, this message translates to:
+  /// **'הוסר'**
+  String get staffRemoved;
+
+  /// No description provided for @staffRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת העובד'**
+  String get staffRemove;
+
+  /// No description provided for @staffRestore.
+  ///
+  /// In he, this message translates to:
+  /// **'החזרת העובד'**
+  String get staffRestore;
+
+  /// No description provided for @staffWaiting.
+  ///
+  /// In he, this message translates to:
+  /// **'ממתין לאישור מהשרת…'**
+  String get staffWaiting;
+
+  /// No description provided for @staffRemoveTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'להסיר את {name}?'**
+  String staffRemoveTitle(String name);
+
+  /// No description provided for @staffRemoveText.
+  ///
+  /// In he, this message translates to:
+  /// **'הגישה תיחסם מיד, גם אחרי איפוס סיסמה. מה שכבר נעשה נשמר, ואפשר להחזיר את הגישה בכל עת.'**
+  String get staffRemoveText;
+
+  /// No description provided for @staffRemovedDone.
+  ///
+  /// In he, this message translates to:
+  /// **'הגישה של {name} נחסמה.'**
+  String staffRemovedDone(String name);
+
+  /// No description provided for @staffRestoredDone.
+  ///
+  /// In he, this message translates to:
+  /// **'הגישה של {name} הוחזרה.'**
+  String staffRestoredDone(String name);
+
+  /// No description provided for @staffCodeLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'קוד עובד:'**
+  String get staffCodeLabel;
+
+  /// No description provided for @staffAddedOn.
+  ///
+  /// In he, this message translates to:
+  /// **'נוסף ב-{date}'**
+  String staffAddedOn(String date);
+
+  /// No description provided for @staffNameLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'שם מלא:'**
+  String get staffNameLabel;
+
+  /// No description provided for @staffNameRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין שם מלא'**
+  String get staffNameRequired;
+
+  /// No description provided for @staffEmailOptional.
+  ///
+  /// In he, this message translates to:
+  /// **'דוא\"ל (לא חובה):'**
+  String get staffEmailOptional;
+
+  /// No description provided for @staffEmailRepeat.
+  ///
+  /// In he, this message translates to:
+  /// **'הדוא\"ל שוב:'**
+  String get staffEmailRepeat;
+
+  /// No description provided for @staffEmailsDiffer.
+  ///
+  /// In he, this message translates to:
+  /// **'שתי הכתובות אינן זהות'**
+  String get staffEmailsDiffer;
+
+  /// No description provided for @staffNoEmailNote.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי דוא\"ל אי אפשר לשחזר סיסמה שנשכחה, עד שהעובד יוסיף כתובת באזור האישי.'**
+  String get staffNoEmailNote;
+
+  /// No description provided for @staffNeedsConnection.
+  ///
+  /// In he, this message translates to:
+  /// **'להוספת עובד צריך חיבור לאינטרנט.'**
+  String get staffNeedsConnection;
+
+  /// No description provided for @staffCreate.
+  ///
+  /// In he, this message translates to:
+  /// **'יצירת החשבון'**
+  String get staffCreate;
+
+  /// No description provided for @staffTryAgain.
+  ///
+  /// In he, this message translates to:
+  /// **'ניסיון נוסף'**
+  String get staffTryAgain;
+
+  /// No description provided for @staffCreatedTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון של {name} מוכן'**
+  String staffCreatedTitle(String name);
+
+  /// No description provided for @staffPasswordOnce.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה מוצגת רק עכשיו, ואי אפשר להציג אותה שוב. מסרו אותה לעובד לפני שסוגרים את המסך.'**
+  String get staffPasswordOnce;
+
+  /// No description provided for @staffFirstPasswordLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'סיסמה ראשונה:'**
+  String get staffFirstPasswordLabel;
+
+  /// No description provided for @copy.
+  ///
+  /// In he, this message translates to:
+  /// **'העתקה'**
+  String get copy;
+
+  /// No description provided for @share.
+  ///
+  /// In he, this message translates to:
+  /// **'שיתוף'**
+  String get share;
+
+  /// No description provided for @copied.
+  ///
+  /// In he, this message translates to:
+  /// **'הועתק'**
+  String get copied;
+
+  /// No description provided for @staffShareText.
+  ///
+  /// In he, this message translates to:
+  /// **'כניסה ל-CityLens AI\nקוד עובד: {code}\nסיסמה ראשונה: {password}\nבאפליקציה בוחרים \"{role}\", ונכנסים עם הקוד והסיסמה.'**
+  String staffShareText(String code, String password, String role);
+
+  /// No description provided for @done.
+  ///
+  /// In he, this message translates to:
+  /// **'סיום'**
+  String get done;
+
+  /// No description provided for @staffCloseTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה נמסרה לעובד?'**
+  String get staffCloseTitle;
+
+  /// No description provided for @staffCloseText.
+  ///
+  /// In he, this message translates to:
+  /// **'אחרי סגירת המסך אי אפשר לראות אותה שוב.'**
+  String get staffCloseText;
+
+  /// No description provided for @staffCloseYes.
+  ///
+  /// In he, this message translates to:
+  /// **'כן, לסגור'**
+  String get staffCloseYes;
+
+  /// No description provided for @staffErrorEmailInUse.
+  ///
+  /// In he, this message translates to:
+  /// **'הכתובת הזו שייכת לחשבון אחר. החשבון ההוא לא השתנה. בחרו כתובת אחרת, או המשיכו בלי דוא\"ל.'**
+  String get staffErrorEmailInUse;
+
+  /// No description provided for @staffErrorNotCreated.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון לא נוצר, ולא נשאר ממנו דבר. אפשר לנסות שוב.'**
+  String get staffErrorNotCreated;
+
+  /// No description provided for @staffErrorUnfinished.
+  ///
+  /// In he, this message translates to:
+  /// **'החיבור נותק באמצע, ולא ידוע אם החשבון הושלם. נסו שוב כדי להמשיך מאותו מקום. עד אז אין לו גישה של צוות.'**
+  String get staffErrorUnfinished;
+
+  /// No description provided for @staffErrorNotAllowed.
+  ///
+  /// In he, this message translates to:
+  /// **'הפעולה לא אושרה. ודאו שנכנסתם בחשבון של מנהל.'**
+  String get staffErrorNotAllowed;
+
+  /// No description provided for @staffErrorNetwork.
+  ///
+  /// In he, this message translates to:
+  /// **'השרת לא ענה, ולכן שום דבר לא אושר. בדקו את החיבור ונסו שוב.'**
+  String get staffErrorNetwork;
+
+  /// No description provided for @staffLoginLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'קוד עובד או דוא\"ל:'**
+  String get staffLoginLabel;
+
+  /// No description provided for @staffLoginRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין קוד עובד או דוא\"ל'**
+  String get staffLoginRequired;
+
+  /// No description provided for @staffLoginInvalid.
+  ///
+  /// In he, this message translates to:
+  /// **'זה לא נראה כמו קוד עובד (8 תווים) או דוא\"ל'**
+  String get staffLoginInvalid;
+
+  /// No description provided for @staffLoginError.
+  ///
+  /// In he, this message translates to:
+  /// **'הקוד, הדוא\"ל או הסיסמה שגויים'**
+  String get staffLoginError;
+
+  /// No description provided for @staffResetBody.
+  ///
+  /// In he, this message translates to:
+  /// **'הזינו קוד עובד או דוא\"ל, ונשלח קישור לאיפוס הסיסמה.'**
+  String get staffResetBody;
+
+  /// No description provided for @staffResetSent.
+  ///
+  /// In he, this message translates to:
+  /// **'אם יש לחשבון הזה דוא\"ל, נשלח אליו קישור. אם לא מגיע דבר, פנו למנהל.'**
+  String get staffResetSent;
+
+  /// No description provided for @firstPasswordTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'כדאי להחליף את הסיסמה'**
+  String get firstPasswordTitle;
+
+  /// No description provided for @firstPasswordText.
+  ///
+  /// In he, this message translates to:
+  /// **'נכנסתם עם הסיסמה הראשונה, שגם המנהל ראה. סיסמה שרק אתם מכירים שומרת טוב יותר על החשבון.'**
+  String get firstPasswordText;
+
+  /// No description provided for @firstPasswordChange.
+  ///
+  /// In he, this message translates to:
+  /// **'החלפה עכשיו'**
+  String get firstPasswordChange;
+
+  /// No description provided for @firstPasswordKeep.
+  ///
+  /// In he, this message translates to:
+  /// **'להשאיר את הסיסמה הזו'**
+  String get firstPasswordKeep;
+
+  /// No description provided for @removedAccountTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון אינו פעיל'**
+  String get removedAccountTitle;
+
+  /// No description provided for @removedAccountText.
+  ///
+  /// In he, this message translates to:
+  /// **'המנהל הסיר את הגישה של החשבון הזה. אם זו טעות, פנו למנהל.'**
+  String get removedAccountText;
+
+  /// No description provided for @noEmailYet.
+  ///
+  /// In he, this message translates to:
+  /// **'אין דוא\"ל בחשבון'**
+  String get noEmailYet;
+
+  /// No description provided for @changeEmailTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'החלפת דוא\"ל'**
+  String get changeEmailTitle;
+
+  /// No description provided for @addEmailTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת דוא\"ל'**
+  String get addEmailTitle;
+
+  /// No description provided for @changeEmailText.
+  ///
+  /// In he, this message translates to:
+  /// **'נשלח קישור לכתובת החדשה, והיא תיכנס לתוקף רק אחרי שתפתחו אותו. אחר כך ייתכן שתצטרכו להיכנס שוב. קוד העובד לא משתנה.'**
+  String get changeEmailText;
+
+  /// No description provided for @newEmailLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'דוא\"ל חדש:'**
+  String get newEmailLabel;
+
+  /// No description provided for @changeEmailButton.
+  ///
+  /// In he, this message translates to:
+  /// **'שליחת קישור'**
+  String get changeEmailButton;
+
+  /// No description provided for @changeEmailWaiting.
+  ///
+  /// In he, this message translates to:
+  /// **'ממתין לאישור: {email}. פתחו את הקישור שנשלח לכתובת הזו.'**
+  String changeEmailWaiting(String email);
+
+  /// No description provided for @sameEmail.
+  ///
+  /// In he, this message translates to:
+  /// **'זו כבר הכתובת של החשבון'**
+  String get sameEmail;
+
+  /// No description provided for @nameHelperStaff.
+  ///
+  /// In he, this message translates to:
+  /// **'עד {max} תווים. גם המנהל רואה את השם'**
+  String nameHelperStaff(int max);
 }
 
 class _AppLocalizationsDelegate

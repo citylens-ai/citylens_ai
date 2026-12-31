@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import '../../firebase/default_firebase.dart';
 import '../google_sign_in/google_accounts.dart';
 import '../../locale_controller.dart' show appLanguageCodes;
+import '../staff/staff_code.dart';
+import '../staff/staff_emails.dart';
 import 'app_user.dart';
 import 'user_role.dart';
 import 'auth_repository.dart';
@@ -32,6 +34,8 @@ class FirebaseAuthRepository implements AuthRepository {
 
   /// Null when Google sign-in is off in this build (SF-18).
   final GoogleAccounts? _google;
+
+  late final StaffEmailStore _staffEmails = StaffEmailStore(_firestore);
 
   DocumentReference<Map<String, dynamic>> _userDoc(String uid) =>
       _firestore.collection('users').doc(uid);
@@ -77,6 +81,9 @@ class FirebaseAuthRepository implements AuthRepository {
             emailVerified: account.emailVerified,
             hasPassword: _has(account, EmailAuthProvider.PROVIDER_ID),
             hasGoogle: _has(account, GoogleAuthProvider.PROVIDER_ID),
+            staffCode: _nameFrom(snap.data()?['staffCode']),
+            active: snap.data()?['active'] != false,
+            firstPassword: snap.data()?['firstPassword'] == true,
           ),
         );
       }
@@ -125,7 +132,53 @@ class FirebaseAuthRepository implements AuthRepository {
     // Safety net: if an earlier sign-up stopped between creating the
     // account and writing its document, write the document now.
     await _createUserDocOrSignOut(credential.user!, language);
+    await _updateStaffEmail(credential.user!);
   });
+
+  @override
+  Future<void> signInWithCode({
+    required String code,
+    required String password,
+    required String language,
+  }) => _guard(() async {
+    const wrong = AuthException(AuthFailure.invalidCredentials);
+    final emails = await _staffEmails.read(code);
+    if (emails == null) throw wrong;
+    for (final email in emails.all) {
+      final UserCredential credential;
+      try {
+        credential = await _auth.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      } on FirebaseAuthException catch (e) {
+        if (authFailureFor(e.code) != AuthFailure.invalidCredentials) rethrow;
+        continue;
+      }
+      // An address the worker gave up can belong to somebody else now.
+      if (credential.user!.uid != emails.uid) {
+        await signOut();
+        continue;
+      }
+      await _updateStaffEmail(credential.user!);
+      return;
+    }
+    throw wrong;
+  });
+
+  /// The code of a worker leads to the address that really signs in: after the
+  /// link of a new address was opened, or a change was undone. A failure is not
+  /// a failed sign-in: the next one tries again.
+  Future<void> _updateStaffEmail(User user) async {
+    try {
+      final code = (await _userDoc(user.uid).get()).data()?['staffCode'];
+      final email = user.email;
+      if (code is! String || email == null) return;
+      await _staffEmails.setCurrent(code, email);
+    } on FirebaseException catch (e) {
+      debugPrint('Could not update the address of a code: ${e.code}');
+    }
+  }
 
   /// Sign-up has two steps: (1) create the Auth account, (2) write
   /// `users/{uid}`. If step 2 fails (no network, app closed), the account
@@ -187,6 +240,24 @@ class FirebaseAuthRepository implements AuthRepository {
       if (e.code != 'user-not-found') rethrow;
     }
   });
+
+  /// The answer never says whether the code exists or has an email.
+  @override
+  Future<void> sendPasswordResetByCode({required String code}) =>
+      _guard(() async {
+        final emails = await _staffEmails.read(code);
+        for (final email in emails?.all ?? const <String>[]) {
+          if (isHiddenEmail(email)) continue;
+          try {
+            await _auth.sendPasswordResetEmail(email: email);
+          } on FirebaseAuthException catch (e) {
+            if (authFailureFor(e.code, e.message) == AuthFailure.network) {
+              rethrow;
+            }
+            debugPrint('No reset link was sent: ${e.code}');
+          }
+        }
+      });
 
   @override
   bool get googleAvailable => _google != null;
@@ -293,8 +364,63 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> refreshAccount() => _guard(() async {
-    await _auth.currentUser?.reload();
+    try {
+      final before = _auth.currentUser?.email;
+      await _auth.currentUser?.reload();
+      final user = _auth.currentUser;
+      if (user != null && user.email != before) {
+        // The link of a new address was opened (SF-20). The rules look at the
+        // address in the token, so a new token comes first.
+        await user.getIdToken(true);
+        await _updateStaffEmail(user);
+      }
+    } on FirebaseAuthException catch (e) {
+      // Usually Firebase ends every sign-in from before the change.
+      if (e.code != 'user-token-expired') rethrow;
+      await signOut();
+      return;
+    }
     _emitAgain?.call();
+  });
+
+  @override
+  Future<void> finishFirstPassword({required String uid}) =>
+      _guard(() => _userDoc(uid).update({'firstPassword': false}));
+
+  @override
+  Future<String?> waitingEmail({required String code}) async {
+    String? waiting;
+    await _guard(
+      () async => waiting = (await _staffEmails.read(code))?.newEmail,
+    );
+    return waiting;
+  }
+
+  /// The code learns the new address BEFORE the link is sent: if it were the
+  /// other way round and the connection broke between them, opening the link
+  /// would leave a code that no longer works.
+  @override
+  Future<void> changeEmail({
+    required String code,
+    required String currentPassword,
+    required String newEmail,
+    required String language,
+  }) => _guard(() async {
+    final user = await _checkCurrentPassword(currentPassword);
+    final email = normalizeEmail(newEmail);
+    await _staffEmails.setWaiting(code, email);
+    try {
+      await _auth.setLanguageCode(language);
+      await user.verifyBeforeUpdateEmail(email);
+    } on FirebaseAuthException {
+      try {
+        await _staffEmails.clearWaiting(code);
+      } on FirebaseException catch (e) {
+        // Harmless: the code tries this address in vain.
+        debugPrint('Could not remove the waiting address: ${e.code}');
+      }
+      rethrow;
+    }
   });
 
   /// `update` and not `set`: it fails if the document does not exist, so it
