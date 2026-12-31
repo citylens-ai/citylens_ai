@@ -28,6 +28,14 @@ service cloud.firestore {
       // A user reads only their own document (role for navigation).
       allow read: if isOwner();
 
+      // SF-21: a manager also reads the documents of the crew, never those of
+      // residents or other managers. A list must ask for role == "crew".
+      // A document that does not exist may be asked for: the app checks that
+      // way whether a new account was finished.
+      allow get: if isManager()
+        && (resource == null || resource.data.role == 'crew');
+      allow list: if isManager() && resource.data.role == 'crew';
+
       // The app creates the document once, at sign-up, and only with the
       // role "resident". Nobody can give themselves a higher role.
       // It is created with exactly these four fields; the language comes
@@ -40,17 +48,98 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.createdAt == request.time;
 
+      // SF-21: a manager creates the document of a NEW worker: only the role
+      // "crew", and only together with the worker's code. A document that
+      // exists is an update, so no existing account can become crew here.
+      // Managers are made only in the Firebase console.
+      allow create: if isManager()
+        && request.resource.data.keys().hasOnly(['name', 'role', 'createdAt', 'createdBy', 'staffCode', 'active', 'firstPassword'])
+        && request.resource.data.keys().hasAll(['name', 'role', 'createdAt', 'createdBy', 'staffCode', 'active', 'firstPassword'])
+        && request.resource.data.role == 'crew'
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.active == true
+        && request.resource.data.firstPassword == true
+        && validName(request.resource.data)
+        && request.resource.data.name.size() > 0
+        && validStaffCode(request.resource.data.staffCode)
+        && !exists(staffCodePath(request.resource.data.staffCode))
+        && getAfter(staffCodePath(request.resource.data.staffCode)).data.uid == uid;
+
       // The owner may change only their name and language (FR-2). Every
       // other field, above all the role, can never change from the app.
       // The role is changed only in the Firebase console (crew / manager),
       // which bypasses these rules.
+      // SF-20: and a new worker says once that the message about the first
+      // password was answered.
       allow update: if isOwner()
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['name', 'language'])
+             .hasOnly(['name', 'language', 'firstPassword'])
+        && (request.resource.data.get('firstPassword', null) == resource.data.get('firstPassword', null)
+            || (resource.data.firstPassword == true
+                && request.resource.data.firstPassword == false))
         && validLanguage(request.resource.data)
         && validName(request.resource.data);
 
+      // SF-21: a manager switches the access of a worker off and on again.
+      // Nothing else, and only for crew.
+      allow update: if isManager()
+        && resource.data.role == 'crew'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['active'])
+        && request.resource.data.active is bool;
+
       // Deleting an account document is not possible from the app.
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // SF-20: staffCodes/{code} finds the sign-in email of a worker's code.
+    // Fields: uid, email, and while the email is being changed: newEmail
+    // (waiting for its link) or oldEmail (the one before).
+    // It is read BEFORE sign-in, so whoever knows a code can read the email
+    // behind it. The code is random (31^8), so it cannot be guessed, and the
+    // codes can never be listed.
+    // ------------------------------------------------------------------
+
+    function staffCodePath(code) {
+      return /databases/$(database)/documents/staffCodes/$(code);
+    }
+
+    // No 0, O, 1, I or L.
+    function validStaffCode(code) {
+      return code is string && code.matches('^[A-HJKMNP-Z2-9]{8}$');
+    }
+
+    match /staffCodes/{code} {
+      function validAddress(address) {
+        return address is string && address.size() > 2 && address.size() <= 254;
+      }
+
+      allow get: if true;
+      allow list: if false;
+
+      // Only together with the new worker.
+      allow create: if isManager()
+        && validStaffCode(code)
+        && request.resource.data.keys().hasOnly(['uid', 'email'])
+        && request.resource.data.keys().hasAll(['uid', 'email'])
+        && request.resource.data.uid is string
+        && validAddress(request.resource.data.email)
+        && !exists(/databases/$(database)/documents/users/$(request.resource.data.uid))
+        && getAfter(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.staffCode == code;
+
+      // The worker, only the addresses. "email" can become only the address
+      // the worker is signed in with, which Firebase Auth checked.
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['email', 'newEmail', 'oldEmail'])
+        && (request.resource.data.email == resource.data.email
+            || request.resource.data.email == request.auth.token.email)
+        && validAddress(request.resource.data.get('newEmail', 'none'))
+        && validAddress(request.resource.data.get('oldEmail', 'none'));
+
       allow delete: if false;
     }
 
@@ -68,17 +157,22 @@ service cloud.firestore {
 
     // Crew or manager. get() in a rule ignores the users rules above, so
     // reading the role here does not open users documents to anyone.
+    // SF-21: not when a manager switched the account off. Accounts from before
+    // that have no "active" field and stay active. The same document is read
+    // twice here, which counts as one read.
     function isStaff() {
       return signedIn()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
-             in ['crew', 'manager'];
+             in ['crew', 'manager']
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('active', true) == true;
     }
 
     // Manager only (SF-6). Same get() as isStaff().
     function isManager() {
       return signedIn()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
-             == 'manager';
+             == 'manager'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('active', true) == true;
     }
 
     function validType(type) {

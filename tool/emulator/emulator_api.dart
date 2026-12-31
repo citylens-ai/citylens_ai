@@ -101,6 +101,64 @@ Future<String> signIn(String email, String password) async {
   return (answer as Map)['idToken'] as String;
 }
 
+/// Creates an account like the app does.
+Future<({String uid, String token})> signUp(
+  String email,
+  String password,
+) async {
+  final answer = await _send(
+    'POST',
+    '$_authApi/accounts:signUp?key=fake-api-key',
+    null,
+    {'email': email, 'password': password, 'returnSecureToken': true},
+  ) as Map;
+  return (uid: answer['localId'] as String, token: answer['idToken'] as String);
+}
+
+/// Asks for the email with a password reset link.
+Future<void> askPasswordReset(String email) => _send(
+  'POST',
+  '$_authApi/accounts:sendOobCode?key=fake-api-key',
+  null,
+  {'requestType': 'PASSWORD_RESET', 'email': email},
+);
+
+/// Asks for the email with a link that changes the address of [token]'s
+/// account to [newEmail].
+Future<void> askEmailChange(String token, String newEmail) =>
+    _send('POST', '$_authApi/accounts:sendOobCode?key=fake-api-key', null, {
+      'requestType': 'VERIFY_AND_CHANGE_EMAIL',
+      'idToken': token,
+      'newEmail': newEmail,
+    });
+
+/// The Auth emulator sends no email: it keeps the links. This opens the
+/// newest one that was made for [email]. [newPassword] is for a reset link.
+Future<void> openNewestLink(String email, {String? newPassword}) async {
+  final answer = await _send(
+    'GET',
+    'http://$host:$authPort/emulator/v1/projects/$projectId/oobCodes',
+    adminToken,
+  );
+  final codes = [
+    for (final code in (answer as Map)['oobCodes'] as List)
+      if ((code as Map)['email'] == email || code['newEmail'] == email) code,
+  ];
+  final code = codes.last;
+  if (newPassword == null) {
+    await _send('POST', '$_authApi/accounts:update?key=fake-api-key', null, {
+      'oobCode': code['oobCode'],
+    });
+  } else {
+    await _send(
+      'POST',
+      '$_authApi/accounts:resetPassword?key=fake-api-key',
+      null,
+      {'oobCode': code['oobCode'], 'newPassword': newPassword},
+    );
+  }
+}
+
 /// Reads one document; a null [token] is not signed in. Throws an [EmulatorException] when it is refused.
 Future<Object?> getDocument(String path, String? token) =>
     _send('GET', '$_firestoreApi/$path', token);
