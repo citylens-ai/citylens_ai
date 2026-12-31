@@ -25,9 +25,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'after_photo_camera_test.dart' show FakeCameraPlatform;
-import 'contrast_test.dart'
-    show contrast, expectReadable, mockMapCache, showAlone;
+import 'contrast_test.dart' show contrast, expectReadable, showAlone;
 import 'contrast_test.dart' as screens show startApp;
+import 'fakes/map_cache.dart';
 import 'my_reports_test.dart' show openMyReports;
 import 'new_report_test.dart'
     show ReportRig, openNewReport, reveal, sendLabel, tapButton;

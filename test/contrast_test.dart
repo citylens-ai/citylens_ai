@@ -4,7 +4,6 @@
 // the real screens and measures the drawn pixels around every text, so a
 // fixed color in a widget is found too.
 
-import 'dart:io';
 import 'dart:math';
 
 import 'package:citylens_ai/app.dart';
@@ -23,7 +22,6 @@ import 'package:citylens_ai/screens/detections_review_screen.dart';
 import 'package:citylens_ai/screens/drive_mode_screen.dart';
 import 'package:citylens_ai/theme.dart';
 import 'package:citylens_ai/widgets/issue_type_icon.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,6 +31,7 @@ import 'fake_issue_repository.dart';
 import 'fake_report_repository.dart';
 import 'fakes/fake_location_service.dart';
 import 'fakes/fake_photo_processor.dart';
+import 'fakes/map_cache.dart';
 import 'widget_test.dart' show logIn, tapButton, tapText;
 
 double contrast(Color a, Color b) {
@@ -191,18 +190,6 @@ Future<void> showAlone(
   await tester.pumpAndSettle();
 }
 
-/// Measuring pixels runs real async work, and then the map also looks for a
-/// folder to cache its tiles in.
-void mockMapCache() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  final cache = Directory.systemTemp.createTempSync('citylens_contrast');
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-        const MethodChannel('plugins.flutter.io/path_provider'),
-        (_) async => cache.path,
-      );
-}
-
 Future<void> openMenu(WidgetTester tester) async {
   await tester.tap(find.byIcon(Icons.menu));
   await tester.pumpAndSettle();
@@ -288,7 +275,18 @@ void main() {
         await expectReadable(tester, 'S-1, crew');
         await logIn(tester, 'manager@test.com');
         expect(find.text('נכנסת לחשבון מנהל'), findsOneWidget);
-        await expectReadable(tester, 'message about the role');
+        // Only the message: the markers of S-8 can be half under it, and they
+        // are checked on S-8 itself, below. Not expectReadable: the message
+        // lets touches through, so that one does not see it.
+        await expectLater(
+          tester,
+          meetsGuideline(
+            CustomMinimumContrastGuideline(
+              finder: find.text('נכנסת לחשבון מנהל'),
+              description: 'message about the role',
+            ),
+          ),
+        );
       });
 
       testWidgets('resident: S-6, side menu, S-7', (tester) async {

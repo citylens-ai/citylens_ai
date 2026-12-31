@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'back_button_test.dart' show AndroidBack;
 import 'fake_auth_repository.dart';
+import 'fakes/map_cache.dart';
 import 'screenshots/phone_fonts.dart';
 import 'widget_test.dart' show logIn, startApp, tapText;
 
@@ -45,6 +46,7 @@ Finder _card(String text) => find.descendant(
 );
 
 void main() {
+  setUpAll(mockMapCache);
   setUpAll(loadPhoneFonts);
   setUp(() {
     SharedPreferences.setMockInitialValues({});

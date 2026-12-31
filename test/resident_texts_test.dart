@@ -22,6 +22,7 @@ import 'fake_auth_repository.dart';
 import 'fake_issue_repository.dart';
 import 'fakes/fake_location_service.dart';
 import 'fakes/fake_photo_processor.dart';
+import 'fakes/map_cache.dart';
 import 'screenshots/phone_fonts.dart';
 import 'widget_test.dart' show logIn;
 
@@ -87,6 +88,7 @@ Future<(FakeIssueRepository, AppLocalizations)> _openTask(
 }
 
 void main() {
+  setUpAll(mockMapCache);
   setUpAll(loadPhoneFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() => setAppLanguage('he'));

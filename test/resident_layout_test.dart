@@ -39,6 +39,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
+import 'fakes/map_cache.dart';
 import 'my_reports_test.dart' show addReport;
 import 'new_report_test.dart' show ReportRig, reveal, tapButton;
 import 'screenshots/phone_fonts.dart';
@@ -123,6 +124,7 @@ Future<void> _expectGood(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(mockMapCache);
   late Directory dir;
   late ReportRig rig;
 
