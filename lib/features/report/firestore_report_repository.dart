@@ -357,6 +357,54 @@ class FirestoreReportRepository implements ReportRepository {
     return false;
   }
 
+  // ------------------------------------------------------------ editing
+
+  /// One transaction that reads the report and its issue again: a crew member
+  /// who closes the issue, or a resident who joins it at the same moment,
+  /// makes it start again and see the new state.
+  @override
+  Future<EditOutcome> edit(
+    Report report, {
+    required IssueType type,
+    required String description,
+  }) async {
+    var abandoned = false;
+    final saving = _db.runTransaction((tx) async {
+      if (abandoned) throw _AbandonedException();
+      final saved = (await tx.get(_report(report.id))).data();
+      if (saved == null) return EditOutcome.locked;
+      final issue = _issueOrNull(
+        await tx.get(_issue(saved['issueId'] as String)),
+      );
+      if (issue == null || issue.status != IssueStatus.received) {
+        return EditOutcome.locked;
+      }
+      final newType = saved['type'] != type.code;
+      if (newType) {
+        if (!canChangeType(report, issue)) return EditOutcome.typeLocked;
+        // Missing in issues from before SF-9.
+        final record = await tx.get(_reporter(issue.id, report.userId));
+        if (record.data()?['reportId'] != report.id) {
+          return EditOutcome.typeLocked;
+        }
+      }
+      await hooks.beforeCommit?.call(1);
+      if (newType) tx.update(_issue(issue.id), {'type': type.code});
+      tx.update(_report(report.id), {
+        if (newType) 'type': type.code,
+        'description': description,
+      });
+      return EditOutcome.saved;
+    }, maxAttempts: maxAttempts);
+    try {
+      return await saving.timeout(answerTimeout);
+    } on TimeoutException {
+      abandoned = true;
+      saving.ignore();
+      rethrow;
+    }
+  }
+
   // ------------------------------------------------------------- shared
 
   /// How this report was saved, or null when the server does not have it.

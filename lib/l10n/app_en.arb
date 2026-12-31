@@ -198,7 +198,7 @@
   "reportLockedTooltip": "Can't be changed: the crew is already working on it",
   "editReportTitle": "Edit report",
   "saveChanges": "Save changes",
-  "fixedFieldsHint": "The photo and location can't be changed. To fix them, delete the report and send a new one.",
+  "fixedFieldsHint": "The photo and location can't be changed. If they are wrong, send a new report.",
 
   "dashboardTitle": "Ops room",
   "metricOpen": "Open",
@@ -428,5 +428,8 @@
   "findingsNotKept": "The photos could not be kept on this phone. Review them before you close the app.",
   "logoutDeletesTitle": "Log out and delete the photos?",
   "logoutDeletesMessage": "{count, plural, =1{1 photo from the drive is still waiting for review. Logging out deletes it from this phone, and it cannot be restored.} other{{count} photos from the drive are still waiting for review. Logging out deletes them from this phone, and they cannot be restored.}}",
-  "logoutAndDelete": "Log out and delete"
+  "logoutAndDelete": "Log out and delete",
+  "reportFixedTooltip": "Can't be changed: the issue is already fixed",
+  "reportTypeLocked": "The type can't be changed, because this issue may have more reports. You can change the description.",
+  "changesNotSaved": "The changes were not saved. Check the connection and try again."
 }

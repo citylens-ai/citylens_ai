@@ -40,7 +40,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
 import 'fakes/map_cache.dart';
-import 'my_reports_test.dart' show addReport;
+import 'my_reports_test.dart' show addReport, issue;
 import 'new_report_test.dart' show ReportRig, reveal, tapButton;
 import 'screenshots/phone_fonts.dart';
 import 'widget_test.dart' show logIn;
@@ -529,6 +529,9 @@ void main() {
         textScale: 1.3,
         language: language,
       );
+      rig.reports.issues
+        ..put(issue('i', type: IssueType.waste))
+        ..setPhoto('i', 'p');
       unawaited(
         Navigator.push(
           tester.element(find.byType(ReportPhotoArea)),
@@ -569,6 +572,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(canSave(), isFalse);
       expect(find.text(l10n.descriptionRequired), findsOneWidget);
+      await _expectGood(tester);
+
+      // SF-19: the crew starts to work on it.
+      rig.reports.issues.put(
+        issue('i', type: IssueType.waste, status: IssueStatus.planned),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.reportLockedTooltip), findsOneWidget);
       await _expectGood(tester);
     });
   }

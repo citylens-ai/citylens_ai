@@ -42,6 +42,14 @@ class FakeIssueRepository implements IssueRepository {
   /// Adds or replaces a photo.
   void putPhoto(Photo photo) => _photos[photo.id] = photo;
 
+  /// The resident corrected the type of the only report (SF-19).
+  void setType(String id, IssueType type) =>
+      put(_copy(_issues[id]!, type: type));
+
+  /// Makes [photoId] the main photo, as if its report opened the issue.
+  void setPhoto(String id, String photoId) =>
+      put(_copy(_issues[id]!, photoId: photoId));
+
   @override
   Future<Issue?> getIssue(String id) async => _issues[id];
 
@@ -180,13 +188,15 @@ class FakeIssueRepository implements IssueRepository {
   /// [issue] with the given fields changed (Issue has no copyWith).
   static Issue _copy(
     Issue issue, {
+    IssueType? type,
+    String? photoId,
     IssueStatus? status,
     bool? isUrgent,
     DateTime? closedAt,
     String? verificationResult,
   }) => Issue(
     id: issue.id,
-    type: issue.type,
+    type: type ?? issue.type,
     severity: issue.severity,
     status: status ?? issue.status,
     lat: issue.lat,
@@ -199,7 +209,7 @@ class FakeIssueRepository implements IssueRepository {
     descriptionAr: issue.descriptionAr,
     descriptionEn: issue.descriptionEn,
     isUrgent: isUrgent ?? issue.isUrgent,
-    photoId: issue.photoId,
+    photoId: photoId ?? issue.photoId,
     classificationPending: issue.classificationPending,
     nearSensitivePlace: issue.nearSensitivePlace,
     rainTomorrow: issue.rainTomorrow,

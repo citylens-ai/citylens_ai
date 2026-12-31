@@ -653,7 +653,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get fixedFieldsHint =>
-      'את התמונה והמיקום אי אפשר לשנות. כדי לתקן אותם, מחקו את הדיווח ושלחו דיווח חדש.';
+      'את התמונה והמיקום אי אפשר לשנות. אם הם שגויים, שלחו דיווח חדש.';
 
   @override
   String get dashboardTitle => 'חדר מצב';
@@ -1504,4 +1504,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get logoutAndDelete => 'התנתקות ומחיקה';
+
+  @override
+  String get reportFixedTooltip => 'אי אפשר לשנות: התקלה כבר תוקנה';
+
+  @override
+  String get reportTypeLocked =>
+      'אי אפשר לשנות את הסוג, כי ייתכן שיש עוד דיווחים על התקלה הזו. אפשר לשנות את התיאור.';
+
+  @override
+  String get changesNotSaved => 'השינויים לא נשמרו. בדקו את החיבור ונסו שוב.';
 }

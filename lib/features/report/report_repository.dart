@@ -110,6 +110,24 @@ class SubmitResult {
 
 /// Saves residents' reports. Interface with a Firestore implementation and
 /// a fake for tests (same pattern as AuthRepository).
+/// How [ReportRepository.edit] ended.
+enum EditOutcome {
+  saved,
+
+  /// The issue is not "received" any more: the crew is working on it.
+  locked,
+
+  /// The type belongs to other reports too, so it stays. Nothing was saved.
+  typeLocked,
+}
+
+/// Whether the resident may change the type of [report]: only when it opened
+/// [issue] and nobody else was counted (FR-31).
+bool canChangeType(Report report, Issue issue) =>
+    issue.status == IssueStatus.received &&
+    issue.reportersCount == 1 &&
+    issue.photoId == report.photoId;
+
 abstract class ReportRepository {
   /// New, unused ids for one report draft with [extraPhotos] photos besides
   /// the main one.
@@ -134,6 +152,15 @@ abstract class ReportRepository {
   /// The resident replaced a report that could not be sent with another one:
   /// it must not be sent later.
   Future<void> discard(String userId, ReportIds ids);
+
+  /// Changes the type and the text of a sent report (SF-19, FR-31), and with a
+  /// new type also its issue. Checks everything again on the server, so it
+  /// needs a connection: throws when there is no answer.
+  Future<EditOutcome> edit(
+    Report report, {
+    required IssueType type,
+    required String description,
+  });
 
   /// The reports of [userId], newest first, updated live (S-7, FR-7).
   /// A report that waits in the local queue (offline) is included, with

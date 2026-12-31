@@ -18,6 +18,7 @@ import 'fake_issue_repository.dart';
 import 'fake_report_repository.dart';
 import 'fakes/fake_location_service.dart';
 import 'fakes/fake_photo_processor.dart';
+import 'my_reports_test.dart' show issue;
 
 /// Starts the app on a phone-size screen with text scaled to [textScale].
 /// Returns the fake login backend, so a test can inspect it.
@@ -247,15 +248,16 @@ void main() {
     await visitAllScreens(tester, english);
   });
 
-  testWidgets('S-7 is read-only in Sprint 01: no edit or delete menu', (
+  testWidgets('S-7 without reports has nothing to edit or delete', (
     tester,
   ) async {
     await openMyReports(tester);
     expect(find.text('עדיין אין לך דיווחים.'), findsOneWidget);
     expect(find.byIcon(Icons.more_vert), findsNothing);
+    expect(find.text('עריכה'), findsNothing);
   });
 
-  // S-7 has no entry to edit mode until M4 (FR-31); the view stays tested.
+  // From S-7, with a changed type and errors: test/edit_report_test.dart.
   testWidgets('S-6 edit mode: Save only after a change', (tester) async {
     await startApp(tester);
     await logIn(tester, 'resident@test.com');
@@ -268,6 +270,12 @@ void main() {
       description: 'שקיות זבל ליד הפח הירוק',
       createdAt: DateTime(2026, 12, 10),
     );
+    final reports =
+        tester.widget<CityLensApp>(find.byType(CityLensApp)).reportRepository!
+            as FakeReportRepository;
+    reports
+      ..issues.put(issue('i3', type: IssueType.waste))
+      ..putReport(report);
     Navigator.pushNamed(
       tester.element(find.text('שלח דיווח')),
       AppRoutes.newReport,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:citylens_ai/features/report/report_repository.dart';
+import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/models/photo.dart';
 import 'package:citylens_ai/features/report/report.dart';
 
@@ -67,6 +68,30 @@ class FakeReportRepository implements ReportRepository {
       _sending.remove(id);
       rethrow;
     }
+  }
+
+  /// When set, the next [edit] fails with this error.
+  Object? failNextEdit;
+
+  @override
+  Future<EditOutcome> edit(
+    Report report, {
+    required IssueType type,
+    required String description,
+  }) async {
+    final error = failNextEdit;
+    failNextEdit = null;
+    if (error != null) throw error;
+    final issue = await issues.watchIssue(report.issueId).first;
+    if (issue == null || issue.status != IssueStatus.received) {
+      return EditOutcome.locked;
+    }
+    if (type != reports[report.id]!.type) {
+      if (!canChangeType(report, issue)) return EditOutcome.typeLocked;
+      issues.setType(issue.id, type);
+    }
+    putReport(report.copyWith(type: type, description: description));
+    return EditOutcome.saved;
   }
 
   /// What the app asked for, in order.

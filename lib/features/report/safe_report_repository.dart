@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/foundation.dart';
 
 import 'report.dart';
+import '../../models/issue.dart';
 import 'report_repository.dart';
 import 'unsent_report_store.dart';
 
@@ -130,6 +131,14 @@ class SafeReportRepository implements ReportRepository {
     await _forget(userId, ids.reportId);
     _changes.add(ids.reportId);
   }
+
+  /// Only for reports on the server, so nothing is kept here.
+  @override
+  Future<EditOutcome> edit(
+    Report report, {
+    required IssueType type,
+    required String description,
+  }) => inner.edit(report, type: type, description: description);
 
   /// The reports Firestore knows, and the ones that wait on this phone.
   @override

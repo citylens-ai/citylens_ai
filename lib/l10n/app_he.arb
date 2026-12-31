@@ -288,7 +288,7 @@
   },
   "editReportTitle": "עריכת דיווח",
   "saveChanges": "שמור שינויים",
-  "fixedFieldsHint": "את התמונה והמיקום אי אפשר לשנות. כדי לתקן אותם, מחקו את הדיווח ושלחו דיווח חדש.",
+  "fixedFieldsHint": "את התמונה והמיקום אי אפשר לשנות. אם הם שגויים, שלחו דיווח חדש.",
   "@fixedFieldsHint": {
     "description": "Edit mode of S-6: photo and location are read-only."
   },
@@ -665,5 +665,8 @@
   "@logoutDeletesMessage": {
     "placeholders": {"count": {"type": "int"}}
   },
-  "logoutAndDelete": "התנתקות ומחיקה"
+  "logoutAndDelete": "התנתקות ומחיקה",
+  "reportFixedTooltip": "אי אפשר לשנות: התקלה כבר תוקנה",
+  "reportTypeLocked": "אי אפשר לשנות את הסוג, כי ייתכן שיש עוד דיווחים על התקלה הזו. אפשר לשנות את התיאור.",
+  "changesNotSaved": "השינויים לא נשמרו. בדקו את החיבור ונסו שוב."
 }

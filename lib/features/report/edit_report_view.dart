@@ -1,22 +1,27 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/app_services.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../models/issue.dart';
 import '../appearance/appearance_button.dart';
 import 'report.dart';
+import 'report_repository.dart';
 import '../../widgets/app_buttons.dart';
+import '../../widgets/demo_snack_bar.dart';
 import '../../widgets/issue_type_icon.dart';
 import '../../widgets/language_menu_button.dart';
-import '../../widgets/placeholder_box.dart';
+import '../../widgets/notice_box.dart';
 import '../../widgets/plain_header.dart';
 
 /// S-6 in edit mode (FR-31): S-7 opens S-6 with a [Report] as route
-/// `arguments`; the resident edits that report (type and description only)
-/// and "Save changes" returns the updated report with Navigator.pop.
+/// `arguments`; the resident edits that report (type and description only).
+/// After "Save changes" it closes and returns true (SF-19).
 ///
-/// Still on S-7's demo data: real edit and delete come in M4 (SF-2 doc,
-/// section 10).
+/// The issue is read live: when the crew starts to work on it, or another
+/// resident joins it, the screen says at once what cannot be changed.
 class EditReportView extends StatefulWidget {
   const EditReportView({super.key, required this.original});
 
@@ -33,8 +38,44 @@ class _EditReportViewState extends State<EditReportView> {
   late final TextEditingController _descriptionController =
       TextEditingController(text: widget.original.description);
 
+  StreamSubscription<Issue?>? _watching;
+
+  /// Null until it is loaded.
+  Issue? _issue;
+  bool _typeRefused = false;
+  bool _lockRefused = false;
+  bool _isSaving = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Without it (an error) the type stays locked; saving still checks.
+    _watching ??= AppServices.of(context).issues
+        .watchIssue(widget.original.issueId)
+        .listen(
+          (issue) => setState(() {
+            _issue = issue;
+            if (!_mayChangeType) _type = widget.original.type;
+          }),
+          onError: (Object e) => debugPrint('Issue did not load: $e'),
+        );
+  }
+
+  bool get _isLocked =>
+      _lockRefused ||
+      (_issue != null && _issue!.status != IssueStatus.received);
+
+  bool get _mayChangeType {
+    final issue = _issue;
+    return issue != null &&
+        !_typeRefused &&
+        !_isLocked &&
+        canChangeType(widget.original, issue);
+  }
+
   @override
   void dispose() {
+    _watching?.cancel();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -46,18 +87,37 @@ class _EditReportViewState extends State<EditReportView> {
     final text = _descriptionController.text.trim();
     final changed =
         _type != original.type || text != original.description.trim();
-    return text.isNotEmpty && changed;
+    return text.isNotEmpty && changed && !_isLocked && !_isSaving;
   }
 
-  /// Closes the screen and returns the updated report to S-7.
-  void _saveChanges() {
-    Navigator.pop(
-      context,
-      widget.original.copyWith(
+  Future<void> _saveChanges() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _isSaving = true);
+    EditOutcome? outcome;
+    try {
+      outcome = await AppServices.of(context).reports.edit(
+        widget.original,
         type: _type,
         description: _descriptionController.text.trim(),
-      ),
-    );
+      );
+    } catch (e) {
+      debugPrint('A report was not changed: $e');
+    }
+    if (!mounted) return;
+    if (outcome == EditOutcome.saved) {
+      Navigator.pop(context, true);
+      return;
+    }
+    setState(() {
+      _isSaving = false;
+      // The notice in the form says why.
+      if (outcome == EditOutcome.locked) _lockRefused = true;
+      if (outcome == EditOutcome.typeLocked) {
+        _typeRefused = true;
+        _type = widget.original.type;
+      }
+    });
+    if (outcome == null) showDemoSnackBar(context, l10n.changesNotSaved);
   }
 
   @override
@@ -86,6 +146,7 @@ class _EditReportViewState extends State<EditReportView> {
           child: PrimaryButton(
             label: l10n.saveChanges,
             icon: Icons.save_outlined,
+            isLoading: _isSaving,
             // null onPressed = disabled button.
             onPressed: _canSave ? _saveChanges : null,
           ),
@@ -98,12 +159,19 @@ class _EditReportViewState extends State<EditReportView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
-        PlaceholderBox(
-          label: l10n.issuePhotos,
-          icon: Icons.photo,
-          minHeight: 160,
-        ),
-        const SizedBox(height: 12),
+        if (_isLocked) ...[
+          NoticeBox(
+            icon: Icons.lock_outline,
+            text: _issue?.status == IssueStatus.fixed
+                ? l10n.reportFixedTooltip
+                : l10n.reportLockedTooltip,
+            needsAttention: true,
+          ),
+          const SizedBox(height: 12),
+        ] else if (_issue != null && !_mayChangeType) ...[
+          NoticeBox(icon: Icons.lock_outline, text: l10n.reportTypeLocked),
+          const SizedBox(height: 12),
+        ],
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -111,6 +179,8 @@ class _EditReportViewState extends State<EditReportView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 DropdownButtonFormField<IssueType>(
+                  // Shows the old type again when it was locked meanwhile.
+                  key: ValueKey(_mayChangeType),
                   isExpanded: true,
                   initialValue: _type,
                   decoration: InputDecoration(labelText: l10n.typeLabel),
@@ -129,11 +199,14 @@ class _EditReportViewState extends State<EditReportView> {
                   ],
                   // setState rebuilds the screen, so the Save button
                   // re-checks whether something changed.
-                  onChanged: (value) => setState(() => _type = value!),
+                  onChanged: _mayChangeType && !_isSaving
+                      ? (value) => setState(() => _type = value!)
+                      : null,
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _descriptionController,
+                  readOnly: _isLocked || _isSaving,
                   maxLength: Report.maxDescriptionLength,
                   minLines: 1,
                   maxLines: 4,

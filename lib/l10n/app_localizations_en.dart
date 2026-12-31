@@ -661,7 +661,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fixedFieldsHint =>
-      'The photo and location can\'t be changed. To fix them, delete the report and send a new one.';
+      'The photo and location can\'t be changed. If they are wrong, send a new report.';
 
   @override
   String get dashboardTitle => 'Ops room';
@@ -1529,4 +1529,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutAndDelete => 'Log out and delete';
+
+  @override
+  String get reportFixedTooltip =>
+      'Can\'t be changed: the issue is already fixed';
+
+  @override
+  String get reportTypeLocked =>
+      'The type can\'t be changed, because this issue may have more reports. You can change the description.';
+
+  @override
+  String get changesNotSaved =>
+      'The changes were not saved. Check the connection and try again.';
 }

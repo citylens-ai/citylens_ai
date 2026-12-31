@@ -12,6 +12,7 @@ import '../../routes.dart';
 import '../../theme.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/app_drawer.dart';
+import '../../widgets/demo_snack_bar.dart';
 import '../../widgets/message_card.dart';
 import '../../widgets/plain_header.dart';
 import '../../widgets/issue_type_icon.dart';
@@ -20,10 +21,10 @@ import 'status_chip.dart';
 
 /// S-7: the resident's own reports and their status (FR-7), from Firestore.
 ///
-/// Read-only in Sprint 01: editing and deleting a report (FR-31) come in
-/// M4 (SF-2 doc, section 10). The status of each report is the status of
-/// its issue, read live, so it changes on screen when the crew plans or
-/// fixes the issue.
+/// The status of each report is the status of its issue, read live, so it
+/// changes on screen when the crew plans or fixes the issue. While it is
+/// "received" the resident can edit the report (SF-19, FR-31). There is no
+/// delete: the security rules alone cannot make it safe.
 class MyReportsScreen extends StatefulWidget {
   const MyReportsScreen({super.key});
 
@@ -179,6 +180,16 @@ class _ReportCardState extends State<_ReportCard> {
     _issue = AppServices.of(context).issues.watchIssue(issueId);
   }
 
+  Future<void> _edit() async {
+    final l10n = AppLocalizations.of(context);
+    final saved = await Navigator.pushNamed(
+      context,
+      AppRoutes.newReport,
+      arguments: widget.report,
+    );
+    if (saved == true && mounted) showDemoSnackBar(context, l10n.changesSaved);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -247,7 +258,16 @@ class _ReportCardState extends State<_ReportCard> {
                   final status = snapshot.data?.status;
                   return status == null
                       ? const SizedBox.shrink()
-                      : _ChipRow(child: StatusChip(status: status));
+                      : _ChipRow(
+                          action: status == IssueStatus.received
+                              ? TextButton.icon(
+                                  onPressed: _edit,
+                                  icon: const Icon(Icons.edit_outlined),
+                                  label: Text(l10n.editAction),
+                                )
+                              : _Lock(isFixed: status == IssueStatus.fixed),
+                          child: StatusChip(status: status),
+                        );
                 },
               ),
           ],
@@ -257,17 +277,47 @@ class _ReportCardState extends State<_ReportCard> {
   }
 }
 
-/// The chip at the start of its own line, only as wide as its text.
+/// The chip at the start of its own line, only as wide as its text, and what
+/// can be done with the report at the end.
 class _ChipRow extends StatelessWidget {
-  const _ChipRow({required this.child});
+  const _ChipRow({required this.child, this.action});
 
   final Widget child;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 12),
-    child: Align(alignment: AlignmentDirectional.centerStart, child: child),
+    child: action == null
+        ? Align(alignment: AlignmentDirectional.centerStart, child: child)
+        : Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [child, action!],
+          ),
   );
+}
+
+/// The report cannot be edited any more. A tap says why.
+class _Lock extends StatelessWidget {
+  const _Lock({required this.isFixed});
+
+  final bool isFixed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Tooltip(
+      message: isFixed ? l10n.reportFixedTooltip : l10n.reportLockedTooltip,
+      triggerMode: TooltipTriggerMode.tap,
+      showDuration: const Duration(seconds: 4),
+      child: SizedBox.square(
+        dimension: 48,
+        child: Icon(Icons.lock_outline, color: context.appColors.mutedText),
+      ),
+    );
+  }
 }
 
 /// "Waiting to send": the report is only on this phone. Same shape as

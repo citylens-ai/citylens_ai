@@ -663,7 +663,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fixedFieldsHint =>
-      'لا يمكن تغيير الصورة والموقع. لتصحيحهما، احذف البلاغ وأرسل بلاغًا جديدًا.';
+      'لا يمكن تغيير الصورة والموقع. إذا كانا غير صحيحين، أرسل بلاغًا جديدًا.';
 
   @override
   String get dashboardTitle => 'غرفة العمليات';
@@ -1537,4 +1537,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get logoutAndDelete => 'خروج وحذف';
+
+  @override
+  String get reportFixedTooltip => 'لا يمكن التعديل: تم إصلاح المشكلة';
+
+  @override
+  String get reportTypeLocked =>
+      'لا يمكن تغيير النوع، فقد تكون هناك بلاغات أخرى عن هذه المشكلة. يمكن تغيير الوصف.';
+
+  @override
+  String get changesNotSaved =>
+      'لم يتم حفظ التغييرات. تحقق من الاتصال وحاول مرة أخرى.';
 }

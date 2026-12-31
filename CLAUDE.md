@@ -97,6 +97,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   Delete asks for confirmation and offers Undo for 5 seconds.
   In the backend, edit/delete must update the merged issue in a Firestore transaction,
   and security rules allow it only for the owner while status == received.
+  SF-19 (Ali, IN DEVELOPMENT, PRD 1.6 unpublished) builds the EDITING only: `ReportRepository.edit`. The type changes only for the
+  first report of an issue with one reporter, together with the issue. Deleting is not built: rules alone cannot make it safe
+  (SF-19 document, section 5). TODO: its rules are NOT deployed. Deploy after Adham's review, and only then release an APK.
 - FR-32: Ending a drive (S-3) needs a confirmation: the "End drive" button, the back
   arrow and the system back gesture all open a confirm dialog.
 - NO PAYMENT: the project stays on the free Firebase Spark plan. No billing account.

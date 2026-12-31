@@ -1228,7 +1228,7 @@ abstract class AppLocalizations {
   /// Edit mode of S-6: photo and location are read-only.
   ///
   /// In he, this message translates to:
-  /// **'את התמונה והמיקום אי אפשר לשנות. כדי לתקן אותם, מחקו את הדיווח ושלחו דיווח חדש.'**
+  /// **'את התמונה והמיקום אי אפשר לשנות. אם הם שגויים, שלחו דיווח חדש.'**
   String get fixedFieldsHint;
 
   /// No description provided for @dashboardTitle.
@@ -2580,6 +2580,24 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'התנתקות ומחיקה'**
   String get logoutAndDelete;
+
+  /// No description provided for @reportFixedTooltip.
+  ///
+  /// In he, this message translates to:
+  /// **'אי אפשר לשנות: התקלה כבר תוקנה'**
+  String get reportFixedTooltip;
+
+  /// No description provided for @reportTypeLocked.
+  ///
+  /// In he, this message translates to:
+  /// **'אי אפשר לשנות את הסוג, כי ייתכן שיש עוד דיווחים על התקלה הזו. אפשר לשנות את התיאור.'**
+  String get reportTypeLocked;
+
+  /// No description provided for @changesNotSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'השינויים לא נשמרו. בדקו את החיבור ונסו שוב.'**
+  String get changesNotSaved;
 }
 
 class _AppLocalizationsDelegate

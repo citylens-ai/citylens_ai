@@ -167,6 +167,17 @@ dart run tool/emulator/check_status_rules.dart
 It checks who may change `received` to `planned` and back, that no other field or status can change with it, and that a
 planned issue can still be closed. It creates its own issues and deletes them at the end.
 
+### Rules for editing a report (SF-19)
+
+After seeding:
+
+```powershell
+dart run tool/emulator/check_edit_rules.dart
+```
+
+It checks who may change the text and the type of a sent report, and when. It creates its own documents and deletes them at
+the end.
+
 ### Rules for staff accounts (SF-20, SF-21)
 
 After seeding:

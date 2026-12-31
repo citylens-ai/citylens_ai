@@ -240,6 +240,14 @@ service cloud.firestore {
         && report.get('lng', issue.lng) == issue.lng;
     }
 
+    // SF-19: this user's report that opened [issue], with the same type after
+    // this write. Nobody else can name the main photo of an issue.
+    function isFirstReportAfter(reportId, issue) {
+      return getAfter(reportPath(reportId)).data.userId == request.auth.uid
+        && getAfter(reportPath(reportId)).data.photoId == issue.photoId
+        && getAfter(reportPath(reportId)).data.type == issue.type;
+    }
+
     // FR-73: at most two photos besides the main one. Each one is created in
     // the same write (its own rule checks that), so a report never names a
     // photo that is not there. One read per extra photo: with two of them a
@@ -367,7 +375,8 @@ service cloud.firestore {
         && photoAfter(request.resource.data.photoId).issueId == issueId;
 
       // Each feature adds its own update branch. The only change a resident
-      // can make to an existing issue is being counted, right below.
+      // can make to an existing issue is being counted, right below, and
+      // correcting the type of their own report (SF-19).
 
       // SF-9 (FR-9, FR-10): join an open issue. Only reportersCount, only
       // + 1, once per resident, together with the resident's reporter
@@ -421,6 +430,18 @@ service cloud.firestore {
           || (resource.data.status == 'planned'
               && request.resource.data.status == 'received'))
         && isManager();
+
+      // SF-19 (FR-31): the resident corrects the type of the first report,
+      // and the issue changes with it in the same write. Only while it is
+      // "received" and nobody else was counted: other residents reported the
+      // old type. An issue without a reporter record (Sprint 01) is refused.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['type'])
+        && validType(request.resource.data.type)
+        && resource.data.status == 'received'
+        && resource.data.reportersCount == 1
+        && isFirstReportAfter(get(myReporterPath(issueId)).data.reportId, request.resource.data);
 
       allow delete: if false;
 
@@ -554,8 +575,20 @@ service cloud.firestore {
             && photoAfter(request.resource.data.photoId).reportId == reportId)
         );
 
-      // Edit and delete while "received" (FR-31) come in M4.
-      allow update, delete: if false;
+      // SF-19 (FR-31): the resident corrects their own report while the issue
+      // is "received": only the text and the type. A new type must be the type
+      // of the issue after this write, so the two never differ.
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['type', 'description'])
+        && validText(request.resource.data.description)
+        && get(issuePath(resource.data.issueId)).data.status == 'received'
+        && (request.resource.data.type == resource.data.type
+            || request.resource.data.type == issueAfter(resource.data.issueId).type);
+
+      // Deleting is not safe with rules alone (SF-19 document, section 5).
+      allow delete: if false;
     }
   }
 }
