@@ -54,6 +54,22 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+
+        // The screen stays on during a drive (screen_awake.dart).
+        MethodChannel(messenger, "com.citylensai.app/screen")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "keepOn") {
+                    val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    if (call.arguments == true) {
+                        window.addFlags(flag)
+                    } else {
+                        window.clearFlags(flag)
+                    }
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 
     // Android 12 and later remember this for the app and use it for the start

@@ -127,7 +127,7 @@
   "captureNow": "Capture\nnow",
   "endDrive": "End drive",
   "endDriveTitle": "End the drive?",
-  "endDriveMessage": "You will now review the findings, and approve or reject each one.",
+  "endDriveMessage": "Automatic photos will stop. Then you review the findings, and approve or reject each one.",
 
   "detectionsReviewTitle": "Detected issues",
   "detectionCounter": "{current} of {total}",
@@ -399,7 +399,7 @@
   "driveNoIssue": "No issue in the last photo. It was deleted.",
   "driveNoAnswer": "{count, plural, =1{The AI did not answer about 1 photo. It is waiting.} other{The AI did not answer about {count} photos. They are waiting.}}",
   "drivePhotoNotUsed": "The last photo was not saved. Take it again.",
-  "driveMoving": "The vehicle is moving. Photos are possible only when it stands.",
+  "driveMoving": "The vehicle is moving: photos are taken by themselves. Manual photos only when it stands.",
   "driveNoSignal": "No location. Waiting for a GPS signal…",
   "driveLocationOff": "Location services are off. Photos need a location.",
   "driveLocationDenied": "No location permission. Photos need a location.",
@@ -419,5 +419,7 @@
   "findingJoinedIssue": "Approved and added to an existing issue",
   "findingRejected": "Rejected. The photo was deleted",
   "findingNotSaved": "Could not save. The finding is still waiting, try again.",
-  "findingsWaiting": "{count, plural, =1{1 photo is waiting for review} other{{count} photos are waiting for review}}"
+  "findingsWaiting": "{count, plural, =1{1 photo is waiting for review} other{{count} photos are waiting for review}}",
+  "drivePaused": "Paused",
+  "driveSkipped": "{count, plural, =1{1 photo was deleted without a check, because the AI was too slow.} other{{count} photos were deleted without a check, because the AI was too slow.}}"
 }

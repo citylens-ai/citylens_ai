@@ -8,6 +8,7 @@ import '../../media/photo_processor.dart';
 import 'drive_camera.dart';
 import 'drive_finding.dart';
 import 'drive_motion.dart';
+import 'drive_progress.dart';
 import 'drive_services.dart';
 
 /// Why "Capture now" does not work at the moment.
@@ -29,6 +30,7 @@ class DriveController extends ChangeNotifier {
   final DriveServices services;
   final DriveCamera _camera;
   final MotionDetector _motion = MotionDetector();
+  final DriveProgress _progress = DriveProgress();
 
   StreamSubscription<GpsFix>? _positions;
   Timer? _tick;
@@ -78,7 +80,8 @@ class DriveController extends ChangeNotifier {
     services.findings.addListener(_changed);
     // A new drive asks the AI again, also after "no quota left". Not at once:
     // S-2 listens too, and the screens are being built now.
-    scheduleMicrotask(services.findings.checkAgain);
+    scheduleMicrotask(services.findings.onDriveStarted);
+    services.keepScreenOn(true);
     services.dailyLimit.load().then((_) => _changed());
     // The signal can be lost without any event.
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => _changed());
@@ -97,6 +100,8 @@ class DriveController extends ChangeNotifier {
       (fix) {
         locationProblem = null;
         _motion.add(fix);
+        _progress.add(fix);
+        _captureIfDue();
         _changed();
       },
       onError: (Object e) {
@@ -132,9 +137,13 @@ class DriveController extends ChangeNotifier {
     _changed();
   }
 
-  /// The app is not in front any more.
+  /// The app is not in front any more: no photos and no positions (R-4).
   void pause() {
     _inFront = false;
+    services.keepScreenOn(false);
+    _positions?.cancel();
+    _positions = null;
+    _progress.restart();
     if (!_cameraOpen) return;
     _cameraOpen = false;
     _camera.close();
@@ -144,7 +153,8 @@ class DriveController extends ChangeNotifier {
   /// The app is in front again, maybe back from the phone settings.
   Future<void> resume() async {
     _inFront = true;
-    if (locationProblem != null) _watchPositions();
+    services.keepScreenOn(true);
+    if (_positions == null || locationProblem != null) _watchPositions();
     await _opening;
     if (!_cameraOpen && _inFront && !_disposed) await _openCamera();
   }
@@ -154,9 +164,30 @@ class DriveController extends ChangeNotifier {
     if (!_cameraOpen) _openCamera();
   }
 
-  /// Takes a photo and blurs it. The AI looks at it in the background.
+  /// Why no automatic photos are taken now, or null while they are (FR-15).
+  CaptureBlock? get pauseReason => switch (block) {
+    // Between two photos, or the oldest waiting photo makes room.
+    CaptureBlock.moving ||
+    CaptureBlock.takingPhoto ||
+    CaptureBlock.waitingForAi =>
+      _cameraOpen ? null : CaptureBlock.cameraOpening,
+    final other => other,
+  };
+
+  void _captureIfDue() {
+    final now = services.clock();
+    if (_taking || pauseReason != null || !_progress.isDue(now)) return;
+    _progress.photoTaken(now);
+    unawaited(_take(isAutomatic: true));
+  }
+
+  /// "Capture now" (FR-16).
   Future<void> capture() async {
-    if (block != null) return;
+    if (block == null) await _take(isAutomatic: false);
+  }
+
+  /// Takes a photo and blurs it. The AI looks at it in the background.
+  Future<void> _take({required bool isAutomatic}) async {
     final box = services.findings;
     final owner = box.owner;
     final fix = _motion.last;
@@ -177,14 +208,16 @@ class DriveController extends ChangeNotifier {
           takenAt: takenAt,
           point: fix?.point,
           accuracyMeters: fix?.accuracyMeters,
+          isAutomatic: isAutomatic,
         ),
       );
     } on PhotoProcessingException catch (e) {
       debugPrint('A drive photo was not used: $e');
-      lastPhotoFailed = true;
+      // Nobody has to do anything about an automatic one.
+      lastPhotoFailed = !isAutomatic;
     } on DriveCameraException catch (e) {
       debugPrint('A drive photo was not taken: $e');
-      lastPhotoFailed = true;
+      lastPhotoFailed = !isAutomatic;
     } finally {
       _taking = false;
       _changed();
@@ -194,6 +227,7 @@ class DriveController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    services.keepScreenOn(false);
     _tick?.cancel();
     _positions?.cancel();
     services.findings.removeListener(_changed);

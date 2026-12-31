@@ -24,3 +24,17 @@ const int maxWaitingPhotos = 10;
 
 /// Below this confidence a finding is not shown (PRD section 11).
 const double minConfidence = 0.5;
+
+/// Automatic photos (SF-13, FR-15): this far apart, and not more often than
+/// this, so that the AI and the phone keep up.
+const double metersPerPhoto = 50;
+const Duration minTimeBetweenPhotos = Duration(seconds: 7);
+
+/// A less exact position is not used to measure the way.
+const double maxAccuracyMeters = 25;
+
+/// A shorter step is noise.
+const double minStepMeters = 10;
+
+/// Nobody drives this fast in a village (150 km/h): the position jumped.
+const double jumpSpeed = 150 / 3.6;

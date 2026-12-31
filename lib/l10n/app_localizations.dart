@@ -820,7 +820,7 @@ abstract class AppLocalizations {
   /// No description provided for @endDriveMessage.
   ///
   /// In he, this message translates to:
-  /// **'תעברו עכשיו על הממצאים, ותאשרו או תדחו כל אחד.'**
+  /// **'הצילום האוטומטי ייעצר. אחר כך תעברו על הממצאים, ותאשרו או תדחו כל אחד.'**
   String get endDriveMessage;
 
   /// No description provided for @detectionsReviewTitle.
@@ -2404,7 +2404,7 @@ abstract class AppLocalizations {
   /// No description provided for @driveMoving.
   ///
   /// In he, this message translates to:
-  /// **'הרכב בתנועה. אפשר לצלם רק כשהוא עומד.'**
+  /// **'הרכב בתנועה: התמונות מצולמות לבד. צילום ידני אפשרי רק בעמידה.'**
   String get driveMoving;
 
   /// No description provided for @driveNoSignal.
@@ -2526,6 +2526,18 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{count, plural, =1{תמונה אחת מחכה לאישור} other{{count} תמונות מחכות לאישור}}'**
   String findingsWaiting(int count);
+
+  /// No description provided for @drivePaused.
+  ///
+  /// In he, this message translates to:
+  /// **'מושהה'**
+  String get drivePaused;
+
+  /// No description provided for @driveSkipped.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{תמונה אחת נמחקה בלי בדיקה, כי ה-AI לא הספיק.} other{{count} תמונות נמחקו בלי בדיקה, כי ה-AI לא הספיק.}}'**
+  String driveSkipped(int count);
 }
 
 class _AppLocalizationsDelegate

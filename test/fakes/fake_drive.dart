@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:citylens_ai/features/drive_mode/daily_photo_limit.dart';
 import 'package:citylens_ai/features/drive_mode/drive_camera.dart';
@@ -116,6 +117,7 @@ class DriveRig {
   final FakeDrivePositions positions = FakeDrivePositions();
   final FakePhotoProcessor processor = FakePhotoProcessor();
   final FakeDriveClassifier ai = FakeDriveClassifier();
+  bool screenOn = false;
   late final DailyPhotoLimit limit;
   late final FindingsBox box;
 
@@ -126,6 +128,7 @@ class DriveRig {
     dailyLimit: limit,
     findings: box,
     clock: () => now,
+    keepScreenOn: (on) async => screenOn = on,
   );
 
   void fix({
@@ -148,4 +151,24 @@ class DriveRig {
   }
 
   void move() => fix(speed: 10);
+
+  /// Where the vehicle is on a straight road to the north, in metres.
+  double _road = 0;
+
+  LatLng get onRoad => LatLng(place.latitude + _road / 111195, place.longitude);
+
+  /// Drives [meters] at [kmh], with one position every second. After each one
+  /// everything that waits can finish, unless a test holds it.
+  Future<void> drive(
+    double meters, {
+    double kmh = 36,
+    double accuracy = 5,
+  }) async {
+    final end = _road + meters;
+    while (_road < end - 0.01) {
+      _road = min(end, _road + kmh / 3.6);
+      fix(point: onRoad, speed: kmh / 3.6, accuracy: accuracy);
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
 }

@@ -18,6 +18,7 @@ import 'features/drive_mode/drive_config.dart';
 import 'features/drive_mode/drive_positions.dart';
 import 'features/drive_mode/drive_services.dart';
 import 'features/drive_mode/findings_box.dart';
+import 'features/drive_mode/screen_awake.dart';
 import 'features/report/firestore_report_repository.dart';
 import 'features/report/report_repository.dart';
 import 'features/report/safe_report_repository.dart';
@@ -47,6 +48,7 @@ DriveServices _driveServices({
     savedLongSide: savedLongSide,
   ),
   dailyLimit: DailyPhotoLimit(),
+  keepScreenOn: keepScreenOn,
   findings: FindingsBox(
     // One call per photo. Nobody waits for the answer, so it may take longer
     // than for a resident.

@@ -425,7 +425,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get endDriveMessage =>
-      'You will now review the findings, and approve or reject each one.';
+      'Automatic photos will stop. Then you review the findings, and approve or reject each one.';
 
   @override
   String get detectionsReviewTitle => 'Detected issues';
@@ -1396,7 +1396,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driveMoving =>
-      'The vehicle is moving. Photos are possible only when it stands.';
+      'The vehicle is moving: photos are taken by themselves. Manual photos only when it stands.';
 
   @override
   String get driveNoSignal => 'No location. Waiting for a GPS signal…';
@@ -1472,6 +1472,21 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count photos are waiting for review',
       one: '1 photo is waiting for review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drivePaused => 'Paused';
+
+  @override
+  String driveSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count photos were deleted without a check, because the AI was too slow.',
+      one: '1 photo was deleted without a check, because the AI was too slow.',
     );
     return '$_temp0';
   }

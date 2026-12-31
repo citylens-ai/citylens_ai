@@ -14,6 +14,7 @@ class DrivePhoto {
     required this.takenAt,
     this.point,
     this.accuracyMeters,
+    this.isAutomatic = false,
   });
 
   final Uint8List jpeg;
@@ -22,6 +23,9 @@ class DrivePhoto {
   /// Where the phone was, or null when it did not know.
   final LatLng? point;
   final double? accuracyMeters;
+
+  /// Taken by the phone while driving (FR-15), not by a tap.
+  final bool isAutomatic;
 
   /// How often the AI was asked about it without an answer.
   int attempts = 0;

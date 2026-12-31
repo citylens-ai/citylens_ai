@@ -187,7 +187,7 @@
   "@endDriveTitle": {
     "description": "S-3: confirmation dialog before ending the drive (button, back arrow, back gesture)."
   },
-  "endDriveMessage": "תעברו עכשיו על הממצאים, ותאשרו או תדחו כל אחד.",
+  "endDriveMessage": "הצילום האוטומטי ייעצר. אחר כך תעברו על הממצאים, ותאשרו או תדחו כל אחד.",
 
   "detectionsReviewTitle": "תקלות שזוהו",
   "detectionCounter": "{current} מתוך {total}",
@@ -621,7 +621,7 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "drivePhotoNotUsed": "התמונה האחרונה לא נשמרה. צלמו שוב.",
-  "driveMoving": "הרכב בתנועה. אפשר לצלם רק כשהוא עומד.",
+  "driveMoving": "הרכב בתנועה: התמונות מצולמות לבד. צילום ידני אפשרי רק בעמידה.",
   "driveNoSignal": "אין מיקום. מחכים לאות GPS…",
   "driveLocationOff": "שירותי המיקום כבויים. בלי מיקום אי אפשר לצלם.",
   "driveLocationDenied": "אין הרשאת מיקום. בלי מיקום אי אפשר לצלם.",
@@ -646,6 +646,11 @@
   "findingNotSaved": "לא הצלחנו לשמור. הממצא עדיין מחכה, נסו שוב.",
   "findingsWaiting": "{count, plural, =1{תמונה אחת מחכה לאישור} other{{count} תמונות מחכות לאישור}}",
   "@findingsWaiting": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "drivePaused": "מושהה",
+  "driveSkipped": "{count, plural, =1{תמונה אחת נמחקה בלי בדיקה, כי ה-AI לא הספיק.} other{{count} תמונות נמחקו בלי בדיקה, כי ה-AI לא הספיק.}}",
+  "@driveSkipped": {
     "placeholders": {"count": {"type": "int"}}
   }
 }

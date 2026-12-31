@@ -13,6 +13,7 @@ class DriveServices {
     required this.photoProcessor,
     required this.dailyLimit,
     required this.findings,
+    this.keepScreenOn = _nothing,
     this.clock = DateTime.now,
   });
 
@@ -24,4 +25,9 @@ class DriveServices {
   final DailyPhotoLimit dailyLimit;
   final FindingsBox findings;
   final DateTime Function() clock;
+
+  /// The screen stays on only during a drive (R-4).
+  final Future<void> Function(bool on) keepScreenOn;
+
+  static Future<void> _nothing(bool on) async {}
 }

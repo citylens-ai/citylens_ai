@@ -426,7 +426,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get endDriveMessage =>
-      'ستراجع الآن ما عُثر عليه، وتوافق على كل بند أو ترفضه.';
+      'سيتوقف التصوير التلقائي. بعدها تراجع ما عُثر عليه، وتوافق على كل بند أو ترفضه.';
 
   @override
   String get detectionsReviewTitle => 'الأعطال المكتشفة';
@@ -1404,7 +1404,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get drivePhotoNotUsed => 'لم تُحفظ الصورة الأخيرة. التقطها مرة أخرى.';
 
   @override
-  String get driveMoving => 'المركبة تتحرك. يمكن التصوير فقط عندما تكون واقفة.';
+  String get driveMoving =>
+      'المركبة تتحرك: الصور تُلتقط تلقائيًا. التصوير اليدوي ممكن فقط عند الوقوف.';
 
   @override
   String get driveNoSignal => 'لا يوجد موقع. بانتظار إشارة GPS…';
@@ -1480,6 +1481,20 @@ class AppLocalizationsAr extends AppLocalizations {
       locale: localeName,
       other: '$count صور تنتظر المراجعة',
       one: 'صورة واحدة تنتظر المراجعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drivePaused => 'متوقف مؤقتًا';
+
+  @override
+  String driveSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حُذفت $count صور بدون فحص لأن الذكاء الاصطناعي لم يلحق.',
+      one: 'حُذفت صورة واحدة بدون فحص لأن الذكاء الاصطناعي لم يلحق.',
     );
     return '$_temp0';
   }

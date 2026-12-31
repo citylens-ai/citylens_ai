@@ -173,6 +173,10 @@ class _FindingsScreenState extends State<FindingsScreen> {
         _Waiting(box: box, onDelete: _deleteWaiting),
         const SizedBox(height: 12),
       ],
+      if (box.skippedCount > 0) ...[
+        NoticeBox(text: l10n.driveSkipped(box.skippedCount)),
+        const SizedBox(height: 12),
+      ],
       if (findings.isEmpty)
         MessageCard(
           icon: Icons.fact_check_outlined,

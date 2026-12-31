@@ -420,7 +420,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get endDriveMessage =>
-      'תעברו עכשיו על הממצאים, ותאשרו או תדחו כל אחד.';
+      'הצילום האוטומטי ייעצר. אחר כך תעברו על הממצאים, ותאשרו או תדחו כל אחד.';
 
   @override
   String get detectionsReviewTitle => 'תקלות שזוהו';
@@ -1375,7 +1375,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get drivePhotoNotUsed => 'התמונה האחרונה לא נשמרה. צלמו שוב.';
 
   @override
-  String get driveMoving => 'הרכב בתנועה. אפשר לצלם רק כשהוא עומד.';
+  String get driveMoving =>
+      'הרכב בתנועה: התמונות מצולמות לבד. צילום ידני אפשרי רק בעמידה.';
 
   @override
   String get driveNoSignal => 'אין מיקום. מחכים לאות GPS…';
@@ -1447,6 +1448,20 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other: '$count תמונות מחכות לאישור',
       one: 'תמונה אחת מחכה לאישור',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drivePaused => 'מושהה';
+
+  @override
+  String driveSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תמונות נמחקו בלי בדיקה, כי ה-AI לא הספיק.',
+      one: 'תמונה אחת נמחקה בלי בדיקה, כי ה-AI לא הספיק.',
     );
     return '$_temp0';
   }

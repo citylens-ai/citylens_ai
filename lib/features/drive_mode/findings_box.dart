@@ -31,7 +31,8 @@ class FindingsBox extends ChangeNotifier {
   final List<DrivePhoto> _waiting = [];
   final List<DriveFinding> _findings = [];
   final Set<String> _sending = {};
-  bool _checking = false;
+  DrivePhoto? _beingChecked;
+  int _skipped = 0;
   bool _quotaUsedUp = false;
   bool _disposed = false;
   LastCheck? _last;
@@ -50,7 +51,11 @@ class FindingsBox extends ChangeNotifier {
   bool get isFull => _waiting.length >= maxWaiting;
 
   /// The AI is looking at a photo now.
-  bool get isChecking => _checking;
+  bool get isChecking => _beingChecked != null;
+
+  /// Automatic photos that were deleted without a check, because the AI was
+  /// slower than the drive.
+  int get skippedCount => _skipped;
 
   /// The AI refused because the free quota is used up. It is asked again only
   /// when the worker starts a drive or presses "check again".
@@ -67,12 +72,33 @@ class FindingsBox extends ChangeNotifier {
     _findings.clear();
     _sending.clear();
     _quotaUsedUp = false;
+    _skipped = 0;
     _last = null;
     notifyListeners();
   }
 
-  /// Gives a blurred photo to the AI, after the ones that wait already.
+  /// Call it when a drive starts: asks the AI again about old photos, also
+  /// after "no quota left".
+  void onDriveStarted() {
+    _skipped = 0;
+    checkAgain();
+  }
+
+  /// Gives a blurred photo to the AI, after the ones that wait already. When
+  /// too many wait, the oldest automatic one is deleted; a photo that the
+  /// worker took is never deleted for this.
   void add(DrivePhoto photo) {
+    if (isFull && photo.isAutomatic) {
+      _skipped++;
+      final oldest = _waiting
+          .where((p) => p.isAutomatic && p != _beingChecked)
+          .firstOrNull;
+      if (oldest == null) {
+        notifyListeners();
+        return;
+      }
+      _waiting.remove(oldest);
+    }
     _waiting.add(photo);
     notifyListeners();
     _check();
@@ -104,8 +130,7 @@ class FindingsBox extends ChangeNotifier {
   /// One photo after another. A photo without an answer waits for the next
   /// time, so it does not stop the others.
   Future<void> _check() async {
-    if (_checking || _quotaUsedUp) return;
-    _checking = true;
+    if (_beingChecked != null || _quotaUsedUp) return;
     final failed = <DrivePhoto>{};
     try {
       while (!_disposed && !_quotaUsedUp) {
@@ -113,6 +138,7 @@ class FindingsBox extends ChangeNotifier {
             .where((p) => p.attempts < _maxAttempts && !failed.contains(p))
             .firstOrNull;
         if (photo == null) break;
+        _beingChecked = photo;
         final owner = _owner;
         final answer = await classifier.classify(photo.jpeg);
         // The user changed, or the worker deleted the photo.
@@ -121,7 +147,7 @@ class FindingsBox extends ChangeNotifier {
         notifyListeners();
       }
     } finally {
-      _checking = false;
+      _beingChecked = null;
       if (!_disposed) notifyListeners();
     }
   }

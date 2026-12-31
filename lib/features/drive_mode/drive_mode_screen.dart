@@ -8,15 +8,16 @@ import '../../theme.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/plain_header.dart';
 import 'drive_camera.dart';
+import 'drive_config.dart';
 import 'drive_controller.dart';
 import 'drive_motion.dart';
 import 'findings_box.dart';
 
-/// S-3: drive mode (SF-12). Dark in both modes and almost empty: nothing may
+/// S-3: drive mode (SF-12, SF-13). Dark in both modes and almost empty: nothing may
 /// take the driver's eyes off the road (R-9). No language button on purpose.
 ///
-/// "Capture now" works only while the vehicle is standing. Ending the drive
-/// asks first, also with Back (FR-32).
+/// The phone takes photos by itself while the vehicle moves (FR-15). "Capture
+/// now" works only while it is standing. Ending the drive asks first, also with Back (FR-32).
 class DriveModeScreen extends StatefulWidget {
   const DriveModeScreen({super.key});
 
@@ -202,22 +203,18 @@ class _View extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             child: ColoredBox(
               color: preview == null ? colors.surfaceCard : Colors.black,
-              child: Center(
-                child:
-                    preview ??
-                    ExcludeSemantics(
-                      child: Icon(
-                        controller.motion == DriveMotion.noSignal
-                            ? Icons.gps_not_fixed
-                            : Icons.directions_car_outlined,
-                        size: 56,
-                        color: colors.calmAccent,
-                      ),
-                    ),
-              ),
+              child: Center(child: preview ?? _State(controller: controller)),
             ),
           ),
         ),
+        if (preview != null)
+          Text(
+            controller.pauseReason == null
+                ? l10n.driveActive
+                : l10n.drivePaused,
+            textAlign: TextAlign.center,
+            style: text.titleMedium,
+          ),
         Text(
           l10n.driveCounters(controller.photosTaken, box.findings.length),
           textAlign: TextAlign.center,
@@ -238,6 +235,7 @@ class _View extends StatelessWidget {
   static String _status(AppLocalizations l10n, DriveController controller) {
     final box = controller.services.findings;
     if (controller.lastPhotoFailed) return l10n.drivePhotoNotUsed;
+    if (box.skippedCount > 0) return l10n.driveSkipped(box.skippedCount);
     if (box.isChecking) return l10n.driveChecking(box.waitingCount);
     return switch (box.last) {
       LastCheck.found => l10n.driveFound,
@@ -245,6 +243,52 @@ class _View extends StatelessWidget {
       LastCheck.noAnswer => l10n.driveNoAnswer(box.waitingCount),
       null => l10n.driveSafety,
     };
+  }
+}
+
+/// "Active" or "Paused", large enough to see with one look (FR-15).
+class _State extends StatelessWidget {
+  const _State({required this.controller});
+
+  final DriveController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = context.appColors;
+    final isActive = controller.pauseReason == null;
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      // On a small phone everything gets a little smaller together.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isActive
+                  ? Icons.directions_car_outlined
+                  : controller.motion == DriveMotion.noSignal
+                  ? Icons.gps_not_fixed
+                  : Icons.pause_circle_outline,
+              size: 56,
+              color: isActive ? colors.activeDot : colors.calmAccent,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              isActive ? l10n.driveActive : l10n.drivePaused,
+              style: text.displaySmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            if (isActive)
+              Text(
+                l10n.captureEvery(metersPerPhoto.round()),
+                style: text.titleMedium,
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
