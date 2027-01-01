@@ -105,7 +105,7 @@ class _VillageIssueSheetState extends State<_VillageIssueSheet> {
                 runSpacing: 8,
                 children: [
                   SeverityLabel(severity: issue.severity),
-                  StatusChip(status: issue.status),
+                  StatusChip(status: issue.status, noRepair: issue.noRepair),
                 ],
               ),
               const SizedBox(height: 12),
@@ -114,16 +114,21 @@ class _VillageIssueSheetState extends State<_VillageIssueSheet> {
                 text: l10n.reportersCount(issue.reportersCount),
               ),
               const SizedBox(height: 8),
-              _Fact(
-                icon: Icons.schedule,
-                text: fixedAgo == null
-                    ? l10n.openedDaysAgo(
-                        calendarDaysAgo(issue.createdAt, DateTime.now()),
-                      )
-                    : l10n.fixedDaysAgo(fixedAgo),
-              ),
+              // Closed without a repair while this card was open (SF-8): the chip
+              // says it, and there is nothing to mark or to compare.
+              if (!issue.noRepair)
+                _Fact(
+                  icon: Icons.schedule,
+                  text: fixedAgo == null
+                      ? l10n.openedDaysAgo(
+                          calendarDaysAgo(issue.createdAt, DateTime.now()),
+                        )
+                      : l10n.fixedDaysAgo(fixedAgo),
+                ),
               const SizedBox(height: 16),
-              if (fixedAgo == null)
+              if (issue.noRepair)
+                _Note(icon: Icons.info_outline, text: l10n.seenClosed)
+              else if (fixedAgo == null)
                 ..._seeItToo(l10n, issue)
               else ...[
                 if (_outcome == SeenOutcome.closed) ...[

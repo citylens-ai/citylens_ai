@@ -1684,4 +1684,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coverageLoadError => 'The coverage map could not be loaded.';
+
+  @override
+  String get problemAction => 'Can\'t be done now';
+
+  @override
+  String get problemTitle => 'Why can\'t it be done now?';
+
+  @override
+  String get problemHint =>
+      'The task leaves the route until the manager decides.';
+
+  @override
+  String get problemMissingMaterials => 'Missing materials';
+
+  @override
+  String get problemContractor => 'A contractor is needed';
+
+  @override
+  String get problemSafety => 'Safety hazard';
+
+  @override
+  String get problemWrongPlace => 'Wrong place';
+
+  @override
+  String get problemNotFound => 'No problem found';
+
+  @override
+  String get problemOther => 'Other';
+
+  @override
+  String get problemText => 'What is the problem?';
+
+  @override
+  String get problemAddPhoto => 'Add a photo (optional)';
+
+  @override
+  String get problemPhoto => 'Photo of the problem';
+
+  @override
+  String get problemSend => 'Send to the manager';
+
+  @override
+  String get problemSent => 'The problem was sent to the manager';
+
+  @override
+  String get problemAlreadyReported =>
+      'A problem with this task was already reported and waits for the manager';
+
+  @override
+  String get problemWaiting =>
+      'The task is out of the route and waits for the manager\'s decision';
+
+  @override
+  String problemPostponedTo(String date) {
+    return 'The task was postponed and returns to the route on $date';
+  }
+
+  @override
+  String get problemByYou => 'Reported by you';
+
+  @override
+  String get problemDecide => 'Decide';
+
+  @override
+  String get problemsLoadError => 'Can\'t load the tasks that need a decision';
+
+  @override
+  String get sectionNeedsDecision => 'Needs a decision';
+
+  @override
+  String get sectionNeedsDecisionHint =>
+      'The crew could not do them. They are out of the route until you decide.';
+
+  @override
+  String get decisionRoute => 'Back to the route now';
+
+  @override
+  String get decisionRouteDone => 'The task is back in the route';
+
+  @override
+  String get decisionPostpone => 'Postpone to a date';
+
+  @override
+  String get decisionPostponeTitle => 'When does the task return to the route?';
+
+  @override
+  String get decisionNoRepair => 'Close without a repair';
+
+  @override
+  String get decisionNoRepairTitle => 'Close without a repair?';
+
+  @override
+  String get decisionNoRepairText =>
+      'The issue will be closed and not counted as a repair. Residents will see \"Checked, no repair needed\". This can\'t be undone.';
+
+  @override
+  String get decisionNoRepairConfirm => 'Close';
+
+  @override
+  String get decisionNoRepairDone => 'The issue was closed without a repair';
+
+  @override
+  String get decisionNotConfirmed =>
+      'The server did not confirm the decision. Check the connection and try again';
+
+  @override
+  String get decisionChangedMeanwhile =>
+      'This changed in the meantime, so the decision was not saved. Check the list';
+
+  @override
+  String get statusNoRepair => 'Checked, no repair needed';
+
+  @override
+  String get reportNoRepairTooltip =>
+      'Can\'t be changed: the issue was checked and closed';
+
+  @override
+  String routeLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks are out of the route because of reported problems',
+      one: '1 task is out of the route because of a reported problem',
+    );
+    return '$_temp0';
+  }
 }

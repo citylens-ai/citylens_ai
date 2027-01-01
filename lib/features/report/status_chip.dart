@@ -8,9 +8,12 @@ import '../../theme.dart';
 /// Pill that shows an issue status: received (teal), planned (terracotta),
 /// fixed (green). Soft background, strong text, colored dot and border.
 class StatusChip extends StatelessWidget {
-  const StatusChip({super.key, required this.status});
+  const StatusChip({super.key, required this.status, this.noRepair = false});
 
   final IssueStatus status;
+
+  /// Closed without a repair (SF-8, FR-60): other words than "fixed".
+  final bool noRepair;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +38,9 @@ class StatusChip extends StatelessWidget {
           // Flexible: long labels wrap instead of overflowing at 130%.
           Flexible(
             child: Text(
-              status.label(AppLocalizations.of(context)),
+              noRepair
+                  ? AppLocalizations.of(context).statusNoRepair
+                  : status.label(AppLocalizations.of(context)),
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: colors.foreground,
                 fontWeight: FontWeight.w700,

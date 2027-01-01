@@ -131,15 +131,13 @@ Future<void> main() async {
   ]) => setWrite(path, data, serverTimes: ['takenAt']);
   const named = {'photoId': 'problem-check-photo'};
 
-  Map<String, Object?> serverTimed(
-    Map<String, Object?> write,
-    String field,
-  ) => {
-    ...write,
-    'updateTransforms': [
-      {'fieldPath': field, 'setToServerValue': 'REQUEST_TIME'},
-    ],
-  };
+  Map<String, Object?> serverTimed(Map<String, Object?> write, String field) =>
+      {
+        ...write,
+        'updateTransforms': [
+          {'fieldPath': field, 'setToServerValue': 'REQUEST_TIME'},
+        ],
+      };
   Map<String, Object?> decision(
     String state, {
     String by = 'seed-manager',
@@ -163,11 +161,7 @@ Future<void> main() async {
 
   Map<String, Object?> closeIssue([Map<String, Object?> more = const {}]) =>
       serverTimed(
-        updateWrite(_issuePath, {
-          'status': 'fixed',
-          'noRepair': true,
-          ...more,
-        }),
+        updateWrite(_issuePath, {'status': 'fixed', 'noRepair': true, ...more}),
         'closedAt',
       );
   final tomorrow = now.add(const Duration(days: 1));
@@ -198,17 +192,18 @@ Future<void> main() async {
       () => commit([problem(reason: reason)], crew),
     );
   }
-  for (final (name, reason, more, ok) in <(String, String, Map<String, Object?>, bool)>[
-    ('other with a text', 'other', {'text': 'x' * 120}, true),
-    ('other without a text', 'other', {}, false),
-    ('other with an empty text', 'other', {'text': ''}, false),
-    ('a text of 121', 'other', {'text': 'x' * 121}, false),
-    ('a text with another reason', 'safety', {'text': 'x'}, false),
-    ('an unknown reason', 'lunch', {}, false),
-    ('already decided', 'safety', {'state': 'closed'}, false),
-    ('an unknown field', 'safety', {'name': 'x'}, false),
-    ('a wrong issue id', 'safety', {'issueId': 'x'}, false),
-  ]) {
+  for (final (name, reason, more, ok)
+      in <(String, String, Map<String, Object?>, bool)>[
+        ('other with a text', 'other', {'text': 'x' * 120}, true),
+        ('other without a text', 'other', {}, false),
+        ('other with an empty text', 'other', {'text': ''}, false),
+        ('a text of 121', 'other', {'text': 'x' * 121}, false),
+        ('a text with another reason', 'safety', {'text': 'x'}, false),
+        ('an unknown reason', 'lunch', {}, false),
+        ('already decided', 'safety', {'state': 'closed'}, false),
+        ('an unknown field', 'safety', {'name': 'x'}, false),
+        ('a wrong issue id', 'safety', {'issueId': 'x'}, false),
+      ]) {
     await reset();
     await check(
       name,
@@ -317,10 +312,7 @@ Future<void> main() async {
         ('crew', crew, false),
         ('a resident', resident, false),
       ]) {
-        await reset(
-          state: from,
-          until: from == 'postponed' ? tomorrow : null,
-        );
+        await reset(state: from, until: from == 'postponed' ? tomorrow : null);
         await check('$from, $name, $who', ok, () => commit(writes, token));
       }
     }
@@ -328,25 +320,36 @@ Future<void> main() async {
   for (final (name, state, writes) in [
     ('already back in the route', 'route', [decision('route')]),
     ('already closed', 'closed', [decision('route')]),
-    ('postpone to the past', 'waiting', [
-      decision('postponed', until: yesterday),
-    ]),
-    ('postpone for two years', 'waiting', [
-      decision('postponed', until: now.add(const Duration(days: 730))),
-    ]),
+    (
+      'postpone to the past',
+      'waiting',
+      [decision('postponed', until: yesterday)],
+    ),
+    (
+      'postpone for two years',
+      'waiting',
+      [decision('postponed', until: now.add(const Duration(days: 730)))],
+    ),
     ('postpone without a day', 'waiting', [decision('postponed')]),
     ('a day with "route"', 'waiting', [decision('route', until: tomorrow)]),
-    ('in the name of another', 'waiting', [
-      decision('route', by: seedCrew.uid),
-    ]),
-    ('changing the reason', 'waiting', [
-      decision('route', more: {'reason': 'safety'}),
-    ]),
+    (
+      'in the name of another',
+      'waiting',
+      [decision('route', by: seedCrew.uid)],
+    ),
+    (
+      'changing the reason',
+      'waiting',
+      [
+        decision('route', more: {'reason': 'safety'}),
+      ],
+    ),
     ('"closed", and the issue stays open', 'waiting', [decision('closed')]),
-    ('"route", and the issue is closed', 'waiting', [
-      decision('route'),
-      closeIssue(),
-    ]),
+    (
+      '"route", and the issue is closed',
+      'waiting',
+      [decision('route'), closeIssue()],
+    ),
     ('back to waiting', 'postponed', [decision('waiting')]),
   ]) {
     await reset(state: state, until: state == 'postponed' ? tomorrow : null);
@@ -362,24 +365,40 @@ Future<void> main() async {
   stdout.writeln('--- closing without a repair');
   for (final (name, state, writes) in [
     ('without a problem', null, [closeIssue()]),
-    ('a problem reported in the same write', null, [
-      problem(by: seedManager.uid, more: {'state': 'closed'}),
-      closeIssue(),
-    ]),
+    (
+      'a problem reported in the same write',
+      null,
+      [
+        problem(by: seedManager.uid, more: {'state': 'closed'}),
+        closeIssue(),
+      ],
+    ),
     ('without a decision', 'waiting', [closeIssue()]),
     ('after "back to the route"', 'route', [decision('closed'), closeIssue()]),
-    ('noRepair: false', 'waiting', [
-      decision('closed'),
-      closeIssue({'noRepair': false}),
-    ]),
-    ('with another field', 'waiting', [
-      decision('closed'),
-      closeIssue({'severity': 1}),
-    ]),
-    ('without noRepair', 'waiting', [
-      decision('closed'),
-      serverTimed(updateWrite(_issuePath, {'status': 'fixed'}), 'closedAt'),
-    ]),
+    (
+      'noRepair: false',
+      'waiting',
+      [
+        decision('closed'),
+        closeIssue({'noRepair': false}),
+      ],
+    ),
+    (
+      'with another field',
+      'waiting',
+      [
+        decision('closed'),
+        closeIssue({'severity': 1}),
+      ],
+    ),
+    (
+      'without noRepair',
+      'waiting',
+      [
+        decision('closed'),
+        serverTimed(updateWrite(_issuePath, {'status': 'fixed'}), 'closedAt'),
+      ],
+    ),
   ]) {
     await reset(state: state);
     await check(name, false, () => commit(writes, manager));
@@ -406,10 +425,11 @@ Future<void> main() async {
           }),
           'closedAt',
         ),
-        setWrite('issueClosures/$_issue', {
-          'issueId': _issue,
-          'closedBy': seedCrew.uid,
-        }, serverTimes: ['closedAt']),
+        setWrite(
+          'issueClosures/$_issue',
+          {'issueId': _issue, 'closedBy': seedCrew.uid},
+          serverTimes: ['closedAt'],
+        ),
       ], crew),
     );
   }

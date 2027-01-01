@@ -1657,4 +1657,127 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get coverageLoadError => 'לא ניתן לטעון את מפת הכיסוי.';
+
+  @override
+  String get problemAction => 'לא ניתן לטפל כעת';
+
+  @override
+  String get problemTitle => 'למה לא ניתן לטפל כעת?';
+
+  @override
+  String get problemHint => 'המשימה תצא מהמסלול עד שהמנהל יחליט.';
+
+  @override
+  String get problemMissingMaterials => 'חסרים חומרים';
+
+  @override
+  String get problemContractor => 'נדרש קבלן';
+
+  @override
+  String get problemSafety => 'מפגע בטיחותי';
+
+  @override
+  String get problemWrongPlace => 'המיקום שגוי';
+
+  @override
+  String get problemNotFound => 'לא נמצאה תקלה';
+
+  @override
+  String get problemOther => 'אחר';
+
+  @override
+  String get problemText => 'מה הבעיה?';
+
+  @override
+  String get problemAddPhoto => 'הוסף תמונה (לא חובה)';
+
+  @override
+  String get problemPhoto => 'תמונת הבעיה';
+
+  @override
+  String get problemSend => 'שלח למנהל';
+
+  @override
+  String get problemSent => 'הבעיה נשלחה למנהל';
+
+  @override
+  String get problemAlreadyReported =>
+      'כבר דווחה בעיה במשימה הזו, והיא ממתינה להחלטת המנהל';
+
+  @override
+  String get problemWaiting => 'המשימה מחוץ למסלול וממתינה להחלטת המנהל';
+
+  @override
+  String problemPostponedTo(String date) {
+    return 'המשימה נדחתה ותחזור למסלול ב-$date';
+  }
+
+  @override
+  String get problemByYou => 'דיווחת בעצמך';
+
+  @override
+  String get problemDecide => 'קבל החלטה';
+
+  @override
+  String get problemsLoadError => 'לא ניתן לטעון את המשימות שממתינות להחלטה';
+
+  @override
+  String get sectionNeedsDecision => 'דורשות החלטה';
+
+  @override
+  String get sectionNeedsDecisionHint =>
+      'הצוות לא יכול היה לטפל בהן. הן מחוץ למסלול עד להחלטה שלך.';
+
+  @override
+  String get decisionRoute => 'החזר למסלול עכשיו';
+
+  @override
+  String get decisionRouteDone => 'המשימה חזרה למסלול';
+
+  @override
+  String get decisionPostpone => 'דחה לתאריך';
+
+  @override
+  String get decisionPostponeTitle => 'מתי המשימה תחזור למסלול?';
+
+  @override
+  String get decisionNoRepair => 'סגור ללא תיקון';
+
+  @override
+  String get decisionNoRepairTitle => 'לסגור ללא תיקון?';
+
+  @override
+  String get decisionNoRepairText =>
+      'התקלה תיסגר ולא תיספר כתיקון. התושבים יראו \"נבדק, אין צורך בתיקון\". אי אפשר לבטל את הסגירה.';
+
+  @override
+  String get decisionNoRepairConfirm => 'סגור';
+
+  @override
+  String get decisionNoRepairDone => 'התקלה נסגרה ללא תיקון';
+
+  @override
+  String get decisionNotConfirmed =>
+      'ההחלטה לא אושרה בשרת. בדוק את החיבור ונסה שוב';
+
+  @override
+  String get decisionChangedMeanwhile =>
+      'המצב השתנה בינתיים, וההחלטה לא נשמרה. בדוק את הרשימה';
+
+  @override
+  String get statusNoRepair => 'נבדק, אין צורך בתיקון';
+
+  @override
+  String get reportNoRepairTooltip => 'אי אפשר לשנות: התקלה נבדקה ונסגרה';
+
+  @override
+  String routeLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count משימות מחוץ למסלול בגלל בעיות שדווחו',
+      one: 'משימה אחת מחוץ למסלול בגלל בעיה שדווחה',
+    );
+    return '$_temp0';
+  }
 }

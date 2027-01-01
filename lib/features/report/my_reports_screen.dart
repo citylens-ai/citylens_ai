@@ -294,6 +294,7 @@ class _ReportCardState extends State<_ReportCard> {
                   // No chip until the issue is read: better nothing than a
                   // wrong status.
                   final status = snapshot.data?.status;
+                  final noRepair = snapshot.data?.noRepair ?? false;
                   return status == null
                       ? const SizedBox.shrink()
                       : _ChipRow(
@@ -303,8 +304,11 @@ class _ReportCardState extends State<_ReportCard> {
                                   icon: const Icon(Icons.edit_outlined),
                                   label: Text(l10n.editAction),
                                 )
-                              : _Lock(isFixed: status == IssueStatus.fixed),
-                          child: StatusChip(status: status),
+                              : _Lock(
+                                  isFixed: status == IssueStatus.fixed,
+                                  noRepair: noRepair,
+                                ),
+                          child: StatusChip(status: status, noRepair: noRepair),
                         );
                 },
               ),
@@ -417,7 +421,7 @@ class _SeenCardState extends State<_SeenCard> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  StatusChip(status: issue.status),
+                  StatusChip(status: issue.status, noRepair: issue.noRepair),
                   const _SmallChip(
                     icon: Icons.visibility_outlined,
                     isMeToo: true,
@@ -456,15 +460,20 @@ class _ChipRow extends StatelessWidget {
 
 /// The report cannot be edited any more. A tap says why.
 class _Lock extends StatelessWidget {
-  const _Lock({required this.isFixed});
+  const _Lock({required this.isFixed, required this.noRepair});
 
   final bool isFixed;
+  final bool noRepair;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Tooltip(
-      message: isFixed ? l10n.reportFixedTooltip : l10n.reportLockedTooltip,
+      message: noRepair
+          ? l10n.reportNoRepairTooltip
+          : isFixed
+          ? l10n.reportFixedTooltip
+          : l10n.reportLockedTooltip,
       triggerMode: TooltipTriggerMode.tap,
       showDuration: const Duration(seconds: 4),
       child: SizedBox.square(

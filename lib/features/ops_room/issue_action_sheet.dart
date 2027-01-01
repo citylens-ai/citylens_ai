@@ -217,7 +217,7 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 SeverityLabel(severity: issue.severity),
-                StatusChip(status: issue.status),
+                StatusChip(status: issue.status, noRepair: issue.noRepair),
                 if (issue.isUrgent) const UrgentBadge(),
               ],
             ),

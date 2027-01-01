@@ -24,6 +24,7 @@ import '../appearance/appearance_button.dart';
 import '../ops_room/urgent_badge.dart';
 import 'navigate_button.dart';
 import '../priority/priority_line.dart';
+import '../task_problems/task_problem_card.dart';
 import '../../widgets/severity_label.dart';
 
 /// S-5: details of one task, and closing it (SF-5, FR-20, FR-21).
@@ -236,6 +237,8 @@ class _TaskDetailsState extends State<_TaskDetails> {
             reports: _reports,
           ),
           if (!isOpen) _ClosedCard(issue: issue),
+          // SF-8 (FR-22): "Can't be done now", or the reported problem.
+          if (isOpen) TaskProblemCard(issueId: issue.id),
           _SectionCard(
             title: l10n.originalPhoto,
             children: [
@@ -386,7 +389,10 @@ class _ClosedCard extends StatelessWidget {
       color: context.appColors.tealTint,
       child: ListTile(
         leading: Icon(Icons.task_alt, color: context.appColors.onTealTint),
-        title: Text(l10n.taskAlreadyClosed, style: theme.textTheme.titleMedium),
+        title: Text(
+          issue.noRepair ? l10n.statusNoRepair : l10n.taskAlreadyClosed,
+          style: theme.textTheme.titleMedium,
+        ),
         subtitle: closedAt == null
             ? null
             : Text(l10n.closedOn(DateFormat.yMd(locale).format(closedAt))),

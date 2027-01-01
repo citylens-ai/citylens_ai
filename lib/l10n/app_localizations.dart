@@ -2754,6 +2754,222 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לא ניתן לטעון את מפת הכיסוי.'**
   String get coverageLoadError;
+
+  /// No description provided for @problemAction.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטפל כעת'**
+  String get problemAction;
+
+  /// No description provided for @problemTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'למה לא ניתן לטפל כעת?'**
+  String get problemTitle;
+
+  /// No description provided for @problemHint.
+  ///
+  /// In he, this message translates to:
+  /// **'המשימה תצא מהמסלול עד שהמנהל יחליט.'**
+  String get problemHint;
+
+  /// No description provided for @problemMissingMaterials.
+  ///
+  /// In he, this message translates to:
+  /// **'חסרים חומרים'**
+  String get problemMissingMaterials;
+
+  /// No description provided for @problemContractor.
+  ///
+  /// In he, this message translates to:
+  /// **'נדרש קבלן'**
+  String get problemContractor;
+
+  /// No description provided for @problemSafety.
+  ///
+  /// In he, this message translates to:
+  /// **'מפגע בטיחותי'**
+  String get problemSafety;
+
+  /// No description provided for @problemWrongPlace.
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום שגוי'**
+  String get problemWrongPlace;
+
+  /// No description provided for @problemNotFound.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נמצאה תקלה'**
+  String get problemNotFound;
+
+  /// No description provided for @problemOther.
+  ///
+  /// In he, this message translates to:
+  /// **'אחר'**
+  String get problemOther;
+
+  /// No description provided for @problemText.
+  ///
+  /// In he, this message translates to:
+  /// **'מה הבעיה?'**
+  String get problemText;
+
+  /// No description provided for @problemAddPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'הוסף תמונה (לא חובה)'**
+  String get problemAddPhoto;
+
+  /// No description provided for @problemPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת הבעיה'**
+  String get problemPhoto;
+
+  /// No description provided for @problemSend.
+  ///
+  /// In he, this message translates to:
+  /// **'שלח למנהל'**
+  String get problemSend;
+
+  /// No description provided for @problemSent.
+  ///
+  /// In he, this message translates to:
+  /// **'הבעיה נשלחה למנהל'**
+  String get problemSent;
+
+  /// No description provided for @problemAlreadyReported.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר דווחה בעיה במשימה הזו, והיא ממתינה להחלטת המנהל'**
+  String get problemAlreadyReported;
+
+  /// No description provided for @problemWaiting.
+  ///
+  /// In he, this message translates to:
+  /// **'המשימה מחוץ למסלול וממתינה להחלטת המנהל'**
+  String get problemWaiting;
+
+  /// No description provided for @problemPostponedTo.
+  ///
+  /// In he, this message translates to:
+  /// **'המשימה נדחתה ותחזור למסלול ב-{date}'**
+  String problemPostponedTo(String date);
+
+  /// No description provided for @problemByYou.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווחת בעצמך'**
+  String get problemByYou;
+
+  /// No description provided for @problemDecide.
+  ///
+  /// In he, this message translates to:
+  /// **'קבל החלטה'**
+  String get problemDecide;
+
+  /// No description provided for @problemsLoadError.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את המשימות שממתינות להחלטה'**
+  String get problemsLoadError;
+
+  /// No description provided for @sectionNeedsDecision.
+  ///
+  /// In he, this message translates to:
+  /// **'דורשות החלטה'**
+  String get sectionNeedsDecision;
+
+  /// No description provided for @sectionNeedsDecisionHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הצוות לא יכול היה לטפל בהן. הן מחוץ למסלול עד להחלטה שלך.'**
+  String get sectionNeedsDecisionHint;
+
+  /// No description provided for @decisionRoute.
+  ///
+  /// In he, this message translates to:
+  /// **'החזר למסלול עכשיו'**
+  String get decisionRoute;
+
+  /// No description provided for @decisionRouteDone.
+  ///
+  /// In he, this message translates to:
+  /// **'המשימה חזרה למסלול'**
+  String get decisionRouteDone;
+
+  /// No description provided for @decisionPostpone.
+  ///
+  /// In he, this message translates to:
+  /// **'דחה לתאריך'**
+  String get decisionPostpone;
+
+  /// No description provided for @decisionPostponeTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מתי המשימה תחזור למסלול?'**
+  String get decisionPostponeTitle;
+
+  /// No description provided for @decisionNoRepair.
+  ///
+  /// In he, this message translates to:
+  /// **'סגור ללא תיקון'**
+  String get decisionNoRepair;
+
+  /// No description provided for @decisionNoRepairTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'לסגור ללא תיקון?'**
+  String get decisionNoRepairTitle;
+
+  /// No description provided for @decisionNoRepairText.
+  ///
+  /// In he, this message translates to:
+  /// **'התקלה תיסגר ולא תיספר כתיקון. התושבים יראו \"נבדק, אין צורך בתיקון\". אי אפשר לבטל את הסגירה.'**
+  String get decisionNoRepairText;
+
+  /// No description provided for @decisionNoRepairConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'סגור'**
+  String get decisionNoRepairConfirm;
+
+  /// No description provided for @decisionNoRepairDone.
+  ///
+  /// In he, this message translates to:
+  /// **'התקלה נסגרה ללא תיקון'**
+  String get decisionNoRepairDone;
+
+  /// No description provided for @decisionNotConfirmed.
+  ///
+  /// In he, this message translates to:
+  /// **'ההחלטה לא אושרה בשרת. בדוק את החיבור ונסה שוב'**
+  String get decisionNotConfirmed;
+
+  /// No description provided for @decisionChangedMeanwhile.
+  ///
+  /// In he, this message translates to:
+  /// **'המצב השתנה בינתיים, וההחלטה לא נשמרה. בדוק את הרשימה'**
+  String get decisionChangedMeanwhile;
+
+  /// No description provided for @statusNoRepair.
+  ///
+  /// In he, this message translates to:
+  /// **'נבדק, אין צורך בתיקון'**
+  String get statusNoRepair;
+
+  /// No description provided for @reportNoRepairTooltip.
+  ///
+  /// In he, this message translates to:
+  /// **'אי אפשר לשנות: התקלה נבדקה ונסגרה'**
+  String get reportNoRepairTooltip;
+
+  /// No description provided for @routeLeftOut.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{משימה אחת מחוץ למסלול בגלל בעיה שדווחה} other{{count} משימות מחוץ למסלול בגלל בעיות שדווחו}}'**
+  String routeLeftOut(int count);
 }
 
 class _AppLocalizationsDelegate

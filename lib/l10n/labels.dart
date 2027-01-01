@@ -25,6 +25,12 @@ extension IssueStatusLabel on IssueStatus {
   };
 }
 
+extension IssueStatusText on Issue {
+  /// The status in words. Closed without a repair (SF-8) is not "fixed".
+  String statusLabel(AppLocalizations l10n) =>
+      noRepair ? l10n.statusNoRepair : status.label(l10n);
+}
+
 extension UserRoleLabel on UserRole {
   String label(AppLocalizations l10n) => switch (this) {
     UserRole.resident => l10n.roleResident,

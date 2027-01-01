@@ -4,6 +4,7 @@ import '../../data/app_services.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/issue.dart';
 import '../../theme.dart';
+import '../task_problems/needs_decision_section.dart';
 import 'issue_card.dart';
 import 'status_section_header.dart';
 import 'status_sections.dart';
@@ -33,6 +34,8 @@ class StatusTab extends StatelessWidget {
         );
         return CustomScrollView(
           slivers: [
+            // SF-8 (FR-47): first what waits for the manager.
+            SliverToBoxAdapter(child: NeedsDecisionSection(issues: issues)),
             // In the order of the work: decide, do, done.
             ..._section(
               title: l10n.sectionReceived,

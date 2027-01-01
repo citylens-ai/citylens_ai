@@ -1708,4 +1708,129 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get coverageLoadError => 'تعذّر تحميل خريطة التغطية.';
+
+  @override
+  String get problemAction => 'لا يمكن المعالجة الآن';
+
+  @override
+  String get problemTitle => 'لماذا لا يمكن المعالجة الآن؟';
+
+  @override
+  String get problemHint => 'ستخرج المهمة من المسار حتى يقرر المدير.';
+
+  @override
+  String get problemMissingMaterials => 'تنقص مواد';
+
+  @override
+  String get problemContractor => 'يلزم مقاول';
+
+  @override
+  String get problemSafety => 'خطر على السلامة';
+
+  @override
+  String get problemWrongPlace => 'الموقع خاطئ';
+
+  @override
+  String get problemNotFound => 'لم يُعثر على عطل';
+
+  @override
+  String get problemOther => 'سبب آخر';
+
+  @override
+  String get problemText => 'ما المشكلة؟';
+
+  @override
+  String get problemAddPhoto => 'إضافة صورة (اختياري)';
+
+  @override
+  String get problemPhoto => 'صورة المشكلة';
+
+  @override
+  String get problemSend => 'إرسال إلى المدير';
+
+  @override
+  String get problemSent => 'أُرسلت المشكلة إلى المدير';
+
+  @override
+  String get problemAlreadyReported =>
+      'سبق الإبلاغ عن مشكلة في هذه المهمة، وهي بانتظار قرار المدير';
+
+  @override
+  String get problemWaiting => 'المهمة خارج المسار وبانتظار قرار المدير';
+
+  @override
+  String problemPostponedTo(String date) {
+    return 'أُجّلت المهمة وستعود إلى المسار في $date';
+  }
+
+  @override
+  String get problemByYou => 'أنت أبلغت';
+
+  @override
+  String get problemDecide => 'اتخاذ قرار';
+
+  @override
+  String get problemsLoadError => 'تعذّر تحميل المهام التي تنتظر قرارًا';
+
+  @override
+  String get sectionNeedsDecision => 'تحتاج إلى قرار';
+
+  @override
+  String get sectionNeedsDecisionHint =>
+      'لم يتمكن الطاقم من معالجتها. هي خارج المسار حتى قرارك.';
+
+  @override
+  String get decisionRoute => 'إعادة إلى المسار الآن';
+
+  @override
+  String get decisionRouteDone => 'عادت المهمة إلى المسار';
+
+  @override
+  String get decisionPostpone => 'تأجيل إلى تاريخ';
+
+  @override
+  String get decisionPostponeTitle => 'متى تعود المهمة إلى المسار؟';
+
+  @override
+  String get decisionNoRepair => 'إغلاق بدون إصلاح';
+
+  @override
+  String get decisionNoRepairTitle => 'الإغلاق بدون إصلاح؟';
+
+  @override
+  String get decisionNoRepairText =>
+      'سيُغلق العطل ولن يُحسب كإصلاح. سيرى السكان \"فُحص، لا حاجة إلى إصلاح\". لا يمكن التراجع عن الإغلاق.';
+
+  @override
+  String get decisionNoRepairConfirm => 'إغلاق';
+
+  @override
+  String get decisionNoRepairDone => 'أُغلق العطل بدون إصلاح';
+
+  @override
+  String get decisionNotConfirmed =>
+      'لم يؤكد الخادم القرار. تحقق من الاتصال وحاول مرة أخرى';
+
+  @override
+  String get decisionChangedMeanwhile =>
+      'تغيّر الوضع في هذه الأثناء ولم يُحفظ القرار. راجع القائمة';
+
+  @override
+  String get statusNoRepair => 'فُحص، لا حاجة إلى إصلاح';
+
+  @override
+  String get reportNoRepairTooltip => 'لا يمكن التعديل: فُحص العطل وأُغلق';
+
+  @override
+  String routeLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة خارج المسار بسبب مشاكل مُبلّغ عنها',
+      few: '$count مهام خارج المسار بسبب مشاكل مُبلّغ عنها',
+      two: 'مهمتان خارج المسار بسبب مشاكل مُبلّغ عنها',
+      one: 'مهمة واحدة خارج المسار بسبب مشكلة مُبلّغ عنها',
+    );
+    return '$_temp0';
+  }
 }

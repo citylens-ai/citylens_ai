@@ -6,6 +6,8 @@ import '../../data/issue_repository.dart';
 import '../../location/location_service.dart';
 import '../priority/priority_breakdown.dart';
 import '../priority/priority_context.dart';
+import '../task_problems/task_problem.dart';
+import '../task_problems/task_problem_repository.dart';
 import 'route_planner.dart';
 import '../../models/issue.dart';
 
@@ -21,6 +23,7 @@ class DailyRouteController extends ChangeNotifier {
     required this.issues,
     required this.location,
     required this.priority,
+    this.problems,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -30,6 +33,13 @@ class DailyRouteController extends ChangeNotifier {
   /// The boosts this device knows (SF-3); the route is computed again when
   /// they arrive.
   final PriorityContext priority;
+
+  /// Problems with tasks (SF-8); null: none are known.
+  final TaskProblemRepository? problems;
+
+  /// How many open tasks are left out because of a problem (FR-22).
+  int get leftOut => _leftOut;
+  int _leftOut = 0;
 
   /// The time used for the waiting days (tests pass a fixed one).
   final DateTime Function() _clock;
@@ -52,7 +62,9 @@ class DailyRouteController extends ChangeNotifier {
 
   List<Issue>? _openIssues;
   RouteStart? _start;
+  List<TaskProblem> _problems = const [];
   StreamSubscription<List<Issue>>? _subscription;
+  StreamSubscription<List<TaskProblem>>? _problemsSubscription;
   bool _disposed = false;
 
   /// Starts listening. Call once.
@@ -71,6 +83,11 @@ class DailyRouteController extends ChangeNotifier {
         _notify();
       },
     );
+    // The route works without them: then a task with a problem is in it too.
+    _problemsSubscription = problems?.watchUndecided().listen((list) {
+      _problems = list;
+      _recompute();
+    }, onError: (Object e) => debugPrint('Problems not loaded: $e'));
     _locate();
   }
 
@@ -104,9 +121,18 @@ class DailyRouteController extends ChangeNotifier {
     if (open != null && start != null) {
       final now = _clock();
       _computedAt = now;
+      final out = {
+        for (final problem in _problems)
+          if (problem.keepsOutOfRoute(now)) problem.issueId,
+      };
+      final doable = [
+        for (final issue in open)
+          if (!out.contains(issue.id)) issue,
+      ];
+      _leftOut = open.length - doable.length;
       _plan = planRoute(
         start,
-        selectRouteIssues(open, now, boosts: priority.value),
+        selectRouteIssues(doable, now, boosts: priority.value),
       );
     }
     _notify();
@@ -121,6 +147,7 @@ class DailyRouteController extends ChangeNotifier {
     _disposed = true;
     priority.removeListener(_recompute);
     _subscription?.cancel();
+    _problemsSubscription?.cancel();
     super.dispose();
   }
 }
