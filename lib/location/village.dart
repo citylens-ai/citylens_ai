@@ -25,9 +25,5 @@ const double maxStartDistanceKm = 20;
 /// [villageCenter] in every direction (south, west, north, east).
 ///
 /// TODO: the real village bounds with PRD open question 15.
-const ({double south, double west, double north, double east}) villageBounds = (
-  south: 32.68,
-  west: 35.524,
-  north: 32.74,
-  east: 35.596,
-);
+const ({double south, double west, double north, double east}) villageBounds =
+    (south: 32.68, west: 35.524, north: 32.74, east: 35.596);
