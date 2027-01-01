@@ -38,7 +38,7 @@ class ProfileScreen extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(16, 4, 16, 16),
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 24),
                 child: Center(
                   child: SizedBox(
                     width: 440,
