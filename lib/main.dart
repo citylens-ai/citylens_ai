@@ -15,6 +15,7 @@ import 'features/google_sign_in/google_accounts.dart';
 import 'features/close_task/repair_checker.dart';
 import 'features/coverage/coverage_repository.dart';
 import 'features/coverage/firestore_coverage_repository.dart';
+import 'features/delete_account/phone_cleanup.dart';
 import 'features/drive_mode/daily_photo_limit.dart';
 import 'features/drive_mode/drive_camera.dart';
 import 'features/drive_mode/drive_config.dart';
@@ -33,6 +34,7 @@ import 'firebase/emulator_config.dart';
 import 'firebase/emulator_firebase.dart';
 import 'features/village_map/firestore_seen_repository.dart';
 import 'features/staff/firebase_staff_repository.dart';
+import 'features/task_problems/firestore_task_problem_repository.dart';
 import 'features/report/emulator_classification.dart';
 import 'widgets/emulator_banner.dart';
 import 'widgets/startup_error_screen.dart';
@@ -109,6 +111,16 @@ Future<void> main() async {
   // S-0 or straight to the login screen (FR-70).
   await loadChosenRole();
   final FirebaseFirestore firestore = emulator?.firestore ?? defaultFirestore();
+  final phoneCleanup = PhoneCleanup(
+    clearDatabase: () async {
+      await firestore.terminate();
+      await firestore.clearPersistence();
+    },
+    deletePhotos: deleteLeftoverPhotos,
+  );
+  // An account was deleted and the app was closed before the phone was clean.
+  // Before anything reads Firestore.
+  await phoneCleanup.resume((emulator?.auth ?? defaultAuth()).currentUser?.uid);
   // Keeps a copy on the phone until each report is safe (SF-9, NFR-12).
   final reports = SafeReportRepository(
     FirestoreReportRepository(emulator?.firestore)
@@ -146,6 +158,8 @@ Future<void> main() async {
     repairChecker: RepairChecker(
       modelCall: emulator == null ? null : fakeEmulatorRepairCall(),
     ),
+    taskProblems: FirestoreTaskProblemRepository(firestore),
+    phoneCleanup: phoneCleanup,
     seenRepository: FirestoreSeenRepository(firestore),
     // SF-21: a new account is made in a second Firebase app, next to this one.
     staffRepository: FirebaseStaffRepository(

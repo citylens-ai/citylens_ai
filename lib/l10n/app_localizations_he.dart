@@ -1725,4 +1725,207 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get repairLoadError => 'לא ניתן לטעון את תוצאת הבדיקה.';
+
+  @override
+  String get problemAction => 'לא ניתן לטפל כעת';
+
+  @override
+  String get problemTitle => 'למה לא ניתן לטפל כעת?';
+
+  @override
+  String get problemHint => 'המשימה תצא מהמסלול עד שהמנהל יחליט.';
+
+  @override
+  String get problemMissingMaterials => 'חסרים חומרים';
+
+  @override
+  String get problemContractor => 'נדרש קבלן';
+
+  @override
+  String get problemSafety => 'מפגע בטיחותי';
+
+  @override
+  String get problemWrongPlace => 'המיקום שגוי';
+
+  @override
+  String get problemNotFound => 'לא נמצאה תקלה';
+
+  @override
+  String get problemOther => 'אחר';
+
+  @override
+  String get problemText => 'מה הבעיה?';
+
+  @override
+  String get problemAddPhoto => 'הוסף תמונה (לא חובה)';
+
+  @override
+  String get problemPhoto => 'תמונת הבעיה';
+
+  @override
+  String get problemSend => 'שלח למנהל';
+
+  @override
+  String get problemSent => 'הבעיה נשלחה למנהל';
+
+  @override
+  String get problemAlreadyReported =>
+      'כבר דווחה בעיה במשימה הזו, והיא ממתינה להחלטת המנהל';
+
+  @override
+  String get problemWaiting => 'המשימה מחוץ למסלול וממתינה להחלטת המנהל';
+
+  @override
+  String problemPostponedTo(String date) {
+    return 'המשימה נדחתה ותחזור למסלול ב-$date';
+  }
+
+  @override
+  String get problemByYou => 'דיווחת בעצמך';
+
+  @override
+  String get problemDecide => 'קבל החלטה';
+
+  @override
+  String get problemsLoadError => 'לא ניתן לטעון את המשימות שממתינות להחלטה';
+
+  @override
+  String get sectionNeedsDecision => 'דורשות החלטה';
+
+  @override
+  String get sectionNeedsDecisionHint =>
+      'הצוות לא יכול היה לטפל בהן. הן מחוץ למסלול עד להחלטה שלך.';
+
+  @override
+  String get decisionRoute => 'החזר למסלול עכשיו';
+
+  @override
+  String get decisionRouteDone => 'המשימה חזרה למסלול';
+
+  @override
+  String get decisionPostpone => 'דחה לתאריך';
+
+  @override
+  String get decisionPostponeTitle => 'מתי המשימה תחזור למסלול?';
+
+  @override
+  String get decisionNoRepair => 'סגור ללא תיקון';
+
+  @override
+  String get decisionNoRepairTitle => 'לסגור ללא תיקון?';
+
+  @override
+  String get decisionNoRepairText =>
+      'התקלה תיסגר ולא תיספר כתיקון. התושבים יראו \"נבדק, אין צורך בתיקון\". אי אפשר לבטל את הסגירה.';
+
+  @override
+  String get decisionNoRepairConfirm => 'סגור';
+
+  @override
+  String get decisionNoRepairDone => 'התקלה נסגרה ללא תיקון';
+
+  @override
+  String get decisionNotConfirmed =>
+      'ההחלטה לא אושרה בשרת. בדוק את החיבור ונסה שוב';
+
+  @override
+  String get decisionChangedMeanwhile =>
+      'המצב השתנה בינתיים, וההחלטה לא נשמרה. בדוק את הרשימה';
+
+  @override
+  String get statusNoRepair => 'נבדק, אין צורך בתיקון';
+
+  @override
+  String get reportNoRepairTooltip => 'אי אפשר לשנות: התקלה נבדקה ונסגרה';
+
+  @override
+  String routeLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count משימות מחוץ למסלול בגלל בעיות שדווחו',
+      one: 'משימה אחת מחוץ למסלול בגלל בעיה שדווחה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountTitle => 'מחיקת החשבון';
+
+  @override
+  String get deleteAccountOpen => 'מחיקת החשבון שלי';
+
+  @override
+  String get staffAccountClosedByManagement =>
+      'חשבון של צוות או של מנהל נסגר רק על ידי ההנהלה. פנו למנהל המחלקה.';
+
+  @override
+  String get deletedTitle => 'מה נמחק';
+
+  @override
+  String get deletedAccount =>
+      'החשבון: הדוא\"ל, השם, הסיסמה והרשימה של \"גם אני רואה את זה\"';
+
+  @override
+  String get deletedTexts => 'הטקסט שכתבתם בדיווחים שלכם';
+
+  @override
+  String get deletedPhone =>
+      'מה שהאפליקציה שמרה עליכם בטלפון הזה, כולל דיווחים שעוד לא נשלחו';
+
+  @override
+  String get keptTitle => 'מה נשאר';
+
+  @override
+  String get keptIssues =>
+      'התקלות שדיווחתם עליהן, עם המיקום, הסוג והתמונות המטושטשות';
+
+  @override
+  String get keptCount => 'מספר המדווחים על כל תקלה';
+
+  @override
+  String get keptWhy =>
+      'הכפר צריך אותם כדי לתקן. השם והדוא\"ל שלכם לא מופיעים בהם.';
+
+  @override
+  String deleteUnsentWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count דיווחים עוד לא נשלחו. אם תמחקו את החשבון עכשיו, הם עלולים להימחק. כדי לשלוח אותם, חזרו וחכו לחיבור.',
+      one: 'דיווח אחד עוד לא נשלח. אם תמחקו את החשבון עכשיו, הוא עלול להימחק. כדי לשלוח אותו, חזרו וחכו לחיבור.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmIdentityTitle => 'אימות לפני המחיקה';
+
+  @override
+  String get confirmWithGoogle =>
+      'כדי להמשיך, בחרו שוב את חשבון Google המחובר.';
+
+  @override
+  String get deleteAccountButton => 'המשך למחיקה';
+
+  @override
+  String get deleteAccountConfirmTitle => 'למחוק את החשבון לתמיד?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'אי אפשר לבטל את המחיקה או לשחזר את החשבון.';
+
+  @override
+  String get deleteAccountConfirm => 'מחיקה לתמיד';
+
+  @override
+  String get accountDeleted => 'החשבון נמחק';
+
+  @override
+  String get deletionUnfinished =>
+      'המחיקה התחילה ולא הסתיימה. בדקו את החיבור ומחקו שוב.';
+
+  @override
+  String get identityExpired => 'עבר יותר מדי זמן. אמתו שוב והמשיכו.';
 }

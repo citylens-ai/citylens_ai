@@ -24,6 +24,8 @@ bool canOpenRoute(
   AppRoutes.profile ||
   AppRoutes.newReport ||
   AppRoutes.myReports => role != null,
+  // SF-25: the management closes the accounts of the staff.
+  AppRoutes.deleteAccount => role == UserRole.resident,
   // FR-33: the village map is for residents; the staff have S-2 and S-8.
   AppRoutes.villageMap => role == UserRole.resident,
   // The manager can also do everything the crew can (PRD section 4).

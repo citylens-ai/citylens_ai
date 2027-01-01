@@ -1753,4 +1753,211 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repairLoadError => 'The result of the check could not be loaded.';
+
+  @override
+  String get problemAction => 'Can\'t be done now';
+
+  @override
+  String get problemTitle => 'Why can\'t it be done now?';
+
+  @override
+  String get problemHint =>
+      'The task leaves the route until the manager decides.';
+
+  @override
+  String get problemMissingMaterials => 'Missing materials';
+
+  @override
+  String get problemContractor => 'A contractor is needed';
+
+  @override
+  String get problemSafety => 'Safety hazard';
+
+  @override
+  String get problemWrongPlace => 'Wrong place';
+
+  @override
+  String get problemNotFound => 'No problem found';
+
+  @override
+  String get problemOther => 'Other';
+
+  @override
+  String get problemText => 'What is the problem?';
+
+  @override
+  String get problemAddPhoto => 'Add a photo (optional)';
+
+  @override
+  String get problemPhoto => 'Photo of the problem';
+
+  @override
+  String get problemSend => 'Send to the manager';
+
+  @override
+  String get problemSent => 'The problem was sent to the manager';
+
+  @override
+  String get problemAlreadyReported =>
+      'A problem with this task was already reported and waits for the manager';
+
+  @override
+  String get problemWaiting =>
+      'The task is out of the route and waits for the manager\'s decision';
+
+  @override
+  String problemPostponedTo(String date) {
+    return 'The task was postponed and returns to the route on $date';
+  }
+
+  @override
+  String get problemByYou => 'Reported by you';
+
+  @override
+  String get problemDecide => 'Decide';
+
+  @override
+  String get problemsLoadError => 'Can\'t load the tasks that need a decision';
+
+  @override
+  String get sectionNeedsDecision => 'Needs a decision';
+
+  @override
+  String get sectionNeedsDecisionHint =>
+      'The crew could not do them. They are out of the route until you decide.';
+
+  @override
+  String get decisionRoute => 'Back to the route now';
+
+  @override
+  String get decisionRouteDone => 'The task is back in the route';
+
+  @override
+  String get decisionPostpone => 'Postpone to a date';
+
+  @override
+  String get decisionPostponeTitle => 'When does the task return to the route?';
+
+  @override
+  String get decisionNoRepair => 'Close without a repair';
+
+  @override
+  String get decisionNoRepairTitle => 'Close without a repair?';
+
+  @override
+  String get decisionNoRepairText =>
+      'The issue will be closed and not counted as a repair. Residents will see \"Checked, no repair needed\". This can\'t be undone.';
+
+  @override
+  String get decisionNoRepairConfirm => 'Close';
+
+  @override
+  String get decisionNoRepairDone => 'The issue was closed without a repair';
+
+  @override
+  String get decisionNotConfirmed =>
+      'The server did not confirm the decision. Check the connection and try again';
+
+  @override
+  String get decisionChangedMeanwhile =>
+      'This changed in the meantime, so the decision was not saved. Check the list';
+
+  @override
+  String get statusNoRepair => 'Checked, no repair needed';
+
+  @override
+  String get reportNoRepairTooltip =>
+      'Can\'t be changed: the issue was checked and closed';
+
+  @override
+  String routeLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks are out of the route because of reported problems',
+      one: '1 task is out of the route because of a reported problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountOpen => 'Delete my account';
+
+  @override
+  String get staffAccountClosedByManagement =>
+      'Only the management closes the account of a worker or a manager. Contact the head of the department.';
+
+  @override
+  String get deletedTitle => 'What is deleted';
+
+  @override
+  String get deletedAccount =>
+      'The account: email, name, password and your \"I see it too\" list';
+
+  @override
+  String get deletedTexts => 'The text you wrote in your reports';
+
+  @override
+  String get deletedPhone =>
+      'What the app kept about you on this phone, including reports that were not sent yet';
+
+  @override
+  String get keptTitle => 'What stays';
+
+  @override
+  String get keptIssues =>
+      'The issues you reported, with the place, the type and the blurred photos';
+
+  @override
+  String get keptCount => 'The number of reporters of each issue';
+
+  @override
+  String get keptWhy =>
+      'The village needs them for the repairs. Your name and email are not in them.';
+
+  @override
+  String deleteUnsentWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count reports were not sent yet. If you delete the account now, they may be deleted. To send them, go back and wait for a connection.',
+      one: '1 report was not sent yet. If you delete the account now, it may be deleted. To send it, go back and wait for a connection.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmIdentityTitle => 'Confirm it is you';
+
+  @override
+  String get confirmWithGoogle =>
+      'To continue, choose your connected Google account again.';
+
+  @override
+  String get deleteAccountButton => 'Continue to delete';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete the account for ever?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'This cannot be undone, and the account cannot be restored.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete for ever';
+
+  @override
+  String get accountDeleted => 'The account was deleted';
+
+  @override
+  String get deletionUnfinished =>
+      'The deletion started but did not finish. Check the connection and delete again.';
+
+  @override
+  String get identityExpired =>
+      'Too much time passed. Confirm again and continue.';
 }

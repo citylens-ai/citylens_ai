@@ -37,12 +37,13 @@ int calendarDaysAgo(DateTime at, DateTime now) {
   return days < 0 ? 0 : days;
 }
 
-/// The day [issue] was fixed, like [calendarDaysAgo]; null when it is open.
+/// The day [issue] was fixed, like [calendarDaysAgo]; null when it is open, or
+/// closed without a repair (SF-8, FR-60), which is not a repair in any count.
 ///
 /// A fixed issue without a closing time was closed on this phone and is
 /// still waiting for the server, which writes the time: that is today.
 int? fixedDaysAgo(Issue issue, DateTime now) {
-  if (issue.status != IssueStatus.fixed) return null;
+  if (issue.status != IssueStatus.fixed || issue.noRepair) return null;
   final closedAt = issue.closedAt;
   return closedAt == null ? 0 : calendarDaysAgo(closedAt, now);
 }

@@ -392,6 +392,54 @@ class FakeAuthRepository implements AuthRepository {
     _update(email, password: newPassword);
   }
 
+  /// How many times an identity was checked, and accounts deleted (SF-25).
+  int identityChecks = 0;
+  final List<String> deletedAccounts = [];
+
+  /// The next deletion stops after the data, before the account itself.
+  bool breakNextDeletion = false;
+
+  /// An earlier deletion finished, but its answer never arrived.
+  bool alreadyDeleted = false;
+
+  @override
+  Future<IdentityCheck> confirmIdentity({String? currentPassword}) async {
+    identityChecks++;
+    _maybeFail();
+    final email = _current!.email;
+    if (alreadyDeleted) {
+      _emit(null);
+      return IdentityCheck.alreadyDeleted;
+    }
+    if (currentPassword == null) {
+      googlePicks++;
+      if (googleEmail == null) {
+        throw const AuthException(AuthFailure.googleCancelled);
+      }
+      if (googleEmail != email) {
+        throw const AuthException(AuthFailure.googleOtherAccount);
+      }
+    } else if (!isPassword(email, currentPassword)) {
+      throw const AuthException(AuthFailure.wrongCurrentPassword);
+    }
+    return IdentityCheck.confirmed;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    _maybeFail();
+    final email = _current!.email;
+    if (breakNextDeletion) {
+      breakNextDeletion = false;
+      _update(email, profileExists: false);
+      _emitIfCurrent(email);
+      throw const AuthException(AuthFailure.deletionUnfinished);
+    }
+    _accounts.remove(email);
+    deletedAccounts.add(email);
+    _emit(null);
+  }
+
   /// Like Firestore `update`: fails when the document does not exist.
   @override
   Future<void> saveLanguage({

@@ -162,7 +162,9 @@ class _EditReportViewState extends State<EditReportView> {
         if (_isLocked) ...[
           NoticeBox(
             icon: Icons.lock_outline,
-            text: _issue?.status == IssueStatus.fixed
+            text: _issue?.noRepair ?? false
+                ? l10n.reportNoRepairTooltip
+                : _issue?.status == IssueStatus.fixed
                 ? l10n.reportFixedTooltip
                 : l10n.reportLockedTooltip,
             needsAttention: true,

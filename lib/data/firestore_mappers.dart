@@ -14,6 +14,7 @@ import '../features/close_task/repair_check.dart';
 import '../features/close_task/issue_closure.dart';
 import '../models/photo.dart';
 import '../features/report/report.dart';
+import '../features/task_problems/task_problem.dart';
 
 /// Firestore collection names.
 abstract final class Collections {
@@ -40,6 +41,9 @@ abstract final class Collections {
   /// One document per cell that a drive passed (SF-15). The document id is
   /// the geohash of the cell.
   static const String coverageCells = 'coverageCells';
+
+  /// The last problem of each task (SF-8). The document id is the issue id.
+  static const String taskProblems = 'taskProblems';
 }
 
 // ---------------------------------------------------------------- Issue
@@ -69,6 +73,7 @@ Map<String, Object?> issueToFirestore(Issue issue) => {
   'verificationResult': ?issue.verificationResult,
   'verificationConfidence': ?issue.verificationConfidence,
   'closeReason': ?issue.closeReason,
+  if (issue.noRepair) 'noRepair': true,
   'escalationReason': ?issue.escalationReason,
   'escalatedAt': ?_timestampOrNull(issue.escalatedAt),
 };
@@ -100,6 +105,7 @@ Issue issueFromFirestore(String id, Map<String, Object?> data) {
     verificationResult: reader.optionalString('verificationResult'),
     verificationConfidence: reader.optionalDecimal('verificationConfidence'),
     closeReason: reader.optionalString('closeReason'),
+    noRepair: reader.optionalBool('noRepair') ?? false,
     escalationReason: reader.optionalString('escalationReason'),
     escalatedAt: reader.optionalDateTime('escalatedAt'),
   );
@@ -113,6 +119,14 @@ Map<String, Object?> issueCloseFields({required Object closedAt}) => {
   'status': IssueStatus.fixed.code,
   'closedAt': closedAt,
   'verificationResult': VerificationResults.notVerified,
+};
+
+/// The issue fields that change when a manager closes it without a repair
+/// (SF-8, FR-60). Apps that do not know "noRepair" show it as fixed.
+Map<String, Object?> issueNoRepairFields({required Object closedAt}) => {
+  'status': IssueStatus.fixed.code,
+  'closedAt': closedAt,
+  'noRepair': true,
 };
 
 /// The update that marks an issue urgent or cancels it (SF-6, FR-25). The
@@ -253,6 +267,41 @@ Map<String, Object?> issueReporterToFirestore({
   required String reportId,
   required Object createdAt,
 }) => {'reportId': reportId, 'createdAt': createdAt};
+
+// ---------------------------------------------------------------- TaskProblem
+
+/// A new problem always waits for a decision. [reportedAt] is
+/// `FieldValue.serverTimestamp()`: the security rules require it.
+Map<String, Object?> newTaskProblemToFirestore({
+  required String issueId,
+  required ProblemReason reason,
+  required String reportedBy,
+  required Object reportedAt,
+  String? text,
+  String? photoId,
+}) => {
+  'issueId': issueId,
+  'state': ProblemState.waiting.code,
+  'reason': reason.code,
+  'text': ?text,
+  'photoId': ?photoId,
+  'reportedBy': reportedBy,
+  'reportedAt': reportedAt,
+};
+
+TaskProblem taskProblemFromFirestore(String id, Map<String, Object?> data) {
+  final reader = _Reader('taskProblems/$id', data);
+  return TaskProblem(
+    issueId: id,
+    state: reader.parsed('state', ProblemState.fromCode),
+    reason: reader.parsed('reason', ProblemReason.fromCode),
+    text: reader.optionalString('text'),
+    photoId: reader.optionalString('photoId'),
+    reportedBy: reader.string('reportedBy'),
+    reportedAt: reader.dateTime('reportedAt'),
+    postponedUntil: reader.optionalDateTime('postponedUntil'),
+  );
+}
 
 // ---------------------------------------------------------------- helpers
 

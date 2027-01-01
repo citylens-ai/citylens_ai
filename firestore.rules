@@ -89,8 +89,11 @@ service cloud.firestore {
              .hasOnly(['active'])
         && request.resource.data.active is bool;
 
-      // Deleting an account document is not possible from the app.
-      allow delete: if false;
+      // SF-25: a resident deletes the own account. Never crew or managers:
+      // the management closes those, and a shared account stays.
+      allow delete: if isOwner()
+        && resource.data.role == 'resident'
+        && resource.data.get('active', true) == true;
 
       // SF-22 (FR-34): users/{uid}/seenIssues/{issueId}: the issues this
       // resident marked "I see it too", for S-7. Only the day, never the hour
@@ -110,8 +113,12 @@ service cloud.firestore {
           && !exists(myReporterPath(issueId))
           && getAfter(myReporterPath(issueId)).data.get('seen', false) == true;
 
-        // Deleting needs "- 1" on the issue: N1 (delete account) adds it.
-        allow update, delete: if false;
+        allow update: if false;
+
+        // SF-25: only when the account document is gone. The record that
+        // counts the resident stays, so the number of reporters is still right.
+        allow delete: if isOwner()
+          && !existsAfter(/databases/$(database)/documents/users/$(uid));
       }
     }
 
@@ -252,6 +259,8 @@ service cloud.firestore {
     function isBeforeOrAfter(photoId, photo) {
       let issue = get(issuePath(photo.issueId)).data;
       return issue.status == 'fixed'
+        // SF-8: closed without a repair, so there is no before and after.
+        && issue.get('noRepair', false) == false
         && issue.closedAt > request.time - duration.value(7, 'd')
         && (photo.kind == 'after' || photoId == issue.photoId);
     }
@@ -361,12 +370,37 @@ service cloud.firestore {
         && issueAfter(request.resource.data.issueId).status == 'fixed'
         && closureAfter(request.resource.data.issueId).closedBy == request.auth.uid;
 
+      // SF-8 (FR-47): the photo of a problem with a task, in the same write as
+      // the problem that names it. Residents can never read it: it is not the
+      // main photo of the issue and not an "after" photo.
+      allow create: if request.resource.data.keys().hasOnly(['issueId', 'takenBy', 'kind', 'takenAt', 'jpeg'])
+        && request.resource.data.keys().hasAll(['issueId', 'takenBy', 'kind', 'takenAt', 'jpeg'])
+        && request.resource.data.kind == 'escalation'
+        && !photoId.matches('.*-after')
+        && request.resource.data.takenBy == request.auth.uid
+        && request.resource.data.takenAt == request.time
+        && request.resource.data.jpeg is bytes
+        && request.resource.data.jpeg.size() < 900 * 1024
+        && isStaff()
+        && problemAfter(request.resource.data.issueId).get('photoId', '') == photoId
+        && problemAfter(request.resource.data.issueId).reportedBy == request.auth.uid
+        && problemAfter(request.resource.data.issueId).reportedAt == request.time;
+
       // Photos never change; deleting (NFR-9, FR-17) comes in later sprints.
       allow update, delete: if false;
     }
 
     function closureAfter(issueId) {
       return getAfter(/databases/$(database)/documents/issueClosures/$(issueId)).data;
+    }
+
+    // SF-8: the problem of a task, before and after this write.
+    function problemPath(issueId) {
+      return /databases/$(database)/documents/taskProblems/$(issueId);
+    }
+
+    function problemAfter(issueId) {
+      return getAfter(problemPath(issueId)).data;
     }
 
     // issues/{issueId}: readable by every signed-in user (S-7 status now,
@@ -489,6 +523,20 @@ service cloud.firestore {
               && request.resource.data.status == 'received'))
         && isManager();
 
+      // SF-8 (FR-60): the manager closes an issue without a repair. Only these
+      // three fields, and only together with the decision about a problem that
+      // was reported before. "fixed" is the only closed status that older apps
+      // can read; "noRepair" tells the newer ones.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'closedAt', 'noRepair'])
+        && isOpen(resource.data)
+        && request.resource.data.status == 'fixed'
+        && request.resource.data.closedAt == request.time
+        && request.resource.data.noRepair == true
+        && isManager()
+        && get(problemPath(issueId)).data.state in ['waiting', 'postponed']
+        && problemAfter(issueId).state == 'closed';
+
       // SF-19 (FR-31): the resident corrects the type of the first report,
       // and the issue changes with it in the same write. Only while it is
       // "received" and nobody else was counted: other residents reported the
@@ -587,6 +635,66 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['lastScannedAt'])
         && request.resource.data.keys().hasAll(['lastScannedAt'])
         && request.resource.data.lastScannedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // SF-8 (FR-22, FR-47): taskProblems/{issueId}: why a worker could not do
+    // a task, and what the manager decided. One document per issue, so two
+    // workers cannot report the same task at once. Kept apart from the issue
+    // because residents can read issues. Older apps do not know it and keep
+    // the task in their route.
+    match /taskProblems/{issueId} {
+      allow read: if isStaff();
+
+      function isNewProblem(problem) {
+        return problem.keys().hasOnly(['issueId', 'state', 'reason', 'text', 'photoId', 'reportedBy', 'reportedAt'])
+          && problem.keys().hasAll(['issueId', 'state', 'reason', 'reportedBy', 'reportedAt'])
+          && problem.issueId == issueId
+          && problem.state == 'waiting'
+          && problem.reason in ['missing_materials', 'contractor', 'safety', 'wrong_place', 'not_found', 'other']
+          // A text only, and always, with "other".
+          && (problem.reason == 'other'
+              ? validText(problem.text) && problem.text.size() > 0
+              : !('text' in problem))
+          && problem.reportedBy == request.auth.uid
+          && problem.reportedAt == request.time
+          && isStaff()
+          && isOpen(get(issuePath(issueId)).data)
+          // Only a photo that this user made for a problem of this issue.
+          && (!('photoId' in problem)
+              || (photoAfter(problem.photoId).kind == 'escalation'
+                  && photoAfter(problem.photoId).issueId == issueId
+                  && photoAfter(problem.photoId).takenBy == request.auth.uid));
+      }
+
+      allow create: if isNewProblem(request.resource.data);
+
+      // A new problem replaces an old one only when that one is over.
+      allow update: if isNewProblem(request.resource.data)
+        && (resource.data.state == 'route'
+            || (resource.data.state == 'postponed'
+                && resource.data.postponedUntil <= request.time));
+
+      // The decision of a manager. What the worker reported stays.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['state', 'postponedUntil', 'decidedBy', 'decidedAt'])
+        && resource.data.state in ['waiting', 'postponed']
+        && request.resource.data.decidedBy == request.auth.uid
+        && request.resource.data.decidedAt == request.time
+        && isManager()
+        && isOpen(get(issuePath(issueId)).data)
+        && (request.resource.data.state == 'postponed'
+            ? (request.resource.data.postponedUntil is timestamp
+               && request.resource.data.postponedUntil > request.time
+               && request.resource.data.postponedUntil < request.time + duration.value(366, 'd')
+               && isOpen(issueAfter(issueId)))
+            : (!('postponedUntil' in request.resource.data)
+               && (request.resource.data.state == 'route'
+                   ? isOpen(issueAfter(issueId))
+                   : (request.resource.data.state == 'closed'
+                      && issueAfter(issueId).status == 'fixed'
+                      && issueAfter(issueId).get('noRepair', false) == true))));
 
       allow delete: if false;
     }
@@ -694,6 +802,15 @@ service cloud.firestore {
         && get(issuePath(resource.data.issueId)).data.status == 'received'
         && (request.resource.data.type == resource.data.type
             || request.resource.data.type == issueAfter(resource.data.issueId).type);
+
+      // SF-25: whoever deleted the own account document also clears the own
+      // text, in every status. Nothing else of the report changes.
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['description'])
+        && request.resource.data.description == ''
+        && !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid));
 
       // Deleting is not safe with rules alone (SF-19 document, section 5).
       allow delete: if false;

@@ -1778,4 +1778,209 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get repairLoadError => 'تعذّر تحميل نتيجة الفحص.';
+
+  @override
+  String get problemAction => 'لا يمكن المعالجة الآن';
+
+  @override
+  String get problemTitle => 'لماذا لا يمكن المعالجة الآن؟';
+
+  @override
+  String get problemHint => 'ستخرج المهمة من المسار حتى يقرر المدير.';
+
+  @override
+  String get problemMissingMaterials => 'تنقص مواد';
+
+  @override
+  String get problemContractor => 'يلزم مقاول';
+
+  @override
+  String get problemSafety => 'خطر على السلامة';
+
+  @override
+  String get problemWrongPlace => 'الموقع خاطئ';
+
+  @override
+  String get problemNotFound => 'لم يُعثر على عطل';
+
+  @override
+  String get problemOther => 'سبب آخر';
+
+  @override
+  String get problemText => 'ما المشكلة؟';
+
+  @override
+  String get problemAddPhoto => 'إضافة صورة (اختياري)';
+
+  @override
+  String get problemPhoto => 'صورة المشكلة';
+
+  @override
+  String get problemSend => 'إرسال إلى المدير';
+
+  @override
+  String get problemSent => 'أُرسلت المشكلة إلى المدير';
+
+  @override
+  String get problemAlreadyReported =>
+      'سبق الإبلاغ عن مشكلة في هذه المهمة، وهي بانتظار قرار المدير';
+
+  @override
+  String get problemWaiting => 'المهمة خارج المسار وبانتظار قرار المدير';
+
+  @override
+  String problemPostponedTo(String date) {
+    return 'أُجّلت المهمة وستعود إلى المسار في $date';
+  }
+
+  @override
+  String get problemByYou => 'أنت أبلغت';
+
+  @override
+  String get problemDecide => 'اتخاذ قرار';
+
+  @override
+  String get problemsLoadError => 'تعذّر تحميل المهام التي تنتظر قرارًا';
+
+  @override
+  String get sectionNeedsDecision => 'تحتاج إلى قرار';
+
+  @override
+  String get sectionNeedsDecisionHint =>
+      'لم يتمكن الطاقم من معالجتها. هي خارج المسار حتى قرارك.';
+
+  @override
+  String get decisionRoute => 'إعادة إلى المسار الآن';
+
+  @override
+  String get decisionRouteDone => 'عادت المهمة إلى المسار';
+
+  @override
+  String get decisionPostpone => 'تأجيل إلى تاريخ';
+
+  @override
+  String get decisionPostponeTitle => 'متى تعود المهمة إلى المسار؟';
+
+  @override
+  String get decisionNoRepair => 'إغلاق بدون إصلاح';
+
+  @override
+  String get decisionNoRepairTitle => 'الإغلاق بدون إصلاح؟';
+
+  @override
+  String get decisionNoRepairText =>
+      'سيُغلق العطل ولن يُحسب كإصلاح. سيرى السكان \"فُحص، لا حاجة إلى إصلاح\". لا يمكن التراجع عن الإغلاق.';
+
+  @override
+  String get decisionNoRepairConfirm => 'إغلاق';
+
+  @override
+  String get decisionNoRepairDone => 'أُغلق العطل بدون إصلاح';
+
+  @override
+  String get decisionNotConfirmed =>
+      'لم يؤكد الخادم القرار. تحقق من الاتصال وحاول مرة أخرى';
+
+  @override
+  String get decisionChangedMeanwhile =>
+      'تغيّر الوضع في هذه الأثناء ولم يُحفظ القرار. راجع القائمة';
+
+  @override
+  String get statusNoRepair => 'فُحص، لا حاجة إلى إصلاح';
+
+  @override
+  String get reportNoRepairTooltip => 'لا يمكن التعديل: فُحص العطل وأُغلق';
+
+  @override
+  String routeLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة خارج المسار بسبب مشاكل مُبلّغ عنها',
+      few: '$count مهام خارج المسار بسبب مشاكل مُبلّغ عنها',
+      two: 'مهمتان خارج المسار بسبب مشاكل مُبلّغ عنها',
+      one: 'مهمة واحدة خارج المسار بسبب مشكلة مُبلّغ عنها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountTitle => 'حذف الحساب';
+
+  @override
+  String get deleteAccountOpen => 'حذف حسابي';
+
+  @override
+  String get staffAccountClosedByManagement =>
+      'حساب الطاقم أو المدير تغلقه الإدارة فقط. توجّه إلى مدير القسم.';
+
+  @override
+  String get deletedTitle => 'ما الذي يُحذف';
+
+  @override
+  String get deletedAccount =>
+      'الحساب: البريد الإلكتروني والاسم وكلمة المرور وقائمة \"أنا أيضًا رأيت\"';
+
+  @override
+  String get deletedTexts => 'النص الذي كتبته في بلاغاتك';
+
+  @override
+  String get deletedPhone =>
+      'ما حفظه التطبيق عنك على هذا الهاتف، بما في ذلك البلاغات التي لم تُرسل بعد';
+
+  @override
+  String get keptTitle => 'ما الذي يبقى';
+
+  @override
+  String get keptIssues =>
+      'الأعطال التي أبلغت عنها، مع الموقع والنوع والصور المموّهة';
+
+  @override
+  String get keptCount => 'عدد المبلّغين عن كل عطل';
+
+  @override
+  String get keptWhy =>
+      'تحتاجها القرية من أجل التصليح. لا يظهر فيها اسمك ولا بريدك الإلكتروني.';
+
+  @override
+  String deleteUnsentWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'هناك بلاغات لم تُرسل بعد ($count). إذا حذفت الحساب الآن فقد تُحذف. لإرسالها، ارجع وانتظر الاتصال.',
+      one: 'هناك بلاغ واحد لم يُرسل بعد. إذا حذفت الحساب الآن فقد يُحذف. لإرساله، ارجع وانتظر الاتصال.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmIdentityTitle => 'التحقق قبل الحذف';
+
+  @override
+  String get confirmWithGoogle =>
+      'للمتابعة، اختر مرة أخرى حساب Google المرتبط.';
+
+  @override
+  String get deleteAccountButton => 'متابعة إلى الحذف';
+
+  @override
+  String get deleteAccountConfirmTitle => 'حذف الحساب نهائيًا؟';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'لا يمكن التراجع عن الحذف أو استعادة الحساب.';
+
+  @override
+  String get deleteAccountConfirm => 'حذف نهائي';
+
+  @override
+  String get accountDeleted => 'تم حذف الحساب';
+
+  @override
+  String get deletionUnfinished =>
+      'بدأ الحذف ولم يكتمل. تحقق من الاتصال واحذف مرة أخرى.';
+
+  @override
+  String get identityExpired => 'مرّ وقت طويل. تحقق من هويتك مرة أخرى وتابع.';
 }

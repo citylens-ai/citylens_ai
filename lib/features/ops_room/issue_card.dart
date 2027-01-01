@@ -85,7 +85,10 @@ class IssueCard extends StatelessWidget {
                         spacing: 8,
                         runSpacing: 6,
                         children: [
-                          StatusChip(status: issue.status),
+                          StatusChip(
+                            status: issue.status,
+                            noRepair: issue.noRepair,
+                          ),
                           if (isUrgent) const UrgentBadge(),
                         ],
                       ),

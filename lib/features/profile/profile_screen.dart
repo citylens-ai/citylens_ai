@@ -6,6 +6,7 @@ import '../../widgets/plain_header.dart';
 import '../appearance/appearance_button.dart';
 import '../../auth/auth_controller.dart';
 import '../auth/user_role.dart';
+import '../delete_account/delete_account_card.dart';
 import 'account_card.dart';
 import 'add_password_card.dart';
 import 'change_email_card.dart';
@@ -37,7 +38,7 @@ class ProfileScreen extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(16, 4, 16, 16),
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 24),
                 child: Center(
                   child: SizedBox(
                     width: 440,
@@ -47,6 +48,8 @@ class ProfileScreen extends StatelessWidget {
                         SizedBox(height: 12),
                         _EmailCards(),
                         _SignInMethods(),
+                        SizedBox(height: 12),
+                        DeleteAccountCard(),
                       ],
                     ),
                   ),

@@ -204,7 +204,7 @@ class _Message extends StatelessWidget {
                           ? l10n.statusNewsMany(changes.length)
                           : l10n.statusNewsOne(
                               single.type.label(l10n),
-                              single.status.label(l10n),
+                              single.statusLabel(l10n),
                             ),
                       style: textTheme.bodyLarge?.copyWith(color: ink),
                     ),

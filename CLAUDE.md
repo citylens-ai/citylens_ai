@@ -50,6 +50,7 @@ turn it on for users before the plate blur was checked on a real car (R-3).
 S-0 is the role choice before login (FR-70, an improvement of SF-1): remembered on the phone, it only adapts S-1 and never
 gives a role. A signed-in user never sees it; Back on S-1 returns to it.
 S-1 is login and language choice; S-11 is sign-up (PRD 1.4; was S-9 in the login branch).
+S-15 is "Delete my account" (SF-25), residents only, opened from S-12.
 S-12 is the personal area (SF-7, `lib/features/profile/`), for every role, opened from the side menu.
 It uses the new layout: `PlainHeader`, rounded cards, appearance and language buttons.
 Role comes from the account, never from user choice.
@@ -176,11 +177,23 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - AI check of the repair (SF-24, Ali, moved from Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/close_task/repair_*.dart`.
   The answer and the reason are optional fields of `issueClosures/{issueId}`, never of the issue: residents read issues. The issue
   keeps `not_verified`. It never blocks a closing, and asks the AI once for each new "after" photo, at most 3 for one task (`RepairChecker`, FR-91). No answer after an
-  earlier warning: the warning is saved with the reason `new_photo_unchecked`, which the crew cannot choose.
+  earlier warning: the warning is saved with the reason `new_photo_unchecked`, which the crew cannot choose. Closed without a
+  repair (SF-8): no check, no card (`RepairCheckCard` only when `!issue.noRepair`), and the rules refuse an answer.
   TODO: its rule is NOT deployed. Deploy after Adham's review, and only then release an APK with it: on the old rules a closing
   with an answer is refused.
 - Accepted for the pilot (1.1.2027): R-40, R-42, no village limit for the coverage map, no undo for "I see it too", and the limits
   listed in SF-15 and SF-23.
+- Problems with a task (SF-8, Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/task_problems/`. `taskProblems/{issueId}`
+  is for staff only (it says who reported); the issue stays public and its status does not change. Every route leaves out the tasks
+  for which `TaskProblem.keepsOutOfRoute` is true. Closing without a repair is status `fixed` plus `noRepair: true`, because old apps
+  know no other status: show a status with `issue.statusLabel` or `StatusChip(noRepair:)`, and count repairs with `fixedDaysAgo`.
+  Decisions of the manager are transactions, never kept offline.
+  TODO: its rules are NOT deployed. Deploy after the review, and only then release an APK with it.
+- Delete my account (SF-25 = N1, Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/delete_account/`, S-15, residents only.
+  Order: `users/{uid}` first (the rules open the rest only when it is gone), then the texts and `seenIssues`, the Auth account LAST.
+  Issues, blurred photos, `reporters` and `reportersCount` stay. New data of an account must be added to `AccountDocuments`, and
+  new data on the phone to `PhoneCleanup`, which also empties Firestore's own copy.
+  TODO: its rules are NOT deployed. Deploy after the review, and only then release an APK with it.
 - Future, NOT in this project (decided 1.1.2027, do not build): fourth role and teams (FR-84), live crew location (FR-42), voice
   note (FR-46), monthly and weekly report (FR-28, FR-51), neighbourhood index (FR-50), manual merge (FR-11), community
   confirmations (FR-35), iOS work (so the "M6, iOS build" TODOs here wait too).

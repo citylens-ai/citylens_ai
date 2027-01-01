@@ -25,6 +25,12 @@ extension IssueStatusLabel on IssueStatus {
   };
 }
 
+extension IssueStatusText on Issue {
+  /// The status in words. Closed without a repair (SF-8) is not "fixed".
+  String statusLabel(AppLocalizations l10n) =>
+      noRepair ? l10n.statusNoRepair : status.label(l10n);
+}
+
 extension UserRoleLabel on UserRole {
   String label(AppLocalizations l10n) => switch (this) {
     UserRole.resident => l10n.roleResident,
@@ -48,6 +54,9 @@ extension AuthFailureMessage on AuthFailure {
     AuthFailure.accountHasPassword => l10n.accountHasPassword,
     AuthFailure.googleInUse => l10n.googleInUse,
     AuthFailure.googleOtherAccount => l10n.googleOtherAccount,
+    AuthFailure.deletionUnfinished => l10n.deletionUnfinished,
+    AuthFailure.identityExpired => l10n.identityExpired,
+    AuthFailure.staffAccount => l10n.staffAccountClosedByManagement,
     AuthFailure.unknown => l10n.authErrorUnknown,
   };
 }

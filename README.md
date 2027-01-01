@@ -44,6 +44,8 @@ below. The resident village map comes later.
 | SF-23 | Message when a report changes | Ali Tellawi | A2 Smart resident report | A message inside the app when an issue of the resident is planned or fixed, once per change, with a button that opens the report | [md](docs/product/A2-smart-resident-report/SF-23-status-message.md) | In development, not submitted yet |
 | SF-15 | Coverage map | Ali Tellawi | A1 Drive mode | The manager sees on the map of the ops room which areas a drive scanned in the last 7 days, 8 to 14 days ago, or longer ago; only the time of each area is saved | [md](docs/product/A1-drive-mode/SF-15-coverage-map.md) | In development, not submitted yet; its rules are not deployed; recording is off in normal builds |
 | SF-24 | AI check of the repair | Ali Tellawi | A4 Smart shift | Before a task is closed the AI compares the original photo with the "after" photo; when it does not see the repair the crew goes back or closes anyway with a reason, and staff see the result | [md](docs/product/A4-smart-shift/SF-24-repair-check.md) | In development, not submitted yet; its rule is not deployed |
+| SF-8 | Problems with a task | Adham Safadi | A4 Smart shift | A worker says why a task can't be done now, with an optional photo; it leaves the route until the manager sends it back, postpones it, or closes it without a repair | [md](docs/product/A4-smart-shift/SF-8-task-problems.md) | In development, not submitted yet; its security rules are not deployed |
+| SF-25 | Delete my account | Adham Safadi | A0 Platform | A resident deletes the account, the own texts and everything on the phone; the issues and blurred photos stay for the village | [md](docs/product/A0-platform/SF-25-delete-account.md) | In development, not submitted yet; its security rules are not deployed |
 | SF-17 | Status and tasks in the ops room | Ali Tellawi | A5 Ops room | A tab with not yet planned, planned and recently fixed issues; the manager plans an issue or takes it back; a chart of the last 7 days | [md](docs/product/A5-ops-room/SF-17-ops-status.md) | In development, not submitted yet; its security rule is not deployed |
 | SF-20 | Staff sign-in with a fixed code | Ali Tellawi | A0 Platform | A worker signs in with a personal code or an email; advice to change the first password; the code keeps working after an email change | [md](docs/product/A0-platform/SF-20-staff-code-sign-in.md) | In development, not submitted yet; its security rules are not deployed |
 | SF-21 | The manager adds and removes workers | Ali Tellawi | A0 Platform | A list of the workers; adding one creates the account, the code and a first password; removing one switches the access off at the server | [md](docs/product/A0-platform/SF-21-manage-workers.md) | In development, not submitted yet; its security rules are not deployed |
@@ -169,6 +171,8 @@ lib/
     profile/            personal area (SF-7)
     report/             new report, AI classification, merge, my reports (SF-2, SF-9)
     session/            automatic sign-out (SF-11)
+    task_problems/      a task that can't be done now, and the manager's decision (SF-8)
+    delete_account/     a resident deletes the account (SF-25)
   firebase/           connection to Firebase or to the local emulators
   l10n/               translations (.arb) and generated code
   location/           device location and the village area

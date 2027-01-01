@@ -40,6 +40,7 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
       issues: services.issues,
       location: services.location,
       priority: services.priority,
+      problems: services.problems,
     )..start();
   }
 
@@ -139,6 +140,11 @@ class _Route extends StatelessWidget {
         _Notice(text: l10n.issuesLoadError, icon: Icons.cloud_off),
       if (plan.start.fromDepot)
         _Notice(text: l10n.routeFromDepot, icon: Icons.warehouse_outlined),
+      if (controller.leftOut > 0)
+        _Notice(
+          text: l10n.routeLeftOut(controller.leftOut),
+          icon: Icons.report_problem_outlined,
+        ),
     ];
     if (plan.stops.isEmpty) {
       return ListView(

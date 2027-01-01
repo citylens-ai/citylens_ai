@@ -50,6 +50,16 @@ class FakeIssueRepository implements IssueRepository {
   void setPhoto(String id, String photoId) =>
       put(_copy(_issues[id]!, photoId: photoId));
 
+  /// The manager closed it without a repair (SF-8).
+  void closeWithoutRepair(String id) => put(
+    _copy(
+      _issues[id]!,
+      status: IssueStatus.fixed,
+      closedAt: DateTime.now(),
+      noRepair: true,
+    ),
+  );
+
   /// Another resident reported the issue.
   void countOneMore(String id) =>
       put(_copy(_issues[id]!, reportersCount: _issues[id]!.reportersCount + 1));
@@ -214,6 +224,7 @@ class FakeIssueRepository implements IssueRepository {
     DateTime? closedAt,
     String? verificationResult,
     int? reportersCount,
+    bool? noRepair,
   }) => Issue(
     id: issue.id,
     type: type ?? issue.type,
@@ -235,6 +246,7 @@ class FakeIssueRepository implements IssueRepository {
     rainTomorrow: issue.rainTomorrow,
     closedAt: closedAt ?? issue.closedAt,
     verificationResult: verificationResult ?? issue.verificationResult,
+    noRepair: noRepair ?? issue.noRepair,
     place: issue.place,
   );
 
