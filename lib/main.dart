@@ -12,6 +12,7 @@ import 'features/auth/firebase_auth_repository.dart';
 import 'data/firestore_issue_repository.dart';
 import 'features/google_sign_in/emulator_google_accounts.dart';
 import 'features/google_sign_in/google_accounts.dart';
+import 'features/close_task/repair_checker.dart';
 import 'features/coverage/coverage_repository.dart';
 import 'features/coverage/firestore_coverage_repository.dart';
 import 'features/drive_mode/daily_photo_limit.dart';
@@ -142,6 +143,9 @@ Future<void> main() async {
           )
         : null,
     coverage: coverage,
+    repairChecker: RepairChecker(
+      modelCall: emulator == null ? null : fakeEmulatorRepairCall(),
+    ),
     seenRepository: FirestoreSeenRepository(firestore),
     // SF-21: a new account is made in a second Firebase app, next to this one.
     staffRepository: FirebaseStaffRepository(

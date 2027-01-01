@@ -1657,4 +1657,68 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get coverageLoadError => 'לא ניתן לטעון את מפת הכיסוי.';
+
+  @override
+  String get repairChecking => 'ה-AI בודק את התיקון…';
+
+  @override
+  String get repairCheckingHint =>
+      'עד 10 שניות. בלי תשובה, המשימה נסגרת כרגיל.';
+
+  @override
+  String get repairNotFixedTitle => 'לפי ה-AI, התקלה עוד לא תוקנה';
+
+  @override
+  String get repairUnsureTitle => 'ה-AI לא בטוח שהתקלה תוקנה';
+
+  @override
+  String get repairWarningText =>
+      'ה-AI יכול לטעות, וההחלטה שלך. אפשר לחזור למשימה, או לבחור סיבה ולסגור.';
+
+  @override
+  String get repairReasonNotVisible =>
+      'התיקון לא נראה בתמונה בגלל זווית או תאורה';
+
+  @override
+  String get repairReasonTemporary => 'תיקון זמני';
+
+  @override
+  String get repairReasonOriginal => 'התמונה המקורית לא מתאימה';
+
+  @override
+  String get repairReasonOther => 'אחר';
+
+  @override
+  String get repairBack => 'חזרה למשימה';
+
+  @override
+  String get repairCloseAnyway => 'סגירה בכל זאת';
+
+  @override
+  String get repairCheckTitle => 'בדיקת התיקון ב-AI';
+
+  @override
+  String get repairResultFixed => 'תוקן';
+
+  @override
+  String get repairResultNotFixed => 'לא תוקן';
+
+  @override
+  String get repairResultUnsure => 'לא בטוח';
+
+  @override
+  String get repairNotVerified => 'לא אומת. המשימה נסגרה בלי תשובה מה-AI.';
+
+  @override
+  String repairConfidence(String result, int percent) {
+    return '$result (ביטחון $percent%)';
+  }
+
+  @override
+  String repairClosedBecause(String reason) {
+    return 'נסגרה בכל זאת. הסיבה: $reason';
+  }
+
+  @override
+  String get repairLoadError => 'לא ניתן לטעון את תוצאת הבדיקה.';
 }

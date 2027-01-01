@@ -1,3 +1,5 @@
+import 'repair_check.dart';
+
 /// Who closed an issue and when (PRD section 11, IssueClosure entity; FR-21).
 ///
 /// Kept apart from the issue on purpose: residents can read issue documents
@@ -8,6 +10,7 @@ class IssueClosure {
     required this.issueId,
     required this.closedBy,
     required this.closedAt,
+    this.check,
   });
 
   final String issueId;
@@ -15,14 +18,17 @@ class IssueClosure {
   /// The user id of the crew member or manager who closed the issue.
   final String closedBy;
   final DateTime closedAt;
+
+  /// What the AI said about the repair (SF-24). Null: it was not asked or did
+  /// not answer.
+  final RepairCheck? check;
 }
 
-/// The values stored in `Issue.verificationResult` (FR-36).
+/// The values of `verificationResult` (FR-36).
 ///
 /// [fixed], [notFixed] and [unsure] are the AI answers (PRD section 11,
-/// "התנהגות ה-AI: אימות תיקון"). [notVerified] means the closing was saved
-/// without an AI check ("לא אומת"): in Sprint 01 every closing is saved like
-/// this, because the AI check (FR-36) comes in a later milestone.
+/// "התנהגות ה-AI: אימות תיקון"). They are stored only in the closure, which
+/// residents cannot read. The issue itself always says [notVerified].
 abstract final class VerificationResults {
   static const String fixed = 'fixed';
   static const String notFixed = 'not_fixed';

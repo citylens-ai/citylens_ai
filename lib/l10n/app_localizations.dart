@@ -2754,6 +2754,120 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לא ניתן לטעון את מפת הכיסוי.'**
   String get coverageLoadError;
+
+  /// No description provided for @repairChecking.
+  ///
+  /// In he, this message translates to:
+  /// **'ה-AI בודק את התיקון…'**
+  String get repairChecking;
+
+  /// No description provided for @repairCheckingHint.
+  ///
+  /// In he, this message translates to:
+  /// **'עד 10 שניות. בלי תשובה, המשימה נסגרת כרגיל.'**
+  String get repairCheckingHint;
+
+  /// No description provided for @repairNotFixedTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'לפי ה-AI, התקלה עוד לא תוקנה'**
+  String get repairNotFixedTitle;
+
+  /// No description provided for @repairUnsureTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'ה-AI לא בטוח שהתקלה תוקנה'**
+  String get repairUnsureTitle;
+
+  /// No description provided for @repairWarningText.
+  ///
+  /// In he, this message translates to:
+  /// **'ה-AI יכול לטעות, וההחלטה שלך. אפשר לחזור למשימה, או לבחור סיבה ולסגור.'**
+  String get repairWarningText;
+
+  /// No description provided for @repairReasonNotVisible.
+  ///
+  /// In he, this message translates to:
+  /// **'התיקון לא נראה בתמונה בגלל זווית או תאורה'**
+  String get repairReasonNotVisible;
+
+  /// No description provided for @repairReasonTemporary.
+  ///
+  /// In he, this message translates to:
+  /// **'תיקון זמני'**
+  String get repairReasonTemporary;
+
+  /// No description provided for @repairReasonOriginal.
+  ///
+  /// In he, this message translates to:
+  /// **'התמונה המקורית לא מתאימה'**
+  String get repairReasonOriginal;
+
+  /// No description provided for @repairReasonOther.
+  ///
+  /// In he, this message translates to:
+  /// **'אחר'**
+  String get repairReasonOther;
+
+  /// No description provided for @repairBack.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה למשימה'**
+  String get repairBack;
+
+  /// No description provided for @repairCloseAnyway.
+  ///
+  /// In he, this message translates to:
+  /// **'סגירה בכל זאת'**
+  String get repairCloseAnyway;
+
+  /// No description provided for @repairCheckTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקת התיקון ב-AI'**
+  String get repairCheckTitle;
+
+  /// No description provided for @repairResultFixed.
+  ///
+  /// In he, this message translates to:
+  /// **'תוקן'**
+  String get repairResultFixed;
+
+  /// No description provided for @repairResultNotFixed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא תוקן'**
+  String get repairResultNotFixed;
+
+  /// No description provided for @repairResultUnsure.
+  ///
+  /// In he, this message translates to:
+  /// **'לא בטוח'**
+  String get repairResultUnsure;
+
+  /// No description provided for @repairNotVerified.
+  ///
+  /// In he, this message translates to:
+  /// **'לא אומת. המשימה נסגרה בלי תשובה מה-AI.'**
+  String get repairNotVerified;
+
+  /// No description provided for @repairConfidence.
+  ///
+  /// In he, this message translates to:
+  /// **'{result} (ביטחון {percent}%)'**
+  String repairConfidence(String result, int percent);
+
+  /// No description provided for @repairClosedBecause.
+  ///
+  /// In he, this message translates to:
+  /// **'נסגרה בכל זאת. הסיבה: {reason}'**
+  String repairClosedBecause(String reason);
+
+  /// No description provided for @repairLoadError.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את תוצאת הבדיקה.'**
+  String get repairLoadError;
 }
 
 class _AppLocalizationsDelegate

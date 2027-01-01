@@ -12,6 +12,7 @@ import '../../widgets/issue_type_icon.dart';
 import '../../widgets/severity_label.dart';
 import '../priority/priority_line.dart';
 import '../close_task/issue_photos.dart';
+import '../close_task/repair_check_card.dart';
 import '../close_task/resident_texts.dart';
 import '../report/status_chip.dart';
 import 'issue_card.dart' show reportersText;
@@ -243,6 +244,10 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
             ),
             const SizedBox(height: 12),
             IssuePhotos(issue: issue, reports: _reports, height: 160),
+            if (!isOpen) ...[
+              const SizedBox(height: 12),
+              RepairCheckCard(issueId: issue.id),
+            ],
             const SizedBox(height: 16),
             // Only open issues can be planned or urgent: a fixed one is done.
             if (isOpen) ...[

@@ -217,6 +217,19 @@ dart run tool/emulator/merge_race.dart emulator-5554 firestore.rules integration
 Trying a whole drive in the app: the camera of the Android emulator can be the **real webcam of your computer**. Cover it, or
 choose "Emulated" for the back camera of the virtual device, before you start a drive.
 
+### Rules for the AI check of the repair (SF-24)
+
+After seeding:
+
+```powershell
+dart run tool/emulator/check_repair_rules.dart
+```
+
+It checks that a closure may hold the answer of the AI, with a reason exactly when it was not "fixed", that closures without
+an answer (v0.1 and v0.2) are still accepted, and that residents cannot read it. It deletes its own documents at the end.
+
+In the app the fake AI answers in turn: not fixed, unsure, fixed, no answer.
+
 ### Rules for staff accounts (SF-20, SF-21)
 
 After seeding:

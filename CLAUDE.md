@@ -173,6 +173,13 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   end, so the times do not show the way, and in a transaction, so nothing waits offline and gets a wrong time. Recording exists
   only with DRIVE_MODE; the layer on S-8 (off by default, managers only) is in every build.
   TODO: its rule is NOT deployed. Deploy after Adham's review, and only then release an APK with it.
+- AI check of the repair (SF-24, Ali, moved from Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/close_task/repair_*.dart`.
+  The answer and the reason are optional fields of `issueClosures/{issueId}`, never of the issue: residents read issues. The issue
+  keeps `not_verified`. It never blocks a closing, and asks the AI once for each closing (`RepairChecker`), also after a new photo.
+  TODO: its rule is NOT deployed. Deploy after Adham's review, and only then release an APK with it: on the old rules a closing
+  with an answer is refused.
+- Accepted for the pilot (1.1.2027): R-40, R-42, no village limit for the coverage map, no undo for "I see it too", and the limits
+  listed in SF-15 and SF-23.
 - Future, NOT in this project (decided 1.1.2027, do not build): fourth role and teams (FR-84), live crew location (FR-42), voice
   note (FR-46), monthly and weekly report (FR-28, FR-51), neighbourhood index (FR-50), manual merge (FR-11), community
   confirmations (FR-35), iOS work (so the "M6, iOS build" TODOs here wait too).

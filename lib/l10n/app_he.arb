@@ -721,5 +721,30 @@
   },
   "coverageNever": "אזור בלי סימון עוד לא נסרק.",
   "coverageEmpty": "עוד לא נסרק אף אזור. האזורים יופיעו כאן אחרי נסיעה של הצוות במצב נסיעה.",
-  "coverageLoadError": "לא ניתן לטעון את מפת הכיסוי."
+  "coverageLoadError": "לא ניתן לטעון את מפת הכיסוי.",
+  "repairChecking": "ה-AI בודק את התיקון…",
+  "repairCheckingHint": "עד 10 שניות. בלי תשובה, המשימה נסגרת כרגיל.",
+  "repairNotFixedTitle": "לפי ה-AI, התקלה עוד לא תוקנה",
+  "repairUnsureTitle": "ה-AI לא בטוח שהתקלה תוקנה",
+  "repairWarningText": "ה-AI יכול לטעות, וההחלטה שלך. אפשר לחזור למשימה, או לבחור סיבה ולסגור.",
+  "repairReasonNotVisible": "התיקון לא נראה בתמונה בגלל זווית או תאורה",
+  "repairReasonTemporary": "תיקון זמני",
+  "repairReasonOriginal": "התמונה המקורית לא מתאימה",
+  "repairReasonOther": "אחר",
+  "repairBack": "חזרה למשימה",
+  "repairCloseAnyway": "סגירה בכל זאת",
+  "repairCheckTitle": "בדיקת התיקון ב-AI",
+  "repairResultFixed": "תוקן",
+  "repairResultNotFixed": "לא תוקן",
+  "repairResultUnsure": "לא בטוח",
+  "repairNotVerified": "לא אומת. המשימה נסגרה בלי תשובה מה-AI.",
+  "repairConfidence": "{result} (ביטחון {percent}%)",
+  "@repairConfidence": {
+    "placeholders": {"result": {"type": "String"}, "percent": {"type": "int"}}
+  },
+  "repairClosedBecause": "נסגרה בכל זאת. הסיבה: {reason}",
+  "@repairClosedBecause": {
+    "placeholders": {"reason": {"type": "String"}}
+  },
+  "repairLoadError": "לא ניתן לטעון את תוצאת הבדיקה."
 }

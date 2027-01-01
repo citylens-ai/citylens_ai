@@ -16,6 +16,7 @@ import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'location/location_service.dart';
 import 'features/close_task/after_photo.dart';
+import 'features/close_task/repair_checker.dart';
 import 'media/photo_processor.dart';
 import 'features/report/report_photo.dart';
 import 'features/auth/app_user.dart';
@@ -68,6 +69,7 @@ class CityLensApp extends StatefulWidget {
     this.staffRepository,
     this.drive,
     this.coverage,
+    this.repairChecker,
     this.sendWaitingReports,
     this.clock = DateTime.now,
   });
@@ -113,6 +115,9 @@ class CityLensApp extends StatefulWidget {
 
   /// The coverage map of S-8 (SF-15). Null: tests without it.
   final CoverageRepository? coverage;
+
+  /// The AI check of a repair (SF-24). Null: tests without it.
+  final RepairChecker? repairChecker;
 
   /// Completes when everything saved offline was sent. An automatic sign-out
   /// (FR-65) waits for it. Null: nothing to wait for (tests).
@@ -351,6 +356,7 @@ class _CityLensAppState extends State<CityLensApp> {
           staff: widget.staffRepository,
           drive: widget.drive,
           coverage: widget.coverage,
+          repairChecker: widget.repairChecker,
           // Rebuilds MaterialApp when the language or the appearance changes.
           child: ListenableBuilder(
             listenable: Listenable.merge([appLocale, appAppearance]),

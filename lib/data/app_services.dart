@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/report/classification_service.dart';
 import '../location/location_service.dart';
 import '../features/close_task/after_photo.dart';
+import '../features/close_task/repair_checker.dart';
 import '../media/photo_processor.dart';
 import '../features/report/report_photo.dart';
 import '../features/priority/priority_context.dart';
@@ -36,6 +37,7 @@ class AppServices extends InheritedWidget {
     this.staff,
     this.drive,
     this.coverage,
+    this.repairChecker,
     required super.child,
   });
 
@@ -80,6 +82,9 @@ class AppServices extends InheritedWidget {
   /// S-8 has no switch for it.
   final CoverageRepository? coverage;
 
+  /// The AI check of a repair (SF-24). Null: tasks are closed without it.
+  final RepairChecker? repairChecker;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -100,5 +105,6 @@ class AppServices extends InheritedWidget {
       seen != oldWidget.seen ||
       staff != oldWidget.staff ||
       drive != oldWidget.drive ||
-      coverage != oldWidget.coverage;
+      coverage != oldWidget.coverage ||
+      repairChecker != oldWidget.repairChecker;
 }

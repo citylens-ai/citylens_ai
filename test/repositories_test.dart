@@ -9,6 +9,7 @@ import 'package:citylens_ai/features/report/geohash.dart';
 import 'package:citylens_ai/logic/priority.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/features/close_task/issue_closure.dart';
+import 'package:citylens_ai/features/close_task/repair_check.dart';
 import 'package:citylens_ai/models/photo.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -276,6 +277,37 @@ void main() {
       expect(await issues.getPhoto('missing'), isNull);
     });
 
+    test('the answer of the AI is in the closure, never in the issue '
+        '(SF-24)', () async {
+      final db = FakeFirebaseFirestore();
+      final reports = FirestoreReportRepository(db);
+      final issues = FirestoreIssueRepository(db);
+      final ids = reports.newIds();
+      await reports.submit(newReport(ids));
+      await issues.closeIssue(
+        issueId: ids.issueId,
+        closedBy: 'crew1',
+        afterPhotoId: issues.afterPhotoId(ids.issueId),
+        jpeg: Uint8List(5),
+        check: const RepairCheck(
+          result: RepairResult.notFixed,
+          confidence: 0.8,
+          reason: CloseReason.temporary,
+        ),
+      );
+      final check = await issues.getRepairCheck(ids.issueId);
+      expect(check!.result, RepairResult.notFixed);
+      expect(check.confidence, 0.8);
+      expect(check.reason, CloseReason.temporary);
+      final raw =
+          (await db.collection(Collections.issues).doc(ids.issueId).get())
+              .data()!;
+      expect(raw['verificationResult'], VerificationResults.notVerified);
+      expect(raw.keys, isNot(contains('closeReason')));
+      expect(raw.keys, isNot(contains('verificationConfidence')));
+      expect(await issues.getRepairCheck('missing'), isNull);
+    });
+
     test('closeIssue writes the after photo, the issue and the closure '
         '(SF-5, FR-21)', () async {
       final db = FakeFirebaseFirestore();
@@ -313,6 +345,7 @@ void main() {
       final parsed = issueClosureFromFirestore(closure.id, closure.data()!);
       expect(parsed.issueId, ids.issueId);
       expect(parsed.closedBy, 'crew1');
+      expect(await issues.getRepairCheck(ids.issueId), isNull);
       // No personal data on the issue document itself (FR-33).
       final raw =
           (await db.collection(Collections.issues).doc(ids.issueId).get())

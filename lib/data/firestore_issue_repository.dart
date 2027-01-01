@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../firebase/default_firebase.dart';
 import '../models/issue.dart';
+import '../features/close_task/repair_check.dart';
 import '../features/close_task/issue_closure.dart';
 import '../features/close_task/resident_texts.dart';
 import '../models/photo.dart';
@@ -84,6 +85,7 @@ class FirestoreIssueRepository implements IssueRepository {
     required String closedBy,
     required String afterPhotoId,
     required Uint8List jpeg,
+    RepairCheck? check,
   }) {
     // The security rules require takenAt / closedAt == request.time, so the
     // server writes the time, not the phone. The mappers need a DateTime,
@@ -109,12 +111,27 @@ class FirestoreIssueRepository implements IssueRepository {
       ..set(
         _db.collection(Collections.issueClosures).doc(issueId),
         issueClosureToFirestore(
-          IssueClosure(issueId: issueId, closedBy: closedBy, closedAt: now),
+          IssueClosure(
+            issueId: issueId,
+            closedBy: closedBy,
+            closedAt: now,
+            check: check,
+          ),
         )..['closedAt'] = serverTime,
       );
 
     // Atomic: all three documents or none.
     return batch.commit();
+  }
+
+  @override
+  Future<RepairCheck?> getRepairCheck(String issueId) async {
+    final closure = await _db
+        .collection(Collections.issueClosures)
+        .doc(issueId)
+        .get();
+    final data = closure.data();
+    return data == null ? null : issueClosureFromFirestore(issueId, data).check;
   }
 
   // ---------------------------------------------------------------- SF-6

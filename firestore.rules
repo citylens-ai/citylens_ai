@@ -463,7 +463,8 @@ service cloud.firestore {
         && resource.data.status in ['received', 'planned']
         && request.resource.data.status == 'fixed'
         && request.resource.data.closedAt == request.time
-        // No AI check yet (FR-36 comes later): "not verified".
+        // Always "not verified": residents read the issue. The answer of the
+        // AI (FR-36, SF-24) is in the closure.
         && request.resource.data.verificationResult == 'not_verified'
         && !exists(/databases/$(database)/documents/issueClosures/$(issueId))
         && closureAfter(issueId).closedBy == request.auth.uid;
@@ -593,15 +594,34 @@ service cloud.firestore {
     // issueClosures/{issueId}: who closed an issue and when (PRD entity
     // IssueClosure). Kept apart from the issue because residents can read
     // issues; only crew and manager read closures.
+    // SF-24 (FR-36): it may also hold the answer of the AI about the repair.
+    // Here and not in the issue, because residents must not see it. The apps
+    // without the check never write these fields.
     match /issueClosures/{issueId} {
+      function validRepairCheck(data) {
+        return (!('verificationResult' in data)
+              && !('verificationConfidence' in data) && !('closeReason' in data))
+          || (data.get('verificationResult', '') in ['fixed', 'not_fixed', 'unsure']
+              && (!('verificationConfidence' in data)
+                  || (data.verificationConfidence is number
+                      && data.verificationConfidence >= 0
+                      && data.verificationConfidence <= 1))
+              // A reason exactly when it was closed against the AI.
+              && (data.verificationResult == 'fixed'
+                  ? !('closeReason' in data)
+                  : data.get('closeReason', '') in
+                      ['not_visible', 'temporary', 'wrong_original', 'other']));
+      }
+
       allow read: if isStaff();
 
       allow create: if isStaff()
-        && request.resource.data.keys().hasOnly(['issueId', 'closedBy', 'closedAt'])
+        && request.resource.data.keys().hasOnly(['issueId', 'closedBy', 'closedAt', 'verificationResult', 'verificationConfidence', 'closeReason'])
         && request.resource.data.keys().hasAll(['issueId', 'closedBy', 'closedAt'])
         && request.resource.data.issueId == issueId
         && request.resource.data.closedBy == request.auth.uid
         && request.resource.data.closedAt == request.time
+        && validRepairCheck(request.resource.data)
         // The issue is closed in the same batch.
         && get(/databases/$(database)/documents/issues/$(issueId)).data.status
              in ['received', 'planned']

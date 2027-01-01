@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../features/close_task/repair_check.dart';
 import '../features/close_task/resident_texts.dart';
 import '../models/issue.dart';
 import '../models/photo.dart';
@@ -53,7 +54,12 @@ abstract class IssueRepository {
     required String closedBy,
     required String afterPhotoId,
     required Uint8List jpeg,
+    RepairCheck? check,
   });
+
+  /// What the AI said when the issue was closed (SF-24, FR-36), or null when
+  /// it was closed without an answer. Only crew and manager may read it.
+  Future<RepairCheck?> getRepairCheck(String issueId);
 
   // ---------------------------------------------------------------- SF-6
 

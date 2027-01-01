@@ -1708,4 +1708,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get coverageLoadError => 'تعذّر تحميل خريطة التغطية.';
+
+  @override
+  String get repairChecking => 'الذكاء الاصطناعي يفحص الإصلاح…';
+
+  @override
+  String get repairCheckingHint =>
+      'حتى 10 ثوانٍ. بدون إجابة تُغلق المهمة كالمعتاد.';
+
+  @override
+  String get repairNotFixedTitle =>
+      'بحسب الذكاء الاصطناعي، لم تُصلَح المشكلة بعد';
+
+  @override
+  String get repairUnsureTitle => 'الذكاء الاصطناعي غير متأكد من الإصلاح';
+
+  @override
+  String get repairWarningText =>
+      'قد يخطئ الذكاء الاصطناعي، والقرار لك. يمكن العودة إلى المهمة، أو اختيار سبب وإغلاقها.';
+
+  @override
+  String get repairReasonNotVisible =>
+      'الإصلاح لا يظهر في الصورة بسبب الزاوية أو الإضاءة';
+
+  @override
+  String get repairReasonTemporary => 'إصلاح مؤقت';
+
+  @override
+  String get repairReasonOriginal => 'الصورة الأصلية غير مناسبة';
+
+  @override
+  String get repairReasonOther => 'سبب آخر';
+
+  @override
+  String get repairBack => 'العودة إلى المهمة';
+
+  @override
+  String get repairCloseAnyway => 'إغلاق رغم ذلك';
+
+  @override
+  String get repairCheckTitle => 'فحص الإصلاح بالذكاء الاصطناعي';
+
+  @override
+  String get repairResultFixed => 'تم الإصلاح';
+
+  @override
+  String get repairResultNotFixed => 'لم يُصلَح';
+
+  @override
+  String get repairResultUnsure => 'غير متأكد';
+
+  @override
+  String get repairNotVerified =>
+      'لم يتم التحقق. أُغلقت المهمة بدون إجابة من الذكاء الاصطناعي.';
+
+  @override
+  String repairConfidence(String result, int percent) {
+    return '$result (الثقة $percent%)';
+  }
+
+  @override
+  String repairClosedBecause(String reason) {
+    return 'أُغلقت رغم ذلك. السبب: $reason';
+  }
+
+  @override
+  String get repairLoadError => 'تعذّر تحميل نتيجة الفحص.';
 }

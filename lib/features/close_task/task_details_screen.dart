@@ -15,6 +15,8 @@ import '../../theme.dart';
 import '../../widgets/app_buttons.dart';
 import 'issue_location_map.dart';
 import 'issue_photos.dart';
+import 'repair_check_card.dart';
+import 'repair_dialog.dart';
 import 'resident_texts.dart';
 import '../../widgets/issue_type_icon.dart';
 import '../../widgets/language_menu_button.dart';
@@ -174,12 +176,27 @@ class _TaskDetailsState extends State<_TaskDetails> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
+    // SF-24 (FR-36): the AI compares the photos. Null: back to the task.
+    final repair = await confirmRepair(
+      context,
+      issue: widget.issue,
+      original: _original,
+      after: after,
+    );
+    // Somebody else may have closed it in the meantime.
+    if (!mounted ||
+        repair == null ||
+        widget.issue.status == IssueStatus.fixed) {
+      return;
+    }
+
     setState(() => _closing = true);
     final close = issues.closeIssue(
       issueId: widget.issue.id,
       closedBy: user.uid,
       afterPhotoId: issues.afterPhotoId(widget.issue.id),
       jpeg: after,
+      check: repair.check,
     );
     bool sent;
     try {
@@ -235,7 +252,10 @@ class _TaskDetailsState extends State<_TaskDetails> {
             languageCode: languageCode,
             reports: _reports,
           ),
-          if (!isOpen) _ClosedCard(issue: issue),
+          if (!isOpen) ...[
+            _ClosedCard(issue: issue),
+            RepairCheckCard(issueId: issue.id),
+          ],
           _SectionCard(
             title: l10n.originalPhoto,
             children: [

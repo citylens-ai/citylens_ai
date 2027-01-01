@@ -10,6 +10,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/issue.dart';
+import '../features/close_task/repair_check.dart';
 import '../features/close_task/issue_closure.dart';
 import '../models/photo.dart';
 import '../features/report/report.dart';
@@ -106,8 +107,8 @@ Issue issueFromFirestore(String id, Map<String, Object?> data) {
 
 /// The issue fields that change when a crew member closes it (FR-21).
 /// [closedAt] is a [Timestamp] or `FieldValue.serverTimestamp()`: the
-/// security rules require the server time. Sprint 01 has no AI check, so
-/// the result is always "not verified" (FR-36 comes later).
+/// security rules require the server time. Residents read the issue, so it
+/// always says "not verified": the AI check (SF-24) is in the closure.
 Map<String, Object?> issueCloseFields({required Object closedAt}) => {
   'status': IssueStatus.fixed.code,
   'closedAt': closedAt,
@@ -132,6 +133,11 @@ Map<String, Object?> issueClosureToFirestore(IssueClosure closure) => {
   'issueId': closure.issueId,
   'closedBy': closure.closedBy,
   'closedAt': Timestamp.fromDate(closure.closedAt),
+  if (closure.check case final check?) ...{
+    'verificationResult': check.result.code,
+    'verificationConfidence': ?check.confidence,
+    'closeReason': ?check.reason?.code,
+  },
 };
 
 IssueClosure issueClosureFromFirestore(String id, Map<String, Object?> data) {
@@ -140,6 +146,14 @@ IssueClosure issueClosureFromFirestore(String id, Map<String, Object?> data) {
     issueId: reader.string('issueId'),
     closedBy: reader.string('closedBy'),
     closedAt: reader.dateTime('closedAt'),
+    check: switch (RepairResult.fromCode(data['verificationResult'])) {
+      final result? => RepairCheck(
+        result: result,
+        confidence: reader.optionalDecimal('verificationConfidence'),
+        reason: CloseReason.fromCode(data['closeReason']),
+      ),
+      null => null,
+    },
   );
 }
 

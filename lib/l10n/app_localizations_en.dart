@@ -1684,4 +1684,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coverageLoadError => 'The coverage map could not be loaded.';
+
+  @override
+  String get repairChecking => 'The AI is checking the repair…';
+
+  @override
+  String get repairCheckingHint =>
+      'Up to 10 seconds. Without an answer the task closes as usual.';
+
+  @override
+  String get repairNotFixedTitle => 'The AI says it is not fixed yet';
+
+  @override
+  String get repairUnsureTitle => 'The AI is not sure it is fixed';
+
+  @override
+  String get repairWarningText =>
+      'The AI can be wrong, and you decide. Go back to the task, or choose a reason and close it.';
+
+  @override
+  String get repairReasonNotVisible =>
+      'The repair cannot be seen because of the angle or the light';
+
+  @override
+  String get repairReasonTemporary => 'Temporary repair';
+
+  @override
+  String get repairReasonOriginal => 'The original photo does not fit';
+
+  @override
+  String get repairReasonOther => 'Other';
+
+  @override
+  String get repairBack => 'Back to the task';
+
+  @override
+  String get repairCloseAnyway => 'Close anyway';
+
+  @override
+  String get repairCheckTitle => 'AI check of the repair';
+
+  @override
+  String get repairResultFixed => 'Fixed';
+
+  @override
+  String get repairResultNotFixed => 'Not fixed';
+
+  @override
+  String get repairResultUnsure => 'Not sure';
+
+  @override
+  String get repairNotVerified =>
+      'Not verified. The task was closed without an answer from the AI.';
+
+  @override
+  String repairConfidence(String result, int percent) {
+    return '$result ($percent% confidence)';
+  }
+
+  @override
+  String repairClosedBecause(String reason) {
+    return 'Closed anyway. Reason: $reason';
+  }
+
+  @override
+  String get repairLoadError => 'The result of the check could not be loaded.';
 }

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:citylens_ai/data/issue_repository.dart';
 import 'package:citylens_ai/models/issue.dart';
 import 'package:citylens_ai/features/close_task/issue_closure.dart';
+import 'package:citylens_ai/features/close_task/repair_check.dart';
 import 'package:citylens_ai/features/close_task/resident_texts.dart';
 import 'package:citylens_ai/models/photo.dart';
 
@@ -107,6 +108,7 @@ class FakeIssueRepository implements IssueRepository {
     required String closedBy,
     required String afterPhotoId,
     required Uint8List jpeg,
+    RepairCheck? check,
   }) async {
     final error = closeError;
     if (error != null) throw error;
@@ -128,6 +130,7 @@ class FakeIssueRepository implements IssueRepository {
       issueId: issueId,
       closedBy: closedBy,
       closedAt: now,
+      check: check,
     );
     // The same fields the real batch changes.
     put(
@@ -138,6 +141,15 @@ class FakeIssueRepository implements IssueRepository {
         verificationResult: VerificationResults.notVerified,
       ),
     );
+  }
+
+  /// When set, [getRepairCheck] throws it.
+  Object? repairCheckError;
+
+  @override
+  Future<RepairCheck?> getRepairCheck(String issueId) async {
+    if (repairCheckError case final error?) throw error;
+    return _closures[issueId]?.check;
   }
 
   @override
