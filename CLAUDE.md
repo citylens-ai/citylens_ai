@@ -173,6 +173,12 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   end, so the times do not show the way, and in a transaction, so nothing waits offline and gets a wrong time. Recording exists
   only with DRIVE_MODE; the layer on S-8 (off by default, managers only) is in every build.
   TODO: its rule is NOT deployed. Deploy after Adham's review, and only then release an APK with it.
+- Problems with a task (SF-8, Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/task_problems/`. `taskProblems/{issueId}`
+  is for staff only (it says who reported); the issue stays public and its status does not change. Every route leaves out the tasks
+  for which `TaskProblem.keepsOutOfRoute` is true. Closing without a repair is status `fixed` plus `noRepair: true`, because old apps
+  know no other status: show a status with `issue.statusLabel` or `StatusChip(noRepair:)`, and count repairs with `fixedDaysAgo`.
+  Decisions of the manager are transactions, never kept offline.
+  TODO: its rules are NOT deployed. Deploy after the review, and only then release an APK with it.
 - Future, NOT in this project (decided 1.1.2027, do not build): fourth role and teams (FR-84), live crew location (FR-42), voice
   note (FR-46), monthly and weekly report (FR-28, FR-51), neighbourhood index (FR-50), manual merge (FR-11), community
   confirmations (FR-35), iOS work (so the "M6, iOS build" TODOs here wait too).

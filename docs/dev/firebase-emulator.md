@@ -196,6 +196,17 @@ project:
 dart run tool/emulator/merge_race.dart emulator-5554 firestore.rules integration_test/seen_issue_test.dart
 ```
 
+### Rules for problems with a task (SF-8)
+
+After seeding:
+
+```powershell
+dart run tool/emulator/check_problem_rules.dart
+```
+
+It checks who may report a problem, its photo, the decisions of the manager, and that an issue is closed without a repair
+only after a reported problem. It creates its own issue and deletes it at the end.
+
 ### Rules for the coverage map (SF-15)
 
 After seeding:
