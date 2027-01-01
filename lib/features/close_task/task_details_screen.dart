@@ -178,7 +178,7 @@ class _TaskDetailsState extends State<_TaskDetails> {
     final close = issues.closeIssue(
       issueId: widget.issue.id,
       closedBy: user.uid,
-      afterPhotoId: issues.newPhotoId(),
+      afterPhotoId: issues.afterPhotoId(widget.issue.id),
       jpeg: after,
     );
     bool sent;

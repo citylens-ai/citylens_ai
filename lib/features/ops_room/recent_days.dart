@@ -47,6 +47,12 @@ int? fixedDaysAgo(Issue issue, DateTime now) {
   return closedAt == null ? 0 : calendarDaysAgo(closedAt, now);
 }
 
+/// Midnight at the start of the first of the [recentDays] days.
+DateTime startOfRecentDays(DateTime now) {
+  final today = now.toLocal();
+  return DateTime(today.year, today.month, today.day - (recentDays - 1));
+}
+
 bool isRecentlyFixed(Issue issue, DateTime now) {
   final days = fixedDaysAgo(issue, now);
   return days != null && days < recentDays;

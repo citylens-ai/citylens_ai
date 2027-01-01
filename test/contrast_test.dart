@@ -10,6 +10,7 @@ import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/data/mock_data.dart';
 import 'package:citylens_ai/features/appearance/appearance_controller.dart';
 import 'package:citylens_ai/features/auth/chosen_role.dart';
+import 'package:citylens_ai/features/ops_room/ops_issues_map.dart';
 import 'package:citylens_ai/features/auth/user_role.dart';
 import 'package:citylens_ai/features/close_task/ghost_camera_view.dart';
 import 'package:citylens_ai/features/daily_route/task_card.dart';
@@ -301,6 +302,17 @@ void main() {
         await expectReadable(tester, 'side menu');
         await tapText(tester, 'הדיווחים שלי');
         await expectReadable(tester, 'S-7');
+      });
+
+      testWidgets('resident: S-9 and the card of an issue', (tester) async {
+        await startApp(tester, mode);
+        await logIn(tester, 'resident@test.com');
+        await openMenu(tester);
+        await tapText(tester, 'מפת הכפר');
+        await expectReadable(tester, 'S-9');
+        await tester.tap(find.byType(VillageMarker).last);
+        await tester.pumpAndSettle();
+        await expectReadable(tester, 'S-9, issue');
       });
 
       testWidgets('crew: S-2 and S-5', (tester) async {

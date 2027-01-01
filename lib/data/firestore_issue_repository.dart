@@ -76,7 +76,7 @@ class FirestoreIssueRepository implements IssueRepository {
   }
 
   @override
-  String newPhotoId() => _db.collection(Collections.photos).doc().id;
+  String afterPhotoId(String issueId) => '$issueId-after';
 
   @override
   Future<void> closeIssue({
@@ -144,6 +144,19 @@ class FirestoreIssueRepository implements IssueRepository {
         'status',
         whereIn: [IssueStatus.received.code, IssueStatus.planned.code],
       )
+      .snapshots()
+      .map(
+        (query) => [
+          for (final doc in query.docs) issueFromFirestore(doc.id, doc.data()),
+        ],
+      );
+
+  // ---------------------------------------------------------------- SF-22
+
+  @override
+  Stream<List<Issue>> watchFixedSince(DateTime start) => _issues
+      // Only fixed issues have "closedAt". One field: no composite index.
+      .where('closedAt', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
       .snapshots()
       .map(
         (query) => [

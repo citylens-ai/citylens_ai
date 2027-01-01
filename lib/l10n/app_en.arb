@@ -431,5 +431,20 @@
   "logoutAndDelete": "Log out and delete",
   "reportFixedTooltip": "Can't be changed: the issue is already fixed",
   "reportTypeLocked": "The type can't be changed, because this issue may have more reports. You can change the description.",
-  "changesNotSaved": "The changes were not saved. Check the connection and try again."
+  "changesNotSaved": "The changes were not saved. Check the connection and try again.",
+  "villageMapTitle": "Village map",
+  "noOpenIssues": "No open issues in the village",
+  "openIssuesShown": "{count, plural, =1{1 open issue} other{{count} open issues}}",
+  "seeItToo": "I see it too",
+  "alreadyReported": "You already reported this",
+  "meTooLabel": "Me too",
+  "seenCounted": "Thank you! You were counted, and the issue is now in \"My reports\".",
+  "seenClosed": "This issue was already fixed, so you were not counted.",
+  "seenNotConfirmed": "The server did not confirm. Check the connection and try again.",
+  "fixedDaysAgo": "{days, plural, =0{Fixed today} =1{Fixed yesterday} other{Fixed {days} days ago}}",
+  "beforeLabel": "Before",
+  "afterLabel": "After",
+  "beforeAfterHint": "Move the slider to compare before and after",
+  "beforeAfterValue": "{percent}% of the picture: before",
+  "beforeAfterUnavailable": "The before and after photos cannot be shown. There may be no connection, or no photos to compare."
 }

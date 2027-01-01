@@ -10,6 +10,7 @@ import 'issue_repository.dart';
 import '../features/report/report_repository.dart';
 import '../features/drive_mode/drive_services.dart';
 import '../features/staff/staff_repository.dart';
+import '../features/village_map/seen_repository.dart';
 
 /// The data services every screen can use, given once above MaterialApp.
 ///
@@ -30,6 +31,7 @@ class AppServices extends InheritedWidget {
     required this.takeReportPhoto,
     required this.pickReportPhoto,
     required this.priority,
+    this.seen,
     this.staff,
     this.drive,
     required super.child,
@@ -61,6 +63,10 @@ class AppServices extends InheritedWidget {
   /// The priority boosts this device knows (SF-3, FR-39, FR-40).
   final PriorityContext priority;
 
+  /// "I see it too" (SF-22). Null in tests that do not use it: then the
+  /// button and its entries in S-7 are not there.
+  final SeenRepository? seen;
+
   /// The workers, for the manager's screens (SF-21). Null in tests that do not
   /// open them.
   final StaffRepository? staff;
@@ -85,6 +91,7 @@ class AppServices extends InheritedWidget {
       takeReportPhoto != oldWidget.takeReportPhoto ||
       pickReportPhoto != oldWidget.pickReportPhoto ||
       priority != oldWidget.priority ||
+      seen != oldWidget.seen ||
       staff != oldWidget.staff ||
       drive != oldWidget.drive;
 }

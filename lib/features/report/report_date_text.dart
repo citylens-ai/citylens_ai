@@ -25,3 +25,7 @@ String reportDateText(
   final date = DateFormat.yMMMd(l10n.localeName)..useNativeDigits = false;
   return l10n.dateAndTime(date.format(sent), time);
 }
+
+/// Only the day, for "me too" (SF-22), where no time is saved.
+String reportDayText(AppLocalizations l10n, DateTime day) =>
+    (DateFormat.yMMMd(l10n.localeName)..useNativeDigits = false).format(day);

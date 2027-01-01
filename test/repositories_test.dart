@@ -283,7 +283,7 @@ void main() {
       final issues = FirestoreIssueRepository(db);
       final ids = reports.newIds();
       await reports.submit(newReport(ids));
-      final afterId = issues.newPhotoId();
+      final afterId = issues.afterPhotoId(ids.issueId);
       expect(afterId, isNot(ids.photoId));
 
       await issues.closeIssue(

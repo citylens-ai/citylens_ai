@@ -34,6 +34,8 @@ import 'features/profile/profile_screen.dart';
 import 'features/staff/add_staff_screen.dart';
 import 'features/staff/staff_repository.dart';
 import 'features/staff/staff_screen.dart';
+import 'features/village_map/seen_repository.dart';
+import 'features/village_map/village_map_screen.dart';
 import 'features/session/session_controller.dart';
 import 'features/session/session_gate.dart';
 import 'features/auth/remembered_email.dart';
@@ -59,6 +61,7 @@ class CityLensApp extends StatefulWidget {
     this.takeReportPhoto = takeReportPhotoWithCamera,
     this.pickReportPhoto = pickReportPhotoFromGallery,
     this.priorityContext,
+    this.seenRepository,
     this.staffRepository,
     this.drive,
     this.sendWaitingReports,
@@ -93,6 +96,9 @@ class CityLensApp extends StatefulWidget {
   /// The priority boosts (SF-3). Null: no boosts are ever loaded (tests);
   /// main.dart passes the real services.
   final PriorityContext? priorityContext;
+
+  /// "I see it too" (SF-22). Null: tests without it.
+  final SeenRepository? seenRepository;
 
   /// The workers of the manager (SF-21). Null: tests without those screens.
   final StaffRepository? staffRepository;
@@ -147,6 +153,7 @@ class _CityLensAppState extends State<CityLensApp> {
     AppRoutes.taskDetails: (context) => const TaskDetailsScreen(),
     AppRoutes.newReport: (context) => const NewReportScreen(),
     AppRoutes.myReports: (context) => const MyReportsScreen(),
+    AppRoutes.villageMap: (context) => const VillageMapScreen(),
     AppRoutes.dashboard: (context) => const DashboardScreen(),
     AppRoutes.profile: (context) => const ProfileScreen(),
     AppRoutes.staff: (context) => const StaffScreen(),
@@ -308,6 +315,7 @@ class _CityLensAppState extends State<CityLensApp> {
           takeReportPhoto: widget.takeReportPhoto,
           pickReportPhoto: widget.pickReportPhoto,
           priority: _priority,
+          seen: widget.seenRepository,
           staff: widget.staffRepository,
           drive: widget.drive,
           // Rebuilds MaterialApp when the language or the appearance changes.

@@ -25,6 +25,7 @@ class AppDrawer extends StatelessWidget {
     UserRole.resident => [
       (Icons.add_a_photo, l10n.newReportTitle, AppRoutes.newReport),
       (Icons.list_alt, l10n.myReportsTitle, AppRoutes.myReports),
+      (Icons.map_outlined, l10n.villageMapTitle, AppRoutes.villageMap),
     ],
     UserRole.crew => [
       (Icons.route, l10n.dailyRouteTitle, AppRoutes.dailyRoute),

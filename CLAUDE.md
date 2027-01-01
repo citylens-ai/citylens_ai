@@ -41,7 +41,7 @@ and the route still works (NFR-21).
 ## Roles and screens
 | Role | Screens |
 |---|---|
-| Resident (default for every new account) | S-6 New report, S-7 My reports, S-9 Village map (PRD 1.3, FR-33) |
+| Resident (default for every new account) | S-6 New report, S-7 My reports, S-9 Village map (SF-22) |
 | Crew | S-10 Shift start (PRD 1.4, FR-44), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
 | Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details, S-13 Workers and S-14 Add a worker (SF-21) |
 S-3 and S-4 (SF-12, `lib/features/drive_mode/`) are OFF by default: build flag `--dart-define=DRIVE_MODE=true`, for crew and
@@ -160,6 +160,11 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   is today and the 6 days before, whole days: always use `recent_days.dart`. Changes to an issue go through
   `runIssueUpdate` (`issue_update.dart`: offline, closed meanwhile, already done).
   TODO: its rule in `firestore.rules` is NOT deployed. After Adham's review: deploy, and only then release an APK with SF-17.
+- Village map (SF-22, Ali, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/village_map/`, S-9, residents only. "I see it too"
+  is one transaction of three documents (issue + 1, `reporters/{uid}` = `{seen: true}`, `users/{uid}/seenIssues/{issueId}` with the
+  day only). A reporter record can therefore have no `reportId`. The "after" photo has the id `<issueId>-after`
+  (`IssueRepository.afterPhotoId`): S-9 finds it that way, so never give it another id. Account deletion (SF-25) must also delete
+  `seenIssues`. TODO: its rules are NOT deployed. Deploy after Adham's review, and only then release an APK with them.
 - Photos of a report (SF-2, FR-73 to FR-76, PRD 1.6 unpublished): up to 3, camera or gallery; only the main one goes to the AI.
   A gallery photo always needs the place confirmed on the map. Extra ids are in `reports/{id}.extraPhotoIds`, only when there are
   any. Staff see all photos through `IssuePhotos`. Crew and managers also report from the side menu.

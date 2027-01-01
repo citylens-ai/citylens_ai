@@ -1541,4 +1541,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get changesNotSaved =>
       'The changes were not saved. Check the connection and try again.';
+
+  @override
+  String get villageMapTitle => 'Village map';
+
+  @override
+  String get noOpenIssues => 'No open issues in the village';
+
+  @override
+  String openIssuesShown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open issues',
+      one: '1 open issue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeItToo => 'I see it too';
+
+  @override
+  String get alreadyReported => 'You already reported this';
+
+  @override
+  String get meTooLabel => 'Me too';
+
+  @override
+  String get seenCounted =>
+      'Thank you! You were counted, and the issue is now in \"My reports\".';
+
+  @override
+  String get seenClosed =>
+      'This issue was already fixed, so you were not counted.';
+
+  @override
+  String get seenNotConfirmed =>
+      'The server did not confirm. Check the connection and try again.';
+
+  @override
+  String fixedDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Fixed $days days ago',
+      one: 'Fixed yesterday',
+      zero: 'Fixed today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get beforeLabel => 'Before';
+
+  @override
+  String get afterLabel => 'After';
+
+  @override
+  String get beforeAfterHint => 'Move the slider to compare before and after';
+
+  @override
+  String beforeAfterValue(int percent) {
+    return '$percent% of the picture: before';
+  }
+
+  @override
+  String get beforeAfterUnavailable =>
+      'The before and after photos cannot be shown. There may be no connection, or no photos to compare.';
 }

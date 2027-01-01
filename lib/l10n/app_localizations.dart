@@ -2598,6 +2598,96 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'השינויים לא נשמרו. בדקו את החיבור ונסו שוב.'**
   String get changesNotSaved;
+
+  /// No description provided for @villageMapTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מפת הכפר'**
+  String get villageMapTitle;
+
+  /// No description provided for @noOpenIssues.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תקלות פתוחות בכפר'**
+  String get noOpenIssues;
+
+  /// No description provided for @openIssuesShown.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{תקלה פתוחה אחת} other{{count} תקלות פתוחות}}'**
+  String openIssuesShown(int count);
+
+  /// No description provided for @seeItToo.
+  ///
+  /// In he, this message translates to:
+  /// **'גם אני רואה את זה'**
+  String get seeItToo;
+
+  /// No description provided for @alreadyReported.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר דיווחת'**
+  String get alreadyReported;
+
+  /// No description provided for @meTooLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'גם אני'**
+  String get meTooLabel;
+
+  /// No description provided for @seenCounted.
+  ///
+  /// In he, this message translates to:
+  /// **'תודה! נספרת, והתקלה נוספה ל\"הדיווחים שלי\".'**
+  String get seenCounted;
+
+  /// No description provided for @seenClosed.
+  ///
+  /// In he, this message translates to:
+  /// **'התקלה כבר תוקנה, ולכן לא נספרת.'**
+  String get seenClosed;
+
+  /// No description provided for @seenNotConfirmed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא קיבלנו אישור מהשרת. בדקו את החיבור ונסו שוב.'**
+  String get seenNotConfirmed;
+
+  /// No description provided for @fixedDaysAgo.
+  ///
+  /// In he, this message translates to:
+  /// **'{days, plural, =0{תוקן היום} =1{תוקן אתמול} =2{תוקן לפני יומיים} other{תוקן לפני {days} ימים}}'**
+  String fixedDaysAgo(int days);
+
+  /// No description provided for @beforeLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'לפני'**
+  String get beforeLabel;
+
+  /// No description provided for @afterLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'אחרי'**
+  String get afterLabel;
+
+  /// No description provided for @beforeAfterHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הזיזו את המחוון כדי להשוות בין לפני לאחרי'**
+  String get beforeAfterHint;
+
+  /// No description provided for @beforeAfterValue.
+  ///
+  /// In he, this message translates to:
+  /// **'{percent}% מהתמונה: לפני'**
+  String beforeAfterValue(int percent);
+
+  /// No description provided for @beforeAfterUnavailable.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן להציג את התמונות לפני ואחרי. ייתכן שאין חיבור, או שאין תמונות להשוואה.'**
+  String get beforeAfterUnavailable;
 }
 
 class _AppLocalizationsDelegate

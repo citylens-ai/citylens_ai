@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:material_ui/material_ui.dart';
 
 import '../../auth/auth_controller.dart';
@@ -6,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../models/issue.dart';
 import '../appearance/appearance_button.dart';
+import '../village_map/seen_repository.dart';
 import 'report.dart';
 import 'report_date_text.dart';
 import '../../routes.dart';
@@ -37,6 +41,10 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   /// time the screen rebuilds.
   Stream<List<Report>>? _reports;
 
+  /// Issues marked "I see it too" on the village map (SF-22, FR-34).
+  StreamSubscription<List<SeenIssue>>? _seenSubscription;
+  List<SeenIssue> _seen = const [];
+
   /// Back in the app, maybe on another day: "today" has to be right.
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(
     onResume: () => setState(() {}),
@@ -51,6 +59,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    unawaited(_seenSubscription?.cancel());
     super.dispose();
   }
 
@@ -58,8 +67,31 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // S-7 opens only for a signed-in resident (the route guard, FR-3).
-    _reports ??= AppServices.of(context).reports
-        .watchMyReports(AuthScope.read(context).user!.uid);
+    if (_reports != null) return;
+    final services = AppServices.of(context);
+    final uid = AuthScope.read(context).user!.uid;
+    _reports = services.reports.watchMyReports(uid);
+    _seenSubscription = services.seen
+        ?.watchSeen(uid)
+        .listen(
+          (seen) => setState(() => _seen = seen),
+          // The reports themselves must still show.
+          onError: (Object e) => debugPrint('"Me too" was not read: $e'),
+        );
+  }
+
+  /// The reports and the "me too" issues in one list, the newest first. When
+  /// the resident also reported such an issue, only the report shows.
+  List<(DateTime, Object)> _entries(List<Report> reports) {
+    final reported = {for (final report in reports) report.issueId};
+    final entries = <(DateTime, Object)>[
+      for (final report in reports) (report.createdAt, report),
+      for (final seen in _seen)
+        if (!reported.contains(seen.issueId)) (seen.day, seen),
+    ];
+    // mergeSort keeps the order of the repository for equal times.
+    mergeSort(entries, compare: (a, b) => b.$1.compareTo(a.$1));
+    return entries;
   }
 
   void _openNewReport() {
@@ -86,15 +118,26 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
       if (reports == null) {
         return const Center(child: CircularProgressIndicator());
       }
-      if (reports.isEmpty) {
+      final entries = _entries(reports);
+      if (entries.isEmpty) {
         return _Message(icon: Icons.inbox_outlined, text: l10n.noReportsYet);
       }
       return ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        // Stable keys: each card keeps its own issue listener.
         children: [
-          for (final report in reports)
-            // Stable key: each card keeps its own issue listener.
-            _ReportCard(key: ValueKey(report.id), report: report),
+          for (final entry in entries)
+            switch (entry) {
+              (_, final Report report) => _ReportCard(
+                key: ValueKey(report.id),
+                report: report,
+              ),
+              (_, final SeenIssue seen) => _SeenCard(
+                key: ValueKey('seen-${seen.issueId}'),
+                seen: seen,
+              ),
+              _ => const SizedBox.shrink(),
+            },
         ],
       );
     },
@@ -194,7 +237,6 @@ class _ReportCardState extends State<_ReportCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final colors = context.appColors;
     final report = widget.report;
 
     return Card(
@@ -203,38 +245,9 @@ class _ReportCardState extends State<_ReportCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: colors.calmTint,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: colors.calmAccent),
-                  ),
-                  child: Icon(report.type.icon, color: colors.onCalmTint),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        report.type.label(l10n),
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      Text(
-                        reportDateText(l10n, report.createdAt),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colors.mutedText,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            _CardHeader(
+              type: report.type,
+              date: reportDateText(l10n, report.createdAt),
             ),
             // The resident's own text may be in another language than the
             // UI. It can be empty (the description is optional).
@@ -248,7 +261,9 @@ class _ReportCardState extends State<_ReportCard> {
               ),
             ],
             if (report.waitingToSend)
-              const _ChipRow(child: _WaitingChip())
+              const _ChipRow(
+                child: _SmallChip(icon: Icons.cloud_upload_outlined),
+              )
             else
               StreamBuilder<Issue?>(
                 stream: _issue,
@@ -275,6 +290,110 @@ class _ReportCardState extends State<_ReportCard> {
       ),
     );
   }
+}
+
+/// The icon and the name of the type, and the date.
+class _CardHeader extends StatelessWidget {
+  const _CardHeader({required this.type, required this.date});
+
+  final IssueType type;
+  final String date;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = context.appColors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: colors.calmTint,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: colors.calmAccent),
+          ),
+          child: Icon(type.icon, color: colors.onCalmTint),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                type.label(AppLocalizations.of(context)),
+                style: textTheme.titleMedium,
+              ),
+              Text(
+                date,
+                style: textTheme.bodyMedium?.copyWith(color: colors.mutedText),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// An issue that the resident marked "I see it too" on the village map
+/// (SF-22, FR-34): the type and the live status of the issue, with the label
+/// "Me too". It has no text or photo of the resident, and nothing to edit.
+class _SeenCard extends StatefulWidget {
+  const _SeenCard({super.key, required this.seen});
+
+  final SeenIssue seen;
+
+  @override
+  State<_SeenCard> createState() => _SeenCardState();
+}
+
+class _SeenCardState extends State<_SeenCard> {
+  Stream<Issue?>? _issue;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _issue ??= AppServices.of(context).issues.watchIssue(widget.seen.issueId);
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<Issue?>(
+    stream: _issue,
+    builder: (context, snapshot) {
+      // The type is known only from the issue.
+      final issue = snapshot.data;
+      if (issue == null) return const SizedBox.shrink();
+      final l10n = AppLocalizations.of(context);
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _CardHeader(
+                type: issue.type,
+                date: reportDayText(l10n, widget.seen.day),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  StatusChip(status: issue.status),
+                  const _SmallChip(
+                    icon: Icons.visibility_outlined,
+                    isMeToo: true,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// The chip at the start of its own line, only as wide as its text, and what
@@ -320,37 +439,38 @@ class _Lock extends StatelessWidget {
   }
 }
 
-/// "Waiting to send": the report is only on this phone. Same shape as
-/// [StatusChip], with a cloud instead of the dot.
-class _WaitingChip extends StatelessWidget {
-  const _WaitingChip();
+/// "Waiting to send" (the report is only on this phone) or "Me too". Same
+/// shape as [StatusChip], with an icon instead of the dot.
+class _SmallChip extends StatelessWidget {
+  const _SmallChip({required this.icon, this.isMeToo = false});
+
+  final IconData icon;
+  final bool isMeToo;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
+    final (background, ink, border) = isMeToo
+        ? (colors.calmTint, colors.onCalmTint, colors.calmAccent)
+        : (colors.urgentBadge, colors.onUrgentBadge, colors.urgentAccent);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: ShapeDecoration(
-        color: colors.urgentBadge,
-        shape: StadiumBorder(side: BorderSide(color: colors.urgentAccent)),
+        color: background,
+        shape: StadiumBorder(side: BorderSide(color: border)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.cloud_upload_outlined,
-            size: 18,
-            color: colors.onUrgentBadge,
-          ),
+          Icon(icon, size: 18, color: ink),
           const SizedBox(width: 6),
           // Flexible: the text wraps instead of overflowing.
           Flexible(
             child: Text(
-              AppLocalizations.of(context).waitingToSend,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: colors.onUrgentBadge,
-                fontWeight: FontWeight.w700,
-              ),
+              isMeToo ? l10n.meTooLabel : l10n.waitingToSend,
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(color: ink, fontWeight: FontWeight.w700),
             ),
           ),
         ],

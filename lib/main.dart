@@ -28,6 +28,7 @@ import 'media/on_device_photo_processor.dart';
 import 'firebase/default_firebase.dart';
 import 'firebase/emulator_config.dart';
 import 'firebase/emulator_firebase.dart';
+import 'features/village_map/firestore_seen_repository.dart';
 import 'features/staff/firebase_staff_repository.dart';
 import 'features/report/emulator_classification.dart';
 import 'widgets/emulator_banner.dart';
@@ -131,6 +132,7 @@ Future<void> main() async {
     drive: driveModeFlag
         ? _driveServices(reports: reports, isEmulator: emulator != null)
         : null,
+    seenRepository: FirestoreSeenRepository(firestore),
     // SF-21: a new account is made in a second Firebase app, next to this one.
     staffRepository: FirebaseStaffRepository(
       firestore: firestore,

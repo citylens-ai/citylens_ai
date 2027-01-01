@@ -1514,4 +1514,71 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get changesNotSaved => 'השינויים לא נשמרו. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get villageMapTitle => 'מפת הכפר';
+
+  @override
+  String get noOpenIssues => 'אין תקלות פתוחות בכפר';
+
+  @override
+  String openIssuesShown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תקלות פתוחות',
+      one: 'תקלה פתוחה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeItToo => 'גם אני רואה את זה';
+
+  @override
+  String get alreadyReported => 'כבר דיווחת';
+
+  @override
+  String get meTooLabel => 'גם אני';
+
+  @override
+  String get seenCounted => 'תודה! נספרת, והתקלה נוספה ל\"הדיווחים שלי\".';
+
+  @override
+  String get seenClosed => 'התקלה כבר תוקנה, ולכן לא נספרת.';
+
+  @override
+  String get seenNotConfirmed =>
+      'לא קיבלנו אישור מהשרת. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String fixedDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'תוקן לפני $days ימים',
+      two: 'תוקן לפני יומיים',
+      one: 'תוקן אתמול',
+      zero: 'תוקן היום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get beforeLabel => 'לפני';
+
+  @override
+  String get afterLabel => 'אחרי';
+
+  @override
+  String get beforeAfterHint => 'הזיזו את המחוון כדי להשוות בין לפני לאחרי';
+
+  @override
+  String beforeAfterValue(int percent) {
+    return '$percent% מהתמונה: לפני';
+  }
+
+  @override
+  String get beforeAfterUnavailable =>
+      'לא ניתן להציג את התמונות לפני ואחרי. ייתכן שאין חיבור, או שאין תמונות להשוואה.';
 }

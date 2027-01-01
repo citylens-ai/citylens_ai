@@ -16,6 +16,7 @@ import '../features/report/report.dart';
 
 /// Firestore collection names.
 abstract final class Collections {
+  static const String users = 'users';
   static const String issues = 'issues';
   static const String reports = 'reports';
   static const String photos = 'photos';
@@ -26,6 +27,10 @@ abstract final class Collections {
   /// Under each issue: one document per counted resident (SF-9). The
   /// document id is the user id, so nobody is counted twice.
   static const String reporters = 'reporters';
+
+  /// Under each user: the issues marked "I see it too" (SF-22). The document
+  /// id is the issue id.
+  static const String seenIssues = 'seenIssues';
 
   /// One document per issue type and geohash cell (SF-9), see
   /// [mergeGuardId]. It makes two reports sent at once see each other.

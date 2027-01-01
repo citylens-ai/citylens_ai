@@ -207,6 +207,11 @@ void main() {
       expect(canOpenRoute(route, null), isFalse);
     }
     expect(canOpenRoute(AppRoutes.dashboard, resident), isFalse);
+    // S-9 is only for residents (FR-33).
+    expect(canOpenRoute(AppRoutes.villageMap, resident), isTrue);
+    for (final role in [crew, manager, null]) {
+      expect(canOpenRoute(AppRoutes.villageMap, role), isFalse);
+    }
     expect(canOpenRoute(AppRoutes.dashboard, crew), isFalse);
     expect(canOpenRoute(AppRoutes.dashboard, manager), isTrue);
     expect(canOpenRoute(AppRoutes.dailyRoute, resident), isFalse);

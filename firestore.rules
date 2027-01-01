@@ -91,6 +91,28 @@ service cloud.firestore {
 
       // Deleting an account document is not possible from the app.
       allow delete: if false;
+
+      // SF-22 (FR-34): users/{uid}/seenIssues/{issueId}: the issues this
+      // resident marked "I see it too", for S-7. Only the day, never the hour
+      // (PRD section 11). Only the resident reads it: the reporters of an
+      // issue can never be listed, so the list is here. It is written only
+      // together with the record that counts the resident.
+      match /seenIssues/{issueId} {
+        allow read: if isOwner();
+
+        allow create: if isOwner()
+          && request.resource.data.keys().hasOnly(['day'])
+          // The day on the phone, which may be a day before or after UTC.
+          && request.resource.data.day in [
+               request.time.date(),
+               request.time.date() - duration.value(1, 'd'),
+               request.time.date() + duration.value(1, 'd')]
+          && !exists(myReporterPath(issueId))
+          && getAfter(myReporterPath(issueId)).data.get('seen', false) == true;
+
+        // Deleting needs "- 1" on the issue: N1 (delete account) adds it.
+        allow update, delete: if false;
+      }
     }
 
     // ------------------------------------------------------------------
@@ -220,6 +242,20 @@ service cloud.firestore {
       return /databases/$(database)/documents/issues/$(issueId)/reporters/$(request.auth.uid);
     }
 
+    // SF-22: this user's own "I see it too" entry for the issue.
+    function mySeenPath(issueId) {
+      return /databases/$(database)/documents/users/$(request.auth.uid)/seenIssues/$(issueId);
+    }
+
+    // SF-22 (FR-48): the main photo or the "after" photo of an issue that was
+    // fixed in the last 7 days. Never the other photos of a report (FR-73).
+    function isBeforeOrAfter(photoId, photo) {
+      let issue = get(issuePath(photo.issueId)).data;
+      return issue.status == 'fixed'
+        && issue.closedAt > request.time - duration.value(7, 'd')
+        && (photo.kind == 'after' || photoId == issue.photoId);
+    }
+
     function isOpen(issue) {
       return issue.status in ['received', 'planned'];
     }
@@ -272,9 +308,14 @@ service cloud.firestore {
 
     // photos/{photoId}: one blurred JPEG per document (Bytes, < 900 KB).
     match /photos/{photoId} {
-      // PRD section 11: residents do not read photos (FR-48 adds an
-      // exception later). Only crew and manager.
+      // PRD section 11: residents do not read photos. Only crew and manager.
       allow read: if isStaff();
+
+      // SF-22 (FR-48): the one exception. Every signed-in user may open, one
+      // at a time and never as a list, the two blurred photos of an issue
+      // that was fixed in the last 7 days. The document also has "takenBy"
+      // and "takenAt", see the SF-22 document, section 7.
+      allow get: if signedIn() && isBeforeOrAfter(photoId, resource.data);
 
       allow create: if signedIn()
         // SF-9: "reportId" is new and optional.
@@ -282,6 +323,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['issueId', 'takenBy', 'kind', 'takenAt', 'jpeg'])
         && request.resource.data.takenBy == request.auth.uid
         && request.resource.data.kind == 'report'
+        // SF-22: these ids belong to the "after" photos (<issueId>-after).
+        // Whoever took one first would block the closing of that issue.
+        && !photoId.matches('.*-after')
         && request.resource.data.takenAt == request.time
         && request.resource.data.jpeg is bytes
         && request.resource.data.jpeg.size() < 900 * 1024
@@ -397,6 +441,19 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/photos/$(resource.data.photoId)).data.takenBy
              != request.auth.uid;
 
+      // SF-22 (FR-34): "I see it too", without a report. Again only + 1, only
+      // on an open issue and once per resident, together with the resident's
+      // record (which has its own rule) and never by whoever opened the issue.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['reportersCount'])
+        && request.resource.data.reportersCount == resource.data.reportersCount + 1
+        && isOpen(resource.data)
+        && !exists(myReporterPath(issueId))
+        && getAfter(myReporterPath(issueId)).data.get('seen', false) == true
+        && get(/databases/$(database)/documents/photos/$(resource.data.photoId)).data.takenBy
+             != request.auth.uid;
+
       // SF-5 (FR-21): close a task. Only the move from an open status to
       // "fixed", only these three fields, and only together with a new
       // closure by the same user (one batch, see issueClosures below).
@@ -477,6 +534,18 @@ service cloud.firestore {
               && issueAfter(issueId).reportersCount
                    == get(issuePath(issueId)).data.reportersCount)
           );
+
+        // SF-22 (FR-34): "I see it too". No report and no time, only that this
+        // resident was counted, in the same write as the "+ 1" and the entry
+        // in the resident's own list.
+        allow create: if signedIn()
+          && request.auth.uid == reporterId
+          && request.resource.data.keys().hasOnly(['seen'])
+          && request.resource.data.seen == true
+          && isOpen(get(issuePath(issueId)).data)
+          && issueAfter(issueId).reportersCount
+               == get(issuePath(issueId)).data.reportersCount + 1
+          && existsAfter(mySeenPath(issueId));
 
         // N1 (delete account) will add its own delete rule, together with
         // "- 1" on the issue.

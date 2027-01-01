@@ -34,9 +34,11 @@ abstract class IssueRepository {
   /// crew and manager may do this (firestore.rules).
   Future<List<IssueReport>> getIssueReports(String issueId);
 
-  /// A new random photo id, made on the device. Nothing is written yet.
-  /// Get it once per closing, so a retry writes the same documents.
-  String newPhotoId();
+  /// The id of the "after" photo of an issue (SF-22). It is made from the issue
+  /// id, so the village map finds the photo (FR-48) without a new field in the
+  /// issue. Issues that an older app closed have another id. A retry of the same
+  /// closing writes the same documents.
+  String afterPhotoId(String issueId);
 
   /// Closes the issue (FR-21): in ONE atomic batch it writes the "after"
   /// photo, sets the issue to "fixed" with the closing time, and writes the
@@ -81,4 +83,10 @@ abstract class IssueRepository {
   /// their order happens on the device (lib/features/daily_route/route_planner.dart).
   /// Offline, the last loaded list comes from the local cache (NFR-16).
   Stream<List<Issue>> watchOpenIssues();
+
+  // ---------------------------------------------------------------- SF-22
+
+  /// The issues that were fixed at [start] or later, now and after every
+  /// change, for the village map (S-9, FR-48).
+  Stream<List<Issue>> watchFixedSince(DateTime start);
 }

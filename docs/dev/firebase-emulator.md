@@ -178,6 +178,24 @@ dart run tool/emulator/check_edit_rules.dart
 It checks who may change the text and the type of a sent report, and when. It creates its own documents and deletes them at
 the end.
 
+### Rules for the village map (SF-22)
+
+After seeding:
+
+```powershell
+dart run tool/emulator/check_village_map_rules.dart
+```
+
+It checks who may count as one more reporter with "I see it too", and that residents may open only the two photos of an
+issue that was fixed in the last 7 days. It creates its own documents and deletes them at the end.
+
+Residents who tap at the same moment, with the app's own code on an Android emulator. It **deletes all data** of the demo
+project:
+
+```powershell
+dart run tool/emulator/merge_race.dart emulator-5554 firestore.rules integration_test/seen_issue_test.dart
+```
+
 ### Rules for staff accounts (SF-20, SF-21)
 
 After seeding:

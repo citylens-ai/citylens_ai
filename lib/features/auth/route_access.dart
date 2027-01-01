@@ -24,6 +24,8 @@ bool canOpenRoute(
   AppRoutes.profile ||
   AppRoutes.newReport ||
   AppRoutes.myReports => role != null,
+  // FR-33: the village map is for residents; the staff have S-2 and S-8.
+  AppRoutes.villageMap => role == UserRole.resident,
   // The manager can also do everything the crew can (PRD section 4).
   AppRoutes.dailyRoute ||
   AppRoutes.taskDetails => role == UserRole.crew || role == UserRole.manager,

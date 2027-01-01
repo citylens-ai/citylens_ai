@@ -13,9 +13,17 @@ import 'urgent_badge.dart';
 /// type, who reported it and the status. Urgent issues have a terracotta
 /// border, like the urgent tasks of S-2.
 class IssueCard extends StatelessWidget {
-  const IssueCard({super.key, required this.issue, required this.onTap});
+  const IssueCard({
+    super.key,
+    required this.issue,
+    required this.onTap,
+    this.showUrgent = true,
+  });
 
   final Issue issue;
+
+  /// False on the village map (S-9): "urgent" is for the staff.
+  final bool showUrgent;
   final VoidCallback onTap;
 
   @override
@@ -23,13 +31,14 @@ class IssueCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.appColors;
+    final isUrgent = issue.isUrgent && showUrgent;
 
     return Card(
       // The ripple of a tap stays inside the round corners.
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: issue.isUrgent
+        side: isUrgent
             ? BorderSide(color: colors.urgentAccent, width: 2)
             : BorderSide(color: colors.cardBorder),
       ),
@@ -77,7 +86,7 @@ class IssueCard extends StatelessWidget {
                         runSpacing: 6,
                         children: [
                           StatusChip(status: issue.status),
-                          if (issue.isUrgent) const UrgentBadge(),
+                          if (isUrgent) const UrgentBadge(),
                         ],
                       ),
                     ],

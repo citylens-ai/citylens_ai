@@ -1548,4 +1548,77 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get changesNotSaved =>
       'لم يتم حفظ التغييرات. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get villageMapTitle => 'خريطة القرية';
+
+  @override
+  String get noOpenIssues => 'لا توجد مشاكل مفتوحة في القرية';
+
+  @override
+  String openIssuesShown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مشكلة مفتوحة',
+      many: '$count مشكلة مفتوحة',
+      few: '$count مشاكل مفتوحة',
+      two: 'مشكلتان مفتوحتان',
+      one: 'مشكلة مفتوحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeItToo => 'أنا أيضًا أرى هذا';
+
+  @override
+  String get alreadyReported => 'سبق أن أبلغت';
+
+  @override
+  String get meTooLabel => 'أنا أيضًا';
+
+  @override
+  String get seenCounted =>
+      'شكرًا! تم احتسابك، وأُضيفت المشكلة إلى \"بلاغاتي\".';
+
+  @override
+  String get seenClosed => 'تم إصلاح المشكلة بالفعل، لذلك لم يتم احتسابك.';
+
+  @override
+  String get seenNotConfirmed =>
+      'لم نستلم تأكيدًا من الخادم. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String fixedDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'تم الإصلاح قبل $days يوم',
+      many: 'تم الإصلاح قبل $days يومًا',
+      few: 'تم الإصلاح قبل $days أيام',
+      two: 'تم الإصلاح قبل يومين',
+      one: 'تم الإصلاح أمس',
+      zero: 'تم الإصلاح اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get beforeLabel => 'قبل';
+
+  @override
+  String get afterLabel => 'بعد';
+
+  @override
+  String get beforeAfterHint => 'حرّك المؤشر للمقارنة بين قبل وبعد';
+
+  @override
+  String beforeAfterValue(int percent) {
+    return '$percent% من الصورة: قبل';
+  }
+
+  @override
+  String get beforeAfterUnavailable =>
+      'لا يمكن عرض صور قبل وبعد. قد لا يوجد اتصال، أو لا توجد صور للمقارنة.';
 }

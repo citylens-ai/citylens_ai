@@ -668,5 +668,29 @@
   "logoutAndDelete": "התנתקות ומחיקה",
   "reportFixedTooltip": "אי אפשר לשנות: התקלה כבר תוקנה",
   "reportTypeLocked": "אי אפשר לשנות את הסוג, כי ייתכן שיש עוד דיווחים על התקלה הזו. אפשר לשנות את התיאור.",
-  "changesNotSaved": "השינויים לא נשמרו. בדקו את החיבור ונסו שוב."
+  "changesNotSaved": "השינויים לא נשמרו. בדקו את החיבור ונסו שוב.",
+  "villageMapTitle": "מפת הכפר",
+  "noOpenIssues": "אין תקלות פתוחות בכפר",
+  "openIssuesShown": "{count, plural, =1{תקלה פתוחה אחת} other{{count} תקלות פתוחות}}",
+  "@openIssuesShown": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "seeItToo": "גם אני רואה את זה",
+  "alreadyReported": "כבר דיווחת",
+  "meTooLabel": "גם אני",
+  "seenCounted": "תודה! נספרת, והתקלה נוספה ל\"הדיווחים שלי\".",
+  "seenClosed": "התקלה כבר תוקנה, ולכן לא נספרת.",
+  "seenNotConfirmed": "לא קיבלנו אישור מהשרת. בדקו את החיבור ונסו שוב.",
+  "fixedDaysAgo": "{days, plural, =0{תוקן היום} =1{תוקן אתמול} =2{תוקן לפני יומיים} other{תוקן לפני {days} ימים}}",
+  "@fixedDaysAgo": {
+    "placeholders": {"days": {"type": "int"}}
+  },
+  "beforeLabel": "לפני",
+  "afterLabel": "אחרי",
+  "beforeAfterHint": "הזיזו את המחוון כדי להשוות בין לפני לאחרי",
+  "beforeAfterValue": "{percent}% מהתמונה: לפני",
+  "@beforeAfterValue": {
+    "placeholders": {"percent": {"type": "int"}}
+  },
+  "beforeAfterUnavailable": "לא ניתן להציג את התמונות לפני ואחרי. ייתכן שאין חיבור, או שאין תמונות להשוואה."
 }

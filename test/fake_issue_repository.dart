@@ -13,7 +13,6 @@ class FakeIssueRepository implements IssueRepository {
   final Map<String, Photo> _photos = {};
   final Map<String, IssueClosure> _closures = {};
   final StreamController<void> _changes = StreamController.broadcast();
-  int _nextPhotoId = 0;
 
   /// All stored issues, by id.
   Map<String, Issue> get issues => Map.unmodifiable(_issues);
@@ -50,6 +49,13 @@ class FakeIssueRepository implements IssueRepository {
   void setPhoto(String id, String photoId) =>
       put(_copy(_issues[id]!, photoId: photoId));
 
+  /// Another resident reported the issue.
+  void countOneMore(String id) =>
+      put(_copy(_issues[id]!, reportersCount: _issues[id]!.reportersCount + 1));
+
+  /// When set, [getPhoto] throws it (for example permission denied).
+  Object? photoError;
+
   @override
   Future<Issue?> getIssue(String id) async => _issues[id];
 
@@ -65,6 +71,7 @@ class FakeIssueRepository implements IssueRepository {
   @override
   Future<Photo?> getPhoto(String photoId) async {
     photoReads.add(photoId);
+    if (photoError case final error?) throw error;
     return _photos[photoId];
   }
 
@@ -92,7 +99,7 @@ class FakeIssueRepository implements IssueRepository {
   }
 
   @override
-  String newPhotoId() => 'photo-${_nextPhotoId++}';
+  String afterPhotoId(String issueId) => '$issueId-after';
 
   @override
   Future<void> closeIssue({
@@ -194,6 +201,7 @@ class FakeIssueRepository implements IssueRepository {
     bool? isUrgent,
     DateTime? closedAt,
     String? verificationResult,
+    int? reportersCount,
   }) => Issue(
     id: issue.id,
     type: type ?? issue.type,
@@ -203,7 +211,7 @@ class FakeIssueRepository implements IssueRepository {
     lng: issue.lng,
     geohash: issue.geohash,
     priorityScore: issue.priorityScore,
-    reportersCount: issue.reportersCount,
+    reportersCount: reportersCount ?? issue.reportersCount,
     createdAt: issue.createdAt,
     descriptionHe: issue.descriptionHe,
     descriptionAr: issue.descriptionAr,
@@ -218,9 +226,26 @@ class FakeIssueRepository implements IssueRepository {
     place: issue.place,
   );
 
+  /// When set, [watchFixedSince] fails with it.
+  Object? fixedError;
+
+  @override
+  Stream<List<Issue>> watchFixedSince(DateTime start) async* {
+    if (fixedError case final error?) throw error;
+    List<Issue> fixed() => [
+      for (final issue in _issues.values)
+        if (issue.closedAt case final at? when !at.isBefore(start)) issue,
+    ];
+    yield fixed();
+    await for (final _ in _changes.stream) {
+      yield fixed();
+    }
+  }
+
   // SF-4: the same filter as the Firestore query.
   @override
   Stream<List<Issue>> watchOpenIssues() async* {
+    if (watchError case final error?) throw error;
     List<Issue> open() => [
       for (final issue in _issues.values)
         if (issue.status != IssueStatus.fixed) issue,
