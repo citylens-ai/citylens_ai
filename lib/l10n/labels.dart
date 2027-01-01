@@ -54,6 +54,9 @@ extension AuthFailureMessage on AuthFailure {
     AuthFailure.accountHasPassword => l10n.accountHasPassword,
     AuthFailure.googleInUse => l10n.googleInUse,
     AuthFailure.googleOtherAccount => l10n.googleOtherAccount,
+    AuthFailure.deletionUnfinished => l10n.deletionUnfinished,
+    AuthFailure.identityExpired => l10n.identityExpired,
+    AuthFailure.staffAccount => l10n.staffAccountClosedByManagement,
     AuthFailure.unknown => l10n.authErrorUnknown,
   };
 }

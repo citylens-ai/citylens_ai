@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../firebase/default_firebase.dart';
+import '../delete_account/account_documents.dart';
 import '../google_sign_in/google_accounts.dart';
 import '../../locale_controller.dart' show appLanguageCodes;
 import '../staff/staff_code.dart';
@@ -312,8 +313,24 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> addPassword({required String newPassword}) => _guard(() async {
+    final user = await _checkGoogleAgain();
+    // Not linkWithCredential: with the same email the Auth emulator answers
+    // "email-already-in-use", and so did some versions of the Android SDK
+    // (firebase-android-sdk issue 5659).
+    await user.updatePassword(newPassword);
+    await user.reload();
+    _emitAgain?.call();
+  });
+
+  /// Returns the signed-in user, or fails when another Google account than the
+  /// connected one was picked.
+  Future<User> _checkGoogleAgain() async {
+    final google = _google;
+    if (google == null) {
+      throw const AuthException(AuthFailure.googleUnavailable);
+    }
     final user = _auth.currentUser!;
-    final picked = await _google!.pick();
+    final picked = await google.pick();
     // Checked here and not only by Firebase: checking another account there
     // signs it in on the server, and that can replace the password of an
     // account whose email was never verified.
@@ -333,12 +350,69 @@ class FirebaseAuthRepository implements AuthRepository {
       if (e.code != 'user-mismatch' && e.code != 'user-not-found') rethrow;
       throw const AuthException(AuthFailure.googleOtherAccount);
     }
-    // Not linkWithCredential: with the same email the Auth emulator answers
-    // "email-already-in-use", and so did some versions of the Android SDK
-    // (firebase-android-sdk issue 5659).
-    await user.updatePassword(newPassword);
-    await user.reload();
-    _emitAgain?.call();
+    return user;
+  }
+
+  /// Runs since [confirmIdentity]. Firebase deletes an account only within 5
+  /// minutes of it, and finding that out after the data was deleted would be
+  /// too late.
+  Stopwatch? _sinceIdentity;
+  static const Duration _identityLifetime = Duration(minutes: 4);
+
+  @override
+  Future<IdentityCheck> confirmIdentity({String? currentPassword}) async {
+    var answer = IdentityCheck.confirmed;
+    await _guard(() async {
+      final user = _auth.currentUser;
+      if (user == null) throw const AuthException(AuthFailure.unknown);
+      try {
+        currentPassword == null
+            ? await _checkGoogleAgain()
+            : await _checkCurrentPassword(currentPassword);
+      } on Exception {
+        // For a deleted account Firebase says "wrong password".
+        if (!await _isDeleted(user)) rethrow;
+        await signOut();
+        answer = IdentityCheck.alreadyDeleted;
+        return;
+      }
+      _sinceIdentity = Stopwatch()..start();
+    });
+    return answer;
+  }
+
+  Future<bool> _isDeleted(User user) async {
+    try {
+      await user.reload();
+      return false;
+    } on FirebaseAuthException catch (e) {
+      return e.code == 'user-not-found';
+    }
+  }
+
+  /// The sign-in itself goes LAST. Until then the user can always sign in and
+  /// try again, and a sign-in writes a new empty document when it is missing.
+  @override
+  Future<void> deleteAccount() => _guard(() async {
+    final user = _auth.currentUser;
+    if (user == null) throw const AuthException(AuthFailure.unknown);
+    final since = _sinceIdentity;
+    if (since == null || since.elapsed > _identityLifetime) {
+      throw const AuthException(AuthFailure.identityExpired);
+    }
+    _sinceIdentity = null;
+    await AccountDocuments(_firestore).delete(user.uid);
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      debugPrint('The account itself was not deleted: ${e.code}');
+      if (e.code != 'user-not-found') {
+        throw const AuthException(AuthFailure.deletionUnfinished);
+      }
+      await signOut();
+      return;
+    }
+    _forgetGoogleAccount();
   });
 
   /// Google is signed out next to Firebase and not before it: a problem there

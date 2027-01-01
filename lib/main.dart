@@ -14,6 +14,7 @@ import 'features/google_sign_in/emulator_google_accounts.dart';
 import 'features/google_sign_in/google_accounts.dart';
 import 'features/coverage/coverage_repository.dart';
 import 'features/coverage/firestore_coverage_repository.dart';
+import 'features/delete_account/phone_cleanup.dart';
 import 'features/drive_mode/daily_photo_limit.dart';
 import 'features/drive_mode/drive_camera.dart';
 import 'features/drive_mode/drive_config.dart';
@@ -109,6 +110,18 @@ Future<void> main() async {
   // S-0 or straight to the login screen (FR-70).
   await loadChosenRole();
   final FirebaseFirestore firestore = emulator?.firestore ?? defaultFirestore();
+  final phoneCleanup = PhoneCleanup(
+    clearDatabase: () async {
+      await firestore.terminate();
+      await firestore.clearPersistence();
+    },
+    deletePhotos: deleteLeftoverPhotos,
+  );
+  // An account was deleted and the app was closed before the phone was clean.
+  // Before anything reads Firestore.
+  await phoneCleanup.resume(
+    (emulator?.auth ?? defaultAuth()).currentUser?.uid,
+  );
   // Keeps a copy on the phone until each report is safe (SF-9, NFR-12).
   final reports = SafeReportRepository(
     FirestoreReportRepository(emulator?.firestore)
@@ -144,6 +157,7 @@ Future<void> main() async {
         : null,
     coverage: coverage,
     taskProblems: FirestoreTaskProblemRepository(firestore),
+    phoneCleanup: phoneCleanup,
     seenRepository: FirestoreSeenRepository(firestore),
     // SF-21: a new account is made in a second Firebase app, next to this one.
     staffRepository: FirebaseStaffRepository(

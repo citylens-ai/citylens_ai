@@ -89,8 +89,11 @@ service cloud.firestore {
              .hasOnly(['active'])
         && request.resource.data.active is bool;
 
-      // Deleting an account document is not possible from the app.
-      allow delete: if false;
+      // SF-25: a resident deletes the own account. Never crew or managers:
+      // the management closes those, and a shared account stays.
+      allow delete: if isOwner()
+        && resource.data.role == 'resident'
+        && resource.data.get('active', true) == true;
 
       // SF-22 (FR-34): users/{uid}/seenIssues/{issueId}: the issues this
       // resident marked "I see it too", for S-7. Only the day, never the hour
@@ -110,8 +113,12 @@ service cloud.firestore {
           && !exists(myReporterPath(issueId))
           && getAfter(myReporterPath(issueId)).data.get('seen', false) == true;
 
-        // Deleting needs "- 1" on the issue: N1 (delete account) adds it.
-        allow update, delete: if false;
+        allow update: if false;
+
+        // SF-25: only when the account document is gone. The record that
+        // counts the resident stays, so the number of reporters is still right.
+        allow delete: if isOwner()
+          && !existsAfter(/databases/$(database)/documents/users/$(uid));
       }
     }
 
@@ -772,6 +779,15 @@ service cloud.firestore {
         && get(issuePath(resource.data.issueId)).data.status == 'received'
         && (request.resource.data.type == resource.data.type
             || request.resource.data.type == issueAfter(resource.data.issueId).type);
+
+      // SF-25: whoever deleted the own account document also clears the own
+      // text, in every status. Nothing else of the report changes.
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['description'])
+        && request.resource.data.description == ''
+        && !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid));
 
       // Deleting is not safe with rules alone (SF-19 document, section 5).
       allow delete: if false;

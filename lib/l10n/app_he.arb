@@ -759,5 +759,29 @@
   "statusNoRepair": "נבדק, אין צורך בתיקון",
   "reportNoRepairTooltip": "אי אפשר לשנות: התקלה נבדקה ונסגרה",
   "routeLeftOut": "{count, plural, =1{משימה אחת מחוץ למסלול בגלל בעיה שדווחה} other{{count} משימות מחוץ למסלול בגלל בעיות שדווחו}}",
-  "@routeLeftOut": {"placeholders": {"count": {"type": "int"}}}
+  "@routeLeftOut": {"placeholders": {"count": {"type": "int"}}},
+  "deleteAccountTitle": "מחיקת החשבון",
+  "deleteAccountOpen": "מחיקת החשבון שלי",
+  "staffAccountClosedByManagement": "חשבון של צוות או של מנהל נסגר רק על ידי ההנהלה. פנו למנהל המחלקה.",
+  "deletedTitle": "מה נמחק",
+  "deletedAccount": "החשבון: הדוא\"ל, השם, הסיסמה והרשימה של \"גם אני רואה את זה\"",
+  "deletedTexts": "הטקסט שכתבתם בדיווחים שלכם",
+  "deletedPhone": "מה שהאפליקציה שמרה עליכם בטלפון הזה, כולל דיווחים שעוד לא נשלחו",
+  "keptTitle": "מה נשאר",
+  "keptIssues": "התקלות שדיווחתם עליהן, עם המיקום, הסוג והתמונות המטושטשות",
+  "keptCount": "מספר המדווחים על כל תקלה",
+  "keptWhy": "הכפר צריך אותם כדי לתקן. השם והדוא\"ל שלכם לא מופיעים בהם.",
+  "deleteUnsentWarning": "{count, plural, =1{דיווח אחד עוד לא נשלח. אם תמחקו את החשבון עכשיו, הוא עלול להימחק. כדי לשלוח אותו, חזרו וחכו לחיבור.} other{{count} דיווחים עוד לא נשלחו. אם תמחקו את החשבון עכשיו, הם עלולים להימחק. כדי לשלוח אותם, חזרו וחכו לחיבור.}}",
+  "@deleteUnsentWarning": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "confirmIdentityTitle": "אימות לפני המחיקה",
+  "confirmWithGoogle": "כדי להמשיך, בחרו שוב את חשבון Google המחובר.",
+  "deleteAccountButton": "המשך למחיקה",
+  "deleteAccountConfirmTitle": "למחוק את החשבון לתמיד?",
+  "deleteAccountConfirmBody": "אי אפשר לבטל את המחיקה או לשחזר את החשבון.",
+  "deleteAccountConfirm": "מחיקה לתמיד",
+  "accountDeleted": "החשבון נמחק",
+  "deletionUnfinished": "המחיקה התחילה ולא הסתיימה. בדקו את החיבור ומחקו שוב.",
+  "identityExpired": "עבר יותר מדי זמן. אמתו שוב והמשיכו."
 }

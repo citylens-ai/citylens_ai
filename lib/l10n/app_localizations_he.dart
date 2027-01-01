@@ -1780,4 +1780,84 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get deleteAccountTitle => 'מחיקת החשבון';
+
+  @override
+  String get deleteAccountOpen => 'מחיקת החשבון שלי';
+
+  @override
+  String get staffAccountClosedByManagement =>
+      'חשבון של צוות או של מנהל נסגר רק על ידי ההנהלה. פנו למנהל המחלקה.';
+
+  @override
+  String get deletedTitle => 'מה נמחק';
+
+  @override
+  String get deletedAccount =>
+      'החשבון: הדוא\"ל, השם, הסיסמה והרשימה של \"גם אני רואה את זה\"';
+
+  @override
+  String get deletedTexts => 'הטקסט שכתבתם בדיווחים שלכם';
+
+  @override
+  String get deletedPhone =>
+      'מה שהאפליקציה שמרה עליכם בטלפון הזה, כולל דיווחים שעוד לא נשלחו';
+
+  @override
+  String get keptTitle => 'מה נשאר';
+
+  @override
+  String get keptIssues =>
+      'התקלות שדיווחתם עליהן, עם המיקום, הסוג והתמונות המטושטשות';
+
+  @override
+  String get keptCount => 'מספר המדווחים על כל תקלה';
+
+  @override
+  String get keptWhy =>
+      'הכפר צריך אותם כדי לתקן. השם והדוא\"ל שלכם לא מופיעים בהם.';
+
+  @override
+  String deleteUnsentWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count דיווחים עוד לא נשלחו. אם תמחקו את החשבון עכשיו, הם עלולים להימחק. כדי לשלוח אותם, חזרו וחכו לחיבור.',
+      one: 'דיווח אחד עוד לא נשלח. אם תמחקו את החשבון עכשיו, הוא עלול להימחק. כדי לשלוח אותו, חזרו וחכו לחיבור.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmIdentityTitle => 'אימות לפני המחיקה';
+
+  @override
+  String get confirmWithGoogle =>
+      'כדי להמשיך, בחרו שוב את חשבון Google המחובר.';
+
+  @override
+  String get deleteAccountButton => 'המשך למחיקה';
+
+  @override
+  String get deleteAccountConfirmTitle => 'למחוק את החשבון לתמיד?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'אי אפשר לבטל את המחיקה או לשחזר את החשבון.';
+
+  @override
+  String get deleteAccountConfirm => 'מחיקה לתמיד';
+
+  @override
+  String get accountDeleted => 'החשבון נמחק';
+
+  @override
+  String get deletionUnfinished =>
+      'המחיקה התחילה ולא הסתיימה. בדקו את החיבור ומחקו שוב.';
+
+  @override
+  String get identityExpired => 'עבר יותר מדי זמן. אמתו שוב והמשיכו.';
 }

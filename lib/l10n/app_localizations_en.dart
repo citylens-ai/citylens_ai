@@ -1810,4 +1810,85 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountOpen => 'Delete my account';
+
+  @override
+  String get staffAccountClosedByManagement =>
+      'Only the management closes the account of a worker or a manager. Contact the head of the department.';
+
+  @override
+  String get deletedTitle => 'What is deleted';
+
+  @override
+  String get deletedAccount =>
+      'The account: email, name, password and your \"I see it too\" list';
+
+  @override
+  String get deletedTexts => 'The text you wrote in your reports';
+
+  @override
+  String get deletedPhone =>
+      'What the app kept about you on this phone, including reports that were not sent yet';
+
+  @override
+  String get keptTitle => 'What stays';
+
+  @override
+  String get keptIssues =>
+      'The issues you reported, with the place, the type and the blurred photos';
+
+  @override
+  String get keptCount => 'The number of reporters of each issue';
+
+  @override
+  String get keptWhy =>
+      'The village needs them for the repairs. Your name and email are not in them.';
+
+  @override
+  String deleteUnsentWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count reports were not sent yet. If you delete the account now, they may be deleted. To send them, go back and wait for a connection.',
+      one: '1 report was not sent yet. If you delete the account now, it may be deleted. To send it, go back and wait for a connection.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmIdentityTitle => 'Confirm it is you';
+
+  @override
+  String get confirmWithGoogle =>
+      'To continue, choose your connected Google account again.';
+
+  @override
+  String get deleteAccountButton => 'Continue to delete';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete the account for ever?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'This cannot be undone, and the account cannot be restored.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete for ever';
+
+  @override
+  String get accountDeleted => 'The account was deleted';
+
+  @override
+  String get deletionUnfinished =>
+      'The deletion started but did not finish. Check the connection and delete again.';
+
+  @override
+  String get identityExpired =>
+      'Too much time passed. Confirm again and continue.';
 }

@@ -26,6 +26,8 @@ import 'routes.dart';
 import 'features/ops_room/dashboard_screen.dart';
 import 'features/coverage/coverage_repository.dart';
 import 'features/daily_route/daily_route_screen.dart';
+import 'features/delete_account/delete_account_screen.dart';
+import 'features/delete_account/phone_cleanup.dart';
 import 'features/drive_mode/drive_mode_screen.dart';
 import 'features/drive_mode/drive_services.dart';
 import 'features/drive_mode/findings_screen.dart';
@@ -70,6 +72,7 @@ class CityLensApp extends StatefulWidget {
     this.drive,
     this.coverage,
     this.taskProblems,
+    this.phoneCleanup,
     this.sendWaitingReports,
     this.clock = DateTime.now,
   });
@@ -118,6 +121,10 @@ class CityLensApp extends StatefulWidget {
 
   /// Problems with tasks (SF-8). Null: tests without it.
   final TaskProblemRepository? taskProblems;
+
+  /// Empties the phone after an account was deleted (SF-25). Null: tests
+  /// without it.
+  final PhoneCleanup? phoneCleanup;
 
   /// Completes when everything saved offline was sent. An automatic sign-out
   /// (FR-65) waits for it. Null: nothing to wait for (tests).
@@ -168,6 +175,7 @@ class _CityLensAppState extends State<CityLensApp> {
     AppRoutes.villageMap: (context) => const VillageMapScreen(),
     AppRoutes.dashboard: (context) => const DashboardScreen(),
     AppRoutes.profile: (context) => const ProfileScreen(),
+    AppRoutes.deleteAccount: (context) => const DeleteAccountScreen(),
     AppRoutes.staff: (context) => const StaffScreen(),
     AppRoutes.addStaff: (context) => const AddStaffScreen(),
   };
@@ -357,6 +365,7 @@ class _CityLensAppState extends State<CityLensApp> {
           drive: widget.drive,
           coverage: widget.coverage,
           problems: widget.taskProblems,
+          phoneCleanup: widget.phoneCleanup,
           // Rebuilds MaterialApp when the language or the appearance changes.
           child: ListenableBuilder(
             listenable: Listenable.merge([appLocale, appAppearance]),

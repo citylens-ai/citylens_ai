@@ -12,6 +12,7 @@ class AppRoutes {
   static const String villageMap = '/village-map'; // S-9
   static const String dashboard = '/dashboard'; // S-8
   static const String profile = '/profile'; // S-12
+  static const String deleteAccount = '/profile/delete-account'; // S-15
   static const String staff = '/staff'; // S-13
   static const String addStaff = '/staff/add'; // S-14
 }

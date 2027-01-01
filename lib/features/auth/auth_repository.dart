@@ -34,7 +34,26 @@ enum AuthFailure {
 
   /// The user picked another Google account than the connected one.
   googleOtherAccount,
+
+  /// Deleting the account (SF-25) stopped in the middle. The data is gone or
+  /// partly gone, the sign-in still works, and trying again finishes it.
+  deletionUnfinished,
+
+  /// The identity was checked too long ago. Nothing was deleted.
+  identityExpired,
+
+  /// Only residents delete their account; the management closes the others.
+  staffAccount,
   unknown,
+}
+
+/// The answer of [AuthRepository.confirmIdentity].
+enum IdentityCheck {
+  confirmed,
+
+  /// An earlier deletion did finish, only its answer never arrived. The user
+  /// was signed out now.
+  alreadyDeleted,
 }
 
 class AuthException implements Exception {
@@ -131,6 +150,17 @@ abstract class AuthRepository {
     required String currentPassword,
     required String newPassword,
   });
+
+  /// Checks that the signed-in user is the owner of the account, before
+  /// [deleteAccount] (SF-25). A null [currentPassword]: with Google. Throws
+  /// [AuthException] on failure.
+  Future<IdentityCheck> confirmIdentity({String? currentPassword});
+
+  /// Deletes the account of a resident for ever, at most 4 minutes after
+  /// [confirmIdentity], and signs out. Needs a connection. Throws
+  /// [AuthException] on failure: with [AuthFailure.deletionUnfinished] the user
+  /// must try again, with any other one nothing was deleted.
+  Future<void> deleteAccount();
 
   /// The worker of [uid] answered the message about the first password.
   Future<void> finishFirstPassword({required String uid});

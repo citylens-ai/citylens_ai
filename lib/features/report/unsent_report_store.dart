@@ -84,6 +84,12 @@ class UnsentReportStore {
     return found..sort((a, b) => a.savedAt.compareTo(b.savedAt));
   }
 
+  /// The account was deleted (SF-25).
+  Future<void> deleteAll(String userId) async {
+    final folder = await _folderOf(userId);
+    if (await folder.exists()) await folder.delete(recursive: true);
+  }
+
   Future<void> delete(String userId, String reportId) async =>
       _delete(_file(await _folderOf(userId), reportId));
 

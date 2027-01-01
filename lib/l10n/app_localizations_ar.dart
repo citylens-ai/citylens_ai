@@ -1833,4 +1833,84 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get deleteAccountTitle => 'حذف الحساب';
+
+  @override
+  String get deleteAccountOpen => 'حذف حسابي';
+
+  @override
+  String get staffAccountClosedByManagement =>
+      'حساب الطاقم أو المدير تغلقه الإدارة فقط. توجّه إلى مدير القسم.';
+
+  @override
+  String get deletedTitle => 'ما الذي يُحذف';
+
+  @override
+  String get deletedAccount =>
+      'الحساب: البريد الإلكتروني والاسم وكلمة المرور وقائمة \"أنا أيضًا رأيت\"';
+
+  @override
+  String get deletedTexts => 'النص الذي كتبته في بلاغاتك';
+
+  @override
+  String get deletedPhone =>
+      'ما حفظه التطبيق عنك على هذا الهاتف، بما في ذلك البلاغات التي لم تُرسل بعد';
+
+  @override
+  String get keptTitle => 'ما الذي يبقى';
+
+  @override
+  String get keptIssues =>
+      'الأعطال التي أبلغت عنها، مع الموقع والنوع والصور المموّهة';
+
+  @override
+  String get keptCount => 'عدد المبلّغين عن كل عطل';
+
+  @override
+  String get keptWhy =>
+      'تحتاجها القرية من أجل التصليح. لا يظهر فيها اسمك ولا بريدك الإلكتروني.';
+
+  @override
+  String deleteUnsentWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'هناك بلاغات لم تُرسل بعد ($count). إذا حذفت الحساب الآن فقد تُحذف. لإرسالها، ارجع وانتظر الاتصال.',
+      one: 'هناك بلاغ واحد لم يُرسل بعد. إذا حذفت الحساب الآن فقد يُحذف. لإرساله، ارجع وانتظر الاتصال.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmIdentityTitle => 'التحقق قبل الحذف';
+
+  @override
+  String get confirmWithGoogle =>
+      'للمتابعة، اختر مرة أخرى حساب Google المرتبط.';
+
+  @override
+  String get deleteAccountButton => 'متابعة إلى الحذف';
+
+  @override
+  String get deleteAccountConfirmTitle => 'حذف الحساب نهائيًا؟';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'لا يمكن التراجع عن الحذف أو استعادة الحساب.';
+
+  @override
+  String get deleteAccountConfirm => 'حذف نهائي';
+
+  @override
+  String get accountDeleted => 'تم حذف الحساب';
+
+  @override
+  String get deletionUnfinished =>
+      'بدأ الحذف ولم يكتمل. تحقق من الاتصال واحذف مرة أخرى.';
+
+  @override
+  String get identityExpired => 'مرّ وقت طويل. تحقق من هويتك مرة أخرى وتابع.';
 }

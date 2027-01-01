@@ -9,6 +9,7 @@ import '../features/priority/priority_context.dart';
 import 'issue_repository.dart';
 import '../features/report/report_repository.dart';
 import '../features/coverage/coverage_repository.dart';
+import '../features/delete_account/phone_cleanup.dart';
 import '../features/drive_mode/drive_services.dart';
 import '../features/staff/staff_repository.dart';
 import '../features/task_problems/task_problem_repository.dart';
@@ -38,6 +39,7 @@ class AppServices extends InheritedWidget {
     this.drive,
     this.coverage,
     this.problems,
+    this.phoneCleanup,
     required super.child,
   });
 
@@ -86,6 +88,10 @@ class AppServices extends InheritedWidget {
   /// S-8 are as before.
   final TaskProblemRepository? problems;
 
+  /// Empties the phone after an account was deleted (SF-25). Null in tests
+  /// without it.
+  final PhoneCleanup? phoneCleanup;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -107,5 +113,6 @@ class AppServices extends InheritedWidget {
       staff != oldWidget.staff ||
       drive != oldWidget.drive ||
       coverage != oldWidget.coverage ||
-      problems != oldWidget.problems;
+      problems != oldWidget.problems ||
+      phoneCleanup != oldWidget.phoneCleanup;
 }

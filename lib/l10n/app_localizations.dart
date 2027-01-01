@@ -2970,6 +2970,132 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{count, plural, =1{משימה אחת מחוץ למסלול בגלל בעיה שדווחה} other{{count} משימות מחוץ למסלול בגלל בעיות שדווחו}}'**
   String routeLeftOut(int count);
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת החשבון'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountOpen.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת החשבון שלי'**
+  String get deleteAccountOpen;
+
+  /// No description provided for @staffAccountClosedByManagement.
+  ///
+  /// In he, this message translates to:
+  /// **'חשבון של צוות או של מנהל נסגר רק על ידי ההנהלה. פנו למנהל המחלקה.'**
+  String get staffAccountClosedByManagement;
+
+  /// No description provided for @deletedTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מה נמחק'**
+  String get deletedTitle;
+
+  /// No description provided for @deletedAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון: הדוא\"ל, השם, הסיסמה והרשימה של \"גם אני רואה את זה\"'**
+  String get deletedAccount;
+
+  /// No description provided for @deletedTexts.
+  ///
+  /// In he, this message translates to:
+  /// **'הטקסט שכתבתם בדיווחים שלכם'**
+  String get deletedTexts;
+
+  /// No description provided for @deletedPhone.
+  ///
+  /// In he, this message translates to:
+  /// **'מה שהאפליקציה שמרה עליכם בטלפון הזה, כולל דיווחים שעוד לא נשלחו'**
+  String get deletedPhone;
+
+  /// No description provided for @keptTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מה נשאר'**
+  String get keptTitle;
+
+  /// No description provided for @keptIssues.
+  ///
+  /// In he, this message translates to:
+  /// **'התקלות שדיווחתם עליהן, עם המיקום, הסוג והתמונות המטושטשות'**
+  String get keptIssues;
+
+  /// No description provided for @keptCount.
+  ///
+  /// In he, this message translates to:
+  /// **'מספר המדווחים על כל תקלה'**
+  String get keptCount;
+
+  /// No description provided for @keptWhy.
+  ///
+  /// In he, this message translates to:
+  /// **'הכפר צריך אותם כדי לתקן. השם והדוא\"ל שלכם לא מופיעים בהם.'**
+  String get keptWhy;
+
+  /// No description provided for @deleteUnsentWarning.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{דיווח אחד עוד לא נשלח. אם תמחקו את החשבון עכשיו, הוא עלול להימחק. כדי לשלוח אותו, חזרו וחכו לחיבור.} other{{count} דיווחים עוד לא נשלחו. אם תמחקו את החשבון עכשיו, הם עלולים להימחק. כדי לשלוח אותם, חזרו וחכו לחיבור.}}'**
+  String deleteUnsentWarning(int count);
+
+  /// No description provided for @confirmIdentityTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'אימות לפני המחיקה'**
+  String get confirmIdentityTitle;
+
+  /// No description provided for @confirmWithGoogle.
+  ///
+  /// In he, this message translates to:
+  /// **'כדי להמשיך, בחרו שוב את חשבון Google המחובר.'**
+  String get confirmWithGoogle;
+
+  /// No description provided for @deleteAccountButton.
+  ///
+  /// In he, this message translates to:
+  /// **'המשך למחיקה'**
+  String get deleteAccountButton;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את החשבון לתמיד?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmBody.
+  ///
+  /// In he, this message translates to:
+  /// **'אי אפשר לבטל את המחיקה או לשחזר את החשבון.'**
+  String get deleteAccountConfirmBody;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה לתמיד'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון נמחק'**
+  String get accountDeleted;
+
+  /// No description provided for @deletionUnfinished.
+  ///
+  /// In he, this message translates to:
+  /// **'המחיקה התחילה ולא הסתיימה. בדקו את החיבור ומחקו שוב.'**
+  String get deletionUnfinished;
+
+  /// No description provided for @identityExpired.
+  ///
+  /// In he, this message translates to:
+  /// **'עבר יותר מדי זמן. אמתו שוב והמשיכו.'**
+  String get identityExpired;
 }
 
 class _AppLocalizationsDelegate
