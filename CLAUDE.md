@@ -50,6 +50,7 @@ turn it on for users before the plate blur was checked on a real car (R-3).
 S-0 is the role choice before login (FR-70, an improvement of SF-1): remembered on the phone, it only adapts S-1 and never
 gives a role. A signed-in user never sees it; Back on S-1 returns to it.
 S-1 is login and language choice; S-11 is sign-up (PRD 1.4; was S-9 in the login branch).
+S-15 is "Delete my account" (SF-25), residents only, opened from S-12.
 S-12 is the personal area (SF-7, `lib/features/profile/`), for every role, opened from the side menu.
 It uses the new layout: `PlainHeader`, rounded cards, appearance and language buttons.
 Role comes from the account, never from user choice.
@@ -178,6 +179,11 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   for which `TaskProblem.keepsOutOfRoute` is true. Closing without a repair is status `fixed` plus `noRepair: true`, because old apps
   know no other status: show a status with `issue.statusLabel` or `StatusChip(noRepair:)`, and count repairs with `fixedDaysAgo`.
   Decisions of the manager are transactions, never kept offline.
+  TODO: its rules are NOT deployed. Deploy after the review, and only then release an APK with it.
+- Delete my account (SF-25 = N1, Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/delete_account/`, S-15, residents only.
+  Order: `users/{uid}` first (the rules open the rest only when it is gone), then the texts and `seenIssues`, the Auth account LAST.
+  Issues, blurred photos, `reporters` and `reportersCount` stay. New data of an account must be added to `AccountDocuments`, and
+  new data on the phone to `PhoneCleanup`, which also empties Firestore's own copy.
   TODO: its rules are NOT deployed. Deploy after the review, and only then release an APK with it.
 - Future, NOT in this project (decided 1.1.2027, do not build): fourth role and teams (FR-84), live crew location (FR-42), voice
   note (FR-46), monthly and weekly report (FR-28, FR-51), neighbourhood index (FR-50), manual merge (FR-11), community

@@ -196,6 +196,17 @@ project:
 dart run tool/emulator/merge_race.dart emulator-5554 firestore.rules integration_test/seen_issue_test.dart
 ```
 
+### Rules for deleting an account (SF-25)
+
+After seeding:
+
+```powershell
+dart run tool/emulator/check_delete_rules.dart
+```
+
+It makes its own accounts. It checks that only a resident deletes the own account, and that the texts and the "I see it too"
+list can be cleared only after that.
+
 ### Rules for problems with a task (SF-8)
 
 After seeding:
