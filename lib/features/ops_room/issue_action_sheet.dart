@@ -244,7 +244,8 @@ class _IssueActionSheetState extends State<_IssueActionSheet> {
             ),
             const SizedBox(height: 12),
             IssuePhotos(issue: issue, reports: _reports, height: 160),
-            if (!isOpen) ...[
+            // Closed without a repair (SF-8): there was nothing to check.
+            if (!isOpen && !issue.noRepair) ...[
               const SizedBox(height: 12),
               RepairCheckCard(issueId: issue.id),
             ],

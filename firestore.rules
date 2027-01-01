@@ -736,7 +736,11 @@ service cloud.firestore {
         // The issue is closed in the same batch.
         && get(/databases/$(database)/documents/issues/$(issueId)).data.status
              in ['received', 'planned']
-        && issueAfter(issueId).status == 'fixed';
+        && issueAfter(issueId).status == 'fixed'
+        // Closed without a repair (SF-8): there was nothing for the AI to check.
+        && (issueAfter(issueId).get('noRepair', false) != true
+            || !request.resource.data.keys().hasAny(
+                 ['verificationResult', 'verificationConfidence', 'closeReason']));
 
       // A closure is a record: it never changes.
       allow update, delete: if false;

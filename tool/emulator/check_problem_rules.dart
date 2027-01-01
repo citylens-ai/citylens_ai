@@ -410,6 +410,13 @@ Future<void> main() async {
     () => commit([decision('closed'), closeIssue()], manager),
   );
 
+  Map<String, Object?> closure(String uid, [Map<String, Object?>? ai]) =>
+      setWrite(
+        'issueClosures/$_issue',
+        {'issueId': _issue, 'closedBy': uid, ...?ai},
+        serverTimes: ['closedAt'],
+      );
+
   stdout.writeln('--- the normal closing (SF-5), as in v0.1 and v0.2');
   for (final state in [null, 'waiting', 'postponed', 'route']) {
     await reset(state: state, until: state == 'postponed' ? tomorrow : null);
@@ -425,12 +432,55 @@ Future<void> main() async {
           }),
           'closedAt',
         ),
-        setWrite(
-          'issueClosures/$_issue',
-          {'issueId': _issue, 'closedBy': seedCrew.uid},
-          serverTimes: ['closedAt'],
-        ),
+        closure(seedCrew.uid),
       ], crew),
+    );
+  }
+
+  stdout.writeln('--- with the answer of the AI (SF-24)');
+  List<Map<String, Object?>> normalClosing(Map<String, Object?> ai) => [
+    photoWrite(photo(kind: 'after'), 'photos/$_issue-after'),
+    serverTimed(
+      updateWrite(_issuePath, {
+        'status': 'fixed',
+        'verificationResult': 'not_verified',
+      }),
+      'closedAt',
+    ),
+    closure(seedCrew.uid, ai),
+  ];
+  const aiFields = [
+    {'verificationResult': 'fixed'},
+    {'verificationResult': 'fixed', 'verificationConfidence': 0.9},
+    {
+      'verificationResult': 'not_fixed',
+      'verificationConfidence': 0.9,
+      'closeReason': 'other',
+    },
+  ];
+  for (final ai in aiFields) {
+    await reset(state: 'waiting');
+    await check(
+      'a normal closing with a reported problem, $ai',
+      true,
+      () => commit(normalClosing(ai), crew),
+    );
+  }
+  for (final ai in [
+    const <String, Object?>{},
+    ...aiFields,
+    {'verificationConfidence': 0.9},
+    {'closeReason': 'other'},
+  ]) {
+    await reset(state: 'waiting');
+    await check(
+      'without a repair, and a closure with $ai',
+      ai.isEmpty,
+      () => commit([
+        decision('closed'),
+        closeIssue(),
+        closure(seedManager.uid, ai),
+      ], manager),
     );
   }
 
