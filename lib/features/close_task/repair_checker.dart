@@ -20,13 +20,15 @@ typedef RepairModelCall = Future<String?> Function(
 /// Asks the AI whether the "after" photo shows that an issue was fixed (SF-24,
 /// FR-36). It only advises: nothing here closes or opens a task.
 ///
-/// One request for each closing (FR-91). The answer is kept for a second tap
-/// on "Close task". Another "after" photo of the same task is not checked.
+/// One request for each new "after" photo, at most [maxPhotos] for one task
+/// (FR-91). The same photo is never asked twice.
 class RepairChecker {
   RepairChecker({
     RepairModelCall? modelCall,
     this.timeout = const Duration(seconds: 10),
   }) : _injectedCall = modelCall;
+
+  static const maxPhotos = 3;
 
   final RepairModelCall? _injectedCall;
 
@@ -36,37 +38,46 @@ class RepairChecker {
   // Created on first use: building the app must not need Firebase.
   late final RepairModelCall _call = _injectedCall ?? _geminiCall();
 
-  /// The request of each issue since the app was started.
-  final Map<String, ({Uint8List after, Future<RepairCheck?> answer})> _asked =
-      {};
-
-  /// Whether [check] can give an answer for this photo.
-  bool canCheck(Issue issue, Uint8List after) {
-    final asked = _asked[issue.id];
-    return issue.photoId != null &&
-        (asked == null || identical(asked.after, after));
-  }
+  /// The photos of each issue that were asked about since the app was started.
+  final Map<String, List<_Asked>> _asked = {};
 
   /// Null when there is no answer: no original photo, no connection, no quota
-  /// left or too slow. Then the task is closed as if there were no check. It
-  /// never throws.
+  /// left, too slow or too many photos. Then the task is closed as if there
+  /// were no check. It never throws.
+  ///
+  /// When there is no answer but an earlier photo of the task got a warning,
+  /// that warning is returned, with [CloseReason.newPhotoUnchecked].
   Future<RepairCheck?> check({
     required Issue issue,
     required Future<Uint8List?> original,
     required Uint8List after,
-  }) {
-    if (!canCheck(issue, after)) return Future.value();
-    // Kept before anything is awaited, so that a second tap never asks again.
-    return (_asked[issue.id] ??= (
-      after: after,
-      answer: _ask(issue, original, after),
-    )).answer;
+  }) async {
+    final photos = _asked[issue.id] ??= [];
+    var asked = photos
+        .where((photo) => identical(photo.after, after))
+        .firstOrNull;
+    if (asked == null && photos.length < maxPhotos) {
+      // Kept before anything is awaited, so that a second tap never asks again.
+      asked = _Asked(after);
+      photos.add(asked);
+      asked.answer = _ask(issue, original, asked);
+    }
+    final answer = await asked?.answer;
+    if (answer != null) return answer;
+    for (final photo in photos.reversed.toList()) {
+      if (photo == asked) continue;
+      final earlier = await photo.answer;
+      if (earlier != null && earlier.result != RepairResult.fixed) {
+        return earlier.because(CloseReason.newPhotoUnchecked);
+      }
+    }
+    return null;
   }
 
   Future<RepairCheck?> _ask(
     Issue issue,
     Future<Uint8List?> original,
-    Uint8List after,
+    _Asked asked,
   ) async {
     final clock = Stopwatch()..start();
     Uint8List? before;
@@ -77,12 +88,16 @@ class RepairChecker {
     }
     if (before == null) {
       // The AI was not asked, so the next try may ask it.
-      _asked.remove(issue.id);
+      _asked[issue.id]?.remove(asked);
       return null;
     }
     try {
       return parseRepairAnswer(
-        await _call(before, after, issue.type).timeout(timeout - clock.elapsed),
+        await _call(
+          before,
+          asked.after,
+          issue.type,
+        ).timeout(timeout - clock.elapsed),
       );
     } catch (e) {
       debugPrint('The repair was not checked: $e');
@@ -118,6 +133,14 @@ class RepairChecker {
       return response.text;
     };
   }
+}
+
+/// One "after" photo and the answer about it.
+class _Asked {
+  _Asked(this.after);
+
+  final Uint8List after;
+  late final Future<RepairCheck?> answer;
 }
 
 /// The rules for the model. Only the two blurred photos and the type of the

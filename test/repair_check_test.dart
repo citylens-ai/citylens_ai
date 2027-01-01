@@ -30,8 +30,8 @@ import 'widget_test.dart' show logIn;
 const _notFixed = '{"result": "not_fixed", "confidence": 0.82}';
 const _fixed = '{"result": "fixed", "confidence": 0.9}';
 
-Issue _issue({String? photoId = 'before'}) => Issue(
-  id: 'i',
+Issue _issue({String id = 'i', String? photoId = 'before'}) => Issue(
+  id: id,
   type: IssueType.pothole,
   severity: 4,
   status: IssueStatus.received,
@@ -130,7 +130,7 @@ void main() {
       expect(ai.asked.single, (before, after, IssueType.pothole));
     });
 
-    test('once for each closing, also after a failure', () async {
+    test('once for each photo, also after a failure', () async {
       ai.answers = [Exception('quota')];
       expect(await check(), isNull);
       expect(await check(), isNull);
@@ -145,18 +145,78 @@ void main() {
       expect(ai.asked, hasLength(1));
     });
 
-    test('another "after" photo is not checked', () async {
+    Uint8List photo(int number) => Uint8List.fromList([number]);
+
+    test('each new photo once, at most 3 for one task', () async {
+      ai.answers = [_notFixed, _notFixed, _fixed];
+      final photos = [for (var i = 2; i < 6; i++) photo(i)];
+      for (final next in [...photos, ...photos]) {
+        await check(next);
+      }
+      expect([for (final (_, after, _) in ai.asked) after], photos.take(3));
+      // The third photo still has its own answer.
+      expect((await check(photos[2]))!.result, RepairResult.fixed);
+      // Another task has its own three.
+      await checker.check(
+        issue: _issue(id: 'j'),
+        original: Future.value(before),
+        after: photo(9),
+      );
+      expect(ai.asked, hasLength(4));
+    });
+
+    test(
+      'a new photo that is fixed: nothing about the earlier warning',
+      () async {
+        ai.answers = [_notFixed, _fixed];
+        await check();
+        final answer = (await check(photo(3)))!;
+        expect(answer.result, RepairResult.fixed);
+        expect(answer.reason, isNull);
+      },
+    );
+
+    test('no answer after a warning: the warning is kept', () async {
+      for (final (first, result) in [
+        (_notFixed, RepairResult.notFixed),
+        ('unreadable', RepairResult.unsure),
+      ]) {
+        checker = RepairChecker(modelCall: ai.call);
+        ai.answers = [first, Exception('quota')];
+        expect((await check())!.reason, isNull);
+        // Also when the same photo is tried again.
+        final last = photo(3);
+        for (var i = 0; i < 2; i++) {
+          final answer = (await check(last))!;
+          expect(answer.result, result);
+          expect(answer.reason, CloseReason.newPhotoUnchecked);
+        }
+      }
+      expect(ai.asked, hasLength(4));
+    });
+
+    test('a photo over the limit, or without the original: the warning is '
+        'kept', () async {
+      ai.answers = [_notFixed];
       await check();
-      expect(checker.canCheck(_issue(), Uint8List.fromList([3])), isFalse);
-      expect(await check(Uint8List.fromList([3])), isNull);
-      expect(ai.asked, hasLength(1));
+      final offline = await check(photo(3), Future.value());
+      expect(offline!.reason, CloseReason.newPhotoUnchecked);
+      await check(photo(4));
+      await check(photo(5));
+      expect((await check(photo(6)))!.reason, CloseReason.newPhotoUnchecked);
+      expect(ai.asked, hasLength(3));
+    });
+
+    test('no warning before: no answer stays no answer', () async {
+      ai.answers = [_fixed, Exception('quota')];
+      await check();
+      expect(await check(photo(3)), isNull);
     });
 
     test('without an original photo nothing is asked; later it may', () async {
       expect(await check(after, Future.value()), isNull);
       expect(await check(after, Future.error(Exception('offline'))), isNull);
       expect(ai.asked, isEmpty);
-      expect(checker.canCheck(_issue(photoId: null), after), isFalse);
       expect(await check(), isNotNull);
     });
   });
@@ -285,6 +345,32 @@ void main() {
       expect(find.text(l10n.taskClosedSent), findsOneWidget);
     });
 
+    testWidgets('warning, new photo, no answer: closes without a question, and '
+        'the warning is saved', (tester) async {
+      ai.answers = [_notFixed, Exception('quota')];
+      await start(tester);
+      await close(tester);
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.repairBack);
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.retakeAfterPhoto);
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.closeTask);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(saved()!.result, RepairResult.notFixed);
+      expect(saved()!.reason, CloseReason.newPhotoUnchecked);
+    });
+
+    testWidgets('the crew cannot choose the reason of the app', (tester) async {
+      ai.answers = [_notFixed];
+      await start(tester);
+      await close(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(RadioListTile<CloseReason>), findsNWidgets(4));
+      expect(find.text(l10n.repairNewPhotoUnchecked), findsNothing);
+    });
+
     testWidgets('no answer in 10 seconds: closes as before', (tester) async {
       ai.hold = Completer();
       await start(tester);
@@ -359,37 +445,43 @@ void main() {
       expect(find.text(l10n.taskAlreadyClosed), findsOneWidget);
     });
 
-    testWidgets('the manager sees the answer and the reason in S-8 and S-5', (
-      tester,
-    ) async {
-      await start(tester, user: 'manager');
-      await issues.closeIssue(
-        issueId: 'i',
-        closedBy: 'crew',
-        afterPhotoId: 'i-after',
-        jpeg: Uint8List(1),
-        check: const RepairCheck(
-          result: RepairResult.notFixed,
-          confidence: 0.82,
-          reason: CloseReason.notVisible,
-        ),
+    for (final reason in [
+      CloseReason.notVisible,
+      CloseReason.newPhotoUnchecked,
+    ]) {
+      testWidgets(
+        'the manager sees the answer and ${reason.code} in S-8 and S-5',
+        (tester) async {
+          await start(tester, user: 'manager');
+          await issues.closeIssue(
+            issueId: 'i',
+            closedBy: 'crew',
+            afterPhotoId: 'i-after',
+            jpeg: Uint8List(1),
+            check: RepairCheck(
+              result: RepairResult.notFixed,
+              confidence: 0.82,
+              reason: reason,
+            ),
+          );
+          await tester.pumpAndSettle();
+          await tap(tester, l10n.tabStatus);
+          await tester.pumpAndSettle();
+          final card = find.byType(IssueCard);
+          await tester.ensureVisible(card.first);
+          await tester.pumpAndSettle();
+          await tester.tap(card.first);
+          await tester.pumpAndSettle();
+          final text =
+              '${l10n.repairConfidence(l10n.repairResultNotFixed, 82)}\n'
+              '${reason == CloseReason.notVisible ? l10n.repairClosedBecause(l10n.repairReasonNotVisible) : l10n.repairNewPhotoUnchecked}';
+          expect(find.text(text), findsOneWidget);
+          await tap(tester, l10n.taskDetailsTitle);
+          await tester.pumpAndSettle();
+          expect(find.text(text), findsOneWidget);
+        },
       );
-      await tester.pumpAndSettle();
-      await tap(tester, l10n.tabStatus);
-      await tester.pumpAndSettle();
-      final card = find.byType(IssueCard);
-      await tester.ensureVisible(card.first);
-      await tester.pumpAndSettle();
-      await tester.tap(card.first);
-      await tester.pumpAndSettle();
-      final text =
-          '${l10n.repairConfidence(l10n.repairResultNotFixed, 82)}\n'
-          '${l10n.repairClosedBecause(l10n.repairReasonNotVisible)}';
-      expect(find.text(text), findsOneWidget);
-      await tap(tester, l10n.taskDetailsTitle);
-      await tester.pumpAndSettle();
-      expect(find.text(text), findsOneWidget);
-    });
+    }
 
     testWidgets('a closing without an answer says "not verified"; an error '
         'says so', (tester) async {

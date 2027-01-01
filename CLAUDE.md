@@ -175,7 +175,8 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   TODO: its rule is NOT deployed. Deploy after Adham's review, and only then release an APK with it.
 - AI check of the repair (SF-24, Ali, moved from Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/close_task/repair_*.dart`.
   The answer and the reason are optional fields of `issueClosures/{issueId}`, never of the issue: residents read issues. The issue
-  keeps `not_verified`. It never blocks a closing, and asks the AI once for each closing (`RepairChecker`), also after a new photo.
+  keeps `not_verified`. It never blocks a closing, and asks the AI once for each new "after" photo, at most 3 for one task (`RepairChecker`, FR-91). No answer after an
+  earlier warning: the warning is saved with the reason `new_photo_unchecked`, which the crew cannot choose.
   TODO: its rule is NOT deployed. Deploy after Adham's review, and only then release an APK with it: on the old rules a closing
   with an answer is refused.
 - Accepted for the pilot (1.1.2027): R-40, R-42, no village limit for the coverage map, no undo for "I see it too", and the limits

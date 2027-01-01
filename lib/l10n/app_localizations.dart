@@ -2863,6 +2863,12 @@ abstract class AppLocalizations {
   /// **'נסגרה בכל זאת. הסיבה: {reason}'**
   String repairClosedBecause(String reason);
 
+  /// No description provided for @repairNewPhotoUnchecked.
+  ///
+  /// In he, this message translates to:
+  /// **'זו התשובה על תמונה קודמת. התמונה האחרונה לא נבדקה.'**
+  String get repairNewPhotoUnchecked;
+
   /// No description provided for @repairLoadError.
   ///
   /// In he, this message translates to:

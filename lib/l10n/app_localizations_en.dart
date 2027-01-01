@@ -1748,5 +1748,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get repairNewPhotoUnchecked =>
+      'This is the answer about an earlier photo. The last photo was not checked.';
+
+  @override
   String get repairLoadError => 'The result of the check could not be loaded.';
 }

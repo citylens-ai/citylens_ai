@@ -76,7 +76,9 @@ class _RepairCheckCardState extends State<RepairCheckCard> {
         l10n.repairConfidence(result, (confidence * 100).round())
       else
         result,
-      if (check.reason case final reason?)
+      if (check.reason == CloseReason.newPhotoUnchecked)
+        l10n.repairNewPhotoUnchecked
+      else if (check.reason case final reason?)
         l10n.repairClosedBecause(closeReasonText(l10n, reason)),
     ].join('\n');
   }

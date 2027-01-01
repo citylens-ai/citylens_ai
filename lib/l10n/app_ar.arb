@@ -476,5 +476,6 @@
   "repairNotVerified": "لم يتم التحقق. أُغلقت المهمة بدون إجابة من الذكاء الاصطناعي.",
   "repairConfidence": "{result} (الثقة {percent}%)",
   "repairClosedBecause": "أُغلقت رغم ذلك. السبب: {reason}",
+  "repairNewPhotoUnchecked": "هذه الإجابة عن صورة سابقة. الصورة الأخيرة لم تُفحص.",
   "repairLoadError": "تعذّر تحميل نتيجة الفحص."
 }

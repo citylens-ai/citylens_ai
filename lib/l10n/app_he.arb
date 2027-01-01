@@ -746,5 +746,6 @@
   "@repairClosedBecause": {
     "placeholders": {"reason": {"type": "String"}}
   },
+  "repairNewPhotoUnchecked": "זו התשובה על תמונה קודמת. התמונה האחרונה לא נבדקה.",
   "repairLoadError": "לא ניתן לטעון את תוצאת הבדיקה."
 }

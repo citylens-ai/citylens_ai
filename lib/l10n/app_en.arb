@@ -476,5 +476,6 @@
   "repairNotVerified": "Not verified. The task was closed without an answer from the AI.",
   "repairConfidence": "{result} ({percent}% confidence)",
   "repairClosedBecause": "Closed anyway. Reason: {reason}",
+  "repairNewPhotoUnchecked": "This is the answer about an earlier photo. The last photo was not checked.",
   "repairLoadError": "The result of the check could not be loaded."
 }

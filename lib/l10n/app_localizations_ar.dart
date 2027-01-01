@@ -1773,5 +1773,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get repairNewPhotoUnchecked =>
+      'هذه الإجابة عن صورة سابقة. الصورة الأخيرة لم تُفحص.';
+
+  @override
   String get repairLoadError => 'تعذّر تحميل نتيجة الفحص.';
 }

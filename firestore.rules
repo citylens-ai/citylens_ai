@@ -606,11 +606,14 @@ service cloud.firestore {
                   || (data.verificationConfidence is number
                       && data.verificationConfidence >= 0
                       && data.verificationConfidence <= 1))
-              // A reason exactly when it was closed against the AI.
+              // A reason exactly when it was closed against the AI. The last one
+              // is set by the app: an earlier photo got this answer, and the
+              // photo of the closure was not checked.
               && (data.verificationResult == 'fixed'
                   ? !('closeReason' in data)
                   : data.get('closeReason', '') in
-                      ['not_visible', 'temporary', 'wrong_original', 'other']));
+                      ['not_visible', 'temporary', 'wrong_original', 'other',
+                       'new_photo_unchecked']));
       }
 
       allow read: if isStaff();

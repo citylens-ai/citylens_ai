@@ -1720,5 +1720,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get repairNewPhotoUnchecked =>
+      'זו התשובה על תמונה קודמת. התמונה האחרונה לא נבדקה.';
+
+  @override
   String get repairLoadError => 'לא ניתן לטעון את תוצאת הבדיקה.';
 }

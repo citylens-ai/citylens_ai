@@ -21,7 +21,7 @@ Future<RepairDecision?> confirmRepair(
   required Uint8List after,
 }) async {
   final checker = AppServices.of(context).repairChecker;
-  if (checker == null || original == null || !checker.canCheck(issue, after)) {
+  if (checker == null || original == null || issue.photoId == null) {
     return (check: null);
   }
   final answer = checker.check(
@@ -43,6 +43,7 @@ String closeReasonText(AppLocalizations l10n, CloseReason reason) =>
       CloseReason.temporary => l10n.repairReasonTemporary,
       CloseReason.wrongOriginal => l10n.repairReasonOriginal,
       CloseReason.other => l10n.repairReasonOther,
+      CloseReason.newPhotoUnchecked => l10n.repairNewPhotoUnchecked,
     };
 
 class _RepairDialog extends StatefulWidget {
@@ -68,7 +69,10 @@ class _RepairDialogState extends State<_RepairDialog> {
   Future<void> _wait() async {
     final check = await widget.answer;
     if (!mounted) return;
-    if (check == null || check.result == RepairResult.fixed) {
+    // With a reason it is the warning about an earlier photo: no question.
+    if (check == null ||
+        check.result == RepairResult.fixed ||
+        check.reason != null) {
       Navigator.pop<RepairDecision>(context, (check: check));
     } else {
       setState(() => _check = check);
@@ -121,7 +125,7 @@ class _RepairDialogState extends State<_RepairDialog> {
             onChanged: (value) => setState(() => _reason = value),
             child: Column(
               children: [
-                for (final choice in CloseReason.values)
+                for (final choice in CloseReason.choices)
                   RadioListTile<CloseReason>(
                     value: choice,
                     contentPadding: EdgeInsets.zero,

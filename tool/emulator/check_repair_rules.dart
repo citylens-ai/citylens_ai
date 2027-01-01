@@ -119,6 +119,7 @@ Future<void> main() async {
     'temporary',
     'wrong_original',
     'other',
+    'new_photo_unchecked',
   ]) {
     await close(
       'not fixed, $reason',

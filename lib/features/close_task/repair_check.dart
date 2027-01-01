@@ -25,11 +25,18 @@ enum CloseReason {
   notVisible('not_visible'),
   temporary('temporary'),
   wrongOriginal('wrong_original'),
-  other('other');
+  other('other'),
+
+  /// Not a choice of the crew. The answer is about an earlier "after" photo;
+  /// the photo of the closure was not checked (FR-91).
+  newPhotoUnchecked('new_photo_unchecked');
 
   const CloseReason(this.code);
 
   final String code;
+
+  /// What the crew can choose from.
+  static const choices = [notVisible, temporary, wrongOriginal, other];
 
   static CloseReason? fromCode(Object? code) {
     for (final reason in values) {
