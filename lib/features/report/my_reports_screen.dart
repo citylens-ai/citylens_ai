@@ -45,6 +45,9 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   StreamSubscription<List<SeenIssue>>? _seenSubscription;
   List<SeenIssue> _seen = const [];
 
+  /// The issues of the message that opened this screen (SF-23).
+  Set<String> _news = const {};
+
   /// Back in the app, maybe on another day: "today" has to be right.
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(
     onResume: () => setState(() {}),
@@ -68,6 +71,9 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     super.didChangeDependencies();
     // S-7 opens only for a signed-in resident (the route guard, FR-3).
     if (_reports != null) return;
+    if (ModalRoute.of(context)?.settings.arguments case final Set<String> ids) {
+      _news = ids;
+    }
     final services = AppServices.of(context);
     final uid = AuthScope.read(context).user!.uid;
     _reports = services.reports.watchMyReports(uid);
@@ -90,9 +96,22 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
         if (!reported.contains(seen.issueId)) (seen.day, seen),
     ];
     // mergeSort keeps the order of the repository for equal times.
-    mergeSort(entries, compare: (a, b) => b.$1.compareTo(a.$1));
+    mergeSort(
+      entries,
+      compare: (a, b) {
+        final news = (_isNews(b.$2) ? 1 : 0) - (_isNews(a.$2) ? 1 : 0);
+        return news != 0 ? news : b.$1.compareTo(a.$1);
+      },
+    );
     return entries;
   }
+
+  /// The message about a changed status opened this screen for this entry
+  /// (SF-23). Such entries come first, with a stronger border.
+  bool _isNews(Object entry) => _news.contains(switch (entry) {
+    Report(:final issueId) || SeenIssue(:final issueId) => issueId,
+    _ => null,
+  });
 
   void _openNewReport() {
     // Usually we came here from S-6, so just go back to it.
@@ -131,10 +150,12 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
               (_, final Report report) => _ReportCard(
                 key: ValueKey(report.id),
                 report: report,
+                isNews: _isNews(report),
               ),
               (_, final SeenIssue seen) => _SeenCard(
                 key: ValueKey('seen-${seen.issueId}'),
                 seen: seen,
+                isNews: _isNews(seen),
               ),
               _ => const SizedBox.shrink(),
             },
@@ -196,9 +217,10 @@ class _Message extends StatelessWidget {
 /// One report: type icon and name, description, date, and the status of
 /// its issue (or "waiting to send" while it is only on this device).
 class _ReportCard extends StatefulWidget {
-  const _ReportCard({super.key, required this.report});
+  const _ReportCard({super.key, required this.report, required this.isNews});
 
   final Report report;
+  final bool isNews;
 
   @override
   State<_ReportCard> createState() => _ReportCardState();
@@ -240,6 +262,7 @@ class _ReportCardState extends State<_ReportCard> {
     final report = widget.report;
 
     return Card(
+      shape: _newsShape(context, isNews: widget.isNews),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -292,6 +315,17 @@ class _ReportCardState extends State<_ReportCard> {
   }
 }
 
+/// The border of a card that a message about a new status opened (SF-23).
+ShapeBorder? _newsShape(BuildContext context, {required bool isNews}) => isNews
+    ? RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: Theme.of(context).colorScheme.primary,
+          width: 2,
+        ),
+      )
+    : null;
+
 /// The icon and the name of the type, and the date.
 class _CardHeader extends StatelessWidget {
   const _CardHeader({required this.type, required this.date});
@@ -341,9 +375,10 @@ class _CardHeader extends StatelessWidget {
 /// (SF-22, FR-34): the type and the live status of the issue, with the label
 /// "Me too". It has no text or photo of the resident, and nothing to edit.
 class _SeenCard extends StatefulWidget {
-  const _SeenCard({super.key, required this.seen});
+  const _SeenCard({super.key, required this.seen, required this.isNews});
 
   final SeenIssue seen;
+  final bool isNews;
 
   @override
   State<_SeenCard> createState() => _SeenCardState();
@@ -367,6 +402,7 @@ class _SeenCardState extends State<_SeenCard> {
       if (issue == null) return const SizedBox.shrink();
       final l10n = AppLocalizations.of(context);
       return Card(
+        shape: _newsShape(context, isNews: widget.isNews),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(

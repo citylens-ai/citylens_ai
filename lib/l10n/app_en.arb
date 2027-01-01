@@ -446,5 +446,8 @@
   "afterLabel": "After",
   "beforeAfterHint": "Move the slider to compare before and after",
   "beforeAfterValue": "{percent}% of the picture: before",
-  "beforeAfterUnavailable": "The before and after photos cannot be shown. There may be no connection, or no photos to compare."
+  "beforeAfterUnavailable": "The before and after photos cannot be shown. There may be no connection, or no photos to compare.",
+  "statusNewsOne": "Update on your report: {type}. The status is now: {status}",
+  "statusNewsMany": "{count, plural, other{{count} of your reports were updated}}",
+  "statusNewsOpen": "{count, plural, =1{Show the report} other{Show the reports}}"
 }

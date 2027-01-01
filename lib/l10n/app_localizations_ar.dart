@@ -1621,4 +1621,33 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get beforeAfterUnavailable =>
       'لا يمكن عرض صور قبل وبعد. قد لا يوجد اتصال، أو لا توجد صور للمقارنة.';
+
+  @override
+  String statusNewsOne(String type, String status) {
+    return 'تحديث في بلاغك: $type. الحالة الآن: $status';
+  }
+
+  @override
+  String statusNewsMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تحديث $count من بلاغاتك',
+      many: 'تم تحديث $count من بلاغاتك',
+      few: 'تم تحديث $count من بلاغاتك',
+      two: 'تم تحديث بلاغين من بلاغاتك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusNewsOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض البلاغات',
+      one: 'عرض البلاغ',
+    );
+    return '$_temp0';
+  }
 }

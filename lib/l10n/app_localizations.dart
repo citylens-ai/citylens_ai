@@ -2688,6 +2688,24 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לא ניתן להציג את התמונות לפני ואחרי. ייתכן שאין חיבור, או שאין תמונות להשוואה.'**
   String get beforeAfterUnavailable;
+
+  /// No description provided for @statusNewsOne.
+  ///
+  /// In he, this message translates to:
+  /// **'עדכון בדיווח שלך: {type}. הסטטוס עכשיו: {status}'**
+  String statusNewsOne(String type, String status);
+
+  /// No description provided for @statusNewsMany.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =2{שני דיווחים שלך התעדכנו} other{{count} דיווחים שלך התעדכנו}}'**
+  String statusNewsMany(int count);
+
+  /// No description provided for @statusNewsOpen.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{הצגת הדיווח} other{הצגת הדיווחים}}'**
+  String statusNewsOpen(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -34,6 +34,8 @@ import 'features/profile/profile_screen.dart';
 import 'features/staff/add_staff_screen.dart';
 import 'features/staff/staff_repository.dart';
 import 'features/staff/staff_screen.dart';
+import 'features/status_news/status_news.dart';
+import 'features/status_news/status_news_banner.dart';
 import 'features/village_map/seen_repository.dart';
 import 'features/village_map/village_map_screen.dart';
 import 'features/session/session_controller.dart';
@@ -171,6 +173,14 @@ class _CityLensAppState extends State<CityLensApp> {
   // The account whose language was already synced at sign-in.
   String? _languageSyncedUid;
 
+  /// Messages about the resident's reports (SF-23).
+  late final StatusNews _news = StatusNews(
+    issues: widget.issueRepository,
+    reports: _reports,
+    seenRepository: widget.seenRepository,
+  );
+  final _topRoute = TopRouteObserver();
+
   /// What [RoleNotice] shows now, or null.
   final _roleToTell = ValueNotifier<UserRole?>(null);
 
@@ -186,6 +196,7 @@ class _CityLensAppState extends State<CityLensApp> {
     super.initState();
     _auth.addListener(_onAuthChanged);
     _session.addListener(_sendUnsentReports);
+    _session.addListener(_followStatuses);
     appLocale.addListener(_onLanguageChanged);
   }
 
@@ -194,6 +205,7 @@ class _CityLensAppState extends State<CityLensApp> {
     appLocale.removeListener(_onLanguageChanged);
     _auth.removeListener(_onAuthChanged);
     _session.dispose();
+    _news.dispose();
     _roleToTell.dispose();
     _auth.dispose();
     // Only the one created here; a given one belongs to whoever made it.
@@ -210,6 +222,20 @@ class _CityLensAppState extends State<CityLensApp> {
     if (uid == _unsentCheckedUid) return;
     _unsentCheckedUid = uid;
     if (uid != null) unawaited(_reports.sendUnsent(uid));
+  }
+
+  /// Only for residents, and not before the session check, like the unsent
+  /// reports. At the app start nobody is known yet, which is not a sign-out.
+  void _followStatuses() {
+    if (_auth.status == AuthStatus.loading) return;
+    final user = _auth.user;
+    if (user == null) {
+      _news.stop();
+    } else if (!_session.isBlocked &&
+        user.profileExists &&
+        user.role == UserRole.resident) {
+      unawaited(_news.start(user.uid));
+    }
   }
 
   /// Before an automatic sign-out: the unsent reports, and Firestore's queue.
@@ -269,6 +295,7 @@ class _CityLensAppState extends State<CityLensApp> {
     final user = _auth.user;
     _session.onUserChanged(user?.uid);
     _sendUnsentReports();
+    _followStatuses();
     // The findings of a drive belong to one account.
     widget.drive?.findings.onUserChanged(user?.uid);
     if (user == null) _languageSyncedUid = null;
@@ -324,6 +351,7 @@ class _CityLensAppState extends State<CityLensApp> {
             builder: (context, _) {
               return MaterialApp(
                 navigatorKey: _navigatorKey,
+                navigatorObservers: [_topRoute],
                 onGenerateTitle: (context) =>
                     AppLocalizations.of(context).appName,
                 debugShowCheckedModeBanner: false,
@@ -343,7 +371,12 @@ class _CityLensAppState extends State<CityLensApp> {
                 onGenerateRoute: _onGenerateRoute,
                 // Above every screen: nothing shows before the session check.
                 builder: (context, child) => SessionGate(
-                  child: RoleNotice(role: _roleToTell, child: child!),
+                  child: StatusNewsBanner(
+                    news: _news,
+                    topRoute: _topRoute.name,
+                    navigatorKey: _navigatorKey,
+                    child: RoleNotice(role: _roleToTell, child: child!),
+                  ),
                 ),
               );
             },

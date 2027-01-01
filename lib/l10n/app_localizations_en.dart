@@ -1609,4 +1609,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get beforeAfterUnavailable =>
       'The before and after photos cannot be shown. There may be no connection, or no photos to compare.';
+
+  @override
+  String statusNewsOne(String type, String status) {
+    return 'Update on your report: $type. The status is now: $status';
+  }
+
+  @override
+  String statusNewsMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of your reports were updated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusNewsOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show the reports',
+      one: 'Show the report',
+    );
+    return '$_temp0';
+  }
 }

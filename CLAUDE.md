@@ -165,6 +165,9 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   day only). A reporter record can therefore have no `reportId`. The "after" photo has the id `<issueId>-after`
   (`IssueRepository.afterPhotoId`): S-9 finds it that way, so never give it another id. Account deletion (SF-25) must also delete
   `seenIssues`. TODO: its rules are NOT deployed. Deploy after Adham's review, and only then release an APK with them.
+- Status messages (SF-23, Ali, IN DEVELOPMENT): `lib/features/status_news/`, residents only. `StatusNews` compares each issue with
+  the last status the resident was told about (`SeenStatusStore`, on the phone, deleted at the sign-out). The message shows only on
+  S-6, S-7 and S-9, never over a dialog, a sheet or a camera (`TopRouteObserver`): a new full-screen route without a name hides it.
 - Photos of a report (SF-2, FR-73 to FR-76, PRD 1.6 unpublished): up to 3, camera or gallery; only the main one goes to the AI.
   A gallery photo always needs the place confirmed on the map. Extra ids are in `reports/{id}.extraPhotoIds`, only when there are
   any. Staff see all photos through `IssuePhotos`. Crew and managers also report from the side menu.

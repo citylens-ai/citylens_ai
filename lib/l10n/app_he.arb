@@ -692,5 +692,17 @@
   "@beforeAfterValue": {
     "placeholders": {"percent": {"type": "int"}}
   },
-  "beforeAfterUnavailable": "לא ניתן להציג את התמונות לפני ואחרי. ייתכן שאין חיבור, או שאין תמונות להשוואה."
+  "beforeAfterUnavailable": "לא ניתן להציג את התמונות לפני ואחרי. ייתכן שאין חיבור, או שאין תמונות להשוואה.",
+  "statusNewsOne": "עדכון בדיווח שלך: {type}. הסטטוס עכשיו: {status}",
+  "@statusNewsOne": {
+    "placeholders": {"type": {"type": "String"}, "status": {"type": "String"}}
+  },
+  "statusNewsMany": "{count, plural, =2{שני דיווחים שלך התעדכנו} other{{count} דיווחים שלך התעדכנו}}",
+  "@statusNewsMany": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "statusNewsOpen": "{count, plural, =1{הצגת הדיווח} other{הצגת הדיווחים}}",
+  "@statusNewsOpen": {
+    "placeholders": {"count": {"type": "int"}}
+  }
 }

@@ -1581,4 +1581,31 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get beforeAfterUnavailable =>
       'לא ניתן להציג את התמונות לפני ואחרי. ייתכן שאין חיבור, או שאין תמונות להשוואה.';
+
+  @override
+  String statusNewsOne(String type, String status) {
+    return 'עדכון בדיווח שלך: $type. הסטטוס עכשיו: $status';
+  }
+
+  @override
+  String statusNewsMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count דיווחים שלך התעדכנו',
+      two: 'שני דיווחים שלך התעדכנו',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusNewsOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הצגת הדיווחים',
+      one: 'הצגת הדיווח',
+    );
+    return '$_temp0';
+  }
 }

@@ -446,5 +446,8 @@
   "afterLabel": "بعد",
   "beforeAfterHint": "حرّك المؤشر للمقارنة بين قبل وبعد",
   "beforeAfterValue": "{percent}% من الصورة: قبل",
-  "beforeAfterUnavailable": "لا يمكن عرض صور قبل وبعد. قد لا يوجد اتصال، أو لا توجد صور للمقارنة."
+  "beforeAfterUnavailable": "لا يمكن عرض صور قبل وبعد. قد لا يوجد اتصال، أو لا توجد صور للمقارنة.",
+  "statusNewsOne": "تحديث في بلاغك: {type}. الحالة الآن: {status}",
+  "statusNewsMany": "{count, plural, =2{تم تحديث بلاغين من بلاغاتك} few{تم تحديث {count} من بلاغاتك} many{تم تحديث {count} من بلاغاتك} other{تم تحديث {count} من بلاغاتك}}",
+  "statusNewsOpen": "{count, plural, =1{عرض البلاغ} other{عرض البلاغات}}"
 }
