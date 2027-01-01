@@ -72,6 +72,7 @@ class Issue {
     this.verificationResult,
     this.verificationConfidence,
     this.closeReason,
+    this.noRepair = false,
     this.escalationReason,
     this.escalatedAt,
     this.place,
@@ -123,6 +124,10 @@ class Issue {
   final String? verificationResult;
   final double? verificationConfidence;
   final String? closeReason;
+
+  /// The manager closed it after a check, without a repair (SF-8, FR-60). The
+  /// status is then [IssueStatus.fixed], because older apps know no other.
+  final bool noRepair;
 
   /// Escalation (FR-47). Null when the issue was not escalated.
   final String? escalationReason;

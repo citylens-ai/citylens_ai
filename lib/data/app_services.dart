@@ -11,6 +11,7 @@ import '../features/report/report_repository.dart';
 import '../features/coverage/coverage_repository.dart';
 import '../features/drive_mode/drive_services.dart';
 import '../features/staff/staff_repository.dart';
+import '../features/task_problems/task_problem_repository.dart';
 import '../features/village_map/seen_repository.dart';
 
 /// The data services every screen can use, given once above MaterialApp.
@@ -36,6 +37,7 @@ class AppServices extends InheritedWidget {
     this.staff,
     this.drive,
     this.coverage,
+    this.problems,
     required super.child,
   });
 
@@ -80,6 +82,10 @@ class AppServices extends InheritedWidget {
   /// S-8 has no switch for it.
   final CoverageRepository? coverage;
 
+  /// Problems with tasks (SF-8). Null in tests without them: then S-2, S-5 and
+  /// S-8 are as before.
+  final TaskProblemRepository? problems;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -100,5 +106,6 @@ class AppServices extends InheritedWidget {
       seen != oldWidget.seen ||
       staff != oldWidget.staff ||
       drive != oldWidget.drive ||
-      coverage != oldWidget.coverage;
+      coverage != oldWidget.coverage ||
+      problems != oldWidget.problems;
 }

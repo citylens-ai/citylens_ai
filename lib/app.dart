@@ -36,6 +36,7 @@ import 'features/staff/add_staff_screen.dart';
 import 'features/staff/staff_repository.dart';
 import 'features/staff/staff_screen.dart';
 import 'features/status_news/status_news.dart';
+import 'features/task_problems/task_problem_repository.dart';
 import 'features/status_news/status_news_banner.dart';
 import 'features/village_map/seen_repository.dart';
 import 'features/village_map/village_map_screen.dart';
@@ -68,6 +69,7 @@ class CityLensApp extends StatefulWidget {
     this.staffRepository,
     this.drive,
     this.coverage,
+    this.taskProblems,
     this.sendWaitingReports,
     this.clock = DateTime.now,
   });
@@ -113,6 +115,9 @@ class CityLensApp extends StatefulWidget {
 
   /// The coverage map of S-8 (SF-15). Null: tests without it.
   final CoverageRepository? coverage;
+
+  /// Problems with tasks (SF-8). Null: tests without it.
+  final TaskProblemRepository? taskProblems;
 
   /// Completes when everything saved offline was sent. An automatic sign-out
   /// (FR-65) waits for it. Null: nothing to wait for (tests).
@@ -351,6 +356,7 @@ class _CityLensAppState extends State<CityLensApp> {
           staff: widget.staffRepository,
           drive: widget.drive,
           coverage: widget.coverage,
+          problems: widget.taskProblems,
           // Rebuilds MaterialApp when the language or the appearance changes.
           child: ListenableBuilder(
             listenable: Listenable.merge([appLocale, appAppearance]),
