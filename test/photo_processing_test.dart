@@ -196,8 +196,8 @@ void main() {
         final jpeg = await processor.process(input.path);
 
         // The detector saw the upright, resized copy (not the original).
-        expect(detector.seenImage!.width, 960);
-        expect(detector.seenImage!.height, 1280);
+        expect(detector.seenImage!.width, 1440);
+        expect(detector.seenImage!.height, 1920);
         expect(detector.seenImage!.exif.gpsIfd.isEmpty, isTrue);
 
         final result = img.decodeJpg(jpeg)!;

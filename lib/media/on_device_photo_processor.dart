@@ -9,13 +9,15 @@ import 'face_box_detector.dart';
 import 'image_ops.dart';
 import 'photo_processor.dart';
 import 'plate_detector.dart';
+import 'plate_shape.dart';
 
 /// [PhotoProcessor] that does everything on the device:
 ///
 /// 1. Read the photo, turn it upright, shrink it to [blurLongSide] and remove
 ///    all metadata (background isolate).
 /// 2. Write that upright copy to a private temp folder and find faces and
-///    license plates with ML Kit (on the device, both at once).
+///    license plates with ML Kit (on the device, both at once). At the same
+///    time look for yellow plates by their shape, for those ML Kit cannot read.
 /// 3. Blur the faces and plates and compress to about 300 KB (background
 ///    isolate).
 /// 4. Always delete the input photo and the temp copy.
@@ -27,13 +29,17 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
     FaceBoxDetector? faceDetector,
     PlateBoxDetector? plateDetector,
     this.tempRoot,
-    this.blurLongSide = Photo.maxLongSide,
+    this.blurLongSide = defaultBlurLongSide,
     this.savedLongSide = Photo.maxLongSide,
   }) : _faceDetector = faceDetector ?? MlKitFaceBoxDetector(),
        _plateDetector = plateDetector ?? MlKitPlateBoxDetector();
 
   final FaceBoxDetector _faceDetector;
   final PlateBoxDetector _plateDetector;
+
+  /// Larger than the saved photo: a real plate that was found at 1920 px was
+  /// missed at 1280 px, although a person could still read it (R-3).
+  static const int defaultBlurLongSide = 1920;
 
   /// The size at which faces and plates are looked for and blurred.
   final int blurLongSide;
@@ -67,7 +73,7 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
       final detectPath = '${workDir.path}${Platform.pathSeparator}upright.jpg';
       await File(detectPath).writeAsBytes(prepared.detectJpeg, flush: true);
 
-      // Both detectors at once on the same upright copy. Each one fails
+      // All detectors at once on the same upright photo. Each one fails
       // closed: no blur, no photo. ignore() only stops an "unhandled error"
       // report for the plates while we still wait for the faces; awaiting
       // it below still throws.
@@ -79,10 +85,14 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
         () => _plateDetector.detect(detectPath),
         PhotoProcessingFailure.textDetectionFailed,
       )..ignore();
-      final faces = await facesFuture;
-      final plates = await platesFuture;
-
       final image = prepared.image;
+      final shapesFuture = _detect(
+        () => _findShapes(image),
+        PhotoProcessingFailure.failed,
+      )..ignore();
+      final faces = await facesFuture;
+      final plates = [...await platesFuture, ...await shapesFuture];
+
       return await Isolate.run(
         () => _blurAndEncode(image, faces, plates, savedSize),
       );
@@ -126,6 +136,9 @@ class OnDevicePhotoProcessor implements PhotoProcessor {
   // High quality copy for face detection only; it is deleted afterwards.
   return (image: image, detectJpeg: img.encodeJpg(image, quality: 95));
 }
+
+Future<List<FaceBox>> _findShapes(img.Image image) =>
+    Isolate.run(() => findYellowPlates(image));
 
 Uint8List _blurAndEncode(
   img.Image image,

@@ -306,6 +306,9 @@ Build the end-to-end core flow first (report -> priority -> route -> close), the
    line or two neighbouring lines (lib/media/plate_text.dart). Dates and phone numbers are blurred too.
    A plate the phone cannot read (far, dark, sharp angle) is still missed, even if a person can read
    it; test on real village photos before the pilot (R-3).
+   Since 1.1.2027 `lib/media/plate_shape.dart` also finds yellow plates by colour and shape, without reading them. On 12 photos
+   of real cars no main plate stayed readable (before: 10 in report mode, 9 in drive mode), but its numbers were chosen on those
+   photos. White plates still need OCR. R-3 stays open, and DRIVE_MODE off, until the 100 photos with faces are checked.
 4. The 30 m merge needs geo queries (geohash) and a Firestore transaction to avoid duplicate issues.
 5. The scope is large for two first-time Flutter developers. Keep the MVP small.
 
