@@ -19,6 +19,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../fake_issue_repository.dart';
 import '../fake_report_repository.dart';
+import 'fake_coverage_repository.dart';
 import 'fake_photo_processor.dart';
 
 class FakeDriveCamera implements DriveCamera {
@@ -158,6 +159,7 @@ class DriveRig {
   final FakeDrivePositions positions = FakeDrivePositions();
   final FakePhotoProcessor processor = FakePhotoProcessor();
   final FakeDriveClassifier ai = FakeDriveClassifier();
+  final FakeCoverageRepository coverage = FakeCoverageRepository();
   bool screenOn = false;
   late final DailyPhotoLimit limit;
   late final FindingsBox box;
@@ -168,6 +170,7 @@ class DriveRig {
     photoProcessor: processor,
     dailyLimit: limit,
     findings: box,
+    coverage: coverage,
     clock: () => now,
     keepScreenOn: (on) async => screenOn = on,
   );

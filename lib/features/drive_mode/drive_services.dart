@@ -1,4 +1,5 @@
 import '../../media/photo_processor.dart';
+import '../coverage/coverage_repository.dart';
 import 'daily_photo_limit.dart';
 import 'drive_camera.dart';
 import 'drive_positions.dart';
@@ -13,6 +14,7 @@ class DriveServices {
     required this.photoProcessor,
     required this.dailyLimit,
     required this.findings,
+    this.coverage,
     this.keepScreenOn = _nothing,
     this.clock = DateTime.now,
   });
@@ -24,6 +26,9 @@ class DriveServices {
   final PhotoProcessor photoProcessor;
   final DailyPhotoLimit dailyLimit;
   final FindingsBox findings;
+
+  /// Where the areas that were scanned are saved (SF-15). Null: nowhere.
+  final CoverageRepository? coverage;
   final DateTime Function() clock;
 
   /// The screen stays on only during a drive (R-4).

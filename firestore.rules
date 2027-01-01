@@ -574,6 +574,22 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // SF-15 (FR-37): coverageCells/{geohash7}: when a drive last passed this
+    // cell of about 130 x 150 m. Only the time: no worker, no drive and no
+    // exact place. It is always the time of the server now, so it can never
+    // go backwards. Only the manager reads it (S-8).
+    match /coverageCells/{cell} {
+      allow read: if isManager();
+
+      allow create, update: if isStaff()
+        && cell.matches('^[0-9b-hjkmnp-z]{7}$')
+        && request.resource.data.keys().hasOnly(['lastScannedAt'])
+        && request.resource.data.keys().hasAll(['lastScannedAt'])
+        && request.resource.data.lastScannedAt == request.time;
+
+      allow delete: if false;
+    }
+
     // issueClosures/{issueId}: who closed an issue and when (PRD entity
     // IssueClosure). Kept apart from the issue because residents can read
     // issues; only crew and manager read closures.

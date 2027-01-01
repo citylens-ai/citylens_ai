@@ -2706,6 +2706,54 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{count, plural, =1{הצגת הדיווח} other{הצגת הדיווחים}}'**
   String statusNewsOpen(int count);
+
+  /// No description provided for @coverageTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מפת כיסוי'**
+  String get coverageTitle;
+
+  /// No description provided for @coverageSubtitle.
+  ///
+  /// In he, this message translates to:
+  /// **'אילו אזורים נסרקו בנסיעות, ומתי'**
+  String get coverageSubtitle;
+
+  /// No description provided for @coverageRecent.
+  ///
+  /// In he, this message translates to:
+  /// **'נסרק ב-7 הימים האחרונים: {count, plural, =1{אזור אחד} other{{count} אזורים}}'**
+  String coverageRecent(int count);
+
+  /// No description provided for @coverageAging.
+  ///
+  /// In he, this message translates to:
+  /// **'נסרק לפני 8 עד 14 ימים: {count, plural, =1{אזור אחד} other{{count} אזורים}}'**
+  String coverageAging(int count);
+
+  /// No description provided for @coverageOld.
+  ///
+  /// In he, this message translates to:
+  /// **'נסרק לפני יותר מ-14 ימים: {count, plural, =1{אזור אחד} other{{count} אזורים}}'**
+  String coverageOld(int count);
+
+  /// No description provided for @coverageNever.
+  ///
+  /// In he, this message translates to:
+  /// **'אזור בלי סימון עוד לא נסרק.'**
+  String get coverageNever;
+
+  /// No description provided for @coverageEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד לא נסרק אף אזור. האזורים יופיעו כאן אחרי נסיעה של הצוות במצב נסיעה.'**
+  String get coverageEmpty;
+
+  /// No description provided for @coverageLoadError.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את מפת הכיסוי.'**
+  String get coverageLoadError;
 }
 
 class _AppLocalizationsDelegate

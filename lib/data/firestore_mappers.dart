@@ -35,6 +35,10 @@ abstract final class Collections {
   /// One document per issue type and geohash cell (SF-9), see
   /// [mergeGuardId]. It makes two reports sent at once see each other.
   static const String mergeGuards = 'mergeGuards';
+
+  /// One document per cell that a drive passed (SF-15). The document id is
+  /// the geohash of the cell.
+  static const String coverageCells = 'coverageCells';
 }
 
 // ---------------------------------------------------------------- Issue

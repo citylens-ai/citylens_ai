@@ -168,6 +168,14 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
 - Status messages (SF-23, Ali, IN DEVELOPMENT): `lib/features/status_news/`, residents only. `StatusNews` compares each issue with
   the last status the resident was told about (`SeenStatusStore`, on the phone, deleted at the sign-out). The message shows only on
   S-6, S-7 and S-9, never over a dialog, a sheet or a camera (`TopRouteObserver`): a new full-screen route without a name hides it.
+- Coverage map (SF-15, Ali, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/coverage/`. `coverageCells/{geohash7}` holds only
+  `lastScannedAt` (server time): never add a worker, a drive or a place. `DriveCoverage` saves all areas of a drive together at its
+  end, so the times do not show the way, and in a transaction, so nothing waits offline and gets a wrong time. Recording exists
+  only with DRIVE_MODE; the layer on S-8 (off by default, managers only) is in every build.
+  TODO: its rule is NOT deployed. Deploy after Adham's review, and only then release an APK with it.
+- Future, NOT in this project (decided 1.1.2027, do not build): fourth role and teams (FR-84), live crew location (FR-42), voice
+  note (FR-46), monthly and weekly report (FR-28, FR-51), neighbourhood index (FR-50), manual merge (FR-11), community
+  confirmations (FR-35), iOS work (so the "M6, iOS build" TODOs here wait too).
 - Photos of a report (SF-2, FR-73 to FR-76, PRD 1.6 unpublished): up to 3, camera or gallery; only the main one goes to the AI.
   A gallery photo always needs the place confirmed on the map. Extra ids are in `reports/{id}.extraPhotoIds`, only when there are
   any. Staff see all photos through `IssuePhotos`. Crew and managers also report from the side menu.

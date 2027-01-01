@@ -1650,4 +1650,62 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get coverageTitle => 'خريطة التغطية';
+
+  @override
+  String get coverageSubtitle => 'أي مناطق مُسحت أثناء القيادة، ومتى';
+
+  @override
+  String coverageRecent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منطقة',
+      few: '$count مناطق',
+      two: 'منطقتان',
+      one: 'منطقة واحدة',
+      zero: 'لا مناطق',
+    );
+    return 'مُسحت خلال آخر 7 أيام: $_temp0';
+  }
+
+  @override
+  String coverageAging(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منطقة',
+      few: '$count مناطق',
+      two: 'منطقتان',
+      one: 'منطقة واحدة',
+      zero: 'لا مناطق',
+    );
+    return 'مُسحت قبل 8 إلى 14 يومًا: $_temp0';
+  }
+
+  @override
+  String coverageOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منطقة',
+      few: '$count مناطق',
+      two: 'منطقتان',
+      one: 'منطقة واحدة',
+      zero: 'لا مناطق',
+    );
+    return 'مُسحت قبل أكثر من 14 يومًا: $_temp0';
+  }
+
+  @override
+  String get coverageNever => 'المنطقة بدون علامة لم تُمسح بعد.';
+
+  @override
+  String get coverageEmpty =>
+      'لم تُمسح أي منطقة بعد. ستظهر المناطق هنا بعد جولة للطاقم في وضع القيادة.';
+
+  @override
+  String get coverageLoadError => 'تعذّر تحميل خريطة التغطية.';
 }

@@ -28,13 +28,20 @@ class OpsIssuesMap extends StatelessWidget {
     required this.onIssueTap,
     this.height = 280,
     this.forResidents = false,
+    this.areas = const [],
+    this.areaPoints = const [],
   });
 
-  /// Must not be empty.
+  /// May be empty only when there are [areaPoints].
   final List<Issue> issues;
   final ValueChanged<Issue> onIssueTap;
   final double height;
   final bool forResidents;
+
+  /// Layers below the markers (the coverage map, SF-15), and the places that
+  /// have to be visible because of them.
+  final List<Widget> areas;
+  final List<LatLng> areaPoints;
 
   /// 48 x 48: the minimum touch target. The circle inside is smaller.
   static const double _markerSize = 48;
@@ -65,7 +72,10 @@ class OpsIssuesMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final points = [for (final i in issues) LatLng(i.lat, i.lng)];
+    final points = [
+      for (final i in issues) LatLng(i.lat, i.lng),
+      ...areaPoints,
+    ];
 
     return RetryingMap(
       height: height,
@@ -77,6 +87,7 @@ class OpsIssuesMap extends StatelessWidget {
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),
         layers: [
+          ...areas,
           MarkerLayer(
             markers: [
               for (final issue

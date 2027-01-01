@@ -8,6 +8,7 @@ import '../features/report/report_photo.dart';
 import '../features/priority/priority_context.dart';
 import 'issue_repository.dart';
 import '../features/report/report_repository.dart';
+import '../features/coverage/coverage_repository.dart';
 import '../features/drive_mode/drive_services.dart';
 import '../features/staff/staff_repository.dart';
 import '../features/village_map/seen_repository.dart';
@@ -34,6 +35,7 @@ class AppServices extends InheritedWidget {
     this.seen,
     this.staff,
     this.drive,
+    this.coverage,
     required super.child,
   });
 
@@ -74,6 +76,10 @@ class AppServices extends InheritedWidget {
   /// Drive mode (SF-12). Null when the build does not have it.
   final DriveServices? drive;
 
+  /// The coverage map of the manager (SF-15). Null in tests without it: then
+  /// S-8 has no switch for it.
+  final CoverageRepository? coverage;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -93,5 +99,6 @@ class AppServices extends InheritedWidget {
       priority != oldWidget.priority ||
       seen != oldWidget.seen ||
       staff != oldWidget.staff ||
-      drive != oldWidget.drive;
+      drive != oldWidget.drive ||
+      coverage != oldWidget.coverage;
 }

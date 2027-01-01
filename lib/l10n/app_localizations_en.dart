@@ -1635,4 +1635,53 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get coverageTitle => 'Coverage map';
+
+  @override
+  String get coverageSubtitle => 'Which areas were scanned on drives, and when';
+
+  @override
+  String coverageRecent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count areas',
+      one: '1 area',
+    );
+    return 'Scanned in the last 7 days: $_temp0';
+  }
+
+  @override
+  String coverageAging(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count areas',
+      one: '1 area',
+    );
+    return 'Scanned 8 to 14 days ago: $_temp0';
+  }
+
+  @override
+  String coverageOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count areas',
+      one: '1 area',
+    );
+    return 'Scanned more than 14 days ago: $_temp0';
+  }
+
+  @override
+  String get coverageNever => 'An area without a mark was not scanned yet.';
+
+  @override
+  String get coverageEmpty =>
+      'No area was scanned yet. Areas appear here after the crew drives in drive mode.';
+
+  @override
+  String get coverageLoadError => 'The coverage map could not be loaded.';
 }

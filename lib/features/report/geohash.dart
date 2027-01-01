@@ -84,6 +84,35 @@ const int mergeCellPrecision = 7;
 const double _mergeCellLng = 360 / (1 << 18);
 const double _mergeCellLat = 180 / (1 << 17);
 
+/// The middle of the cell [hash] of [mergeCellPrecision] characters, and how
+/// many degrees it is high and wide. Null when it is not such a cell.
+({double lat, double lng, double height, double width})? cellOf(String hash) {
+  if (hash.length != mergeCellPrecision) return null;
+  // The same halving as in [encodeGeohash], the other way around: the bits
+  // belong to the longitude and the latitude in turn.
+  var east = 0, north = 0;
+  var isLngBit = true;
+  for (var i = 0; i < hash.length; i++) {
+    final digit = _base32.indexOf(hash[i]);
+    if (digit < 0) return null;
+    for (var bit = 4; bit >= 0; bit--) {
+      final value = digit >> bit & 1;
+      if (isLngBit) {
+        east = east << 1 | value;
+      } else {
+        north = north << 1 | value;
+      }
+      isLngBit = !isLngBit;
+    }
+  }
+  return (
+    lat: -90 + (north + 0.5) * _mergeCellLat,
+    lng: -180 + (east + 0.5) * _mergeCellLng,
+    height: _mergeCellLat,
+    width: _mergeCellLng,
+  );
+}
+
 /// The cell of the point and its 8 neighbours. Any point up to 30 m away is
 /// in one of them.
 Set<String> mergeCellsAround(double lat, double lng) => {

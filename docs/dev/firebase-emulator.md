@@ -196,6 +196,24 @@ project:
 dart run tool/emulator/merge_race.dart emulator-5554 firestore.rules integration_test/seen_issue_test.dart
 ```
 
+### Rules for the coverage map (SF-15)
+
+After seeding:
+
+```powershell
+dart run tool/emulator/check_coverage_rules.dart
+```
+
+It checks that only active staff save an area, only with the time of the server and nothing else, and that only a manager
+reads them. It deletes its own areas at the end.
+
+Saving with the app's own code on an Android emulator, also without a connection. It **deletes all data** of the demo
+project:
+
+```powershell
+dart run tool/emulator/merge_race.dart emulator-5554 firestore.rules integration_test/coverage_test.dart
+```
+
 ### Rules for staff accounts (SF-20, SF-21)
 
 After seeding:

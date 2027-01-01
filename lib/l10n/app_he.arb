@@ -704,5 +704,22 @@
   "statusNewsOpen": "{count, plural, =1{הצגת הדיווח} other{הצגת הדיווחים}}",
   "@statusNewsOpen": {
     "placeholders": {"count": {"type": "int"}}
-  }
+  },
+  "coverageTitle": "מפת כיסוי",
+  "coverageSubtitle": "אילו אזורים נסרקו בנסיעות, ומתי",
+  "coverageRecent": "נסרק ב-7 הימים האחרונים: {count, plural, =1{אזור אחד} other{{count} אזורים}}",
+  "@coverageRecent": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "coverageAging": "נסרק לפני 8 עד 14 ימים: {count, plural, =1{אזור אחד} other{{count} אזורים}}",
+  "@coverageAging": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "coverageOld": "נסרק לפני יותר מ-14 ימים: {count, plural, =1{אזור אחד} other{{count} אזורים}}",
+  "@coverageOld": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "coverageNever": "אזור בלי סימון עוד לא נסרק.",
+  "coverageEmpty": "עוד לא נסרק אף אזור. האזורים יופיעו כאן אחרי נסיעה של הצוות במצב נסיעה.",
+  "coverageLoadError": "לא ניתן לטעון את מפת הכיסוי."
 }

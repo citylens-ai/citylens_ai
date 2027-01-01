@@ -449,5 +449,13 @@
   "beforeAfterUnavailable": "لا يمكن عرض صور قبل وبعد. قد لا يوجد اتصال، أو لا توجد صور للمقارنة.",
   "statusNewsOne": "تحديث في بلاغك: {type}. الحالة الآن: {status}",
   "statusNewsMany": "{count, plural, =2{تم تحديث بلاغين من بلاغاتك} few{تم تحديث {count} من بلاغاتك} many{تم تحديث {count} من بلاغاتك} other{تم تحديث {count} من بلاغاتك}}",
-  "statusNewsOpen": "{count, plural, =1{عرض البلاغ} other{عرض البلاغات}}"
+  "statusNewsOpen": "{count, plural, =1{عرض البلاغ} other{عرض البلاغات}}",
+  "coverageTitle": "خريطة التغطية",
+  "coverageSubtitle": "أي مناطق مُسحت أثناء القيادة، ومتى",
+  "coverageRecent": "مُسحت خلال آخر 7 أيام: {count, plural, =0{لا مناطق} =1{منطقة واحدة} =2{منطقتان} few{{count} مناطق} other{{count} منطقة}}",
+  "coverageAging": "مُسحت قبل 8 إلى 14 يومًا: {count, plural, =0{لا مناطق} =1{منطقة واحدة} =2{منطقتان} few{{count} مناطق} other{{count} منطقة}}",
+  "coverageOld": "مُسحت قبل أكثر من 14 يومًا: {count, plural, =0{لا مناطق} =1{منطقة واحدة} =2{منطقتان} few{{count} مناطق} other{{count} منطقة}}",
+  "coverageNever": "المنطقة بدون علامة لم تُمسح بعد.",
+  "coverageEmpty": "لم تُمسح أي منطقة بعد. ستظهر المناطق هنا بعد جولة للطاقم في وضع القيادة.",
+  "coverageLoadError": "تعذّر تحميل خريطة التغطية."
 }

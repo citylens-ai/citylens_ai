@@ -1608,4 +1608,53 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get coverageTitle => 'מפת כיסוי';
+
+  @override
+  String get coverageSubtitle => 'אילו אזורים נסרקו בנסיעות, ומתי';
+
+  @override
+  String coverageRecent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אזורים',
+      one: 'אזור אחד',
+    );
+    return 'נסרק ב-7 הימים האחרונים: $_temp0';
+  }
+
+  @override
+  String coverageAging(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אזורים',
+      one: 'אזור אחד',
+    );
+    return 'נסרק לפני 8 עד 14 ימים: $_temp0';
+  }
+
+  @override
+  String coverageOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אזורים',
+      one: 'אזור אחד',
+    );
+    return 'נסרק לפני יותר מ-14 ימים: $_temp0';
+  }
+
+  @override
+  String get coverageNever => 'אזור בלי סימון עוד לא נסרק.';
+
+  @override
+  String get coverageEmpty =>
+      'עוד לא נסרק אף אזור. האזורים יופיעו כאן אחרי נסיעה של הצוות במצב נסיעה.';
+
+  @override
+  String get coverageLoadError => 'לא ניתן לטעון את מפת הכיסוי.';
 }

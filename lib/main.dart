@@ -12,6 +12,8 @@ import 'features/auth/firebase_auth_repository.dart';
 import 'data/firestore_issue_repository.dart';
 import 'features/google_sign_in/emulator_google_accounts.dart';
 import 'features/google_sign_in/google_accounts.dart';
+import 'features/coverage/coverage_repository.dart';
+import 'features/coverage/firestore_coverage_repository.dart';
 import 'features/drive_mode/daily_photo_limit.dart';
 import 'features/drive_mode/drive_camera.dart';
 import 'features/drive_mode/drive_config.dart';
@@ -41,6 +43,7 @@ import 'features/priority/rain_source.dart';
 /// Drive mode (SF-12), only in a build with the flag.
 DriveServices _driveServices({
   required ReportRepository reports,
+  required CoverageRepository coverage,
   required bool isEmulator,
 }) => DriveServices(
   newCamera: PhoneDriveCamera.new,
@@ -49,6 +52,7 @@ DriveServices _driveServices({
     blurLongSide: blurLongSide,
     savedLongSide: savedLongSide,
   ),
+  coverage: coverage,
   dailyLimit: DailyPhotoLimit(),
   keepScreenOn: keepScreenOn,
   findings: FindingsBox(
@@ -110,6 +114,7 @@ Future<void> main() async {
       ..currentUserId = () =>
           (emulator?.auth ?? defaultAuth()).currentUser?.uid,
   );
+  final coverage = FirestoreCoverageRepository(firestore);
   final app = CityLensApp(
     authRepository: FirebaseAuthRepository(
       auth: emulator?.auth,
@@ -130,8 +135,13 @@ Future<void> main() async {
     ),
     reportRepository: reports,
     drive: driveModeFlag
-        ? _driveServices(reports: reports, isEmulator: emulator != null)
+        ? _driveServices(
+            reports: reports,
+            coverage: coverage,
+            isEmulator: emulator != null,
+          )
         : null,
+    coverage: coverage,
     seenRepository: FirestoreSeenRepository(firestore),
     // SF-21: a new account is made in a second Firebase app, next to this one.
     staffRepository: FirebaseStaffRepository(

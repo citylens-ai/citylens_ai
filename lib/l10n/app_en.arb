@@ -449,5 +449,13 @@
   "beforeAfterUnavailable": "The before and after photos cannot be shown. There may be no connection, or no photos to compare.",
   "statusNewsOne": "Update on your report: {type}. The status is now: {status}",
   "statusNewsMany": "{count, plural, other{{count} of your reports were updated}}",
-  "statusNewsOpen": "{count, plural, =1{Show the report} other{Show the reports}}"
+  "statusNewsOpen": "{count, plural, =1{Show the report} other{Show the reports}}",
+  "coverageTitle": "Coverage map",
+  "coverageSubtitle": "Which areas were scanned on drives, and when",
+  "coverageRecent": "Scanned in the last 7 days: {count, plural, =1{1 area} other{{count} areas}}",
+  "coverageAging": "Scanned 8 to 14 days ago: {count, plural, =1{1 area} other{{count} areas}}",
+  "coverageOld": "Scanned more than 14 days ago: {count, plural, =1{1 area} other{{count} areas}}",
+  "coverageNever": "An area without a mark was not scanned yet.",
+  "coverageEmpty": "No area was scanned yet. Areas appear here after the crew drives in drive mode.",
+  "coverageLoadError": "The coverage map could not be loaded."
 }

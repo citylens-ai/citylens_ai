@@ -7,6 +7,7 @@
 import 'package:citylens_ai/app.dart';
 import 'package:citylens_ai/features/appearance/appearance_button.dart';
 import 'package:citylens_ai/features/appearance/appearance_controller.dart';
+import 'package:citylens_ai/features/coverage/coverage_repository.dart';
 import 'package:citylens_ai/features/ops_room/issue_card.dart';
 import 'package:citylens_ai/features/ops_room/open_by_type_chart.dart';
 import 'package:citylens_ai/features/ops_room/ops_issues_map.dart';
@@ -28,6 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_issue_repository.dart';
+import 'fakes/fake_coverage_repository.dart';
 import 'fakes/fake_photo_processor.dart';
 import 'fakes/map_cache.dart';
 import 'screenshots/phone_fonts.dart';
@@ -71,6 +73,7 @@ Future<AppLocalizations> _open(
   double textScale = 1,
   String language = 'he',
   List<Issue>? issues,
+  CoverageRepository? coverage,
 }) async {
   tester.view.devicePixelRatio = 3;
   tester.view.physicalSize = size * 3;
@@ -89,6 +92,7 @@ Future<AppLocalizations> _open(
       authRepository: FakeAuthRepository(),
       issueRepository: repository,
       photoProcessor: FakePhotoProcessor(),
+      coverage: coverage,
     ),
   );
   await tester.pumpAndSettle();
@@ -491,4 +495,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l10n.metricUrgent), findsOneWidget);
   });
+
+  // SF-15.
+  for (final language in ['he', 'ar', 'en']) {
+    testWidgets('the coverage map: small phone, large text, $language', (
+      tester,
+    ) async {
+      final l10n = await _open(
+        tester,
+        size: _smallest,
+        textScale: 1.3,
+        language: language,
+        coverage: FakeCoverageRepository([
+          for (final (geohash, days) in [('sv8wrqf', 1), ('sv8wrqg', 10)])
+            CoverageCell(
+              geohash: geohash,
+              lastScannedAt: DateTime.now().subtract(Duration(days: days)),
+            ),
+        ]),
+      );
+      final list = find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final toggle = find.byType(SwitchListTile);
+      await tester.scrollUntilVisible(toggle, 100, scrollable: list);
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(toggle).height, greaterThanOrEqualTo(48));
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      for (final text in [
+        l10n.coverageRecent(1),
+        l10n.coverageAging(1),
+        l10n.coverageOld(0),
+        l10n.coverageNever,
+      ]) {
+        await tester.scrollUntilVisible(find.text(text), 60, scrollable: list);
+        _expectWholeWords(tester, find.text(text));
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

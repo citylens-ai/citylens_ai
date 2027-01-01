@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart' show Widget;
 
 import '../../location/location_service.dart';
 import '../../media/photo_processor.dart';
+import '../coverage/drive_coverage.dart';
 import 'drive_camera.dart';
 import 'drive_finding.dart';
 import 'drive_motion.dart';
@@ -31,6 +32,10 @@ class DriveController extends ChangeNotifier {
   final DriveCamera _camera;
   final MotionDetector _motion = MotionDetector();
   final DriveProgress _progress = DriveProgress();
+  late final DriveCoverage? _coverage = switch (services.coverage) {
+    final repository? => DriveCoverage(repository, clock: services.clock),
+    null => null,
+  };
 
   StreamSubscription<GpsFix>? _positions;
   Timer? _tick;
@@ -114,7 +119,9 @@ class DriveController extends ChangeNotifier {
       (fix) {
         locationProblem = null;
         _motion.add(fix);
-        _progress.add(fix);
+        final passed = _progress.add(fix);
+        // Only while photos are taken: else nobody looked at the road.
+        if (pauseReason == null) _coverage?.passed(passed);
         _captureIfDue();
         _changed();
       },
@@ -158,6 +165,7 @@ class DriveController extends ChangeNotifier {
     _positions?.cancel();
     _positions = null;
     _progress.restart();
+    _coverage?.save();
     if (!_cameraOpen) return;
     _cameraOpen = false;
     _camera.close();
@@ -244,6 +252,7 @@ class DriveController extends ChangeNotifier {
     services.keepScreenOn(false);
     _tick?.cancel();
     _positions?.cancel();
+    _coverage?.save();
     services.findings.removeListener(_changed);
     if (_cameraOpen) _camera.close();
     super.dispose();

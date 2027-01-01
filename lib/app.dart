@@ -24,6 +24,7 @@ import 'features/auth/user_role.dart';
 import 'features/priority/priority_context.dart';
 import 'routes.dart';
 import 'features/ops_room/dashboard_screen.dart';
+import 'features/coverage/coverage_repository.dart';
 import 'features/daily_route/daily_route_screen.dart';
 import 'features/drive_mode/drive_mode_screen.dart';
 import 'features/drive_mode/drive_services.dart';
@@ -66,6 +67,7 @@ class CityLensApp extends StatefulWidget {
     this.seenRepository,
     this.staffRepository,
     this.drive,
+    this.coverage,
     this.sendWaitingReports,
     this.clock = DateTime.now,
   });
@@ -108,6 +110,9 @@ class CityLensApp extends StatefulWidget {
   /// Drive mode (SF-12). Null: the build does not have it, and S-3 and S-4 are
   /// closed.
   final DriveServices? drive;
+
+  /// The coverage map of S-8 (SF-15). Null: tests without it.
+  final CoverageRepository? coverage;
 
   /// Completes when everything saved offline was sent. An automatic sign-out
   /// (FR-65) waits for it. Null: nothing to wait for (tests).
@@ -345,6 +350,7 @@ class _CityLensAppState extends State<CityLensApp> {
           seen: widget.seenRepository,
           staff: widget.staffRepository,
           drive: widget.drive,
+          coverage: widget.coverage,
           // Rebuilds MaterialApp when the language or the appearance changes.
           child: ListenableBuilder(
             listenable: Listenable.merge([appLocale, appAppearance]),

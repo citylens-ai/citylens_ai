@@ -19,8 +19,11 @@ class DriveProgress {
   GpsFix? _suspect;
   int _suspectCount = 0;
 
-  void add(GpsFix fix) {
-    if (fix.accuracyMeters > maxAccuracyMeters) return;
+  /// Returns both ends of the step when the vehicle clearly moved on, and
+  /// nothing for every position that is not progress. The coverage map (SF-15)
+  /// uses only these places.
+  List<LatLng> add(GpsFix fix) {
+    if (fix.accuracyMeters > maxAccuracyMeters) return const [];
     final last = _last;
     if (last != null && _isJump(last, fix)) {
       final suspect = _suspect;
@@ -28,7 +31,7 @@ class DriveProgress {
           ? _suspectCount + 1
           : 1;
       _suspect = fix;
-      if (_suspectCount < 3) return;
+      if (_suspectCount < 3) return const [];
       // Three in a row: the positions before were wrong. Measure from here,
       // without the distance of the jump.
       _anchor = null;
@@ -42,7 +45,9 @@ class DriveProgress {
     if (step >= minStepMeters && step >= fix.accuracyMeters) {
       _meters += step;
       _anchor = fix.point;
+      return [anchor, fix.point];
     }
+    return const [];
   }
 
   bool isDue(DateTime now) {
