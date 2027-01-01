@@ -214,6 +214,9 @@ project:
 dart run tool/emulator/merge_race.dart emulator-5554 firestore.rules integration_test/coverage_test.dart
 ```
 
+Trying a whole drive in the app: the camera of the Android emulator can be the **real webcam of your computer**. Cover it, or
+choose "Emulated" for the back camera of the virtual device, before you start a drive.
+
 ### Rules for staff accounts (SF-20, SF-21)
 
 After seeding:
