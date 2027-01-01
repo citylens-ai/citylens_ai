@@ -9,7 +9,6 @@ import 'package:citylens_ai/features/auth/firebase_auth_repository.dart';
 import 'package:citylens_ai/features/staff/firebase_staff_repository.dart';
 import 'package:citylens_ai/features/staff/staff_code.dart';
 import 'package:citylens_ai/features/staff/staff_repository.dart';
-import 'package:citylens_ai/firebase/second_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -24,6 +23,26 @@ class _Firestore extends FakeFirebaseFirestore {
   /// The write arrives, and only the answer is lost.
   bool loseAnswer = false;
 
+  /// Reading a document of this collection fails with this code.
+  final Map<String, String> readErrors = {};
+
+  /// Called once, after the next write arrived.
+  void Function()? afterWrite;
+
+  @override
+  Future<void> maybeThrowSecurityException(String path, Object method) async {
+    if (readErrors[path.split('/').first] case final code?) {
+      throw _firestoreError(code);
+    }
+  }
+
+  /// The security rules of v0.2-week1: a manager cannot read the document of
+  /// somebody else, and nobody can read a code.
+  void useOldRules() => readErrors.addAll({
+    'users': 'permission-denied',
+    'staffCodes': 'permission-denied',
+  });
+
   @override
   Future<T> runTransaction<T>(
     TransactionHandler<T> handler, {
@@ -32,6 +51,8 @@ class _Firestore extends FakeFirebaseFirestore {
   }) async {
     if (error case final error? when !loseAnswer) throw error;
     final result = await super.runTransaction(handler);
+    afterWrite?.call();
+    afterWrite = null;
     if (error case final error?) throw error;
     return result;
   }
@@ -98,20 +119,24 @@ void main() {
     db = _Firestore();
   });
 
-  Future<Map<String, dynamic>?> doc(String path) async =>
-      (await db.doc(path).get()).data();
+  /// What is really there, also when the app may not read it.
+  Future<Map<String, dynamic>?> doc(String path) async {
+    final errors = {...db.readErrors};
+    db.readErrors.clear();
+    final data = (await db.doc(path).get()).data();
+    db.readErrors.addAll(errors);
+    return data;
+  }
 
   group('adding a worker', () {
     late FakeServerAuth second;
-    late int closed;
     late FirebaseStaffRepository staff;
     setUp(() {
       second = FakeServerAuth(server);
-      closed = 0;
       staff = FirebaseStaffRepository(
         firestore: db,
         managerId: () => 'boss',
-        openSecondAuth: () async => SecondAuth(second, () async => closed++),
+        openSecondAuth: () async => second,
       );
     });
 
@@ -147,7 +172,6 @@ void main() {
       expect(db.dump(), isNot(contains(worker.password)));
       expect(server.accounts['dana@mail.com']!.password, worker.password);
       expect(second.currentUser, isNull);
-      expect(closed, 1);
     });
 
     test('no email: a hidden address', () async {
@@ -165,7 +189,6 @@ void main() {
         password: 'theirs',
       ));
       expect(await doc('users/other'), isNull);
-      expect(closed, 1);
     });
 
     test('no connection: nothing was made', () async {
@@ -189,8 +212,112 @@ void main() {
 
     test('refused by the rules: the account is removed', () async {
       db.error = _firestoreError('permission-denied');
-      expect(await add(NewWorker(name: 'Dana')), StaffFailure.notAllowed);
+      expect(await add(NewWorker(name: 'Dana')), StaffFailure.notCreated);
       expect(server.accounts, isEmpty);
+    });
+
+    test('the old rules refuse the write and the reading: not a '
+        'success', () async {
+      db.useOldRules();
+      final worker = NewWorker(name: 'Dana', email: 'dana@mail.com');
+      expect(await add(worker), StaffFailure.notCreated);
+      expect(server.accounts, isEmpty);
+      expect(worker.uid, isNull);
+      expect(await doc('staffCodes/${worker.code}'), isNull);
+      db.readErrors.clear(); // the new rules are published
+      expect(await add(worker), isNull);
+      expect(await doc('users/${worker.uid}'), isNotNull);
+    });
+
+    test('refused, and the account cannot be removed: kept for the next '
+        'try, which is not a success either', () async {
+      db.useOldRules();
+      final offline = FirebaseAuthException(code: 'network-request-failed');
+      server.errors['delete'] = offline;
+      final worker = NewWorker(name: 'Dana', email: 'dana@mail.com');
+      expect(await add(worker), StaffFailure.unfinished);
+      final uid = worker.uid;
+      expect(second.currentUser!.uid, uid);
+      expect(await add(worker), StaffFailure.unfinished);
+      expect(worker.uid, uid);
+      expect(second.currentUser!.uid, uid);
+      server.errors.clear();
+      expect(await add(worker), StaffFailure.notCreated);
+      expect(server.accounts, isEmpty);
+    });
+
+    test('the account was removed and only that answer was lost: the next '
+        'try makes a new one', () async {
+      db.useOldRules();
+      server.errors['delete'] = FirebaseAuthException(
+        code: 'network-request-failed',
+      );
+      final worker = NewWorker(name: 'Dana', email: 'dana@mail.com');
+      expect(await add(worker), StaffFailure.unfinished);
+      final uid = worker.uid;
+      server.accounts.clear();
+      server.errors.clear();
+      db.readErrors.clear();
+      expect(await add(worker), isNull);
+      expect(worker.uid, isNot(uid));
+      expect(server.accounts['dana@mail.com']!.uid, worker.uid);
+    });
+
+    for (final collection in ['users', 'staffCodes']) {
+      for (final code in ['permission-denied', 'unavailable']) {
+        test('saved, but $collection cannot be read back ($code): unfinished, '
+            'and nothing is removed', () async {
+          db.afterWrite = () => db.readErrors[collection] = code;
+          final worker = NewWorker(name: 'Dana');
+          expect(await add(worker), StaffFailure.unfinished);
+          expect(server.accounts, hasLength(1));
+          expect(await doc('users/${worker.uid}'), isNotNull);
+          expect(await add(worker), StaffFailure.unfinished);
+          expect(server.accounts, hasLength(1));
+          db.readErrors.clear();
+          expect(await add(worker), isNull);
+          expect(server.accounts, hasLength(1));
+        });
+      }
+    }
+
+    test('saved with other values: never shown as finished', () async {
+      for (final (path, change) in [
+        ('users', {'role': 'resident'}),
+        ('users', {'staffCode': 'ZZZZ9999'}),
+        ('users', {'active': false}),
+        ('staffCodes', {'email': 'other@mail.com'}),
+        ('staffCodes', {'uid': 'other'}),
+      ]) {
+        final worker = NewWorker(name: 'Dana');
+        final changing = _ChangedAnswer(path, change);
+        staff = FirebaseStaffRepository(
+          firestore: changing,
+          managerId: () => 'boss',
+          openSecondAuth: () async => second,
+        );
+        expect(
+          await add(worker),
+          StaffFailure.unfinished,
+          reason: '$path $change',
+        );
+        await second.signOut();
+      }
+    });
+
+    test('saved, the answer was lost, and Firestore tries again: the same '
+        'code', () async {
+      final twice = _Twice();
+      staff = FirebaseStaffRepository(
+        firestore: twice,
+        managerId: () => 'boss',
+        openSecondAuth: () async => second,
+      );
+      final worker = NewWorker(name: 'Dana');
+      final code = worker.code;
+      expect(await add(worker), isNull);
+      expect(worker.code, code);
+      expect((await twice.doc('users/${worker.uid}').get())['staffCode'], code);
     });
 
     test('only the answer was lost: it counts as done', () async {
@@ -241,12 +368,42 @@ void main() {
       expect(server.accounts.keys, contains('done@mail.com'));
     });
 
+    test('the clean-up never removes an account that it may not '
+        'read', () async {
+      server.add('unknown@mail.com', 'x');
+      await second.signInWithEmailAndPassword(
+        email: 'unknown@mail.com',
+        password: 'x',
+      );
+      db.useOldRules();
+      expect(await add(NewWorker(name: 'Dana')), StaffFailure.notCreated);
+      expect(server.accounts.keys, ['unknown@mail.com']);
+    });
+
+    test('no connection during the clean-up: kept for the next try', () async {
+      server.add('half@mail.com', 'x');
+      await second.signInWithEmailAndPassword(
+        email: 'half@mail.com',
+        password: 'x',
+      );
+      db.readErrors['users'] = 'unavailable';
+      expect(await add(NewWorker(name: 'Dana')), StaffFailure.network);
+      db.readErrors.clear();
+      server.errors['delete'] = FirebaseAuthException(
+        code: 'network-request-failed',
+      );
+      expect(await add(NewWorker(name: 'Dana')), StaffFailure.network);
+      server.errors.clear();
+      expect(await add(NewWorker(name: 'Dana')), isNull);
+      expect(server.accounts.keys, isNot(contains('half@mail.com')));
+    });
+
     test('Firebase refuses the first hidden domain: the second one', () async {
       final strict = _StrictAuth(server);
       staff = FirebaseStaffRepository(
         firestore: db,
         managerId: () => 'boss',
-        openSecondAuth: () async => SecondAuth(strict, () async {}),
+        openSecondAuth: () async => strict,
       );
       expect(await add(NewWorker(name: 'Dana')), isNull);
       expect(server.accounts.keys.single, endsWith(hiddenEmailDomains[1]));
@@ -419,6 +576,26 @@ void main() {
       expect(auth.currentUser, isNull);
     });
 
+    test('the rules refuse the codes: an error, never a success', () async {
+      await signIn();
+      db.useOldRules();
+      expect(
+        await run(() => repository.sendPasswordResetByCode(code: code)),
+        AuthFailure.unknown,
+      );
+      expect(server.resets, isEmpty);
+      await expectLater(
+        repository.waitingEmail(code: code),
+        throwsA(isA<AuthException>()),
+      );
+      db.error = _firestoreError('permission-denied');
+      expect(await changeEmail(), AuthFailure.unknown);
+      expect(auth.emailLinks, isEmpty);
+      await auth.signOut();
+      expect(await signIn(), AuthFailure.unknown);
+      expect(auth.currentUser, isNull);
+    });
+
     test('reset: always the same, and never to a hidden address', () async {
       Future<AuthFailure?> reset(String code) =>
           run(() => repository.sendPasswordResetByCode(code: code));
@@ -462,6 +639,41 @@ void main() {
       expect(auth.currentUser, isNull);
     });
   });
+}
+
+/// A write that arrives, with [change] in the document of [collection] before
+/// anybody reads it.
+class _ChangedAnswer extends FakeFirebaseFirestore {
+  _ChangedAnswer(this.collectionId, this.change);
+
+  final String collectionId;
+  final Map<String, Object> change;
+
+  @override
+  Future<T> runTransaction<T>(
+    TransactionHandler<T> handler, {
+    Duration timeout = const Duration(seconds: 30),
+    int maxAttempts = 5,
+  }) async {
+    final result = await super.runTransaction(handler);
+    final saved = await collection(collectionId).get();
+    await saved.docs.single.reference.update(change);
+    return result;
+  }
+}
+
+/// Loses the answer of every first attempt, like the real library does when it
+/// runs the handler again.
+class _Twice extends FakeFirebaseFirestore {
+  @override
+  Future<T> runTransaction<T>(
+    TransactionHandler<T> handler, {
+    Duration timeout = const Duration(seconds: 30),
+    int maxAttempts = 5,
+  }) async {
+    await super.runTransaction(handler);
+    return super.runTransaction(handler);
+  }
 }
 
 class _StrictAuth extends FakeServerAuth {

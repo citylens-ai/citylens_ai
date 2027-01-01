@@ -48,8 +48,12 @@ Future<EmulatorServices> connectToEmulators() async {
   return (auth: auth, firestore: firestore);
 }
 
-/// See [SecondAuth]. The same emulator and the same made-up project.
-Future<SecondAuth> openSecondEmulatorAuth() async {
+FirebaseAuth? _secondAuth;
+
+/// See [OpenSecondAuth]. The same emulator and the same made-up project.
+Future<FirebaseAuth> openSecondEmulatorAuth() async {
+  // The emulator can be set only before the first use.
+  if (_secondAuth case final open?) return open;
   final app = await Firebase.initializeApp(
     name: secondAppName,
     options: emulatorOptions,
@@ -60,7 +64,7 @@ Future<SecondAuth> openSecondEmulatorAuth() async {
     authEmulatorPort,
     automaticHostMapping: false,
   );
-  return SecondAuth(auth, app.delete);
+  return _secondAuth = auth;
 }
 
 Future<void> _checkRunning(String host, int port) async {

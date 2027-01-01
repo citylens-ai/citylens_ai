@@ -170,6 +170,7 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   and never stored or logged. A worker without an email has a hidden address (`isHiddenEmail`): never show it, use
   `AppUser.hasEmail`. New accounts are made in a second Firebase app (`second_auth.dart`). `users/{uid}.active == false` switches
   a worker off; a missing field means active. Changes that must not look finished offline use a transaction.
+  A refusal by the rules is never a success: a code and a password are shown only after both documents were read back.
   TODO: these rules are NOT deployed. Deploy after Adham's review, and only then release an APK with them.
   TODO (real project): password reset, email change and undo links by real email, and whether Auth accepts `.invalid`.
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for

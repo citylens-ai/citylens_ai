@@ -71,9 +71,8 @@ void main() {
     test('a missing or broken snapshot: null, no crash', () async {
       expect(await source(snapshot: () async => '<html>').onDevice(), isNull);
       expect(
-        await source(
-          snapshot: () async => throw StateError('no asset'),
-        ).onDevice(),
+        await source(snapshot: () async => throw StateError('no asset'))
+            .onDevice(),
         isNull,
       );
     });

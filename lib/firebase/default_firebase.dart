@@ -23,14 +23,14 @@ FirebaseAuth defaultAuth() {
   return FirebaseAuth.instance;
 }
 
-/// See [SecondAuth].
-Future<SecondAuth> openSecondAuth() async {
+/// See [OpenSecondAuth].
+Future<FirebaseAuth> openSecondAuth() async {
   refuseInEmulatorMode('A second FirebaseAuth');
   final app = await Firebase.initializeApp(
     name: secondAppName,
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  return SecondAuth(FirebaseAuth.instanceFor(app: app), app.delete);
+  return FirebaseAuth.instanceFor(app: app);
 }
 
 FirebaseFirestore defaultFirestore() {

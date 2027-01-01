@@ -219,6 +219,24 @@ void main() {
       expect(find.text('ABCD-2345'), findsNothing);
     });
 
+    testWidgets('forgot password: a refused lookup is not "sent"', (
+      tester,
+    ) async {
+      await _start(tester);
+      await _tapText(tester, _l10n.forgotPassword);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextFormField),
+        ),
+        _code,
+      );
+      _auth.failNextWith = AuthFailure.unknown;
+      await _tapText(tester, _l10n.sendResetLink);
+      expect(find.text(_l10n.authErrorUnknown), findsOneWidget);
+      expect(find.text(_l10n.staffResetSent), findsNothing);
+    });
+
     testWidgets('forgot password: always the same answer', (tester) async {
       await _start(tester);
       Future<void> ask(String login) async {

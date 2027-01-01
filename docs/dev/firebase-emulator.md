@@ -190,6 +190,14 @@ It checks who may add, read and switch off a worker, that nobody can give a role
 that a worker who was switched off is refused, also after a password reset. It opens the links of the Auth emulator by
 itself. Seed again afterwards: the accounts it made stay.
 
+Adding a worker with the app's own code, on an Android emulator, with the rules of v0.2-week1 and with the new ones:
+
+```powershell
+dart run tool/emulator/staff_create.dart emulator-5554
+```
+
+It **deletes all data** of the demo project. It checks that a refused save is never shown as a success.
+
 ## 4. Start an Android emulator
 
 List the devices you have, then start one by its id:

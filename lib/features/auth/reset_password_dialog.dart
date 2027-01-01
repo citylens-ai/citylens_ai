@@ -56,16 +56,22 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
       _busy = true;
       _failure = null;
     });
+    final code = widget.isStaff ? normalizeStaffCode(_email.text) : null;
     try {
       final auth = AuthScope.read(context);
-      final code = widget.isStaff ? normalizeStaffCode(_email.text) : null;
       await (code == null
           ? auth.sendPasswordReset(email: _email.text)
           : auth.sendPasswordResetByCode(code: code));
       if (mounted) Navigator.pop(context, true);
     } on AuthException catch (e) {
-      // For staff every answer of the server looks the same (SF-20).
-      if (widget.isStaff && e.failure != AuthFailure.network) {
+      // For staff the answers of the server look the same (SF-20). Two are
+      // errors: no connection, and a code that could not be looked up, for
+      // example because the rules refused it. Both are the same for every
+      // code, so they tell nothing about it, and no link was sent.
+      final failed =
+          e.failure == AuthFailure.network ||
+          (code != null && e.failure == AuthFailure.unknown);
+      if (widget.isStaff && !failed) {
         if (mounted) Navigator.pop(context, true);
       } else if (mounted) {
         setState(() {
