@@ -100,7 +100,7 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   and security rules allow it only for the owner while status == received.
   SF-19 (Ali, IN DEVELOPMENT, PRD 1.6 unpublished) builds the EDITING only: `ReportRepository.edit`. The type changes only for the
   first report of an issue with one reporter, together with the issue. Deleting is not built: rules alone cannot make it safe
-  (SF-19 document, section 5). TODO: its rules are NOT deployed. Deploy after Adham's review, and only then release an APK.
+  (SF-19 document, section 5). Its rules are live since 1.1.2027.
 - FR-32: Ending a drive (S-3) needs a confirmation: the "End drive" button, the back
   arrow and the system back gesture all open a confirm dialog.
 - NO PAYMENT: the project stays on the free Firebase Spark plan. No billing account.
@@ -160,12 +160,12 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   daily route does not depend on it. Escalations (FR-47) will be a section inside this tab, not a fourth tab. "Last 7 days"
   is today and the 6 days before, whole days: always use `recent_days.dart`. Changes to an issue go through
   `runIssueUpdate` (`issue_update.dart`: offline, closed meanwhile, already done).
-  TODO: its rule in `firestore.rules` is NOT deployed. After Adham's review: deploy, and only then release an APK with SF-17.
+  Its rules are live since 1.1.2027.
 - Village map (SF-22, Ali, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/village_map/`, S-9, residents only. "I see it too"
   is one transaction of three documents (issue + 1, `reporters/{uid}` = `{seen: true}`, `users/{uid}/seenIssues/{issueId}` with the
   day only). A reporter record can therefore have no `reportId`. The "after" photo has the id `<issueId>-after`
   (`IssueRepository.afterPhotoId`): S-9 finds it that way, so never give it another id. Account deletion (SF-25) must also delete
-  `seenIssues`. TODO: its rules are NOT deployed. Deploy after Adham's review, and only then release an APK with them.
+  `seenIssues`. Its rules are live since 1.1.2027.
 - Status messages (SF-23, Ali, IN DEVELOPMENT): `lib/features/status_news/`, residents only. `StatusNews` compares each issue with
   the last status the resident was told about (`SeenStatusStore`, on the phone, deleted at the sign-out). The message shows only on
   S-6, S-7 and S-9, never over a dialog, a sheet or a camera (`TopRouteObserver`): a new full-screen route without a name hides it.
@@ -173,14 +173,13 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   `lastScannedAt` (server time): never add a worker, a drive or a place. `DriveCoverage` saves all areas of a drive together at its
   end, so the times do not show the way, and in a transaction, so nothing waits offline and gets a wrong time. Recording exists
   only with DRIVE_MODE; the layer on S-8 (off by default, managers only) is in every build.
-  TODO: its rule is NOT deployed. Deploy after Adham's review, and only then release an APK with it.
+  Its rules are live since 1.1.2027.
 - AI check of the repair (SF-24, Ali, moved from Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/close_task/repair_*.dart`.
   The answer and the reason are optional fields of `issueClosures/{issueId}`, never of the issue: residents read issues. The issue
   keeps `not_verified`. It never blocks a closing, and asks the AI once for each new "after" photo, at most 3 for one task (`RepairChecker`, FR-91). No answer after an
   earlier warning: the warning is saved with the reason `new_photo_unchecked`, which the crew cannot choose. Closed without a
   repair (SF-8): no check, no card (`RepairCheckCard` only when `!issue.noRepair`), and the rules refuse an answer.
-  TODO: its rule is NOT deployed. Deploy after Adham's review, and only then release an APK with it: on the old rules a closing
-  with an answer is refused.
+  Its rules are live since 1.1.2027.
 - Accepted for the pilot (1.1.2027): R-40, R-42, no village limit for the coverage map, no undo for "I see it too", and the limits
   listed in SF-15 and SF-23.
 - Problems with a task (SF-8, Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/task_problems/`. `taskProblems/{issueId}`
@@ -188,19 +187,19 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   for which `TaskProblem.keepsOutOfRoute` is true. Closing without a repair is status `fixed` plus `noRepair: true`, because old apps
   know no other status: show a status with `issue.statusLabel` or `StatusChip(noRepair:)`, and count repairs with `fixedDaysAgo`.
   Decisions of the manager are transactions, never kept offline.
-  TODO: its rules are NOT deployed. Deploy after the review, and only then release an APK with it.
+  Its rules are live since 1.1.2027.
 - Delete my account (SF-25 = N1, Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/delete_account/`, S-15, residents only.
   Order: `users/{uid}` first (the rules open the rest only when it is gone), then the texts and `seenIssues`, the Auth account LAST.
   Issues, blurred photos, `reporters` and `reportersCount` stay. New data of an account must be added to `AccountDocuments`, and
   new data on the phone to `PhoneCleanup`, which also empties Firestore's own copy.
-  TODO: its rules are NOT deployed. Deploy after the review, and only then release an APK with it.
+  Its rules are live since 1.1.2027.
 - Future, NOT in this project (decided 1.1.2027, do not build): fourth role and teams (FR-84), live crew location (FR-42), voice
   note (FR-46), monthly and weekly report (FR-28, FR-51), neighbourhood index (FR-50), manual merge (FR-11), community
   confirmations (FR-35), iOS work (so the "M6, iOS build" TODOs here wait too).
 - Photos of a report (SF-2, FR-73 to FR-76, PRD 1.6 unpublished): up to 3, camera or gallery; only the main one goes to the AI.
   A gallery photo always needs the place confirmed on the map. Extra ids are in `reports/{id}.extraPhotoIds`, only when there are
   any. Staff see all photos through `IssuePhotos`. Crew and managers also report from the side menu.
-  TODO: the rule for `extraPhotoIds` is NOT deployed. Do not release an APK with it before Adham's review and the deploy.
+  Its rules are live since 1.1.2027.
   TODO (M6, iOS build): `NSPhotoLibraryUsageDescription` in Info.plist.
 - Staff accounts (SF-20, SF-21, Ali, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/staff/`. A worker has a fixed code
   (`staffCodes/{code}`: public `get`, never `list`, so it holds only uid and addresses) and a first password that is shown once
@@ -208,7 +207,7 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   `AppUser.hasEmail`. New accounts are made in a second Firebase app (`second_auth.dart`). `users/{uid}.active == false` switches
   a worker off; a missing field means active. Changes that must not look finished offline use a transaction.
   A refusal by the rules is never a success: a code and a password are shown only after both documents were read back.
-  TODO: these rules are NOT deployed. Deploy after Adham's review, and only then release an APK with them.
+  Its rules are live since 1.1.2027.
   TODO (real project): password reset, email change and undo links by real email, and whether Auth accepts `.invalid`.
 - Maps with several markers use `MarkersMap` (`lib/widgets/markers_map.dart`): it leaves room for the markers and for
   the OpenStreetMap credit, which is drawn above them. Dark maps: `darkMapFilter` in theme.dart, on the same tiles.
