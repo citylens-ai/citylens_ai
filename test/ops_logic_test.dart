@@ -216,7 +216,9 @@ void main() {
         final days = countRecentDays(const [], now);
         expect(days, hasLength(7));
         for (final (i, d) in days.indexed) {
-          expect(d.day.hour, 0);
+          // The start of the day: not always 00:00. In some time zones the
+          // clock skips midnight (28.3.2027 in Beirut).
+          expect(d.day, DateTime(now.year, now.month, now.day - 6 + i));
           expect(calendarDaysAgo(d.day, now), 6 - i);
         }
       }
