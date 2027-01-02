@@ -38,6 +38,8 @@ import 'features/profile/profile_screen.dart';
 import 'features/staff/add_staff_screen.dart';
 import 'features/staff/staff_repository.dart';
 import 'features/staff/staff_screen.dart';
+import 'features/shift_start/shift_controller.dart';
+import 'features/shift_start/shift_store.dart';
 import 'features/status_news/status_news.dart';
 import 'features/task_problems/task_problem_repository.dart';
 import 'features/status_news/status_news_banner.dart';
@@ -75,6 +77,7 @@ class CityLensApp extends StatefulWidget {
     this.repairChecker,
     this.taskProblems,
     this.phoneCleanup,
+    this.shiftStore,
     this.sendWaitingReports,
     this.clock = DateTime.now,
   });
@@ -131,6 +134,10 @@ class CityLensApp extends StatefulWidget {
   /// without it.
   final PhoneCleanup? phoneCleanup;
 
+  /// The shift of a worker, kept on this phone (SF-26). Null: tests without
+  /// it; then a worker starts on S-2.
+  final ShiftStore? shiftStore;
+
   /// Completes when everything saved offline was sent. An automatic sign-out
   /// (FR-65) waits for it. Null: nothing to wait for (tests).
   final Future<void> Function()? sendWaitingReports;
@@ -171,6 +178,7 @@ class _CityLensAppState extends State<CityLensApp> {
   static final Map<String, WidgetBuilder> _screens = {
     AppRoutes.login: (context) => const AuthGate(),
     AppRoutes.signUp: (context) => const SignUpScreen(),
+    AppRoutes.shiftStart: (context) => const AuthGate(),
     AppRoutes.dailyRoute: (context) => const DailyRouteScreen(),
     AppRoutes.driveMode: (context) => const DriveModeScreen(),
     AppRoutes.detectionsReview: (context) => const FindingsScreen(),
@@ -204,6 +212,12 @@ class _CityLensAppState extends State<CityLensApp> {
   );
   final _topRoute = TopRouteObserver();
 
+  /// The shift of the signed-in worker (SF-26).
+  late final ShiftController? _shifts = switch (widget.shiftStore) {
+    null => null,
+    final store => ShiftController(store: store, clock: widget.clock),
+  };
+
   /// What [RoleNotice] shows now, or null.
   final _roleToTell = ValueNotifier<UserRole?>(null);
 
@@ -229,6 +243,7 @@ class _CityLensAppState extends State<CityLensApp> {
     _auth.removeListener(_onAuthChanged);
     _session.dispose();
     _news.dispose();
+    _shifts?.dispose();
     _roleToTell.dispose();
     _auth.dispose();
     // Only the one created here; a given one belongs to whoever made it.
@@ -321,6 +336,8 @@ class _CityLensAppState extends State<CityLensApp> {
     _followStatuses();
     // The findings of a drive belong to one account.
     widget.drive?.findings.onUserChanged(user?.uid);
+    // Each worker has an own shift. A manager has none.
+    _shifts?.onUserChanged(user?.role == UserRole.crew ? user?.uid : null);
     if (user == null) _languageSyncedUid = null;
     if (user != null) _syncLanguageOnSignIn(user);
     _compareChosenRole(user);
@@ -372,6 +389,7 @@ class _CityLensAppState extends State<CityLensApp> {
           repairChecker: widget.repairChecker,
           problems: widget.taskProblems,
           phoneCleanup: widget.phoneCleanup,
+          shifts: _shifts,
           // Rebuilds MaterialApp when the language or the appearance changes.
           child: ListenableBuilder(
             listenable: Listenable.merge([appLocale, appAppearance]),

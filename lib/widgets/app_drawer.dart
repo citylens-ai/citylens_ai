@@ -20,15 +20,20 @@ class AppDrawer extends StatelessWidget {
   /// Menu entries per role: (icon, title, route).
   List<(IconData, String, String)> _itemsFor(
     UserRole role,
-    AppLocalizations l10n,
-  ) => switch (role) {
+    AppLocalizations l10n, {
+    required bool beforeShift,
+  }) => switch (role) {
     UserRole.resident => [
       (Icons.add_a_photo, l10n.newReportTitle, AppRoutes.newReport),
       (Icons.list_alt, l10n.myReportsTitle, AppRoutes.myReports),
       (Icons.map_outlined, l10n.villageMapTitle, AppRoutes.villageMap),
     ],
     UserRole.crew => [
-      (Icons.route, l10n.dailyRouteTitle, AppRoutes.dailyRoute),
+      // S-2 opens with the shift (SF-26).
+      if (beforeShift)
+        (Icons.assignment_outlined, l10n.shiftStartTitle, AppRoutes.shiftStart)
+      else
+        (Icons.route, l10n.dailyRouteTitle, AppRoutes.dailyRoute),
       (Icons.add_a_photo, l10n.newReportTitle, AppRoutes.newReport),
     ],
     UserRole.manager => [
@@ -44,10 +49,10 @@ class AppDrawer extends StatelessWidget {
   /// - The role's home screen is "/" itself: go back to it.
   /// - Any other section: one screen above "/", so Back returns home and
   ///   does not jump between menu sections.
-  void _openSection(BuildContext context, UserRole role, String route) {
+  void _openSection(BuildContext context, String home, String route) {
     final navigator = Navigator.of(context);
     navigator.pop(); // close the drawer
-    if (route == homeRouteFor(role)) {
+    if (route == home) {
       navigator.popUntil((r) => r.isFirst);
     } else {
       navigator.pushNamedAndRemoveUntil(route, (r) => r.isFirst);
@@ -102,6 +107,8 @@ class AppDrawer extends StatelessWidget {
     // Null for a moment during logout, before the screens are removed.
     final user = AuthScope.of(context).user;
     final role = user?.role;
+    final shifts = AppServices.of(context).shifts;
+    final beforeShift = shifts != null && shifts.active == null;
 
     // The drawer is not a route, and Flutter does not tell Android that it is
     // open, so on a home screen Back would close the app. While this PopScope
@@ -126,14 +133,18 @@ class AppDrawer extends StatelessWidget {
             const SizedBox(height: 8),
             if (role != null)
               for (final (icon, title, route) in [
-                ..._itemsFor(role, l10n),
+                ..._itemsFor(role, l10n, beforeShift: beforeShift),
                 (Icons.person_outline, l10n.profileTitle, AppRoutes.profile),
               ])
                 ListTile(
                   minTileHeight: 52,
                   leading: Icon(icon),
                   title: Text(title),
-                  onTap: () => _openSection(context, role, route),
+                  onTap: () => _openSection(
+                    context,
+                    homeRouteFor(role, beforeShift: beforeShift),
+                    route,
+                  ),
                 ),
             const Divider(),
             const AppearanceChoices(),

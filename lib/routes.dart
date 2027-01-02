@@ -4,6 +4,8 @@ class AppRoutes {
   static const String login = '/'; // S-1
   static const String signUp = '/sign-up'; // S-1 sign-up
   static const String dailyRoute = '/daily-route'; // S-2
+  /// S-10. The home of the crew at "/", which becomes S-2 during a shift.
+  static const String shiftStart = '/shift-start';
   static const String driveMode = '/drive-mode'; // S-3
   static const String detectionsReview = '/detections-review'; // S-4
   static const String taskDetails = '/task-details'; // S-5

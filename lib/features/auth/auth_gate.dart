@@ -5,7 +5,7 @@ import '../staff/removed_account_screen.dart';
 import 'app_user.dart';
 import 'user_role.dart';
 import '../ops_room/dashboard_screen.dart';
-import '../daily_route/daily_route_screen.dart';
+import '../shift_start/crew_home.dart';
 import '../../widgets/language_menu_button.dart';
 import 'chosen_role.dart';
 import 'login_screen.dart';
@@ -20,13 +20,14 @@ import '../../auth/auth_controller.dart';
 ///   (FR-70). Back on S-1 also leads to S-0.
 /// - removed by the manager -> only a message (SF-21)
 /// - a new worker -> a question about the first password, once (SF-20)
-/// - signed in -> the home screen of the account's role (FR-3)
+/// - signed in -> the home screen of the account's role (FR-3); for a worker
+///   S-10, or S-2 during a shift (SF-26)
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   static Widget homeScreenFor(UserRole role) => switch (role) {
     UserRole.resident => const NewReportScreen(),
-    UserRole.crew => const DailyRouteScreen(),
+    UserRole.crew => const CrewHome(),
     UserRole.manager => const DashboardScreen(),
   };
 

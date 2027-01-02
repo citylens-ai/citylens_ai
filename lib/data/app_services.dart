@@ -12,6 +12,7 @@ import '../features/report/report_repository.dart';
 import '../features/coverage/coverage_repository.dart';
 import '../features/delete_account/phone_cleanup.dart';
 import '../features/drive_mode/drive_services.dart';
+import '../features/shift_start/shift_controller.dart';
 import '../features/staff/staff_repository.dart';
 import '../features/task_problems/task_problem_repository.dart';
 import '../features/village_map/seen_repository.dart';
@@ -42,6 +43,7 @@ class AppServices extends InheritedWidget {
     this.repairChecker,
     this.problems,
     this.phoneCleanup,
+    this.shifts,
     required super.child,
   });
 
@@ -97,6 +99,10 @@ class AppServices extends InheritedWidget {
   /// without it.
   final PhoneCleanup? phoneCleanup;
 
+  /// The shift of the worker (SF-26). Null in tests without it: then a worker
+  /// starts on S-2.
+  final ShiftController? shifts;
+
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
     assert(services != null, 'No AppServices above this context');
@@ -120,5 +126,6 @@ class AppServices extends InheritedWidget {
       coverage != oldWidget.coverage ||
       repairChecker != oldWidget.repairChecker ||
       problems != oldWidget.problems ||
-      phoneCleanup != oldWidget.phoneCleanup;
+      phoneCleanup != oldWidget.phoneCleanup ||
+      shifts != oldWidget.shifts;
 }

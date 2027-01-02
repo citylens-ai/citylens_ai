@@ -266,6 +266,22 @@ class FakeIssueRepository implements IssueRepository {
     }
   }
 
+  /// True: the phone has no connection (SF-26).
+  bool get offline => _offline;
+  bool _offline = false;
+  set offline(bool value) {
+    _offline = value;
+    _changes.add(null);
+  }
+
+  @override
+  Stream<bool> watchOpenIssuesFromPhone() async* {
+    yield _offline;
+    await for (final _ in _changes.stream) {
+      yield _offline;
+    }
+  }
+
   // SF-4: the same filter as the Firestore query.
   @override
   Stream<List<Issue>> watchOpenIssues() async* {

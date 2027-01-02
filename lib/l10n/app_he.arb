@@ -809,5 +809,52 @@
   "deleteAccountConfirm": "מחיקה לתמיד",
   "accountDeleted": "החשבון נמחק",
   "deletionUnfinished": "המחיקה התחילה ולא הסתיימה. בדקו את החיבור ומחקו שוב.",
-  "identityExpired": "עבר יותר מדי זמן. אמתו שוב והמשיכו."
+  "identityExpired": "עבר יותר מדי זמן. אמתו שוב והמשיכו.",
+  "shiftStartTitle": "פתיחת משמרת",
+  "startShift": "התחל משמרת",
+  "endShift": "סיום משמרת",
+  "endShiftTitle": "לסיים את המשמרת?",
+  "endShiftMessage": "משימות פתוחות יישארו במסלול. הסימונים של מה שנלקח יימחקו.",
+  "shiftOnlyOnPhone": "המשמרת נשמרת רק בטלפון הזה, ואינה רישום של שעות עבודה.",
+  "shiftTasks": "משימות",
+  "shiftUrgent": "דחופות",
+  "shiftKm": "ק\"מ (משוער)",
+  "shiftHours": "שעות (משוער)",
+  "routeMayBeOld": "אין חיבור. זה המסלול האחרון שנטען, ואולי הוא אינו מעודכן.",
+  "noSavedTasks": "אין חיבור, ובטלפון אין משימות שמורות.",
+  "materialsTitle": "מה לקחת",
+  "materialsEstimate": "הכמויות הן הערכה. סמנו מה כבר נלקח. כלי עבודה, למשל סולם, אינם ברשימה.",
+  "materialForTasks": "{count, plural, =1{למשימה אחת} other{ל-{count} משימות}}: {type}",
+  "@materialForTasks": {
+    "placeholders": {"type": {"type": "String"}, "count": {"type": "int"}}
+  },
+  "materialsOther": "{count, plural, =1{למשימה אחת מסוג \"אחר\" אין רשימת חומרים. כדאי לבדוק את פרטי המשימה.} other{ל-{count} משימות מסוג \"אחר\" אין רשימת חומרים. כדאי לבדוק את פרטי המשימות.}}",
+  "@materialsOther": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "unitBag25kg": "{count, plural, =1{שק אחד של 25 ק\"ג} other{{count} שקים של 25 ק\"ג}}",
+  "@unitBag25kg": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "unitLitre": "{count, plural, =1{ליטר אחד} other{{count} ליטר}}",
+  "@unitLitre": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "unitPiece": "{count, plural, =1{יחידה אחת} other{{count} יחידות}}",
+  "@unitPiece": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "unitPair": "{count, plural, =1{זוג אחד} other{{count} זוגות}}",
+  "@unitPair": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "materialColdAsphalt": "אספלט קר",
+  "materialBitumenPrimer": "פריימר ביטומני",
+  "materialStreetBulb": "נורה לפנס רחוב",
+  "materialLampFuse": "נתיך לפנס רחוב",
+  "materialWasteBags": "שקי פסולת חזקים",
+  "materialDisposableGloves": "כפפות חד-פעמיות",
+  "materialPavingStones": "אבנים משתלבות",
+  "materialBeddingSand": "חול למצע",
+  "materialConcreteMix": "תערובת בטון יבשה"
 }

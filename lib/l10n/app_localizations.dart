@@ -3216,6 +3216,180 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'עבר יותר מדי זמן. אמתו שוב והמשיכו.'**
   String get identityExpired;
+
+  /// No description provided for @shiftStartTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחת משמרת'**
+  String get shiftStartTitle;
+
+  /// No description provided for @startShift.
+  ///
+  /// In he, this message translates to:
+  /// **'התחל משמרת'**
+  String get startShift;
+
+  /// No description provided for @endShift.
+  ///
+  /// In he, this message translates to:
+  /// **'סיום משמרת'**
+  String get endShift;
+
+  /// No description provided for @endShiftTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'לסיים את המשמרת?'**
+  String get endShiftTitle;
+
+  /// No description provided for @endShiftMessage.
+  ///
+  /// In he, this message translates to:
+  /// **'משימות פתוחות יישארו במסלול. הסימונים של מה שנלקח יימחקו.'**
+  String get endShiftMessage;
+
+  /// No description provided for @shiftOnlyOnPhone.
+  ///
+  /// In he, this message translates to:
+  /// **'המשמרת נשמרת רק בטלפון הזה, ואינה רישום של שעות עבודה.'**
+  String get shiftOnlyOnPhone;
+
+  /// No description provided for @shiftTasks.
+  ///
+  /// In he, this message translates to:
+  /// **'משימות'**
+  String get shiftTasks;
+
+  /// No description provided for @shiftUrgent.
+  ///
+  /// In he, this message translates to:
+  /// **'דחופות'**
+  String get shiftUrgent;
+
+  /// No description provided for @shiftKm.
+  ///
+  /// In he, this message translates to:
+  /// **'ק\"מ (משוער)'**
+  String get shiftKm;
+
+  /// No description provided for @shiftHours.
+  ///
+  /// In he, this message translates to:
+  /// **'שעות (משוער)'**
+  String get shiftHours;
+
+  /// No description provided for @routeMayBeOld.
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור. זה המסלול האחרון שנטען, ואולי הוא אינו מעודכן.'**
+  String get routeMayBeOld;
+
+  /// No description provided for @noSavedTasks.
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור, ובטלפון אין משימות שמורות.'**
+  String get noSavedTasks;
+
+  /// No description provided for @materialsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מה לקחת'**
+  String get materialsTitle;
+
+  /// No description provided for @materialsEstimate.
+  ///
+  /// In he, this message translates to:
+  /// **'הכמויות הן הערכה. סמנו מה כבר נלקח. כלי עבודה, למשל סולם, אינם ברשימה.'**
+  String get materialsEstimate;
+
+  /// No description provided for @materialForTasks.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{למשימה אחת} other{ל-{count} משימות}}: {type}'**
+  String materialForTasks(String type, int count);
+
+  /// No description provided for @materialsOther.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{למשימה אחת מסוג \"אחר\" אין רשימת חומרים. כדאי לבדוק את פרטי המשימה.} other{ל-{count} משימות מסוג \"אחר\" אין רשימת חומרים. כדאי לבדוק את פרטי המשימות.}}'**
+  String materialsOther(int count);
+
+  /// No description provided for @unitBag25kg.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{שק אחד של 25 ק\"ג} other{{count} שקים של 25 ק\"ג}}'**
+  String unitBag25kg(int count);
+
+  /// No description provided for @unitLitre.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{ליטר אחד} other{{count} ליטר}}'**
+  String unitLitre(int count);
+
+  /// No description provided for @unitPiece.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{יחידה אחת} other{{count} יחידות}}'**
+  String unitPiece(int count);
+
+  /// No description provided for @unitPair.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{זוג אחד} other{{count} זוגות}}'**
+  String unitPair(int count);
+
+  /// No description provided for @materialColdAsphalt.
+  ///
+  /// In he, this message translates to:
+  /// **'אספלט קר'**
+  String get materialColdAsphalt;
+
+  /// No description provided for @materialBitumenPrimer.
+  ///
+  /// In he, this message translates to:
+  /// **'פריימר ביטומני'**
+  String get materialBitumenPrimer;
+
+  /// No description provided for @materialStreetBulb.
+  ///
+  /// In he, this message translates to:
+  /// **'נורה לפנס רחוב'**
+  String get materialStreetBulb;
+
+  /// No description provided for @materialLampFuse.
+  ///
+  /// In he, this message translates to:
+  /// **'נתיך לפנס רחוב'**
+  String get materialLampFuse;
+
+  /// No description provided for @materialWasteBags.
+  ///
+  /// In he, this message translates to:
+  /// **'שקי פסולת חזקים'**
+  String get materialWasteBags;
+
+  /// No description provided for @materialDisposableGloves.
+  ///
+  /// In he, this message translates to:
+  /// **'כפפות חד-פעמיות'**
+  String get materialDisposableGloves;
+
+  /// No description provided for @materialPavingStones.
+  ///
+  /// In he, this message translates to:
+  /// **'אבנים משתלבות'**
+  String get materialPavingStones;
+
+  /// No description provided for @materialBeddingSand.
+  ///
+  /// In he, this message translates to:
+  /// **'חול למצע'**
+  String get materialBeddingSand;
+
+  /// No description provided for @materialConcreteMix.
+  ///
+  /// In he, this message translates to:
+  /// **'תערובת בטון יבשה'**
+  String get materialConcreteMix;
 }
 
 class _AppLocalizationsDelegate

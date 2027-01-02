@@ -42,7 +42,7 @@ and the route still works (NFR-21).
 | Role | Screens |
 |---|---|
 | Resident (default for every new account) | S-6 New report, S-7 My reports, S-9 Village map (SF-22) |
-| Crew | S-10 Shift start (PRD 1.4, FR-44), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
+| Crew | S-10 Shift start (SF-26, FR-44; home before a shift), S-2 Daily route, S-3 Drive mode, S-4 Detections review, S-5 Task details |
 | Manager (can also do everything crew can) | S-8 Ops room ("חדר מצב", was Dashboard; PRD 1.4), S-5 Task details, S-13 Workers and S-14 Add a worker (SF-21) |
 S-3 and S-4 (SF-12, `lib/features/drive_mode/`) are OFF by default: build flag `--dart-define=DRIVE_MODE=true`, for crew and
 manager. Without it `CityLensApp.drive` is null, there is no "Start drive" on S-2, and `canOpenRoute` blocks both routes. Do not
@@ -193,6 +193,12 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   Issues, blurred photos, `reporters` and `reportersCount` stay. New data of an account must be added to `AccountDocuments`, and
   new data on the phone to `PhoneCleanup`, which also empties Firestore's own copy.
   Its rules are live since 1.1.2027.
+- Shift opening (SF-26, Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `lib/features/shift_start/`. `CrewHome` is the home of a worker at
+  "/": S-10 without a shift, S-2 during one, with ONE `DailyRouteController`, so never compute the totals again. `ShiftController`
+  keeps the shift only on the phone (`ShiftStore`, one per user id, kept at the sign-out, over after 16 hours): never send it to
+  Firestore, never show it to the manager, never call it working hours (NFR-36). Managers have no shift. The materials table is the
+  constant in `materials.dart` (estimates; `code` is saved on phones, never change it). Without `shiftStore` in `CityLensApp`
+  (older tests) a worker starts on S-2.
 - Future, NOT in this project (decided 1.1.2027, do not build): fourth role and teams (FR-84), live crew location (FR-42), voice
   note (FR-46), monthly and weekly report (FR-28, FR-51), neighbourhood index (FR-50), manual merge (FR-11), community
   confirmations (FR-35), iOS work (so the "M6, iOS build" TODOs here wait too).

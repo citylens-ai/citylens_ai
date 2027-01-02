@@ -28,6 +28,8 @@ bool canOpenRoute(
   AppRoutes.deleteAccount => role == UserRole.resident,
   // FR-33: the village map is for residents; the staff have S-2 and S-8.
   AppRoutes.villageMap => role == UserRole.resident,
+  // SF-26: only a worker opens a shift.
+  AppRoutes.shiftStart => role == UserRole.crew,
   // The manager can also do everything the crew can (PRD section 4).
   AppRoutes.dailyRoute ||
   AppRoutes.taskDetails => role == UserRole.crew || role == UserRole.manager,
@@ -41,9 +43,11 @@ bool canOpenRoute(
 };
 
 /// The route of each role's home screen: the screen AuthGate shows at "/".
-/// Crew go to S-2 until S-10 "shift start" exists (SF-4).
-String homeRouteFor(UserRole role) => switch (role) {
-  UserRole.resident => AppRoutes.newReport,
-  UserRole.crew => AppRoutes.dailyRoute,
-  UserRole.manager => AppRoutes.dashboard,
-};
+/// A worker without an open shift starts on S-10 (SF-26): [beforeShift].
+String homeRouteFor(UserRole role, {bool beforeShift = false}) =>
+    switch (role) {
+      UserRole.resident => AppRoutes.newReport,
+      UserRole.crew =>
+        beforeShift ? AppRoutes.shiftStart : AppRoutes.dailyRoute,
+      UserRole.manager => AppRoutes.dashboard,
+    };

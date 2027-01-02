@@ -1928,4 +1928,144 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get identityExpired => 'עבר יותר מדי זמן. אמתו שוב והמשיכו.';
+
+  @override
+  String get shiftStartTitle => 'פתיחת משמרת';
+
+  @override
+  String get startShift => 'התחל משמרת';
+
+  @override
+  String get endShift => 'סיום משמרת';
+
+  @override
+  String get endShiftTitle => 'לסיים את המשמרת?';
+
+  @override
+  String get endShiftMessage =>
+      'משימות פתוחות יישארו במסלול. הסימונים של מה שנלקח יימחקו.';
+
+  @override
+  String get shiftOnlyOnPhone =>
+      'המשמרת נשמרת רק בטלפון הזה, ואינה רישום של שעות עבודה.';
+
+  @override
+  String get shiftTasks => 'משימות';
+
+  @override
+  String get shiftUrgent => 'דחופות';
+
+  @override
+  String get shiftKm => 'ק\"מ (משוער)';
+
+  @override
+  String get shiftHours => 'שעות (משוער)';
+
+  @override
+  String get routeMayBeOld =>
+      'אין חיבור. זה המסלול האחרון שנטען, ואולי הוא אינו מעודכן.';
+
+  @override
+  String get noSavedTasks => 'אין חיבור, ובטלפון אין משימות שמורות.';
+
+  @override
+  String get materialsTitle => 'מה לקחת';
+
+  @override
+  String get materialsEstimate =>
+      'הכמויות הן הערכה. סמנו מה כבר נלקח. כלי עבודה, למשל סולם, אינם ברשימה.';
+
+  @override
+  String materialForTasks(String type, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count משימות',
+      one: 'למשימה אחת',
+    );
+    return '$_temp0: $type';
+  }
+
+  @override
+  String materialsOther(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'ל-$count משימות מסוג \"אחר\" אין רשימת חומרים. כדאי לבדוק את פרטי המשימות.',
+      one: 'למשימה אחת מסוג \"אחר\" אין רשימת חומרים. כדאי לבדוק את פרטי המשימה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitBag25kg(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שקים של 25 ק\"ג',
+      one: 'שק אחד של 25 ק\"ג',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitLitre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ליטר',
+      one: 'ליטר אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitPiece(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count יחידות',
+      one: 'יחידה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitPair(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count זוגות',
+      one: 'זוג אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get materialColdAsphalt => 'אספלט קר';
+
+  @override
+  String get materialBitumenPrimer => 'פריימר ביטומני';
+
+  @override
+  String get materialStreetBulb => 'נורה לפנס רחוב';
+
+  @override
+  String get materialLampFuse => 'נתיך לפנס רחוב';
+
+  @override
+  String get materialWasteBags => 'שקי פסולת חזקים';
+
+  @override
+  String get materialDisposableGloves => 'כפפות חד-פעמיות';
+
+  @override
+  String get materialPavingStones => 'אבנים משתלבות';
+
+  @override
+  String get materialBeddingSand => 'חול למצע';
+
+  @override
+  String get materialConcreteMix => 'תערובת בטון יבשה';
 }

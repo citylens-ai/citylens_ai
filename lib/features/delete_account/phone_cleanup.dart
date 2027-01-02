@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../auth/remembered_email.dart';
 import '../drive_mode/drive_store.dart';
 import '../report/unsent_report_store.dart';
+import '../shift_start/shift_store.dart';
 import '../status_news/seen_status_store.dart';
 
 /// Deletes everything about a deleted account from this phone (SF-25, FR-62).
@@ -54,6 +55,8 @@ class PhoneCleanup {
     await _quietly(() => unsent.deleteAll(uid));
     await _quietly(() => drive.deleteOthers(null));
     await const SeenStatusStore().deleteOthers(null);
+    // Only an account that was a worker before has one (SF-26).
+    await const ShiftStore().delete(uid);
     await forgetEmail();
     if (deletePhotos case final delete?) await _quietly(delete);
   }
@@ -71,6 +74,7 @@ class PhoneCleanup {
     if (deleted == signedInUid) return cancel();
     if (signedInUid == null) return finish(deleted);
     await _quietly(() => unsent.deleteAll(deleted));
+    await const ShiftStore().delete(deleted);
     await cancel();
   }
 

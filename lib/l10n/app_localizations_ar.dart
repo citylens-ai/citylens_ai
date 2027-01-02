@@ -1983,4 +1983,158 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get identityExpired => 'مرّ وقت طويل. تحقق من هويتك مرة أخرى وتابع.';
+
+  @override
+  String get shiftStartTitle => 'بدء الوردية';
+
+  @override
+  String get startShift => 'ابدأ الوردية';
+
+  @override
+  String get endShift => 'إنهاء الوردية';
+
+  @override
+  String get endShiftTitle => 'إنهاء الوردية؟';
+
+  @override
+  String get endShiftMessage =>
+      'ستبقى المهام المفتوحة في المسار. ستُحذف علامات ما أُخذ.';
+
+  @override
+  String get shiftOnlyOnPhone =>
+      'تُحفظ الوردية على هذا الهاتف فقط، وليست سجلًا لساعات العمل.';
+
+  @override
+  String get shiftTasks => 'مهام';
+
+  @override
+  String get shiftUrgent => 'عاجلة';
+
+  @override
+  String get shiftKm => 'كم (تقديري)';
+
+  @override
+  String get shiftHours => 'ساعات (تقديري)';
+
+  @override
+  String get routeMayBeOld =>
+      'لا يوجد اتصال. هذا آخر مسار تم تحميله، وقد لا يكون محدّثًا.';
+
+  @override
+  String get noSavedTasks => 'لا يوجد اتصال، ولا توجد مهام محفوظة على الهاتف.';
+
+  @override
+  String get materialsTitle => 'ماذا نأخذ';
+
+  @override
+  String get materialsEstimate =>
+      'الكميات تقديرية. ضعوا علامة على ما أُخذ. أدوات العمل، مثل السلّم، ليست في القائمة.';
+
+  @override
+  String materialForTasks(String type, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لـ $count مهمة',
+      few: 'لـ $count مهام',
+      two: 'لمهمتين',
+      one: 'لمهمة واحدة',
+    );
+    return '$_temp0: $type';
+  }
+
+  @override
+  String materialsOther(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'لا توجد قائمة مواد لـ $count مهمة من نوع \"أخرى\". راجعوا تفاصيل المهام.',
+      few:
+          'لا توجد قائمة مواد لـ $count مهام من نوع \"أخرى\". راجعوا تفاصيل المهام.',
+      two:
+          'لا توجد قائمة مواد لمهمتين من نوع \"أخرى\". راجعوا تفاصيل المهمتين.',
+      one: 'لا توجد قائمة مواد لمهمة واحدة من نوع \"أخرى\". راجعوا تفاصيل المهمة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitBag25kg(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كيسًا 25 كغم',
+      few: '$count أكياس 25 كغم',
+      two: 'كيسان 25 كغم',
+      one: 'كيس واحد 25 كغم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitLitre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لترًا',
+      few: '$count لترات',
+      two: 'لتران',
+      one: 'لتر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitPiece(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قطعة',
+      few: '$count قطع',
+      two: 'قطعتان',
+      one: 'قطعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitPair(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زوجًا',
+      few: '$count أزواج',
+      two: 'زوجان',
+      one: 'زوج واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get materialColdAsphalt => 'إسفلت بارد';
+
+  @override
+  String get materialBitumenPrimer => 'برايمر بيتوميني';
+
+  @override
+  String get materialStreetBulb => 'لمبة لعمود إنارة';
+
+  @override
+  String get materialLampFuse => 'فيوز لعمود إنارة';
+
+  @override
+  String get materialWasteBags => 'أكياس نفايات متينة';
+
+  @override
+  String get materialDisposableGloves => 'قفازات تُستعمل مرة واحدة';
+
+  @override
+  String get materialPavingStones => 'حجارة رصف';
+
+  @override
+  String get materialBeddingSand => 'رمل للفرشة';
+
+  @override
+  String get materialConcreteMix => 'خلطة خرسانة جافة';
 }

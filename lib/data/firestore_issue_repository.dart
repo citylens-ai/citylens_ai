@@ -153,20 +153,29 @@ class FirestoreIssueRepository implements IssueRepository {
   Future<void> setPlanned(String issueId, {required bool planned}) =>
       _issues.doc(issueId).update(issuePlannedFields(planned: planned));
 
+  // One field only: Firestore indexes it automatically, so this query needs no
+  // composite index. Fixed issues are never read.
+  Query<Map<String, dynamic>> get _openIssues => _issues.where(
+    'status',
+    whereIn: [IssueStatus.received.code, IssueStatus.planned.code],
+  );
+
   @override
-  Stream<List<Issue>> watchOpenIssues() => _issues
-      // One field only: Firestore indexes it automatically, so this query
-      // needs no composite index. Fixed issues are never read.
-      .where(
-        'status',
-        whereIn: [IssueStatus.received.code, IssueStatus.planned.code],
-      )
-      .snapshots()
-      .map(
-        (query) => [
-          for (final doc in query.docs) issueFromFirestore(doc.id, doc.data()),
-        ],
-      );
+  Stream<List<Issue>> watchOpenIssues() => _openIssues.snapshots().map(
+    (query) => [
+      for (final doc in query.docs) issueFromFirestore(doc.id, doc.data()),
+    ],
+  );
+
+  // ---------------------------------------------------------------- SF-26
+
+  // The same query as above: Firestore answers both listeners from one target,
+  // so this one costs no extra reads.
+  @override
+  Stream<bool> watchOpenIssuesFromPhone() => _openIssues
+      .snapshots(includeMetadataChanges: true)
+      .map((query) => query.metadata.isFromCache)
+      .distinct();
 
   // ---------------------------------------------------------------- SF-22
 

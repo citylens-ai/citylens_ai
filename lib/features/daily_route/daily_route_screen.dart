@@ -3,16 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/app_services.dart';
 import '../../l10n/app_localizations.dart';
 import '../drive_mode/drive_bar.dart';
+import '../shift_start/shift_bar.dart';
+import '../shift_start/shift_controller.dart';
 import 'route_planner.dart';
 import 'daily_route_controller.dart';
 import '../../routes.dart';
-import '../../theme.dart';
 import '../../widgets/app_drawer.dart';
 import '../../widgets/language_menu_button.dart';
 import '../../widgets/message_card.dart';
 import '../../widgets/plain_header.dart';
 import 'map_above_list.dart';
 import 'route_map.dart';
+import 'route_notices.dart';
+import 'route_texts.dart';
 import 'task_card.dart';
 
 /// S-2: the crew's daily route (crew home, SF-4: FR-12, FR-13). The manager
@@ -21,22 +24,32 @@ import 'task_card.dart';
 /// The open issues come live from Firestore; the 15 stops and their order
 /// are computed on the device ([DailyRouteController]). Nothing is saved.
 class DailyRouteScreen extends StatefulWidget {
-  const DailyRouteScreen({super.key});
+  const DailyRouteScreen({super.key, this.controller, this.shifts});
+
+  /// The route that S-10 already computed (SF-26). Null: the screen makes its
+  /// own one.
+  final DailyRouteController? controller;
+
+  /// Given during a shift: then the screen can end it. Null for a manager.
+  final ShiftController? shifts;
 
   @override
   State<DailyRouteScreen> createState() => _DailyRouteScreenState();
 }
 
 class _DailyRouteScreenState extends State<DailyRouteScreen> {
-  DailyRouteController? _controller;
+  /// The own one; null when the route was given.
+  DailyRouteController? _ownController;
+
+  DailyRouteController get _controller => widget.controller ?? _ownController!;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // The services need `context`, so the controller is created here, once.
-    if (_controller != null) return;
+    if (widget.controller != null || _ownController != null) return;
     final services = AppServices.of(context);
-    _controller = DailyRouteController(
+    _ownController = DailyRouteController(
       issues: services.issues,
       location: services.location,
       priority: services.priority,
@@ -46,7 +59,7 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _ownController?.dispose();
     super.dispose();
   }
 
@@ -60,7 +73,9 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final controller = _controller!;
+    final controller = _controller;
+    final shifts = widget.shifts;
+    final hasDrive = AppServices.of(context).drive != null;
 
     return Scaffold(
       drawer: const AppDrawer(),
@@ -90,7 +105,8 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
                 listenable: controller,
                 builder: (context, _) {
                   final plan = controller.plan;
-                  if (plan != null) {
+                  if (plan != null &&
+                      !(plan.stops.isEmpty && controller.waitingForServer)) {
                     return _Route(
                       plan: plan,
                       controller: controller,
@@ -109,9 +125,19 @@ class _DailyRouteScreenState extends State<DailyRouteScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: AppServices.of(context).drive == null
+      bottomNavigationBar: shifts == null && !hasDrive
           ? null
-          : const DriveBar(),
+          : SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (shifts != null)
+                    ShiftBar(route: controller, shifts: shifts),
+                  if (hasDrive) const DriveBar(),
+                ],
+              ),
+            ),
     );
   }
 }
@@ -135,23 +161,16 @@ class _Route extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final notices = [
-      if (controller.loadFailed)
-        _Notice(text: l10n.issuesLoadError, icon: Icons.cloud_off),
-      if (plan.start.fromDepot)
-        _Notice(text: l10n.routeFromDepot, icon: Icons.warehouse_outlined),
-      if (controller.leftOut > 0)
-        _Notice(
-          text: l10n.routeLeftOut(controller.leftOut),
-          icon: Icons.report_problem_outlined,
-        ),
-    ];
+    final notices = routeNotices(l10n, controller);
     if (plan.stops.isEmpty) {
       return ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
         children: [
           ...notices,
-          _Message(text: l10n.noOpenTasks, icon: Icons.task_alt),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: noTasksCard(l10n, controller),
+          ),
         ],
       );
     }
@@ -190,93 +209,18 @@ class _SummaryCard extends StatelessWidget {
 
   final RoutePlan plan;
 
-  /// Minutes as h:mm, like the wireframes.
-  static String _duration(int minutes) =>
-      '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}';
-
   @override
   Widget build(BuildContext context) {
-    return _IconRowCard(
+    return IconRowCard(
       icon: Icons.route,
-      text: AppLocalizations.of(context).routeTotals(
-        plan.stops.length,
-        plan.totalKm.toStringAsFixed(1),
-        _duration(plan.totalMinutes),
-      ),
+      text: AppLocalizations.of(context)
+          .routeTotals(plan.stops.length, routeKm(plan), routeDuration(plan)),
       style: Theme.of(context).textTheme.titleMedium,
     );
   }
 }
 
-/// A notice under the map (start from the depot, stale data).
-class _Notice extends StatelessWidget {
-  const _Notice({required this.text, required this.icon});
-
-  final String text;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return _IconRowCard(
-      icon: icon,
-      text: text,
-      style: theme.textTheme.bodyMedium,
-      highlighted: true,
-    );
-  }
-}
-
-/// A rounded card with an icon and one text. [highlighted] cards have the
-/// calm color as background, so a notice does not look like the summary.
-class _IconRowCard extends StatelessWidget {
-  const _IconRowCard({
-    required this.icon,
-    required this.text,
-    required this.style,
-    this.highlighted = false,
-  });
-
-  final IconData icon;
-  final String text;
-  final TextStyle? style;
-  final bool highlighted;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Card(
-      color: highlighted ? colors.calmTint : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          children: [
-            Container(
-              width: highlighted ? 24 : 40,
-              height: highlighted ? 24 : 40,
-              decoration: BoxDecoration(
-                color: colors.calmTint,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, size: 24, color: colors.onCalmTint),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                text,
-                style: style?.copyWith(
-                  color: highlighted ? colors.onCalmTint : colors.primaryInk,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A message in a rounded card: no open tasks, or the issues did not load.
+/// A message in a rounded card: the issues did not load.
 class _Message extends StatelessWidget {
   const _Message({required this.text, required this.icon});
 

@@ -90,6 +90,12 @@ abstract class IssueRepository {
   /// Offline, the last loaded list comes from the local cache (NFR-16).
   Stream<List<Issue>> watchOpenIssues();
 
+  // ---------------------------------------------------------------- SF-26
+
+  /// True while [watchOpenIssues] shows only the copy on the phone, because
+  /// the server did not answer: the list may be old, or never loaded.
+  Stream<bool> watchOpenIssuesFromPhone();
+
   // ---------------------------------------------------------------- SF-22
 
   /// The issues that were fixed at [start] or later, now and after every

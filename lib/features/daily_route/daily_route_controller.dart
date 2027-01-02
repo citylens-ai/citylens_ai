@@ -52,6 +52,20 @@ class DailyRouteController extends ChangeNotifier {
   bool get loadFailed => _loadFailed;
   bool _loadFailed = false;
 
+  /// True when the phone has no answer from the server: the route is the last
+  /// loaded one (SF-26, NFR-16). Only after [offlineAfter], because at every
+  /// start the copy on the phone comes first.
+  bool get mayBeOld => _mayBeOld;
+  bool _mayBeOld = false;
+
+  /// An empty list from the phone, and no answer yet: nobody knows whether
+  /// there are tasks.
+  bool get waitingForServer => _fromPhone && !_mayBeOld;
+  bool _fromPhone = false;
+  Timer? _offlineTimer;
+
+  static const Duration offlineAfter = Duration(seconds: 3);
+
   /// True while the device location is being read.
   bool get locating => _locating;
   bool _locating = false;
@@ -65,6 +79,7 @@ class DailyRouteController extends ChangeNotifier {
   List<TaskProblem> _problems = const [];
   StreamSubscription<List<Issue>>? _subscription;
   StreamSubscription<List<TaskProblem>>? _problemsSubscription;
+  StreamSubscription<bool>? _sourceSubscription;
   bool _disposed = false;
 
   /// Starts listening. Call once.
@@ -83,12 +98,32 @@ class DailyRouteController extends ChangeNotifier {
         _notify();
       },
     );
+    _sourceSubscription = issues.watchOpenIssuesFromPhone().listen(
+      _onSource,
+      // The list itself reports its errors above.
+      onError: (Object e) => debugPrint('Source not known: $e'),
+    );
     // The route works without them: then a task with a problem is in it too.
     _problemsSubscription = problems?.watchUndecided().listen((list) {
       _problems = list;
       _recompute();
     }, onError: (Object e) => debugPrint('Problems not loaded: $e'));
     _locate();
+  }
+
+  void _onSource(bool fromPhone) {
+    if (fromPhone == _fromPhone) return;
+    _fromPhone = fromPhone;
+    _offlineTimer?.cancel();
+    if (fromPhone) {
+      _offlineTimer = Timer(offlineAfter, () {
+        _mayBeOld = true;
+        _notify();
+      });
+    } else {
+      _mayBeOld = false;
+    }
+    _notify();
   }
 
   /// Reads the device location again and recomputes the route.
@@ -148,6 +183,8 @@ class DailyRouteController extends ChangeNotifier {
     priority.removeListener(_recompute);
     _subscription?.cancel();
     _problemsSubscription?.cancel();
+    _sourceSubscription?.cancel();
+    _offlineTimer?.cancel();
     super.dispose();
   }
 }

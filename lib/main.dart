@@ -33,6 +33,7 @@ import 'firebase/default_firebase.dart';
 import 'firebase/emulator_config.dart';
 import 'firebase/emulator_firebase.dart';
 import 'features/village_map/firestore_seen_repository.dart';
+import 'features/shift_start/shift_store.dart';
 import 'features/staff/firebase_staff_repository.dart';
 import 'features/task_problems/firestore_task_problem_repository.dart';
 import 'features/report/emulator_classification.dart';
@@ -160,6 +161,7 @@ Future<void> main() async {
     ),
     taskProblems: FirestoreTaskProblemRepository(firestore),
     phoneCleanup: phoneCleanup,
+    shiftStore: const ShiftStore(),
     seenRepository: FirestoreSeenRepository(firestore),
     // SF-21: a new account is made in a second Firebase app, next to this one.
     staffRepository: FirebaseStaffRepository(
