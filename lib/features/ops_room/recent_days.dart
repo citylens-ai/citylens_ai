@@ -37,16 +37,21 @@ int calendarDaysAgo(DateTime at, DateTime now) {
   return days < 0 ? 0 : days;
 }
 
-/// The day [issue] was fixed, like [calendarDaysAgo]; null when it is open, or
-/// closed without a repair (SF-8, FR-60), which is not a repair in any count.
+/// The day [issue] was closed, with or without a repair, like
+/// [calendarDaysAgo]; null when it is open.
 ///
-/// A fixed issue without a closing time was closed on this phone and is
+/// A closed issue without a closing time was closed on this phone and is
 /// still waiting for the server, which writes the time: that is today.
-int? fixedDaysAgo(Issue issue, DateTime now) {
-  if (issue.status != IssueStatus.fixed || issue.noRepair) return null;
+int? closedDaysAgo(Issue issue, DateTime now) {
+  if (issue.status != IssueStatus.fixed) return null;
   final closedAt = issue.closedAt;
   return closedAt == null ? 0 : calendarDaysAgo(closedAt, now);
 }
+
+/// The day [issue] was fixed, like [closedDaysAgo]; also null when it was
+/// closed without a repair (SF-8, FR-60), which is not a repair in any count.
+int? fixedDaysAgo(Issue issue, DateTime now) =>
+    issue.noRepair ? null : closedDaysAgo(issue, now);
 
 /// Midnight at the start of the first of the [recentDays] days.
 DateTime startOfRecentDays(DateTime now) {
