@@ -2068,4 +2068,79 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get materialConcreteMix => 'תערובת בטון יבשה';
+
+  @override
+  String get metricsNowTitle => 'עכשיו';
+
+  @override
+  String get metricsPeriodTitle => 'לתקופה';
+
+  @override
+  String get periodLast7Days => '7 הימים האחרונים';
+
+  @override
+  String get periodLast30Days => '30 הימים האחרונים';
+
+  @override
+  String get periodThisMonth => 'החודש';
+
+  @override
+  String get periodOwnDates => 'בחירת תאריכים';
+
+  @override
+  String get periodFrom => 'מתאריך';
+
+  @override
+  String get periodTo => 'עד תאריך';
+
+  @override
+  String periodDates(String first, String last) {
+    return '$first עד $last';
+  }
+
+  @override
+  String get periodNoData => 'אין נתונים לתקופה זו';
+
+  @override
+  String get periodOpened => 'נפתחו';
+
+  @override
+  String get periodFixed => 'תוקנו';
+
+  @override
+  String get periodNoRepair => 'נסגרו ללא תיקון';
+
+  @override
+  String get periodNoRepairNote => 'לא נספרו כתוקנו';
+
+  @override
+  String get periodResponse => 'זמן תגובה ממוצע';
+
+  @override
+  String get periodResponseDays => 'זמן תגובה ממוצע (ימים)';
+
+  @override
+  String get periodResponseHours => 'זמן תגובה ממוצע (שעות)';
+
+  @override
+  String periodLessThan(String value) {
+    return 'פחות מ-$value';
+  }
+
+  @override
+  String get periodNothingFixed => 'לא תוקנו תקלות בתקופה זו';
+
+  @override
+  String get periodNotMeasured => 'זמן הסגירה עדיין לא ידוע';
+
+  @override
+  String periodMeasured(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'מהפתיחה עד התיקון, לפי $count תקלות',
+      one: 'מהפתיחה עד התיקון, לפי תקלה אחת',
+    );
+    return '$_temp0';
+  }
 }

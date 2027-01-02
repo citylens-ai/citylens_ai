@@ -64,6 +64,7 @@
 | SF-8 | בעיות במשימה *(חדש ב-1.6)* | אדהם ספדי | [תחום 4](A4-smart-shift/A4-smart-shift.md) | FR-22 | FR-47, FR-59, FR-60 | בפיתוח; הכללים פורסמו ב-1.1.2027; נבדק באמולטור | [SF-8-task-problems.md](A4-smart-shift/SF-8-task-problems.md) |
 | SF-25 | מחיקת החשבון שלי *(חדש ב-1.6)* | אדהם ספדי | תחום 0 · פלטפורמה | FR-61 | FR-62, FR-63 | בפיתוח; הכללים פורסמו ב-1.1.2027; נבדק באמולטור | [SF-25-delete-account.md](A0-platform/SF-25-delete-account.md) |
 | SF-26 | פתיחת משמרת *(חדש ב-1.6)* | אדהם ספדי | [תחום 4](A4-smart-shift/A4-smart-shift.md) | FR-44 | FR-92 | בפיתוח; נבדק בבדיקות אוטומטיות בלבד | [SF-26-shift-start.md](A4-smart-shift/SF-26-shift-start.md) |
+| SF-27 | מדדים לתקופה *(חדש ב-1.6)* | אדהם ספדי | [תחום 5](A5-ops-room/A5-ops-room.md) | FR-26 (חלקית) | FR-93 | בפיתוח; נבדק בבדיקות אוטומטיות בלבד | [SF-27-period-metrics.md](A5-ops-room/SF-27-period-metrics.md) |
 | SF-20 | כניסת צוות עם קוד קבוע וסיסמה ראשונה *(חדש ב-1.6)* | עלי תילאוי | תחום 0 · פלטפורמה | FR-77, FR-78, FR-79 | FR-80 | בפיתוח; נבדק באמולטור; כללי האבטחה פורסמו ב-1.1.2027 | [SF-20-staff-code-sign-in.md](A0-platform/SF-20-staff-code-sign-in.md) |
 | SF-21 | המנהל מוסיף ומסיר עובדים *(חדש ב-1.6)* | עלי תילאוי | תחום 0 · פלטפורמה | FR-81, FR-82, FR-83 | – | בפיתוח; נבדק באמולטור; כללי האבטחה פורסמו ב-1.1.2027 | [SF-21-manage-workers.md](A0-platform/SF-21-manage-workers.md) |
 

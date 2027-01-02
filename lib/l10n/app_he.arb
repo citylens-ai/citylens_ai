@@ -856,5 +856,35 @@
   "materialDisposableGloves": "כפפות חד-פעמיות",
   "materialPavingStones": "אבנים משתלבות",
   "materialBeddingSand": "חול למצע",
-  "materialConcreteMix": "תערובת בטון יבשה"
+  "materialConcreteMix": "תערובת בטון יבשה",
+  "metricsNowTitle": "עכשיו",
+  "metricsPeriodTitle": "לתקופה",
+  "periodLast7Days": "7 הימים האחרונים",
+  "periodLast30Days": "30 הימים האחרונים",
+  "periodThisMonth": "החודש",
+  "periodOwnDates": "בחירת תאריכים",
+  "periodFrom": "מתאריך",
+  "periodTo": "עד תאריך",
+  "periodDates": "{first} עד {last}",
+  "@periodDates": {
+    "placeholders": { "first": { "type": "String" }, "last": { "type": "String" } }
+  },
+  "periodNoData": "אין נתונים לתקופה זו",
+  "periodOpened": "נפתחו",
+  "periodFixed": "תוקנו",
+  "periodNoRepair": "נסגרו ללא תיקון",
+  "periodNoRepairNote": "לא נספרו כתוקנו",
+  "periodResponse": "זמן תגובה ממוצע",
+  "periodResponseDays": "זמן תגובה ממוצע (ימים)",
+  "periodResponseHours": "זמן תגובה ממוצע (שעות)",
+  "periodLessThan": "פחות מ-{value}",
+  "@periodLessThan": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "periodNothingFixed": "לא תוקנו תקלות בתקופה זו",
+  "periodNotMeasured": "זמן הסגירה עדיין לא ידוע",
+  "periodMeasured": "{count, plural, one{מהפתיחה עד התיקון, לפי תקלה אחת} other{מהפתיחה עד התיקון, לפי {count} תקלות}}",
+  "@periodMeasured": {
+    "placeholders": { "count": { "type": "int" } }
+  }
 }

@@ -2101,4 +2101,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get materialConcreteMix => 'Dry concrete mix';
+
+  @override
+  String get metricsNowTitle => 'Now';
+
+  @override
+  String get metricsPeriodTitle => 'For a period';
+
+  @override
+  String get periodLast7Days => 'Last 7 days';
+
+  @override
+  String get periodLast30Days => 'Last 30 days';
+
+  @override
+  String get periodThisMonth => 'This month';
+
+  @override
+  String get periodOwnDates => 'Choose dates';
+
+  @override
+  String get periodFrom => 'From date';
+
+  @override
+  String get periodTo => 'To date';
+
+  @override
+  String periodDates(String first, String last) {
+    return '$first to $last';
+  }
+
+  @override
+  String get periodNoData => 'No data for this period';
+
+  @override
+  String get periodOpened => 'Opened';
+
+  @override
+  String get periodFixed => 'Fixed';
+
+  @override
+  String get periodNoRepair => 'Closed without a repair';
+
+  @override
+  String get periodNoRepairNote => 'Not counted as fixed';
+
+  @override
+  String get periodResponse => 'Average response time';
+
+  @override
+  String get periodResponseDays => 'Average response time (days)';
+
+  @override
+  String get periodResponseHours => 'Average response time (hours)';
+
+  @override
+  String periodLessThan(String value) {
+    return 'Under $value';
+  }
+
+  @override
+  String get periodNothingFixed => 'Nothing was fixed in this period';
+
+  @override
+  String get periodNotMeasured => 'The closing time is not known yet';
+
+  @override
+  String periodMeasured(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'From opening to repair, over $count issues',
+      one: 'From opening to repair, over 1 issue',
+    );
+    return '$_temp0';
+  }
 }

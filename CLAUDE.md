@@ -199,6 +199,10 @@ New decisions go into the PRD as well (see "Keeping the PRD up to date").
   Firestore, never show it to the manager, never call it working hours (NFR-36). Managers have no shift. The materials table is the
   constant in `materials.dart` (estimates; `code` is saved on phones, never change it). Without `shiftStore` in `CityLensApp`
   (older tests) a worker starts on S-2.
+- Metrics for a period (SF-27, Adham, IN DEVELOPMENT, PRD 1.6 unpublished): `period_metrics.dart` and `period_section.dart` in
+  `lib/features/ops_room/`, in the S-8 tab "Metrics" under "Now". Count days only with `calendarDaysAgo`, `closedDaysAgo` and
+  `fixedDaysAgo` (`recent_days.dart`), so "last 7 days" equals the card and the chart. `noRepair` is an own number, never fixed and
+  never in the average. FR-26 is partly done: findings exist only on the phone, so never show the share of approved findings.
 - Future, NOT in this project (decided 1.1.2027, do not build): fourth role and teams (FR-84), live crew location (FR-42), voice
   note (FR-46), monthly and weekly report (FR-28, FR-51), neighbourhood index (FR-50), manual merge (FR-11), community
   confirmations (FR-35), iOS work (so the "M6, iOS build" TODOs here wait too).

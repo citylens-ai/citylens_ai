@@ -11,6 +11,7 @@ import 'package:citylens_ai/features/coverage/coverage_repository.dart';
 import 'package:citylens_ai/features/ops_room/issue_card.dart';
 import 'package:citylens_ai/features/ops_room/open_by_type_chart.dart';
 import 'package:citylens_ai/features/ops_room/ops_issues_map.dart';
+import 'package:citylens_ai/features/ops_room/period_section.dart';
 import 'package:citylens_ai/features/ops_room/severity_badge.dart';
 import 'package:citylens_ai/features/ops_room/sideways_row.dart';
 import 'package:citylens_ai/features/ops_room/urgent_badge.dart';
@@ -273,7 +274,18 @@ void main() {
         await tester.pumpAndSettle();
         await _expectGood(tester);
         await _scrollToEnd(tester);
-        expect(find.byType(OpenByTypeChart), findsOneWidget);
+        // The section for a period (SF-27) is the last one.
+        expect(find.byType(PeriodSection), findsOneWidget);
+        await _expectGood(tester);
+        await tester.scrollUntilVisible(
+          find.byType(OpenByTypeChart),
+          -100,
+          scrollable: find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              )
+              .first,
+        );
         await _expectGood(tester);
         await tester.scrollUntilVisible(
           find.text(l10n.trendTitle),

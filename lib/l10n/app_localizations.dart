@@ -3390,6 +3390,132 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'תערובת בטון יבשה'**
   String get materialConcreteMix;
+
+  /// No description provided for @metricsNowTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עכשיו'**
+  String get metricsNowTitle;
+
+  /// No description provided for @metricsPeriodTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'לתקופה'**
+  String get metricsPeriodTitle;
+
+  /// No description provided for @periodLast7Days.
+  ///
+  /// In he, this message translates to:
+  /// **'7 הימים האחרונים'**
+  String get periodLast7Days;
+
+  /// No description provided for @periodLast30Days.
+  ///
+  /// In he, this message translates to:
+  /// **'30 הימים האחרונים'**
+  String get periodLast30Days;
+
+  /// No description provided for @periodThisMonth.
+  ///
+  /// In he, this message translates to:
+  /// **'החודש'**
+  String get periodThisMonth;
+
+  /// No description provided for @periodOwnDates.
+  ///
+  /// In he, this message translates to:
+  /// **'בחירת תאריכים'**
+  String get periodOwnDates;
+
+  /// No description provided for @periodFrom.
+  ///
+  /// In he, this message translates to:
+  /// **'מתאריך'**
+  String get periodFrom;
+
+  /// No description provided for @periodTo.
+  ///
+  /// In he, this message translates to:
+  /// **'עד תאריך'**
+  String get periodTo;
+
+  /// No description provided for @periodDates.
+  ///
+  /// In he, this message translates to:
+  /// **'{first} עד {last}'**
+  String periodDates(String first, String last);
+
+  /// No description provided for @periodNoData.
+  ///
+  /// In he, this message translates to:
+  /// **'אין נתונים לתקופה זו'**
+  String get periodNoData;
+
+  /// No description provided for @periodOpened.
+  ///
+  /// In he, this message translates to:
+  /// **'נפתחו'**
+  String get periodOpened;
+
+  /// No description provided for @periodFixed.
+  ///
+  /// In he, this message translates to:
+  /// **'תוקנו'**
+  String get periodFixed;
+
+  /// No description provided for @periodNoRepair.
+  ///
+  /// In he, this message translates to:
+  /// **'נסגרו ללא תיקון'**
+  String get periodNoRepair;
+
+  /// No description provided for @periodNoRepairNote.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נספרו כתוקנו'**
+  String get periodNoRepairNote;
+
+  /// No description provided for @periodResponse.
+  ///
+  /// In he, this message translates to:
+  /// **'זמן תגובה ממוצע'**
+  String get periodResponse;
+
+  /// No description provided for @periodResponseDays.
+  ///
+  /// In he, this message translates to:
+  /// **'זמן תגובה ממוצע (ימים)'**
+  String get periodResponseDays;
+
+  /// No description provided for @periodResponseHours.
+  ///
+  /// In he, this message translates to:
+  /// **'זמן תגובה ממוצע (שעות)'**
+  String get periodResponseHours;
+
+  /// No description provided for @periodLessThan.
+  ///
+  /// In he, this message translates to:
+  /// **'פחות מ-{value}'**
+  String periodLessThan(String value);
+
+  /// No description provided for @periodNothingFixed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא תוקנו תקלות בתקופה זו'**
+  String get periodNothingFixed;
+
+  /// No description provided for @periodNotMeasured.
+  ///
+  /// In he, this message translates to:
+  /// **'זמן הסגירה עדיין לא ידוע'**
+  String get periodNotMeasured;
+
+  /// No description provided for @periodMeasured.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, one{מהפתיחה עד התיקון, לפי תקלה אחת} other{מהפתיחה עד התיקון, לפי {count} תקלות}}'**
+  String periodMeasured(int count);
 }
 
 class _AppLocalizationsDelegate

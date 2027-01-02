@@ -2137,4 +2137,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get materialConcreteMix => 'خلطة خرسانة جافة';
+
+  @override
+  String get metricsNowTitle => 'الآن';
+
+  @override
+  String get metricsPeriodTitle => 'لفترة محددة';
+
+  @override
+  String get periodLast7Days => 'آخر 7 أيام';
+
+  @override
+  String get periodLast30Days => 'آخر 30 يومًا';
+
+  @override
+  String get periodThisMonth => 'هذا الشهر';
+
+  @override
+  String get periodOwnDates => 'اختيار تواريخ';
+
+  @override
+  String get periodFrom => 'من تاريخ';
+
+  @override
+  String get periodTo => 'حتى تاريخ';
+
+  @override
+  String periodDates(String first, String last) {
+    return '$first حتى $last';
+  }
+
+  @override
+  String get periodNoData => 'لا توجد بيانات لهذه الفترة';
+
+  @override
+  String get periodOpened => 'فُتحت';
+
+  @override
+  String get periodFixed => 'أُصلحت';
+
+  @override
+  String get periodNoRepair => 'أُغلقت دون إصلاح';
+
+  @override
+  String get periodNoRepairNote => 'لم تُحسب ضمن ما أُصلح';
+
+  @override
+  String get periodResponse => 'متوسط زمن الاستجابة';
+
+  @override
+  String get periodResponseDays => 'متوسط زمن الاستجابة (أيام)';
+
+  @override
+  String get periodResponseHours => 'متوسط زمن الاستجابة (ساعات)';
+
+  @override
+  String periodLessThan(String value) {
+    return 'أقل من $value';
+  }
+
+  @override
+  String get periodNothingFixed => 'لم يُصلَح أي عطل في هذه الفترة';
+
+  @override
+  String get periodNotMeasured => 'وقت الإغلاق غير معروف بعد';
+
+  @override
+  String periodMeasured(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من الفتح حتى الإصلاح، حسب $count عطل',
+      many: 'من الفتح حتى الإصلاح، حسب $count عطلًا',
+      few: 'من الفتح حتى الإصلاح، حسب $count أعطال',
+      two: 'من الفتح حتى الإصلاح، حسب عطلين',
+      one: 'من الفتح حتى الإصلاح، حسب عطل واحد',
+    );
+    return '$_temp0';
+  }
 }

@@ -11,6 +11,7 @@ class MetricCard extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.colors,
+    this.note,
   });
 
   final String value;
@@ -19,6 +20,9 @@ class MetricCard extends StatelessWidget {
 
   /// The colors of the icon tile.
   final StatusColors colors;
+
+  /// A short explanation under the label.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -51,10 +55,39 @@ class MetricCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(label, style: theme.textTheme.titleSmall),
+              if (note case final note?) ...[
+                const SizedBox(height: 4),
+                Text(
+                  note,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: context.appColors.mutedText,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Two cards in a row, both as tall as the taller one.
+class MetricCardPair extends StatelessWidget {
+  const MetricCardPair(this.first, this.second, {super.key});
+
+  final MetricCard first;
+  final MetricCard second;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: first),
+        const SizedBox(width: 12),
+        Expanded(child: second),
+      ],
+    ),
+  );
 }
